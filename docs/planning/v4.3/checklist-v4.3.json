@@ -1671,11 +1671,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -1830,15 +1829,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -1910,14 +1904,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -1937,11 +1927,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -1958,15 +1947,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -1983,15 +1967,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2008,13 +1987,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2032,13 +2008,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2055,15 +2028,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2080,15 +2048,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2105,11 +2068,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2126,15 +2088,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2150,11 +2107,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2171,15 +2127,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2195,11 +2146,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2215,11 +2165,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2237,15 +2186,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2262,15 +2206,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2290,13 +2229,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2315,13 +2251,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2341,12 +2274,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2366,11 +2297,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/uid-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2390,14 +2320,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2416,11 +2342,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/email-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2436,15 +2361,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2464,15 +2384,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2492,14 +2407,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2519,11 +2430,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/session-website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2543,11 +2453,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2567,13 +2476,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2593,14 +2499,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2619,13 +2521,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2644,13 +2543,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2670,12 +2566,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2695,11 +2589,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "649c138-web-3d47ce8ccd81da22-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-change-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-change-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-change-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2718,11 +2611,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "649c138-web-3d47ce8ccd81da22-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-change-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-change-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-change-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2741,11 +2633,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2764,11 +2655,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2788,11 +2678,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/refresh-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2807,10 +2696,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "desktop-staging-a53dda39913faac62957",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2825,10 +2714,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "desktop-staging-a53dda39913faac62957",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2848,11 +2737,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/actions-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2871,14 +2759,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2897,14 +2781,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2923,14 +2803,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2949,14 +2825,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2972,11 +2844,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -2992,11 +2863,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3012,11 +2882,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3032,11 +2901,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3052,11 +2920,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3072,11 +2939,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3092,11 +2958,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3112,11 +2977,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3132,11 +2996,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3152,11 +3015,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3171,10 +3033,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "desktop-staging-a53dda39913faac62957",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3190,11 +3052,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3210,11 +3071,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-8134f8e72c56adf81204",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3232,10 +3092,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3253,10 +3113,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3295,10 +3155,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3316,10 +3176,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-identity-status-desktop-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-identity-status-desktop-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3337,10 +3197,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/notice-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3355,11 +3215,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/activation-report.json",
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/identity-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3374,11 +3233,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/activation-report.json",
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/identity-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3393,14 +3251,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3415,11 +3269,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/activation-report.json",
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/identity-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3434,13 +3287,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3455,13 +3305,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3476,10 +3323,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/reconnect-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3494,13 +3341,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3515,13 +3359,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3536,13 +3377,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3557,13 +3395,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3578,15 +3413,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3601,15 +3431,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3624,15 +3449,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3647,15 +3467,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3670,15 +3485,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3693,15 +3503,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3716,15 +3521,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3739,10 +3539,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-api-view-data-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-api-view-data-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3757,10 +3557,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3775,10 +3575,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-core-guard-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-core-guard-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3793,10 +3593,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-scope-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-scope-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3811,10 +3611,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-api-view-data-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-api-view-data-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3847,11 +3647,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3866,10 +3665,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3884,10 +3683,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3920,10 +3719,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3956,11 +3755,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3975,11 +3773,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -3994,10 +3791,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4012,11 +3809,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4031,11 +3827,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4104,10 +3899,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4140,10 +3935,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4158,10 +3953,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4176,10 +3971,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4194,14 +3989,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4216,14 +4007,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4238,10 +4025,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4256,15 +4043,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4279,10 +4061,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4333,10 +4115,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4351,10 +4133,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4369,10 +4151,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4387,10 +4169,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4405,10 +4187,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-scope-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-scope-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4423,14 +4205,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4463,10 +4241,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4481,11 +4259,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4500,11 +4277,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4519,11 +4295,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4538,11 +4313,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4557,10 +4331,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4575,11 +4349,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4594,11 +4367,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4613,10 +4385,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4631,10 +4403,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4649,10 +4421,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4667,10 +4439,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4685,10 +4457,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4703,10 +4475,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/register-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4721,10 +4493,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4739,11 +4511,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4758,11 +4529,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
-              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4777,10 +4547,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4795,10 +4565,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4813,11 +4583,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4832,11 +4601,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/actions-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4851,11 +4619,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4870,11 +4637,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4889,11 +4655,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4908,11 +4673,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4927,11 +4691,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4946,11 +4709,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4965,11 +4727,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -4984,10 +4745,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5002,10 +4763,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-core-guard-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-core-guard-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5020,10 +4781,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5038,10 +4799,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
-            "criteria": "docs/planning/v4.3/evidence/s1-session-replay-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-session-replay-20261208/report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5074,12 +4835,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
-            "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
-              "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5184,14 +4943,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5206,14 +4961,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
-            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
-              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5228,13 +4979,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5249,13 +4997,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5275,15 +5020,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5298,15 +5038,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5321,11 +5056,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
-            "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
-              "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         },
@@ -5340,21 +5074,23 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
             ]
           }
         }
       ],
-      "done": false,
-      "evidence": null
+      "done": true,
+      "evidence": {
+        "accepted": true,
+        "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+        "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-acceptance.md",
+        "reports": [
+          "docs/planning/v4.3/evidence/s1-final-gates-20261208/release-report.json"
+        ]
+      }
     },
     {
       "id": "S2",

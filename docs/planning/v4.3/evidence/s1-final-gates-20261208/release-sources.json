@@ -1,0 +1,4234 @@
+{
+  "SDD-1": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+    ],
+    "testIds": [
+      "SDD-LOCK"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/sdd-lock.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+    ]
+  },
+  "SDD-2": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+    ],
+    "testIds": [
+      "SDD-LOCK",
+      "T-API-002-MUTATION",
+      "T-API-002-AUTH-CSRF",
+      "T-API-002-DTO-400",
+      "T-API-002-SCOPE-OWN",
+      "T-API-002-RACE-STATE",
+      "T-API-002-WEB-SYNC",
+      "T-API-003-MUTATION",
+      "T-API-003-AUTH-CSRF",
+      "T-API-003-DTO-400",
+      "T-API-003-SCOPE-OWN",
+      "T-API-003-RACE-STATE",
+      "T-API-003-WEB-SYNC",
+      "T-API-063-CONTRACT",
+      "T-API-063-AUTH-RBAC",
+      "T-API-063-WEB-LIVE",
+      "T-API-064-CONTRACT",
+      "T-API-064-AUTH-RBAC",
+      "T-API-064-WEB-LIVE",
+      "T-API-065-CONTRACT",
+      "T-API-065-AUTH-RBAC",
+      "T-API-065-WEB-LIVE",
+      "T-API-066-CONTRACT",
+      "T-API-066-AUTH-RBAC",
+      "T-API-066-SCOPE-ID",
+      "T-API-066-WEB-LIVE",
+      "T-API-067-CONTRACT",
+      "T-API-067-AUTH-RBAC",
+      "T-API-067-WEB-LIVE",
+      "T-API-068-CONTRACT",
+      "T-API-068-AUTH-RBAC",
+      "T-API-068-WEB-LIVE",
+      "T-API-069-CONTRACT",
+      "T-API-069-AUTH-RBAC",
+      "T-API-069-WEB-LIVE",
+      "T-API-070-CONTRACT",
+      "T-API-070-AUTH-RBAC",
+      "T-API-070-WEB-LIVE",
+      "T-API-082-WEB-0CALL",
+      "T-API-082-SCOPE-DOC",
+      "T-API-083-CONTRACT",
+      "T-API-083-AUTH-RBAC",
+      "T-API-083-WEB-LIVE",
+      "T-API-084-WEB-0CALL",
+      "T-API-084-SCOPE-DOC",
+      "T-API-085-WEB-0CALL",
+      "T-API-085-SCOPE-DOC",
+      "T-API-100-CONTRACT",
+      "T-API-100-AUTH-RBAC",
+      "T-API-100-QUERY-EDGE",
+      "T-API-100-WEB-LIVE",
+      "T-API-151-CONTRACT",
+      "T-API-151-AUTH-RBAC",
+      "T-API-151-WEB-LIVE",
+      "T-API-162-MUTATION",
+      "T-API-162-AUTH-CSRF",
+      "T-API-162-DTO-400",
+      "T-API-162-SCOPE-OWN",
+      "T-API-162-RACE-STATE",
+      "T-API-162-WEB-SYNC",
+      "T-API-194-MUTATION",
+      "T-API-194-AUTH-CSRF",
+      "T-API-194-DTO-400",
+      "T-API-194-RACE-STATE",
+      "T-API-194-WEB-SYNC",
+      "T-API-195-MUTATION",
+      "T-API-195-AUTH-CSRF",
+      "T-API-195-DTO-400",
+      "T-API-195-SCOPE-OWN",
+      "T-API-195-RACE-STATE",
+      "T-API-195-WEB-SYNC",
+      "T-API-196-MUTATION",
+      "T-API-196-AUTH-CSRF",
+      "T-API-196-DTO-400",
+      "T-API-196-SCOPE-OWN",
+      "T-API-196-RACE-STATE",
+      "T-API-196-WEB-SYNC",
+      "T-API-197-MUTATION",
+      "T-API-197-AUTH-CSRF",
+      "T-API-197-DTO-400",
+      "T-API-197-SCOPE-OWN",
+      "T-API-197-RACE-STATE",
+      "T-API-197-WEB-SYNC",
+      "T-API-198-MUTATION",
+      "T-API-198-AUTH-CSRF",
+      "T-API-198-DTO-400",
+      "T-API-198-RACE-STATE",
+      "T-API-198-WEB-SYNC",
+      "T-API-199-PROFILE",
+      "T-API-199-REPLAY",
+      "T-API-200-MUTATION",
+      "T-API-200-AUTH-CSRF",
+      "T-API-200-DTO-400",
+      "T-API-200-SCOPE-OWN",
+      "T-API-200-RACE-STATE",
+      "T-API-200-WEB-SYNC",
+      "T-API-201-MUTATION",
+      "T-API-201-AUTH-CSRF",
+      "T-API-201-DTO-400",
+      "T-API-201-SCOPE-OWN",
+      "T-API-201-RACE-STATE",
+      "T-API-201-WEB-SYNC",
+      "T-API-202-MUTATION",
+      "T-API-202-AUTH-CSRF",
+      "T-API-202-DTO-400",
+      "T-API-202-SCOPE-OWN",
+      "T-API-202-RACE-STATE",
+      "T-API-202-WEB-SYNC",
+      "T-API-203-MUTATION",
+      "T-API-203-AUTH-CSRF",
+      "T-API-203-DTO-400",
+      "T-API-203-SCOPE-OWN",
+      "T-API-203-RACE-STATE",
+      "T-API-203-WEB-SYNC",
+      "T-API-204-MUTATION",
+      "T-API-204-AUTH-CSRF",
+      "T-API-204-DTO-400",
+      "T-API-204-SCOPE-OWN",
+      "T-API-204-RACE-STATE",
+      "T-API-204-WEB-SYNC",
+      "T-API-205-MUTATION",
+      "T-API-205-AUTH-CSRF",
+      "T-API-205-DTO-400",
+      "T-API-205-SCOPE-OWN",
+      "T-API-205-RACE-STATE",
+      "T-API-205-WEB-SYNC",
+      "T-API-206-MUTATION",
+      "T-API-206-AUTH-CSRF",
+      "T-API-206-DTO-400",
+      "T-API-206-RACE-STATE",
+      "T-API-206-WEB-SYNC",
+      "T-API-207-MUTATION",
+      "T-API-207-AUTH-CSRF",
+      "T-API-207-DTO-400",
+      "T-API-207-RACE-STATE",
+      "T-API-207-WEB-SYNC",
+      "T-API-208-MUTATION",
+      "T-API-208-AUTH-CSRF",
+      "T-API-208-DTO-400",
+      "T-API-208-SCOPE-OWN",
+      "T-API-208-RACE-STATE",
+      "T-API-208-WEB-SYNC",
+      "T-API-209-MUTATION",
+      "T-API-209-AUTH-CSRF",
+      "T-API-209-DTO-400",
+      "T-API-209-SCOPE-OWN",
+      "T-API-209-RACE-STATE",
+      "T-API-209-WEB-SYNC",
+      "T-API-210-MUTATION",
+      "T-API-210-AUTH-CSRF",
+      "T-API-210-DTO-400",
+      "T-API-210-RACE-STATE",
+      "T-API-210-WEB-SYNC",
+      "T-API-211-MUTATION",
+      "T-API-211-AUTH-CSRF",
+      "T-API-211-DTO-400",
+      "T-API-211-RACE-STATE",
+      "T-API-211-WEB-SYNC",
+      "T-API-212-MUTATION",
+      "T-API-212-AUTH-CSRF",
+      "T-API-212-DTO-400",
+      "T-API-212-RACE-STATE",
+      "T-API-212-WEB-SYNC",
+      "T-API-213-MUTATION",
+      "T-API-213-AUTH-CSRF",
+      "T-API-213-DTO-400",
+      "T-API-213-SCOPE-OWN",
+      "T-API-213-RACE-STATE",
+      "T-API-213-WEB-SYNC",
+      "T-API-214-UNMOUNTED",
+      "T-API-215-UNMOUNTED",
+      "T-API-216-MUTATION",
+      "T-API-216-AUTH-CSRF",
+      "T-API-216-DTO-400",
+      "T-API-216-SCOPE-OWN",
+      "T-API-216-RACE-STATE",
+      "T-API-216-WEB-SYNC",
+      "T-API-217-MUTATION",
+      "T-API-217-AUTH-CSRF",
+      "T-API-217-DTO-400",
+      "T-API-217-RACE-STATE",
+      "T-API-217-WEB-SYNC",
+      "T-API-218-MUTATION",
+      "T-API-218-AUTH-CSRF",
+      "T-API-218-DTO-400",
+      "T-API-218-RACE-STATE",
+      "T-API-218-WEB-SYNC",
+      "T-API-219-MUTATION",
+      "T-API-219-AUTH-CSRF",
+      "T-API-219-DTO-400",
+      "T-API-219-RACE-STATE",
+      "T-API-219-WEB-SYNC",
+      "T-API-220-MUTATION",
+      "T-API-220-AUTH-CSRF",
+      "T-API-220-DTO-400",
+      "T-API-220-RACE-STATE",
+      "T-API-220-WEB-SYNC",
+      "T-API-234-WEB-0CALL",
+      "T-API-234-SCOPE-DOC",
+      "T-API-235-WEB-0CALL",
+      "T-API-235-SCOPE-DOC",
+      "T-API-236-WEB-0CALL",
+      "T-API-236-SCOPE-DOC",
+      "T-API-237-WEB-0CALL",
+      "T-API-237-SCOPE-DOC",
+      "T-API-238-WEB-0CALL",
+      "T-API-238-SCOPE-DOC",
+      "T-API-239-WEB-0CALL",
+      "T-API-239-SCOPE-DOC",
+      "T-API-240-WEB-0CALL",
+      "T-API-240-SCOPE-DOC",
+      "T-API-241-WEB-0CALL",
+      "T-API-241-SCOPE-DOC",
+      "T-API-242-WEB-0CALL",
+      "T-API-242-SCOPE-DOC",
+      "T-API-243-WEB-0CALL",
+      "T-API-243-SCOPE-DOC",
+      "T-API-303-UNMOUNTED",
+      "T-API-304-WEB-0CALL",
+      "T-API-304-SCOPE-DOC",
+      "T-API-305-WEB-0CALL",
+      "T-API-305-SCOPE-DOC",
+      "TF-SESSION-01",
+      "TF-SESSION-02",
+      "TF-SESSION-03",
+      "TF-SESSION-04",
+      "TF-SIGNUP-01",
+      "TF-SIGNUP-02",
+      "TF-SIGNUP-03",
+      "TF-SIGNUP-04",
+      "TF-METHOD-01",
+      "TF-METHOD-02",
+      "TF-METHOD-03",
+      "TF-METHOD-04",
+      "TF-POLICY-01",
+      "TF-POLICY-02",
+      "TF-POLICY-03",
+      "TF-POLICY-04",
+      "TF-IDENTITY-01",
+      "TF-IDENTITY-02",
+      "TF-IDENTITY-03",
+      "TF-IDENTITY-04",
+      "TF-NOTICE-01",
+      "TF-NOTICE-02",
+      "TF-NOTICE-03",
+      "TF-NOTICE-04",
+      "TE-E01-01",
+      "TE-E01-02",
+      "TE-E01-03",
+      "TE-E01-04",
+      "TE-E02-01",
+      "TE-E02-02",
+      "TE-E02-03",
+      "TE-E02-04",
+      "T-API-307-MUTATION",
+      "T-API-307-AUTH-CSRF",
+      "T-API-307-DTO-400",
+      "T-API-307-SCOPE-OWN",
+      "T-API-307-RACE-STATE",
+      "T-API-307-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/sdd-lock.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+    ]
+  },
+  "SDD-3": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+    ],
+    "testIds": [
+      "SDD-LOCK",
+      "TF-SESSION-01",
+      "TF-SESSION-02",
+      "TF-SESSION-03",
+      "TF-SESSION-04",
+      "TF-SIGNUP-01",
+      "TF-SIGNUP-02",
+      "TF-SIGNUP-03",
+      "TF-SIGNUP-04",
+      "TF-METHOD-01",
+      "TF-METHOD-02",
+      "TF-METHOD-03",
+      "TF-METHOD-04",
+      "TF-POLICY-01",
+      "TF-POLICY-02",
+      "TF-POLICY-03",
+      "TF-POLICY-04",
+      "TF-IDENTITY-01",
+      "TF-IDENTITY-02",
+      "TF-IDENTITY-03",
+      "TF-IDENTITY-04",
+      "TF-NOTICE-01",
+      "TF-NOTICE-02",
+      "TF-NOTICE-03",
+      "TF-NOTICE-04",
+      "TE-E01-01",
+      "TE-E01-02",
+      "TE-E01-03",
+      "TE-E01-04",
+      "TE-E02-01",
+      "TE-E02-02",
+      "TE-E02-03",
+      "TE-E02-04",
+      "CC-429-01",
+      "CC-SEC-02",
+      "CC-SEC-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/sdd-lock.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+    ]
+  },
+  "C-03": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+    ],
+    "testIds": [
+      "T-API-002-MUTATION",
+      "T-API-002-AUTH-CSRF",
+      "T-API-002-DTO-400",
+      "T-API-002-SCOPE-OWN",
+      "T-API-002-RACE-STATE",
+      "T-API-002-WEB-SYNC",
+      "T-API-003-MUTATION",
+      "T-API-003-AUTH-CSRF",
+      "T-API-003-DTO-400",
+      "T-API-003-SCOPE-OWN",
+      "T-API-003-RACE-STATE",
+      "T-API-003-WEB-SYNC",
+      "T-API-063-CONTRACT",
+      "T-API-063-AUTH-RBAC",
+      "T-API-063-WEB-LIVE",
+      "T-API-064-CONTRACT",
+      "T-API-064-AUTH-RBAC",
+      "T-API-064-WEB-LIVE",
+      "T-API-065-CONTRACT",
+      "T-API-065-AUTH-RBAC",
+      "T-API-065-WEB-LIVE",
+      "T-API-066-CONTRACT",
+      "T-API-066-AUTH-RBAC",
+      "T-API-066-SCOPE-ID",
+      "T-API-066-WEB-LIVE",
+      "T-API-067-CONTRACT",
+      "T-API-067-AUTH-RBAC",
+      "T-API-067-WEB-LIVE",
+      "T-API-068-CONTRACT",
+      "T-API-068-AUTH-RBAC",
+      "T-API-068-WEB-LIVE",
+      "T-API-069-CONTRACT",
+      "T-API-069-AUTH-RBAC",
+      "T-API-069-WEB-LIVE",
+      "T-API-070-CONTRACT",
+      "T-API-070-AUTH-RBAC",
+      "T-API-070-WEB-LIVE",
+      "T-API-082-WEB-0CALL",
+      "T-API-082-SCOPE-DOC",
+      "T-API-083-CONTRACT",
+      "T-API-083-AUTH-RBAC",
+      "T-API-083-WEB-LIVE",
+      "T-API-084-WEB-0CALL",
+      "T-API-084-SCOPE-DOC",
+      "T-API-085-WEB-0CALL",
+      "T-API-085-SCOPE-DOC",
+      "T-API-100-CONTRACT",
+      "T-API-100-AUTH-RBAC",
+      "T-API-100-QUERY-EDGE",
+      "T-API-100-WEB-LIVE",
+      "T-API-151-CONTRACT",
+      "T-API-151-AUTH-RBAC",
+      "T-API-151-WEB-LIVE",
+      "T-API-162-MUTATION",
+      "T-API-162-AUTH-CSRF",
+      "T-API-162-DTO-400",
+      "T-API-162-SCOPE-OWN",
+      "T-API-162-RACE-STATE",
+      "T-API-162-WEB-SYNC",
+      "T-API-194-MUTATION",
+      "T-API-194-AUTH-CSRF",
+      "T-API-194-DTO-400",
+      "T-API-194-RACE-STATE",
+      "T-API-194-WEB-SYNC",
+      "T-API-195-MUTATION",
+      "T-API-195-AUTH-CSRF",
+      "T-API-195-DTO-400",
+      "T-API-195-SCOPE-OWN",
+      "T-API-195-RACE-STATE",
+      "T-API-195-WEB-SYNC",
+      "T-API-196-MUTATION",
+      "T-API-196-AUTH-CSRF",
+      "T-API-196-DTO-400",
+      "T-API-196-SCOPE-OWN",
+      "T-API-196-RACE-STATE",
+      "T-API-196-WEB-SYNC",
+      "T-API-197-MUTATION",
+      "T-API-197-AUTH-CSRF",
+      "T-API-197-DTO-400",
+      "T-API-197-SCOPE-OWN",
+      "T-API-197-RACE-STATE",
+      "T-API-197-WEB-SYNC",
+      "T-API-198-MUTATION",
+      "T-API-198-AUTH-CSRF",
+      "T-API-198-DTO-400",
+      "T-API-198-RACE-STATE",
+      "T-API-198-WEB-SYNC",
+      "T-API-199-PROFILE",
+      "T-API-199-REPLAY",
+      "T-API-200-MUTATION",
+      "T-API-200-AUTH-CSRF",
+      "T-API-200-DTO-400",
+      "T-API-200-SCOPE-OWN",
+      "T-API-200-RACE-STATE",
+      "T-API-200-WEB-SYNC",
+      "T-API-201-MUTATION",
+      "T-API-201-AUTH-CSRF",
+      "T-API-201-DTO-400",
+      "T-API-201-SCOPE-OWN",
+      "T-API-201-RACE-STATE",
+      "T-API-201-WEB-SYNC",
+      "T-API-202-MUTATION",
+      "T-API-202-AUTH-CSRF",
+      "T-API-202-DTO-400",
+      "T-API-202-SCOPE-OWN",
+      "T-API-202-RACE-STATE",
+      "T-API-202-WEB-SYNC",
+      "T-API-203-MUTATION",
+      "T-API-203-AUTH-CSRF",
+      "T-API-203-DTO-400",
+      "T-API-203-SCOPE-OWN",
+      "T-API-203-RACE-STATE",
+      "T-API-203-WEB-SYNC",
+      "T-API-204-MUTATION",
+      "T-API-204-AUTH-CSRF",
+      "T-API-204-DTO-400",
+      "T-API-204-SCOPE-OWN",
+      "T-API-204-RACE-STATE",
+      "T-API-204-WEB-SYNC",
+      "T-API-205-MUTATION",
+      "T-API-205-AUTH-CSRF",
+      "T-API-205-DTO-400",
+      "T-API-205-SCOPE-OWN",
+      "T-API-205-RACE-STATE",
+      "T-API-205-WEB-SYNC",
+      "T-API-206-MUTATION",
+      "T-API-206-AUTH-CSRF",
+      "T-API-206-DTO-400",
+      "T-API-206-RACE-STATE",
+      "T-API-206-WEB-SYNC",
+      "T-API-207-MUTATION",
+      "T-API-207-AUTH-CSRF",
+      "T-API-207-DTO-400",
+      "T-API-207-RACE-STATE",
+      "T-API-207-WEB-SYNC",
+      "T-API-208-MUTATION",
+      "T-API-208-AUTH-CSRF",
+      "T-API-208-DTO-400",
+      "T-API-208-SCOPE-OWN",
+      "T-API-208-RACE-STATE",
+      "T-API-208-WEB-SYNC",
+      "T-API-209-MUTATION",
+      "T-API-209-AUTH-CSRF",
+      "T-API-209-DTO-400",
+      "T-API-209-SCOPE-OWN",
+      "T-API-209-RACE-STATE",
+      "T-API-209-WEB-SYNC",
+      "T-API-210-MUTATION",
+      "T-API-210-AUTH-CSRF",
+      "T-API-210-DTO-400",
+      "T-API-210-RACE-STATE",
+      "T-API-210-WEB-SYNC",
+      "T-API-211-MUTATION",
+      "T-API-211-AUTH-CSRF",
+      "T-API-211-DTO-400",
+      "T-API-211-RACE-STATE",
+      "T-API-211-WEB-SYNC",
+      "T-API-212-MUTATION",
+      "T-API-212-AUTH-CSRF",
+      "T-API-212-DTO-400",
+      "T-API-212-RACE-STATE",
+      "T-API-212-WEB-SYNC",
+      "T-API-213-MUTATION",
+      "T-API-213-AUTH-CSRF",
+      "T-API-213-DTO-400",
+      "T-API-213-SCOPE-OWN",
+      "T-API-213-RACE-STATE",
+      "T-API-213-WEB-SYNC",
+      "T-API-214-UNMOUNTED",
+      "T-API-215-UNMOUNTED",
+      "T-API-216-MUTATION",
+      "T-API-216-AUTH-CSRF",
+      "T-API-216-DTO-400",
+      "T-API-216-SCOPE-OWN",
+      "T-API-216-RACE-STATE",
+      "T-API-216-WEB-SYNC",
+      "T-API-217-MUTATION",
+      "T-API-217-AUTH-CSRF",
+      "T-API-217-DTO-400",
+      "T-API-217-RACE-STATE",
+      "T-API-217-WEB-SYNC",
+      "T-API-218-MUTATION",
+      "T-API-218-AUTH-CSRF",
+      "T-API-218-DTO-400",
+      "T-API-218-RACE-STATE",
+      "T-API-218-WEB-SYNC",
+      "T-API-219-MUTATION",
+      "T-API-219-AUTH-CSRF",
+      "T-API-219-DTO-400",
+      "T-API-219-RACE-STATE",
+      "T-API-219-WEB-SYNC",
+      "T-API-220-MUTATION",
+      "T-API-220-AUTH-CSRF",
+      "T-API-220-DTO-400",
+      "T-API-220-RACE-STATE",
+      "T-API-220-WEB-SYNC",
+      "T-API-234-WEB-0CALL",
+      "T-API-234-SCOPE-DOC",
+      "T-API-235-WEB-0CALL",
+      "T-API-235-SCOPE-DOC",
+      "T-API-236-WEB-0CALL",
+      "T-API-236-SCOPE-DOC",
+      "T-API-237-WEB-0CALL",
+      "T-API-237-SCOPE-DOC",
+      "T-API-238-WEB-0CALL",
+      "T-API-238-SCOPE-DOC",
+      "T-API-239-WEB-0CALL",
+      "T-API-239-SCOPE-DOC",
+      "T-API-240-WEB-0CALL",
+      "T-API-240-SCOPE-DOC",
+      "T-API-241-WEB-0CALL",
+      "T-API-241-SCOPE-DOC",
+      "T-API-242-WEB-0CALL",
+      "T-API-242-SCOPE-DOC",
+      "T-API-243-WEB-0CALL",
+      "T-API-243-SCOPE-DOC",
+      "T-API-303-UNMOUNTED",
+      "T-API-304-WEB-0CALL",
+      "T-API-304-SCOPE-DOC",
+      "T-API-305-WEB-0CALL",
+      "T-API-305-SCOPE-DOC",
+      "T-API-307-MUTATION",
+      "T-API-307-AUTH-CSRF",
+      "T-API-307-DTO-400",
+      "T-API-307-SCOPE-OWN",
+      "T-API-307-RACE-STATE",
+      "T-API-307-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-04": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+    ],
+    "testIds": [
+      "T-API-002-MUTATION",
+      "T-API-002-AUTH-CSRF",
+      "T-API-002-DTO-400",
+      "T-API-002-SCOPE-OWN",
+      "T-API-002-RACE-STATE",
+      "T-API-002-WEB-SYNC",
+      "T-API-003-MUTATION",
+      "T-API-003-AUTH-CSRF",
+      "T-API-003-DTO-400",
+      "T-API-003-SCOPE-OWN",
+      "T-API-003-RACE-STATE",
+      "T-API-003-WEB-SYNC",
+      "T-API-063-CONTRACT",
+      "T-API-063-AUTH-RBAC",
+      "T-API-063-WEB-LIVE",
+      "T-API-064-CONTRACT",
+      "T-API-064-AUTH-RBAC",
+      "T-API-064-WEB-LIVE",
+      "T-API-065-CONTRACT",
+      "T-API-065-AUTH-RBAC",
+      "T-API-065-WEB-LIVE",
+      "T-API-066-CONTRACT",
+      "T-API-066-AUTH-RBAC",
+      "T-API-066-SCOPE-ID",
+      "T-API-066-WEB-LIVE",
+      "T-API-067-CONTRACT",
+      "T-API-067-AUTH-RBAC",
+      "T-API-067-WEB-LIVE",
+      "T-API-068-CONTRACT",
+      "T-API-068-AUTH-RBAC",
+      "T-API-068-WEB-LIVE",
+      "T-API-069-CONTRACT",
+      "T-API-069-AUTH-RBAC",
+      "T-API-069-WEB-LIVE",
+      "T-API-070-CONTRACT",
+      "T-API-070-AUTH-RBAC",
+      "T-API-070-WEB-LIVE",
+      "T-API-082-WEB-0CALL",
+      "T-API-082-SCOPE-DOC",
+      "T-API-083-CONTRACT",
+      "T-API-083-AUTH-RBAC",
+      "T-API-083-WEB-LIVE",
+      "T-API-084-WEB-0CALL",
+      "T-API-084-SCOPE-DOC",
+      "T-API-085-WEB-0CALL",
+      "T-API-085-SCOPE-DOC",
+      "T-API-100-CONTRACT",
+      "T-API-100-AUTH-RBAC",
+      "T-API-100-QUERY-EDGE",
+      "T-API-100-WEB-LIVE",
+      "T-API-151-CONTRACT",
+      "T-API-151-AUTH-RBAC",
+      "T-API-151-WEB-LIVE",
+      "T-API-162-MUTATION",
+      "T-API-162-AUTH-CSRF",
+      "T-API-162-DTO-400",
+      "T-API-162-SCOPE-OWN",
+      "T-API-162-RACE-STATE",
+      "T-API-162-WEB-SYNC",
+      "T-API-194-MUTATION",
+      "T-API-194-AUTH-CSRF",
+      "T-API-194-DTO-400",
+      "T-API-194-RACE-STATE",
+      "T-API-194-WEB-SYNC",
+      "T-API-195-MUTATION",
+      "T-API-195-AUTH-CSRF",
+      "T-API-195-DTO-400",
+      "T-API-195-SCOPE-OWN",
+      "T-API-195-RACE-STATE",
+      "T-API-195-WEB-SYNC",
+      "T-API-196-MUTATION",
+      "T-API-196-AUTH-CSRF",
+      "T-API-196-DTO-400",
+      "T-API-196-SCOPE-OWN",
+      "T-API-196-RACE-STATE",
+      "T-API-196-WEB-SYNC",
+      "T-API-197-MUTATION",
+      "T-API-197-AUTH-CSRF",
+      "T-API-197-DTO-400",
+      "T-API-197-SCOPE-OWN",
+      "T-API-197-RACE-STATE",
+      "T-API-197-WEB-SYNC",
+      "T-API-198-MUTATION",
+      "T-API-198-AUTH-CSRF",
+      "T-API-198-DTO-400",
+      "T-API-198-RACE-STATE",
+      "T-API-198-WEB-SYNC",
+      "T-API-199-PROFILE",
+      "T-API-199-REPLAY",
+      "T-API-200-MUTATION",
+      "T-API-200-AUTH-CSRF",
+      "T-API-200-DTO-400",
+      "T-API-200-SCOPE-OWN",
+      "T-API-200-RACE-STATE",
+      "T-API-200-WEB-SYNC",
+      "T-API-201-MUTATION",
+      "T-API-201-AUTH-CSRF",
+      "T-API-201-DTO-400",
+      "T-API-201-SCOPE-OWN",
+      "T-API-201-RACE-STATE",
+      "T-API-201-WEB-SYNC",
+      "T-API-202-MUTATION",
+      "T-API-202-AUTH-CSRF",
+      "T-API-202-DTO-400",
+      "T-API-202-SCOPE-OWN",
+      "T-API-202-RACE-STATE",
+      "T-API-202-WEB-SYNC",
+      "T-API-203-MUTATION",
+      "T-API-203-AUTH-CSRF",
+      "T-API-203-DTO-400",
+      "T-API-203-SCOPE-OWN",
+      "T-API-203-RACE-STATE",
+      "T-API-203-WEB-SYNC",
+      "T-API-204-MUTATION",
+      "T-API-204-AUTH-CSRF",
+      "T-API-204-DTO-400",
+      "T-API-204-SCOPE-OWN",
+      "T-API-204-RACE-STATE",
+      "T-API-204-WEB-SYNC",
+      "T-API-205-MUTATION",
+      "T-API-205-AUTH-CSRF",
+      "T-API-205-DTO-400",
+      "T-API-205-SCOPE-OWN",
+      "T-API-205-RACE-STATE",
+      "T-API-205-WEB-SYNC",
+      "T-API-206-MUTATION",
+      "T-API-206-AUTH-CSRF",
+      "T-API-206-DTO-400",
+      "T-API-206-RACE-STATE",
+      "T-API-206-WEB-SYNC",
+      "T-API-207-MUTATION",
+      "T-API-207-AUTH-CSRF",
+      "T-API-207-DTO-400",
+      "T-API-207-RACE-STATE",
+      "T-API-207-WEB-SYNC",
+      "T-API-208-MUTATION",
+      "T-API-208-AUTH-CSRF",
+      "T-API-208-DTO-400",
+      "T-API-208-SCOPE-OWN",
+      "T-API-208-RACE-STATE",
+      "T-API-208-WEB-SYNC",
+      "T-API-209-MUTATION",
+      "T-API-209-AUTH-CSRF",
+      "T-API-209-DTO-400",
+      "T-API-209-SCOPE-OWN",
+      "T-API-209-RACE-STATE",
+      "T-API-209-WEB-SYNC",
+      "T-API-210-MUTATION",
+      "T-API-210-AUTH-CSRF",
+      "T-API-210-DTO-400",
+      "T-API-210-RACE-STATE",
+      "T-API-210-WEB-SYNC",
+      "T-API-211-MUTATION",
+      "T-API-211-AUTH-CSRF",
+      "T-API-211-DTO-400",
+      "T-API-211-RACE-STATE",
+      "T-API-211-WEB-SYNC",
+      "T-API-212-MUTATION",
+      "T-API-212-AUTH-CSRF",
+      "T-API-212-DTO-400",
+      "T-API-212-RACE-STATE",
+      "T-API-212-WEB-SYNC",
+      "T-API-213-MUTATION",
+      "T-API-213-AUTH-CSRF",
+      "T-API-213-DTO-400",
+      "T-API-213-SCOPE-OWN",
+      "T-API-213-RACE-STATE",
+      "T-API-213-WEB-SYNC",
+      "T-API-214-UNMOUNTED",
+      "T-API-215-UNMOUNTED",
+      "T-API-216-MUTATION",
+      "T-API-216-AUTH-CSRF",
+      "T-API-216-DTO-400",
+      "T-API-216-SCOPE-OWN",
+      "T-API-216-RACE-STATE",
+      "T-API-216-WEB-SYNC",
+      "T-API-217-MUTATION",
+      "T-API-217-AUTH-CSRF",
+      "T-API-217-DTO-400",
+      "T-API-217-RACE-STATE",
+      "T-API-217-WEB-SYNC",
+      "T-API-218-MUTATION",
+      "T-API-218-AUTH-CSRF",
+      "T-API-218-DTO-400",
+      "T-API-218-RACE-STATE",
+      "T-API-218-WEB-SYNC",
+      "T-API-219-MUTATION",
+      "T-API-219-AUTH-CSRF",
+      "T-API-219-DTO-400",
+      "T-API-219-RACE-STATE",
+      "T-API-219-WEB-SYNC",
+      "T-API-220-MUTATION",
+      "T-API-220-AUTH-CSRF",
+      "T-API-220-DTO-400",
+      "T-API-220-RACE-STATE",
+      "T-API-220-WEB-SYNC",
+      "T-API-234-WEB-0CALL",
+      "T-API-234-SCOPE-DOC",
+      "T-API-235-WEB-0CALL",
+      "T-API-235-SCOPE-DOC",
+      "T-API-236-WEB-0CALL",
+      "T-API-236-SCOPE-DOC",
+      "T-API-237-WEB-0CALL",
+      "T-API-237-SCOPE-DOC",
+      "T-API-238-WEB-0CALL",
+      "T-API-238-SCOPE-DOC",
+      "T-API-239-WEB-0CALL",
+      "T-API-239-SCOPE-DOC",
+      "T-API-240-WEB-0CALL",
+      "T-API-240-SCOPE-DOC",
+      "T-API-241-WEB-0CALL",
+      "T-API-241-SCOPE-DOC",
+      "T-API-242-WEB-0CALL",
+      "T-API-242-SCOPE-DOC",
+      "T-API-243-WEB-0CALL",
+      "T-API-243-SCOPE-DOC",
+      "T-API-303-UNMOUNTED",
+      "T-API-304-WEB-0CALL",
+      "T-API-304-SCOPE-DOC",
+      "T-API-305-WEB-0CALL",
+      "T-API-305-SCOPE-DOC",
+      "T-API-307-MUTATION",
+      "T-API-307-AUTH-CSRF",
+      "T-API-307-DTO-400",
+      "T-API-307-SCOPE-OWN",
+      "T-API-307-RACE-STATE",
+      "T-API-307-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-05": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "WEB-003",
+      "WEB-019",
+      "WEB-020",
+      "WEB-037",
+      "WEB-039",
+      "WEB-040",
+      "WEB-044",
+      "WEB-069",
+      "WEB-070",
+      "WEB-071"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-06": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+    ],
+    "testIds": [
+      "TF-SESSION-01",
+      "TF-SESSION-02",
+      "TF-SESSION-03",
+      "TF-SESSION-04",
+      "TF-SIGNUP-01",
+      "TF-SIGNUP-02",
+      "TF-SIGNUP-03",
+      "TF-SIGNUP-04",
+      "TF-METHOD-01",
+      "TF-METHOD-02",
+      "TF-METHOD-03",
+      "TF-METHOD-04",
+      "TF-POLICY-01",
+      "TF-POLICY-02",
+      "TF-POLICY-03",
+      "TF-POLICY-04",
+      "TF-IDENTITY-01",
+      "TF-IDENTITY-02",
+      "TF-IDENTITY-03",
+      "TF-IDENTITY-04",
+      "TF-NOTICE-01",
+      "TF-NOTICE-02",
+      "TF-NOTICE-03",
+      "TF-NOTICE-04",
+      "TE-E01-01",
+      "TE-E01-02",
+      "TE-E01-03",
+      "TE-E01-04",
+      "TE-E02-01",
+      "TE-E02-02",
+      "TE-E02-03",
+      "TE-E02-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-07": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+    ],
+    "testIds": [
+      "T-API-002-AUTH-CSRF",
+      "T-API-002-SCOPE-OWN",
+      "T-API-003-AUTH-CSRF",
+      "T-API-003-SCOPE-OWN",
+      "T-API-063-AUTH-RBAC",
+      "T-API-064-AUTH-RBAC",
+      "T-API-065-AUTH-RBAC",
+      "T-API-066-AUTH-RBAC",
+      "T-API-066-SCOPE-ID",
+      "T-API-067-AUTH-RBAC",
+      "T-API-068-AUTH-RBAC",
+      "T-API-069-AUTH-RBAC",
+      "T-API-070-AUTH-RBAC",
+      "T-API-082-SCOPE-DOC",
+      "T-API-083-AUTH-RBAC",
+      "T-API-084-SCOPE-DOC",
+      "T-API-085-SCOPE-DOC",
+      "T-API-100-AUTH-RBAC",
+      "T-API-151-AUTH-RBAC",
+      "T-API-162-AUTH-CSRF",
+      "T-API-162-SCOPE-OWN",
+      "T-API-194-AUTH-CSRF",
+      "T-API-195-AUTH-CSRF",
+      "T-API-195-SCOPE-OWN",
+      "T-API-196-AUTH-CSRF",
+      "T-API-196-SCOPE-OWN",
+      "T-API-197-AUTH-CSRF",
+      "T-API-197-SCOPE-OWN",
+      "T-API-198-AUTH-CSRF",
+      "T-API-200-AUTH-CSRF",
+      "T-API-200-SCOPE-OWN",
+      "T-API-201-AUTH-CSRF",
+      "T-API-201-SCOPE-OWN",
+      "T-API-202-AUTH-CSRF",
+      "T-API-202-SCOPE-OWN",
+      "T-API-203-AUTH-CSRF",
+      "T-API-203-SCOPE-OWN",
+      "T-API-204-AUTH-CSRF",
+      "T-API-204-SCOPE-OWN",
+      "T-API-205-AUTH-CSRF",
+      "T-API-205-SCOPE-OWN",
+      "T-API-206-AUTH-CSRF",
+      "T-API-207-AUTH-CSRF",
+      "T-API-208-AUTH-CSRF",
+      "T-API-208-SCOPE-OWN",
+      "T-API-209-AUTH-CSRF",
+      "T-API-209-SCOPE-OWN",
+      "T-API-210-AUTH-CSRF",
+      "T-API-211-AUTH-CSRF",
+      "T-API-212-AUTH-CSRF",
+      "T-API-213-AUTH-CSRF",
+      "T-API-213-SCOPE-OWN",
+      "T-API-216-AUTH-CSRF",
+      "T-API-216-SCOPE-OWN",
+      "T-API-217-AUTH-CSRF",
+      "T-API-218-AUTH-CSRF",
+      "T-API-219-AUTH-CSRF",
+      "T-API-220-AUTH-CSRF",
+      "T-API-234-SCOPE-DOC",
+      "T-API-235-SCOPE-DOC",
+      "T-API-236-SCOPE-DOC",
+      "T-API-237-SCOPE-DOC",
+      "T-API-238-SCOPE-DOC",
+      "T-API-239-SCOPE-DOC",
+      "T-API-240-SCOPE-DOC",
+      "T-API-241-SCOPE-DOC",
+      "T-API-242-SCOPE-DOC",
+      "T-API-243-SCOPE-DOC",
+      "T-API-304-SCOPE-DOC",
+      "T-API-305-SCOPE-DOC",
+      "CC-SEC-02",
+      "CC-SEC-04",
+      "T-API-307-AUTH-CSRF",
+      "T-API-307-SCOPE-OWN"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-08": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "V4-ARTIFACTS"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-09": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-SIGNUP-01",
+      "TF-SIGNUP-02",
+      "TF-SIGNUP-03",
+      "TF-SIGNUP-04",
+      "TF-METHOD-01",
+      "TF-METHOD-02",
+      "TF-METHOD-03",
+      "TF-METHOD-04",
+      "TF-IDENTITY-01",
+      "TF-IDENTITY-02",
+      "TF-IDENTITY-03",
+      "TF-IDENTITY-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "C-14": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-SESSION-04",
+      "TF-SIGNUP-04",
+      "TF-METHOD-04",
+      "TF-POLICY-04",
+      "TF-IDENTITY-04",
+      "TF-NOTICE-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/s0-regression.txt"
+    ]
+  },
+  "API-002": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-002-MUTATION",
+      "T-API-002-AUTH-CSRF",
+      "T-API-002-DTO-400",
+      "T-API-002-SCOPE-OWN",
+      "T-API-002-RACE-STATE",
+      "T-API-002-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-003": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "T-API-003-MUTATION",
+      "T-API-003-AUTH-CSRF",
+      "T-API-003-DTO-400",
+      "T-API-003-SCOPE-OWN",
+      "T-API-003-RACE-STATE",
+      "T-API-003-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-063": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-063-CONTRACT",
+      "T-API-063-AUTH-RBAC",
+      "T-API-063-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-064": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-064-CONTRACT",
+      "T-API-064-AUTH-RBAC",
+      "T-API-064-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-065": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "T-API-065-CONTRACT",
+      "T-API-065-AUTH-RBAC",
+      "T-API-065-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-066": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "T-API-066-CONTRACT",
+      "T-API-066-AUTH-RBAC",
+      "T-API-066-SCOPE-ID",
+      "T-API-066-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-067": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-067-CONTRACT",
+      "T-API-067-AUTH-RBAC",
+      "T-API-067-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-068": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-068-CONTRACT",
+      "T-API-068-AUTH-RBAC",
+      "T-API-068-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-069": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+    ],
+    "testIds": [
+      "T-API-069-CONTRACT",
+      "T-API-069-AUTH-RBAC",
+      "T-API-069-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-070": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-070-CONTRACT",
+      "T-API-070-AUTH-RBAC",
+      "T-API-070-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-082": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-082-WEB-0CALL",
+      "T-API-082-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-083": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-083-CONTRACT",
+      "T-API-083-AUTH-RBAC",
+      "T-API-083-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-084": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-084-WEB-0CALL",
+      "T-API-084-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-085": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-085-WEB-0CALL",
+      "T-API-085-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-100": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-100-CONTRACT",
+      "T-API-100-AUTH-RBAC",
+      "T-API-100-QUERY-EDGE",
+      "T-API-100-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-151": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-151-CONTRACT",
+      "T-API-151-AUTH-RBAC",
+      "T-API-151-WEB-LIVE"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-162": {
+    "accepted": true,
+    "build": "s1-desktop-d8827f351a2fc629bd52",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+    ],
+    "testIds": [
+      "T-API-162-MUTATION",
+      "T-API-162-AUTH-CSRF",
+      "T-API-162-DTO-400",
+      "T-API-162-SCOPE-OWN",
+      "T-API-162-RACE-STATE",
+      "T-API-162-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-194": {
+    "accepted": true,
+    "build": "s1-desktop-d8827f351a2fc629bd52",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+    ],
+    "testIds": [
+      "T-API-194-MUTATION",
+      "T-API-194-AUTH-CSRF",
+      "T-API-194-DTO-400",
+      "T-API-194-RACE-STATE",
+      "T-API-194-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-195": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+    ],
+    "testIds": [
+      "T-API-195-MUTATION",
+      "T-API-195-AUTH-CSRF",
+      "T-API-195-DTO-400",
+      "T-API-195-SCOPE-OWN",
+      "T-API-195-RACE-STATE",
+      "T-API-195-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-196": {
+    "accepted": true,
+    "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/uid-report.json"
+    ],
+    "testIds": [
+      "T-API-196-MUTATION",
+      "T-API-196-AUTH-CSRF",
+      "T-API-196-DTO-400",
+      "T-API-196-SCOPE-OWN",
+      "T-API-196-RACE-STATE",
+      "T-API-196-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-197": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-197-MUTATION",
+      "T-API-197-AUTH-CSRF",
+      "T-API-197-DTO-400",
+      "T-API-197-SCOPE-OWN",
+      "T-API-197-RACE-STATE",
+      "T-API-197-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-198": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/email-report.json"
+    ],
+    "testIds": [
+      "T-API-198-MUTATION",
+      "T-API-198-AUTH-CSRF",
+      "T-API-198-DTO-400",
+      "T-API-198-RACE-STATE",
+      "T-API-198-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-199": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-199-PROFILE",
+      "T-API-199-REPLAY"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-200": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-200-MUTATION",
+      "T-API-200-AUTH-CSRF",
+      "T-API-200-DTO-400",
+      "T-API-200-SCOPE-OWN",
+      "T-API-200-RACE-STATE",
+      "T-API-200-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-201": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-201-MUTATION",
+      "T-API-201-AUTH-CSRF",
+      "T-API-201-DTO-400",
+      "T-API-201-SCOPE-OWN",
+      "T-API-201-RACE-STATE",
+      "T-API-201-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-202": {
+    "accepted": true,
+    "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/session-website-report.json"
+    ],
+    "testIds": [
+      "T-API-202-MUTATION",
+      "T-API-202-AUTH-CSRF",
+      "T-API-202-DTO-400",
+      "T-API-202-SCOPE-OWN",
+      "T-API-202-RACE-STATE",
+      "T-API-202-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-203": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "T-API-203-MUTATION",
+      "T-API-203-AUTH-CSRF",
+      "T-API-203-DTO-400",
+      "T-API-203-SCOPE-OWN",
+      "T-API-203-RACE-STATE",
+      "T-API-203-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-204": {
+    "accepted": true,
+    "build": "s1-desktop-d8827f351a2fc629bd52",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+    ],
+    "testIds": [
+      "T-API-204-MUTATION",
+      "T-API-204-AUTH-CSRF",
+      "T-API-204-DTO-400",
+      "T-API-204-SCOPE-OWN",
+      "T-API-204-RACE-STATE",
+      "T-API-204-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-205": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-205-MUTATION",
+      "T-API-205-AUTH-CSRF",
+      "T-API-205-DTO-400",
+      "T-API-205-SCOPE-OWN",
+      "T-API-205-RACE-STATE",
+      "T-API-205-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-206": {
+    "accepted": true,
+    "build": "s1-desktop-d8827f351a2fc629bd52",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+    ],
+    "testIds": [
+      "T-API-206-MUTATION",
+      "T-API-206-AUTH-CSRF",
+      "T-API-206-DTO-400",
+      "T-API-206-RACE-STATE",
+      "T-API-206-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-207": {
+    "accepted": true,
+    "build": "s1-desktop-d8827f351a2fc629bd52",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+    ],
+    "testIds": [
+      "T-API-207-MUTATION",
+      "T-API-207-AUTH-CSRF",
+      "T-API-207-DTO-400",
+      "T-API-207-RACE-STATE",
+      "T-API-207-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-208": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+    ],
+    "testIds": [
+      "T-API-208-MUTATION",
+      "T-API-208-AUTH-CSRF",
+      "T-API-208-DTO-400",
+      "T-API-208-SCOPE-OWN",
+      "T-API-208-RACE-STATE",
+      "T-API-208-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-209": {
+    "accepted": true,
+    "build": "649c138-web-3d47ce8ccd81da22-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-change-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-change-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-change-20261208/website-report.json"
+    ],
+    "testIds": [
+      "T-API-209-MUTATION",
+      "T-API-209-AUTH-CSRF",
+      "T-API-209-DTO-400",
+      "T-API-209-SCOPE-OWN",
+      "T-API-209-RACE-STATE",
+      "T-API-209-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-210": {
+    "accepted": true,
+    "build": "649c138-web-3d47ce8ccd81da22-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-change-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-change-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-change-20261208/website-report.json"
+    ],
+    "testIds": [
+      "T-API-210-MUTATION",
+      "T-API-210-AUTH-CSRF",
+      "T-API-210-DTO-400",
+      "T-API-210-RACE-STATE",
+      "T-API-210-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-211": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "T-API-211-MUTATION",
+      "T-API-211-AUTH-CSRF",
+      "T-API-211-DTO-400",
+      "T-API-211-RACE-STATE",
+      "T-API-211-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-212": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "T-API-212-MUTATION",
+      "T-API-212-AUTH-CSRF",
+      "T-API-212-DTO-400",
+      "T-API-212-RACE-STATE",
+      "T-API-212-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-213": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/refresh-report.json"
+    ],
+    "testIds": [
+      "T-API-213-MUTATION",
+      "T-API-213-AUTH-CSRF",
+      "T-API-213-DTO-400",
+      "T-API-213-SCOPE-OWN",
+      "T-API-213-RACE-STATE",
+      "T-API-213-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-214": {
+    "accepted": true,
+    "build": "desktop-staging-a53dda39913faac62957",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+    ],
+    "testIds": [
+      "T-API-214-UNMOUNTED"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-215": {
+    "accepted": true,
+    "build": "desktop-staging-a53dda39913faac62957",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+    ],
+    "testIds": [
+      "T-API-215-UNMOUNTED"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-216": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/actions-report.json"
+    ],
+    "testIds": [
+      "T-API-216-MUTATION",
+      "T-API-216-AUTH-CSRF",
+      "T-API-216-DTO-400",
+      "T-API-216-SCOPE-OWN",
+      "T-API-216-RACE-STATE",
+      "T-API-216-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-217": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-217-MUTATION",
+      "T-API-217-AUTH-CSRF",
+      "T-API-217-DTO-400",
+      "T-API-217-RACE-STATE",
+      "T-API-217-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-218": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-218-MUTATION",
+      "T-API-218-AUTH-CSRF",
+      "T-API-218-DTO-400",
+      "T-API-218-RACE-STATE",
+      "T-API-218-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-219": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-219-MUTATION",
+      "T-API-219-AUTH-CSRF",
+      "T-API-219-DTO-400",
+      "T-API-219-RACE-STATE",
+      "T-API-219-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-220": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "T-API-220-MUTATION",
+      "T-API-220-AUTH-CSRF",
+      "T-API-220-DTO-400",
+      "T-API-220-RACE-STATE",
+      "T-API-220-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-234": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-234-WEB-0CALL",
+      "T-API-234-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-235": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-235-WEB-0CALL",
+      "T-API-235-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-236": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-236-WEB-0CALL",
+      "T-API-236-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-237": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-237-WEB-0CALL",
+      "T-API-237-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-238": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-238-WEB-0CALL",
+      "T-API-238-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-239": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-239-WEB-0CALL",
+      "T-API-239-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-240": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-240-WEB-0CALL",
+      "T-API-240-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-241": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-241-WEB-0CALL",
+      "T-API-241-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-242": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-242-WEB-0CALL",
+      "T-API-242-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-243": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-243-WEB-0CALL",
+      "T-API-243-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-303": {
+    "accepted": true,
+    "build": "desktop-staging-a53dda39913faac62957",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+    ],
+    "testIds": [
+      "T-API-303-UNMOUNTED"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-304": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-304-WEB-0CALL",
+      "T-API-304-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "API-305": {
+    "accepted": true,
+    "build": "s1-desktop-8134f8e72c56adf81204",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+    ],
+    "testIds": [
+      "T-API-305-WEB-0CALL",
+      "T-API-305-SCOPE-DOC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "FLOW-SESSION": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-SESSION-01",
+      "TF-SESSION-02",
+      "TF-SESSION-03",
+      "TF-SESSION-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/desktop-supplemental.txt"
+    ]
+  },
+  "FLOW-SIGNUP": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-SIGNUP-01",
+      "TF-SIGNUP-02",
+      "TF-SIGNUP-03",
+      "TF-SIGNUP-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/desktop-supplemental.txt"
+    ]
+  },
+  "FLOW-METHOD": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-METHOD-01",
+      "TF-METHOD-02",
+      "TF-METHOD-03",
+      "TF-METHOD-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/desktop-supplemental.txt"
+    ]
+  },
+  "FLOW-POLICY": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-POLICY-01",
+      "TF-POLICY-02",
+      "TF-POLICY-03",
+      "TF-POLICY-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/desktop-supplemental.txt"
+    ]
+  },
+  "FLOW-IDENTITY": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-identity-status-desktop-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-identity-status-desktop-20261208/report.json"
+    ],
+    "testIds": [
+      "TF-IDENTITY-01",
+      "TF-IDENTITY-02",
+      "TF-IDENTITY-03",
+      "TF-IDENTITY-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/desktop-supplemental.txt"
+    ]
+  },
+  "FLOW-NOTICE": {
+    "accepted": true,
+    "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/notice-flow-report.json"
+    ],
+    "testIds": [
+      "TF-NOTICE-01",
+      "TF-NOTICE-02",
+      "TF-NOTICE-03",
+      "TF-NOTICE-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/desktop-supplemental.txt"
+    ]
+  },
+  "TE-E01-01": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/activation-report.json",
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/identity-report.json"
+    ],
+    "testIds": [
+      "TE-E01-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E01-02": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/activation-report.json",
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/identity-report.json"
+    ],
+    "testIds": [
+      "TE-E01-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E01-03": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "TE-E01-03"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E01-04": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/activation-report.json",
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/identity-report.json"
+    ],
+    "testIds": [
+      "TE-E01-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E02-01": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "TE-E02-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E02-02": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "TE-E02-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E02-03": {
+    "accepted": true,
+    "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/reconnect-report.json"
+    ],
+    "testIds": [
+      "TE-E02-03"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "TE-E02-04": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "TE-E02-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e01-results.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-results.json"
+    ]
+  },
+  "CC-429-01": {
+    "accepted": true,
+    "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+    ],
+    "testIds": [
+      "CC-429-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/security-live.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-live.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/contract-http.txt"
+    ]
+  },
+  "CC-SEC-02": {
+    "accepted": true,
+    "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+    ],
+    "testIds": [
+      "CC-SEC-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/security-live.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-live.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/contract-http.txt"
+    ]
+  },
+  "CC-SEC-04": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "CC-SEC-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/security-live.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/e02-live.txt",
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/contract-http.txt"
+    ]
+  },
+  "WEB-003": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-003"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-019": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-019"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-020": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-020"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-037": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-037"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-039": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-039"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-040": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-040"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-044": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-044"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "CORE-01": {
+    "accepted": true,
+    "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-api-view-data-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-api-view-data-20261208/report.json"
+    ],
+    "testIds": [
+      "CORE-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "CORE-02": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+    ],
+    "testIds": [
+      "CORE-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "CORE-03": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-guard-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-guard-20261208/report.json"
+    ],
+    "testIds": [
+      "CORE-03"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "CORE-04": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-scope-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-scope-20261208/report.json"
+    ],
+    "testIds": [
+      "CORE-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "CORE-05": {
+    "accepted": true,
+    "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-api-view-data-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-api-view-data-20261208/report.json"
+    ],
+    "testIds": [
+      "CORE-05"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "CORE-07": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+    ],
+    "testIds": [
+      "CORE-07"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "DV-30": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+    ],
+    "testIds": [
+      "DV-30"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-01": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-02": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-03": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-03"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-04": {
+    "accepted": true,
+    "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-05": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-05"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-06": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AUTH-06"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-07": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AUTH-07"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-08": {
+    "accepted": true,
+    "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-08"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-09": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AUTH-09"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-10": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AUTH-10"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-11": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-11"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-12": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-12"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-13": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-13"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-14": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-policy-snapshot-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-14"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AUTH-15": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AUTH-15"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-01": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+    ],
+    "testIds": [
+      "AV-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-02": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+    ],
+    "testIds": [
+      "AV-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-03": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+    ],
+    "testIds": [
+      "AV-03"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-04": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "AV-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-05": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "AV-05"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-06": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+    ],
+    "testIds": [
+      "AV-06"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-07": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "AV-07"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-08": {
+    "accepted": true,
+    "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-08"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-09": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-09"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-10": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-10"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-11": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+    ],
+    "testIds": [
+      "AV-11"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-12": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-12"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-13": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-13"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-14": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-14"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-15": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-scope-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-scope-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-15"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-17": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "AV-17"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-18": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-18"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-19": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+    ],
+    "testIds": [
+      "AV-19"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-20": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "AV-20"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-21": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AV-21"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-22": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AV-22"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-23": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "AV-23"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-24": {
+    "accepted": true,
+    "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-24"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-25": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "AV-25"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-26": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AV-26"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-27": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-27"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-28": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-28"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-29": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-29"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-30": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-30"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-31": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-31"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-32": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/register-report.json"
+    ],
+    "testIds": [
+      "AV-32"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-33": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-33"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-34": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "AV-34"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-35": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+      "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+    ],
+    "testIds": [
+      "AV-35"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-36": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-36"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-37": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json"
+    ],
+    "testIds": [
+      "AV-37"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-38": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AV-38"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-39": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/actions-report.json"
+    ],
+    "testIds": [
+      "AV-39"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-40": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AV-40"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-41": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+    ],
+    "testIds": [
+      "AV-41"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-42": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AV-42"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-43": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AV-43"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-44": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AV-44"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-45": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AV-45"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-46": {
+    "accepted": true,
+    "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+    ],
+    "testIds": [
+      "AV-46"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-47": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+    ],
+    "testIds": [
+      "AV-47"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-48": {
+    "accepted": true,
+    "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-guard-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-guard-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-48"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-49": {
+    "accepted": true,
+    "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+    ],
+    "testIds": [
+      "AV-49"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-50": {
+    "accepted": true,
+    "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-session-replay-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-session-replay-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-50"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-51": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-51"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-52": {
+    "accepted": true,
+    "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+    "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
+      "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+    ],
+    "testIds": [
+      "AV-52"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-53": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-53"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-54": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-54"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-55": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-55"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-56": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+    ],
+    "testIds": [
+      "AV-56"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "AV-57": {
+    "accepted": true,
+    "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+    "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+    ],
+    "testIds": [
+      "AV-57"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "DV-01": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "DV-01"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "DV-02": {
+    "accepted": true,
+    "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+    "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+      "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+    ],
+    "testIds": [
+      "DV-02"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "DV-03": {
+    "accepted": true,
+    "build": "s1-desktop-d8827f351a2fc629bd52",
+    "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+    "reports": [
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+      "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+    ],
+    "testIds": [
+      "DV-03"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "DV-04": {
+    "accepted": true,
+    "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+    ],
+    "testIds": [
+      "DV-04"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/provider.txt",
+      "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/api-after.txt",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md"
+    ]
+  },
+  "API-307": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "T-API-307-MUTATION",
+      "T-API-307-AUTH-CSRF",
+      "T-API-307-DTO-400",
+      "T-API-307-SCOPE-OWN",
+      "T-API-307-RACE-STATE",
+      "T-API-307-WEB-SYNC"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json",
+      "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json",
+      "docs/planning/v4.3/evidence/s1-core-providers-20261208/http.txt"
+    ]
+  },
+  "WEB-069": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-069"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-070": {
+    "accepted": true,
+    "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+    "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+      "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+    ],
+    "testIds": [
+      "WEB-070"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  },
+  "WEB-071": {
+    "accepted": true,
+    "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+    "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+    "reports": [
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+      "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+    ],
+    "testIds": [
+      "WEB-071"
+    ],
+    "regression": [
+      "docs/planning/v4.3/evidence/s1-primary-profile-20261208/desktop-after.txt"
+    ]
+  }
+}
