@@ -1,0 +1,18 @@
+ok 1 - T-API-135-CONTRACT AUTH-RBAC and T-API-167 mutation, CSRF, DTO, ownership and concurrent partial updates
+not ok 2 - T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 without demo values
+    Locator: getByRole('status').or(getByRole('alert')).filter({ hasText: 's2-tutor-profile-source' })
+    Expected: visible
+not ok 3 - T-API-167-WEB-SYNC desktop saves only the changed canonical field, reports validation and reloads the saved value
+    Locator: getByRole('alert').filter({ hasText: /Vui lòng kiểm tra|Giới thiệu|vượt quá|quá dài/i })
+    Expected: visible
+not ok 4 - TUT-01 desktop occupation shows the canonical Other branch and acknowledges only a persisted owner PATCH
+    Locator:  getByTestId('tutor-occupation-profile-card').getByRole('radio', { name: /Khác/ })
+    Expected: "true"
+    Received: "false"
+not ok 5 - TUT-01 desktop fixed occupation branches send catalog UUIDs and an incomplete branch stays in the form
+    Locator: getByTestId('tutor-occupation-profile-card').getByRole('alert')
+    Expected: visible
+# tests 5
+# pass 1
+# fail 4
+# skipped 0

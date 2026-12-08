@@ -584,3 +584,91 @@ test('TF-APP-04 reads the same applications and pending count across Learner and
     .toEqual([{ selected_application_id: null }]);
   expect((await DB.query('SELECT id FROM public.tutoring_requests WHERE class_post_id=$1', [classId])).rows).toEqual([]);
 });
+
+test('T-API-222-SCOPE-OWN keeps two Tutor sessions and Offering ownership independent', { timeout: 60000 }, async () => {
+  const classId = await createClass('Lớp tổng hợp kiểm đúng tài khoản ứng tuyển');
+  const path = classApplications(classId);
+  const first = await apply(classId, tutor);
+  const db = live.profile.operator;
+  const persisted = () => db.query(`SELECT id,tutor_id,offering_id,status FROM public.class_applications
+    WHERE class_post_id=$1 ORDER BY id`, [classId]).then(result => result.rows);
+  const ledger = () => db.query('SELECT id,status FROM public.ledger_transactions ORDER BY id').then(result => result.rows);
+  const beforeRows = await persisted();
+  const beforeLedger = await ledger();
+  const input = { operationId: randomUUID(), offeringId: otherTutor.offeringId };
+  expect(tutor.id).not.toBe(otherTutor.id);
+  expect(tutor.headers['X-Account-Context']).not.toBe(otherTutor.headers['X-Account-Context']);
+  const contextMismatch = await otherTutor.page.request.post(path, {
+    headers: { ...tutor.headers, Origin: live.origin, 'X-CSRF-Token': await sessionCsrf(otherTutor) },
+    data: input,
+  });
+  expect(contextMismatch.status()).toBe(409);
+  expect(await contextMismatch.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
+  const foreignOffering = await mutate(otherTutor, path, { ...input, offeringId: tutor.offeringId });
+  expect(foreignOffering.status()).toBe(409);
+  expect((await mutate(otherTutor, classApplications(randomUUID()), input)).status()).toBe(404);
+  expect(await persisted()).toEqual(beforeRows);
+  expect(await ledger()).toEqual(beforeLedger);
+
+  const second = await mutate(otherTutor, path, input);
+  expect(second.status()).toBe(201);
+  const application = await second.json();
+  expect(application).toMatchObject({ status: 'submitted', feePerSessionMinor: fee, currency: 'VND' });
+  expect(await persisted()).toEqual(expect.arrayContaining([
+    { id: first, tutor_id: tutor.tutorId, offering_id: tutor.offeringId, status: 'submitted' },
+    { id: application.id, tutor_id: otherTutor.tutorId, offering_id: otherTutor.offeringId, status: 'submitted' },
+  ]));
+  expect(await persisted()).toHaveLength(2);
+  expect(await ledger()).toEqual(beforeLedger);
+});
+
+test('TF-APP-02 Learner cannot select and fund a Tutor restricted after submission', { timeout: 60000 }, async () => {
+  const classId = await createClass('Tin tổng hợp kiểm chọn ứng viên bị hạn chế');
+  const applicationId = await apply(classId, tutor);
+  const db = live.profile.operator;
+  await db.query(`INSERT INTO public.financial_accounts(owner_user_id,account_type,currency)
+    VALUES($1,'user_available','VND') ON CONFLICT DO NOTHING`, [owner.id]);
+  const deposit = randomUUID();
+  await db.query(`SELECT tnm_private.wallet_sandbox_post('deposit',$2,
+    (SELECT id FROM public.financial_accounts WHERE owner_user_id IS NULL AND account_type='payment_clearing' AND currency='VND'),
+    (SELECT id FROM public.financial_accounts WHERE owner_user_id=$1 AND account_type='user_available' AND currency='VND'),
+    720000,$3)`, [owner.id, deposit, 's2-app-restriction-' + deposit]);
+  const financialState = () => db.query(`SELECT
+    (SELECT count(*)::int FROM public.ledger_transactions) AS transactions,
+    (SELECT count(*)::int FROM public.ledger_entries) AS entries,
+    (SELECT count(*)::int FROM tnm_private.request_tuition_reservations) AS reservations,
+    (SELECT count(*)::int FROM tnm_private.request_tuition_allocations) AS allocations,
+    (SELECT count(*)::int FROM public.lessons) AS lessons`).then(result => result.rows);
+  const before = await financialState();
+  const { page } = owner;
+  await page.goto('/learner/my-classes');
+  const card = page.getByRole('article').filter({ has: page.locator(`a[href="/learner/classes/${classId}"]`) });
+  await card.getByRole('button', { name: 'Xem hồ sơ ứng tuyển' }).click();
+  const dialog = page.getByRole('dialog', { name: /Ứng viên gia sư/ });
+  const candidate = dialog.getByRole('article').filter({ hasText: 'Gia sư nộp đơn tổng hợp' });
+  await dialog.getByRole('checkbox', { name: /Tôi đồng ý giữ toàn bộ học phí/ }).check();
+  const choose = candidate.getByRole('button', { name: 'Xác nhận giữ học phí & chọn gia sư', exact: true });
+  await expect(choose).toBeEnabled();
+  const { rows: [restriction] } = await db.query(`INSERT INTO public.account_restrictions(user_id,restriction_type,reason,starts_at)
+    VALUES ($1,'cannot_accept_classes','Hạn chế nhận lớp theo fixture S2','2026-12-07T00:00:00Z') RETURNING id`, [tutor.id]);
+  try {
+    const path = `${classApplications(classId)}/${applicationId}/accept`;
+    const selecting = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === path);
+    await choose.click();
+    const denied = await selecting;
+    expect(denied.request().postDataJSON()).toMatchObject({ operationId: expect.any(String), paymentConsent: true });
+    expect(denied.status()).toBe(409);
+    expect(await denied.json()).toMatchObject({ code: 'TUTOR_NEW_CLASSES_RESTRICTED' });
+    const status = dialog.getByRole('status').filter({ hasText: 'Gia sư đang bị hạn chế nhận nghĩa vụ dạy mới.' });
+    await expect(status).toBeVisible();
+    await expect(status).not.toContainText('TUTOR_NEW_CLASSES_RESTRICTED');
+    expect((await db.query('SELECT status,selected_at FROM public.class_applications WHERE id=$1', [applicationId])).rows)
+      .toEqual([{ status: 'submitted', selected_at: null }]);
+    expect((await db.query('SELECT status,selected_application_id FROM public.class_posts WHERE id=$1', [classId])).rows)
+      .toEqual([{ status: 'open', selected_application_id: null }]);
+    expect((await db.query('SELECT id FROM public.tutoring_requests WHERE class_post_id=$1', [classId])).rows).toEqual([]);
+    expect(await financialState()).toEqual(before);
+  } finally {
+    await db.query('UPDATE public.account_restrictions SET lifted_at=clock_timestamp() WHERE id=$1', [restriction.id]);
+  }
+});
