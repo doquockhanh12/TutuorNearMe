@@ -11,6 +11,7 @@ V4.3 là bộ nghiệm thu hiện hành cho S0–S6. V4.2 vẫn đối chiếu �
 - [Đính chính kiểm mã hóa đầu ra S2](output-encoding-errata.md)
 - [Đính chính địa chỉ học mặc định của Learner S2](learner-address-errata.md)
 - [Bán kính di chuyển trong hồ sơ Gia sư S2](tutor-travel-radius-errata.md)
+- [API môn tương thích và quyền đọc ảnh đại diện S2](tutor-subject-avatar-errata.md)
 
 SHA-256 của biên bản đính chính sau khi chuẩn hóa xuống dòng LF là `15b4780178f593e21095dfcbd46574c191c17c77d670d997d5ddf30b24fb0715`.
 
