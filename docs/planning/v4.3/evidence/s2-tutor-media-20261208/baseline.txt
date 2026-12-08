@@ -1,0 +1,19 @@
+✔ API-130/131/132/137/138 real API lists only owned media and denies access across accounts (20636.3887ms)
+✖ API-131/132/138 Tutor desktop opens the private credential and decodes the private video (357.186ms)
+✖ API-130/137 Tutor desktop distinguishes a list error from an empty list and retries (5198.2959ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29441.0336
+✖ failing tests:
+✖ API-131/132/138 Tutor desktop opens the private credential and decodes the private video (357.186ms)
+  Expected: 206
+  Received: 401
+✖ API-130/137 Tutor desktop distinguishes a list error from an empty list and retries (5198.2959ms)
+  Locator: getByRole('alert').filter({ hasText: 's2-tutor-document-list' })
+  Expected: visible
+  Timeout: 5000ms

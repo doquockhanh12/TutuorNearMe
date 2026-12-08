@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T15:06:31.116Z",
-  "baseHeadSha": "288781bb23a5a03b32ba6152c1e9b53af1057a95",
+  "lockedAt": "2026-12-08T15:13:11.284Z",
+  "baseHeadSha": "84512cc13da4f946b7facdf6edc586b45b1f47d4",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -71,6 +71,7 @@
     "apps/web/tests/v4/s2-public.api.test.js": "f1701f4a7f8fe6c673d6fef36fb8969af210dc95c42f1df433be2a32a372049d",
     "apps/web/tests/v4/s2-public.live.test.mjs": "d3a22605ae52ca7a63d246737f798c84b4c3b9c592daeca71006700281b8399a",
     "apps/web/tests/v4/s2-saved-dashboard.api.test.js": "21861a904747556c83845c3e44f6ef49760f64fd46d2a53a64b064b62cbd1cb5",
+    "apps/web/tests/v4/s2-tutor-media.live.test.mjs": "583bffda74594a3b5881be6ef976ce556462b22d114c65954ae80296a1f5194b",
     "apps/web/tests/weekly-schedule-contract.test.js": "b22d000a20e9aab112e8d46d818ff1009bba7b0499f28e54efffbdaf1ec452bd",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",
     "docs/planning/v4/sdd-gates/s0-contract-gate.test.mjs": "dc2e9865c30535742614cb6130cf672e5aed9e066b958a5367b6178656ab12ce",
