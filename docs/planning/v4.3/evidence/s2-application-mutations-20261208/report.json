@@ -1,0 +1,37 @@
+{
+  "runId": "s2-application-mutations-acceptance-9078fc2-20261208",
+  "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+  "status": "PASS",
+  "tests": {
+    "T-API-223-MUTATION": "PASS",
+    "T-API-223-AUTH-CSRF": "PASS",
+    "T-API-223-DTO-400": "PASS",
+    "T-API-223-SCOPE-OWN": "PASS",
+    "T-API-223-RACE-STATE": "PASS",
+    "T-API-223-WEB-SYNC": "PASS",
+    "T-API-224-MUTATION": "PASS",
+    "T-API-224-AUTH-CSRF": "PASS",
+    "T-API-224-DTO-400": "PASS",
+    "T-API-224-SCOPE-OWN": "PASS",
+    "T-API-224-RACE-STATE": "PASS",
+    "T-API-224-WEB-SYNC": "PASS",
+    "T-API-225-MUTATION": "PASS",
+    "T-API-225-AUTH-CSRF": "PASS",
+    "T-API-225-DTO-400": "PASS",
+    "T-API-225-SCOPE-OWN": "PASS",
+    "T-API-225-RACE-STATE": "PASS",
+    "T-API-225-WEB-SYNC": "PASS",
+    "LRN-19": "PASS",
+    "LRN-20": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/locked-desktop.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/e04.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/migration.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/openapi.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/post-regression.txt",
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/s0.txt"
+  ]
+}

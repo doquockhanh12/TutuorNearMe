@@ -1,0 +1,19 @@
+{
+  "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "385223e39b99302e7d12fe0dd53738696e6e736a264a58c83f7309b82172397d"
+    },
+    "web": {
+      "count": 401,
+      "sha256": "d4e0ce3f963a296234632996c9ffe7fc96d3e726fded4ff7c87cb0196c2c0425"
+    }
+  },
+  "apiSource": "9078fc22c3d0c0761608a9b7c613cf0b94a7afb0",
+  "webSource": "9078fc22c3d0c0761608a9b7c613cf0b94a7afb0",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

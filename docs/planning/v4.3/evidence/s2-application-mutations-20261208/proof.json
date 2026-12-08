@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+  "criteria": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json"
+  ]
+}

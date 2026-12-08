@@ -1,0 +1,35 @@
+▶ Learner API adapters
+  ✔ uses offering-owned fees, duration, discipline and levels rather than tutor profile price (11.7744ms)
+  ✔ keeps the full shared availability slot id and boundaries (46.1727ms)
+  ✔ preserves elapsed duration for a slot crossing midnight (4.3506ms)
+  ✔ keeps immutable lesson fee and exposes no private tutor notes (2.5022ms)
+  ✔ preserves decimal strings that cannot be safely represented as JS numbers (2.1226ms)
+  ✔ class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals (273.4124ms)
+  ✔ initial learner load does not fan out per-class applications or duplicate shared wallet reads (238.5515ms)
+  ✔ loads search catalogs without requesting tutors until a submitted query is provided (11.2627ms)
+  ✔ propagates tutor search API errors instead of falling back to demo profiles (8.4529ms)
+  ✔ lazy application mutations refuse a class outside the current account state (2.6231ms)
+  ✔ does not invent a slot id or send a request without a real offering (2.1496ms)
+✔ Learner API adapters (613.5945ms)
+✔ class fee accepts only bounded whole positive per-session amounts (11.7926ms)
+✔ creation operation stays stable for retries and changes with edited payload (7.1143ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (80.4033ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (4.0555ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (1.5719ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (4.699ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (11.3833ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (136.405ms)
+✔ offering money preserves decimal strings beyond Number precision (288.2675ms)
+✔ ledger labels never misidentify test funding as a payout (0.9551ms)
+✔ TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings (4.5038ms)
+✔ calendar mapper preserves original slot interval without splitting (5.3134ms)
+✔ uncertain mutation retries preserve operation id; successful operation releases it (24.469ms)
+✔ calendar mapper keeps end-of-day and cross-midnight durations positive (1.4057ms)
+ℹ tests 25
+ℹ suites 1
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1499.0156

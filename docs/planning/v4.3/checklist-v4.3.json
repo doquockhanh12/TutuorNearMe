@@ -7641,8 +7641,15 @@
             "T-API-223-RACE-STATE",
             "T-API-223-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-224",
@@ -7657,8 +7664,15 @@
             "T-API-224-RACE-STATE",
             "T-API-224-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-225",
@@ -7673,8 +7687,15 @@
             "T-API-225-RACE-STATE",
             "T-API-225-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-226",
@@ -9046,8 +9067,15 @@
           "tests": [
             "LRN-19"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-20",
@@ -9057,8 +9085,15 @@
           "tests": [
             "LRN-20"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-mutations-312108ea09e7ad648ece50e1960281f1366b30101f8d711e4bf7749e8f35d4de",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-21",
