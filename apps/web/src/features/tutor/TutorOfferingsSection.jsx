@@ -175,11 +175,12 @@ export default function TutorOfferingsSection() {
     }
     const res = await updateTutorOffering(offering.id, { published: nextPublished });
     if (res.ok) {
-      setApiOfferings((prev) =>
-        prev.map((o) => (o.id === offering.id ? { ...o, published: nextPublished, status: nextPublished ? 'active' : 'archived' } : o))
-      );
+      const publicationMessage = res.data.published ? 'Đã công bố gói môn.' : ({
+        pending: 'Gói môn dạy đang chờ kiểm duyệt.',
+        rejected: 'Gói môn dạy chưa được duyệt. Hãy kiểm tra nội dung trước khi gửi lại.',
+      }[res.data.moderation_status] ?? 'Gói môn dạy chưa được công bố.');
       setFeedbackError(false);
-      setFeedback(nextPublished ? 'Đã công bố gói môn.' : 'Đã lưu trữ gói môn.');
+      setFeedback(nextPublished ? publicationMessage : 'Đã lưu trữ gói môn.');
       await loadOfferings();
       setTimeout(() => setFeedback(''), 3000);
     } else {
@@ -204,7 +205,10 @@ export default function TutorOfferingsSection() {
       setIsModalOpen(false);
       return { ok: true, data: res };
     }
-    const res = editingOffering ? await updateTutorOffering(editingOffering.id, formData) : await createTutorOffering(formData);
+    const { published, ...draft } = formData;
+    const res = editingOffering
+      ? await updateTutorOffering(editingOffering.id, draft)
+      : await createTutorOffering({ ...draft, published });
     if (!res.ok) return res;
     await loadOfferings();
     await domain.refresh?.();
