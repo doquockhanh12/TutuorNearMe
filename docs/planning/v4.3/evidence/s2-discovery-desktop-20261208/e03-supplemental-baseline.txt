@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+
+
+(node:24304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/1] tmp\s2-find-agent\e03-supplemental.spec.mjs:122:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition
+
+tmp\s2-find-agent\e03-supplemental.spec.mjs:122:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition
+(node:24304) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  1 passed (52.0s)

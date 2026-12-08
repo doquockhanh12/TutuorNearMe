@@ -106,6 +106,19 @@ function installProviderFixtures() {
   } };
 }
 
+async function selectFindFilters(page, maxFee) {
+  const search = page.getByRole('search', { name: 'Tìm kiếm gia sư' });
+  await search.getByRole('combobox', { name: 'Hình thức', exact: true }).selectOption('Tại nhà');
+  await search.getByRole('combobox', { name: 'Bán kính', exact: true }).selectOption('5');
+  await search.getByLabel(/Học phí/).fill(maxFee);
+  await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
+  const filters = page.getByRole('dialog', { name: 'Bộ lọc gia sư' });
+  await filters.getByRole('checkbox', { name: subjectName }).check();
+  await filters.getByRole('checkbox', { name: levelName }).check();
+  await filters.getByRole('button', { name: 'Đóng bộ lọc' }).last().click();
+  return search;
+}
+
 test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition', async ({ browser }) => {
   const fixtures = installProviderFixtures();
   let live, context;
@@ -140,15 +153,7 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     const profilePath = `/api/tutors/${near.tutorId}`;
     expect((await page.request.get(profilePath)).status()).toBe(401);
     const headers = await signIn(page, learner, 'learner');
-    const search = page.getByRole('search', { name: 'Tìm kiếm gia sư' });
-    await search.getByRole('combobox', { name: 'Hình thức', exact: true }).selectOption('Tại nhà');
-    await search.getByRole('combobox', { name: 'Bán kính', exact: true }).selectOption('5');
-    await search.getByLabel(/Học phí/).fill('200000');
-    await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
-    const filters = page.getByRole('dialog', { name: 'Bộ lọc gia sư' });
-    await filters.getByRole('checkbox', { name: subjectName }).check();
-    await filters.getByRole('checkbox', { name: levelName }).check();
-    await filters.getByRole('button', { name: 'Đóng bộ lọc' }).last().click();
+    const search = await selectFindFilters(page, '200000');
     const searchReply = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/tutors');
     await search.getByRole('button', { name: 'Tìm gia sư' }).click();
     const result = await searchReply;
@@ -235,6 +240,103 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     expect(apiCalls.filter(({ path, method }) => path.startsWith('/api/users/me/saved-offerings/') && method !== 'GET'))
       .toEqual([{ path: savedPath, method: 'PUT' }, { path: savedPath, method: 'DELETE' }]);
     expect(apiCalls.some(({ path, method }) => path === '/api/users/me/saved-offerings' && method === 'GET')).toBe(true);
+
+    await test.step('TF-FIND-01 filter and paginate real published Offerings on the desktop map', async () => {
+      await page.goto('/learner/map');
+      await expect(page.getByRole('heading', { name: 'Bản đồ đang chờ dữ liệu khu vực công khai' })).toBeVisible();
+      const mapSearch = await selectFindFilters(page, '1000000');
+      const mapReply = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/tutors');
+      await mapSearch.getByRole('button', { name: 'Tìm gia sư' }).click();
+      const reply = await mapReply;
+      expect(reply.status()).toBe(200);
+      const { data } = await reply.json();
+      expect(data.map(row => row.offeringId).sort()).toEqual([selected.id, alternate.id].sort());
+      expect(JSON.stringify(data)).not.toMatch(/latitude|longitude|address_line|base_address_id|school_id/);
+      await expect(page.locator('.tutor-card').filter({ hasText: title })).toContainText('3,5 km · khoảng 12 phút');
+      const query = new URL(reply.url()).searchParams;
+      query.set('limit', '1');
+      query.set('page', '1');
+      const pageOne = await page.request.get('/api/tutors?' + query, { headers });
+      query.set('page', '2');
+      const pageTwo = await page.request.get('/api/tutors?' + query, { headers });
+      expect([pageOne.status(), pageTwo.status()]).toEqual([200, 200]);
+      const first = await pageOne.json();
+      const second = await pageTwo.json();
+      expect(first.meta).toMatchObject({ page: 1, limit: 1, hasMore: true });
+      expect(second.meta).toMatchObject({ page: 2, limit: 1, hasMore: false });
+      expect([...first.data, ...second.data].map(row => row.offeringId).sort()).toEqual([selected.id, alternate.id].sort());
+    });
+
+    const alternateTitle = 'Đại số E03 giá cao';
+    const alternateUrl = '/tutors/' + near.tutorId + '?offering=' + alternate.id;
+    const profileTab = await context.newPage();
+    const searchTab = await context.newPage();
+    const dashboardTab = await context.newPage();
+    const alternateCard = page.locator('.tutor-card').filter({ hasText: alternateTitle });
+    const alternateSavedPath = '/api/users/me/saved-offerings/' + alternate.id;
+    await test.step('TF-FIND-03 TF-FIND-04 replay bookmark in the Website and check the three tabs plus HTTP 500', async () => {
+      const writes = [];
+      page.on('response', reply => {
+        if (new URL(reply.url()).pathname === alternateSavedPath) writes.push([reply.request().method(), reply.status()]);
+      });
+      await alternateCard.getByRole('button', { name: 'Lưu ' + alternateTitle }).dblclick();
+      await expect.poll(() => writes).toEqual([['PUT', 204], ['PUT', 204]]);
+      await Promise.all([profileTab.goto(alternateUrl), searchTab.goto('/learner/search'), dashboardTab.goto('/learner/dashboard')]);
+      const searchAgain = await selectFindFilters(searchTab, '1000000');
+      await searchAgain.getByRole('button', { name: 'Tìm gia sư' }).click();
+      const result = searchTab.locator('.tutor-card').filter({ hasText: alternateTitle });
+      await expect(result.getByRole('button', { name: 'Bỏ lưu ' + alternateTitle })).toHaveAttribute('aria-pressed', 'true');
+      await expect(profileTab.getByRole('button', { name: 'Đã lưu lớp học' })).toHaveAttribute('aria-pressed', 'true');
+      const savedPanel = dashboardTab.locator('#saved-tutors');
+      await expect(savedPanel.getByRole('heading', { level: 2 })).toContainText('1');
+      await expect(savedPanel.getByRole('link', { name: alternateTitle })).toHaveAttribute('href', alternateUrl);
+      await dashboardTab.route('**/api/users/me/saved-offerings?*', route => route.fulfill({
+        status: 500, json: { requestId: 'e03-bookmark-list-source' },
+      }), { times: 1 });
+      await dashboardTab.reload();
+      await expect(savedPanel.getByRole('status')).toContainText('e03-bookmark-list-source');
+      await expect(savedPanel.getByRole('link', { name: alternateTitle })).toHaveCount(0);
+      await alternateCard.getByRole('button', { name: 'Bỏ lưu ' + alternateTitle }).dblclick();
+      await expect.poll(() => writes).toEqual([['PUT', 204], ['PUT', 204], ['DELETE', 204], ['DELETE', 204]]);
+      await profileTab.reload();
+      await expect(profileTab.getByRole('button', { name: 'Lưu lớp học', exact: true })).toHaveAttribute('aria-pressed', 'false');
+      const unbound = await searchTab.goto('/tutors/' + near.tutorId);
+      expect(unbound?.status()).toBe(200);
+      await expect(searchTab.getByRole('heading', { name: 'Gia sư gần E03', exact: true })).toBeVisible();
+      await expect(searchTab.locator('.profile-identity__action strong')).not.toContainText(/180\.000|310\.000/);
+      await expect(searchTab.locator('#profile-request')).toHaveCount(0);
+    });
+    await test.step('LRN-07 keep exact Offering context and recover cleanly after the owner archives it', async () => {
+      const reply = await profileTab.request.get(profilePath + '/offerings/' + alternate.id, { headers });
+      expect(reply.status()).toBe(200);
+      expect(await reply.json()).toMatchObject({
+        id: alternate.id, title: alternateTitle, feePerSessionMinor: '310000', sessionMinutes: 45,
+        discipline: { id: discipline, name: subjectName }, educationLevels: [{ id: level, name: levelName }],
+        schedule: { weeklySlots: [{ id: alternate.slot, startsAt: '18:00' }] },
+      });
+      await expect(profileTab.getByRole('combobox', { name: 'Lớp học gia sư công bố' })).toHaveValue(alternate.id);
+      await expect(profileTab.locator('#profile-request')).toContainText('310.000');
+      await expect(profileTab.locator('#profile-calendar').getByRole('checkbox', { name: /18:00/ })).toBeVisible();
+      const ownerContext = await browser.newContext({ baseURL: live.origin, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      try {
+        await ownerContext.route('**/*', route => new URL(route.request().url()).origin === live.origin ? route.continue() : route.abort());
+        const tutorPage = await ownerContext.newPage();
+        const scoped = await signIn(tutorPage, near, 'tutor', '/tutor/profile');
+        const csrf = await tutorPage.request.get('/api/auth/csrf/session', { headers: scoped });
+        expect(csrf.status()).toBe(200);
+        const archived = await tutorPage.request.post('/api/tutors/me/offerings/' + alternate.id + '/archive', {
+          headers: { ...scoped, Origin: live.origin, 'X-CSRF-Token': (await csrf.json()).csrfToken }, data: {},
+        });
+        expect(archived.status()).toBe(200);
+      } finally { await ownerContext.close(); }
+      const stale = profileTab.waitForResponse(response => new URL(response.url()).pathname === profilePath + '/offerings/' + alternate.id);
+      await profileTab.reload();
+      expect((await stale).status()).toBe(404);
+      await expect(profileTab.getByRole('heading', { name: 'Chưa thể xem hồ sơ' })).toBeVisible();
+      await expect(profileTab.getByRole('link', { name: 'Trở về tìm kiếm' })).toHaveAttribute('href', '/learner/search');
+      await expect(profileTab.locator('#profile-request')).toHaveCount(0);
+    });
+
   } finally {
     try { await context?.close(); await live?.stop(); }
     finally { fixtures.restore(); }
