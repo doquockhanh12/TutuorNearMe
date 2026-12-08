@@ -350,7 +350,12 @@ schemas.Wallet.properties.sandbox=nullable(object({held:decimal,reservationHeld:
 const routeEstimate={distanceKm:nullable({type:'number',minimum:0}),travelMinutes:nullable({...integer,minimum:0}),distanceStatus:{type:'string',enum:['available','missing_coordinates','unavailable','unreachable','online']}};
 Object.assign(schemas.TutorDiscovery.properties.data.items.properties,routeEstimate);
 Object.assign(classListing.properties,routeEstimate);
-for(const schema of [schemas.LearnerProfile,schemas.TutorProfileUpdate])schema.properties.geocodingStatus={type:'string',enum:['resolved','unresolved']};
+schemas.Classes=page({...classListing,properties:{
+  ...classListing.properties,
+  viewerHasActiveApplication:{type:'boolean',description:'Present for Tutor sessions only. True when the current Tutor has a submitted or selected application for this class.'},
+}});
+schemas.LearnerProfile.properties.geocodingStatus={type:'string',enum:['resolved']};
+schemas.TutorProfileUpdate.properties.geocodingStatus={type:'string',enum:['resolved','unresolved']};
 const learnerStudentProfile=object({fullName:string,ageCategory:{type:'string',enum:['adult','minor']},
   schoolAttendance:{type:'string',enum:['enrolled','not_enrolled']},educationLevelId:nullable(uuid),educationLevelName:nullable(string),
   schoolId:nullable(uuid),schoolName:nullable(string),schoolStatus:nullable(string),schoolCatalogRevision:nullable(integer),

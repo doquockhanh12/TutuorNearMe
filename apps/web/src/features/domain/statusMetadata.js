@@ -10,6 +10,20 @@ export function requestLabel(request, role = 'learner') {
 }
 export function requestTone(request) { return request.completed ? 'info' : requestStatusMetadata[request.status]?.tone || 'neutral'; }
 
+const learnerApplicationLabels = {
+  pending: 'Chờ lựa chọn',
+  selected: 'Đã chọn gia sư này',
+  matched: 'Đã chốt lớp',
+  rejected: 'Không chọn',
+  withdrawn: 'Đã rút đơn',
+  schedule_conflict: 'Trùng lịch',
+  cancelled: 'Đã hủy',
+};
+
+export function learnerApplicationLabel(status) {
+  return learnerApplicationLabels[status] || 'Không rõ trạng thái';
+}
+
 export const SESSION_STATUS_META = {
   completed: { label: 'Hoàn tất', tone: 'success' },
   ongoing: { label: 'Đang diễn ra', tone: 'warning' },

@@ -72,12 +72,23 @@ export class ClassesReadService {
       if (scoped) this.distances.assertBound(rows.length);
       const schedules = rows.length ? await tx.$queryRaw<Array<{ id: string; schedule: unknown }>>`SELECT x.id,tnm_private.class_post_schedule_public(x.id::uuid) AS schedule FROM jsonb_array_elements_text(${JSON.stringify(rows.map(row => row.id))}::jsonb) AS x(id)` : [];
       const byId = new Map(schedules.map(row => [row.id, row.schedule]));
-      return { rows, schedules: byId };
+      const activeApplications = user.role === 'tutor' && rows.length
+        ? await tx.class_applications.findMany({
+            where: {
+              class_post_id: { in: rows.map(row => row.id) },
+              tutor_profiles: { user_id: user.userId },
+              status: { in: ['submitted', 'selected'] },
+            },
+            select: { class_post_id: true },
+          })
+        : [];
+      return { rows, schedules: byId, appliedClassIds: new Set(activeApplications.map(row => row.class_post_id)) };
     });
     if (user.role !== 'tutor') return pageResult(read.rows.map(row => ({ ...this.present(row, user), schedule: read.schedules.get(row.id) ?? null })), query);
     // HERE requests run after the short read transaction releases its connection.
     const estimates = await this.distances.classes(anchor, read.rows.filter(row => row.format === 'in_person'));
     const result = read.rows.map(row => ({ ...this.present(row, user), schedule: read.schedules.get(row.id) ?? null,
+      viewerHasActiveApplication: read.appliedClassIds.has(row.id),
       ...(row.format === 'online' ? this.distances.missing(true) : estimates.get(row.id) || this.distances.missing()) }));
     return scoped ? this.distances.finish(result, query, row => row.format === 'online') : pageResult(result, query);
   }

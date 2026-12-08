@@ -25,7 +25,7 @@ import ApiPagination from '../../components/ApiPagination.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import { financialMoney, fundingLabel, wholeCourseAmount } from '../../api/payments.js';
-import { requestLabel, requestTone, resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
+import { learnerApplicationLabel, requestLabel, requestTone, resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isFutureSession, proposalLabel } from '../../data/tutorSchedule.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
@@ -873,17 +873,7 @@ export default function LearnerMyClasses() {
                       </div>
                       <div>
                         <dt>Trạng thái</dt>
-                        <dd>
-                          {candidate.status === 'selected'
-                            ? 'Đã chọn gia sư này'
-                            : candidate.status === 'matched'
-                              ? 'Đã chốt lớp'
-                              : candidate.status === 'pending'
-                                ? 'Chờ lựa chọn'
-                                : candidate.status === 'withdrawn'
-                                  ? 'Đã rút đơn'
-                                  : 'Không chọn'}
-                        </dd>
+                        <dd>{learnerApplicationLabel(candidate.status)}</dd>
                       </div>
                     </dl>
                     <p className="learner-application-note">

@@ -500,7 +500,8 @@ export default function TutorClassSearch() {
             className={activeTab === 'my-proposals' ? 'is-active' : ''}
             onClick={() => setActiveTab('my-proposals')}
           >
-            Đơn ứng tuyển của tôi ({myProposals.length})
+            Đơn ứng tuyển của tôi
+            {(!apiMode || (activeTab === 'my-proposals' && !applicationListError)) && ` (${myProposals.length})`}
           </button>
           <Link className="tutor-find__secondary tutor-find__tabs-link" to="/tutor/timetable">
             <CalendarDays size={16} />
@@ -777,7 +778,7 @@ export default function TutorClassSearch() {
             >
               {filteredPosts.map((post) => {
                 const fee = fixedFee(post);
-                const applied = proposals.some(
+                const applied = apiMode ? post.viewerHasActiveApplication : proposals.some(
                   (proposal) =>
                     proposal.classPostId === post.id &&
                     proposal.tutorId === currentTutorId &&

@@ -33,6 +33,7 @@ const resolveEffectiveLessonStatus = (lesson, now = new Date()) =>
     ? demoDomain.resolveEffectiveLessonStatus(lesson, now)
     : (lesson?.status || 'confirmed');
 import {
+  learnerApplicationLabel,
   resolveClassLifecycleMeta,
   sessionStatusMeta,
   formatCleanSessionTitle,
@@ -1602,6 +1603,7 @@ export default function LearnerClassDetail() {
                                   {app.tutorUniversity ? `${app.tutorUniversity} · ` : ''}
                                   {fee(apiMode ? app.feePerSessionMinor : app.proposedFee)}
                                 </span>
+                                <span className="learner-candidate-mini-meta">{learnerApplicationLabel(app.status)}</span>
                                 {profileId && (
                                   <Link
                                     className="learner-class-text-link"

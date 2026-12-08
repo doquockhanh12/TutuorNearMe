@@ -66387,6 +66387,10 @@
                   "minimum": 0,
                   "nullable": true
                 },
+                "viewerHasActiveApplication": {
+                  "type": "boolean",
+                  "description": "Present for Tutor sessions only. True when the current Tutor has a submitted or selected application for this class."
+                },
                 "distanceStatus": {
                   "type": "string",
                   "enum": [
