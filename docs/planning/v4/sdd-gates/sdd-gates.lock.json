@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T15:39:56.966Z",
-  "baseHeadSha": "2d1b18b82f1085a390afbf91da247b69ab3b50cd",
+  "lockedAt": "2026-12-08T15:43:10.704Z",
+  "baseHeadSha": "b9e071cc6099997351a5e7b210ae268568f5b043",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -67,6 +67,7 @@
     "apps/web/tests/v4/s2-live/avatar-storage-fixture.mjs": "bc84b1005b5fa0f848cefd7b2f5ffd8cedcb02fde8ecba22c5779366051580f6",
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",
     "apps/web/tests/v4/s2-live/playwright.config.mjs": "0441c395c5eed7f6bd1f61a71cc0e2f06152a2acb06058d218861b3ac70bc209",
+    "apps/web/tests/v4/s2-notifications-pagination.live.test.mjs": "5ffa57f44872aba69065b9bc155e522f3a2e57e32b96818742cc7e734afb890b",
     "apps/web/tests/v4/s2-offer.live.test.mjs": "a020166f5401d86b7cce5e53cd5ccbe1d923b3539b4fdf5f5039c7d0c837c738",
     "apps/web/tests/v4/s2-offering-report.live.test.mjs": "4cc91e50cd57aa064db47c37b22fdd15b699bd9b462750805fcaca7f6422945a",
     "apps/web/tests/v4/s2-output-encoding.api.test.js": "cecd28be5cc990fd15cac04cd3cf9421e45b23d164f75a0640ac06d9ef12c455",
