@@ -1,0 +1,116 @@
+import { useCallback, useEffect, useState } from 'react';
+import ApiPagination from '../../components/ApiPagination.jsx';
+import CredentialPreview from '../../components/CredentialPreview.jsx';
+import {
+  listPublishedCredentials, listPublishedVideos, publishedCredentialContent, publishedVideoContent,
+  VIDEO_PLAYBACK_TYPES,
+} from '../../api/tutor-credentials.js';
+import '../tutor/TutorCredentialsPanel.css';
+
+function usePublishedList(tutorId, load) {
+  const [page, setPage] = useState(1);
+  const [response, setResponse] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    load(tutorId, page, controller.signal).then(result => {
+      if (!controller.signal.aborted) setResponse({ page, result });
+    });
+    return () => controller.abort();
+  }, [tutorId, page, load]);
+  const current = response?.page === page ? response.result : null;
+  return {
+    pending: !current,
+    error: current && (!current.ok || !Array.isArray(current.data?.data)) ? current : null,
+    rows: current?.ok && Array.isArray(current.data?.data) ? current.data.data : [],
+    meta: current?.ok ? current.data?.meta : null,
+    setPage,
+  };
+}
+
+function MediaStatus({ list, label, empty }) {
+  if (list.pending) return <p role="status">Đang tải {label}…</p>;
+  if (list.error) return <p role="status">Không tải được {label}.
+    {list.error.requestId && <> Mã yêu cầu {list.error.requestId}.</>}
+  </p>;
+  return empty ? <p role="status">Chưa có {label}.</p> : null;
+}
+
+function PublishedVideo({ tutorId, video }) {
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    let src;
+    const controller = new AbortController();
+    publishedVideoContent(tutorId, video, controller.signal).then(response => {
+      if (controller.signal.aborted) return;
+      if (response.ok) src = URL.createObjectURL(response.data);
+      setResult({ src, requestId: response.requestId });
+    });
+    return () => {
+      controller.abort();
+      if (src) URL.revokeObjectURL(src);
+    };
+  }, [tutorId, video]);
+
+  if (!result) return <p role="status">Đang tải video…</p>;
+  if (!result.src) return <p role="status">Không phát được video.
+    {result.requestId && <> Mã yêu cầu {result.requestId}.</>}
+  </p>;
+  return <video className="tutor-video-player" controls preload="metadata" src={result.src}
+    aria-label={video.title || 'Video giới thiệu'} onError={() => setResult({})} />;
+}
+
+export default function TutorPublishedMedia({ tutorId }) {
+  const credentials = usePublishedList(tutorId, listPublishedCredentials);
+  const videos = usePublishedList(tutorId, listPublishedVideos);
+  const documents = credentials.rows.filter(row => row.contentModerationStatus === 'approved');
+  const approvedVideos = videos.rows.filter(row => row.status === 'approved' && row.published === true && VIDEO_PLAYBACK_TYPES.includes(row.mimeType));
+  const [playing, setPlaying] = useState(null);
+  const [selection, setSelection] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const closePreview = useCallback(() => { setSelection(null); setPreview(null); }, []);
+
+  useEffect(() => {
+    if (!selection) return;
+    const controller = new AbortController();
+    publishedCredentialContent(tutorId, selection.id, controller.signal).then(result => {
+      if (!controller.signal.aborted) setPreview(result);
+    });
+    return () => controller.abort();
+  }, [tutorId, selection]);
+
+  return <div className="profile-published-media">
+    <section aria-label="Video giới thiệu">
+      <h3>Video giới thiệu</h3>
+      <MediaStatus list={videos} label="video giới thiệu" empty={!approvedVideos.length} />
+      {approvedVideos.length > 0 && <ul>
+        {approvedVideos.map(video => <li key={video.id}>
+          <span>{video.title || 'Video giới thiệu'}</span>
+          <button type="button" className="button button--secondary button--sm" onClick={() => setPlaying(playing === video.id ? null : video.id)}>
+            {playing === video.id ? 'Đóng video' : 'Xem video'}
+          </button>
+          {playing === video.id && <PublishedVideo tutorId={tutorId} video={video} />}
+        </li>)}
+      </ul>}
+      <ApiPagination resource="publishedVideos" label="Phân trang video" meta={videos.meta} onPageChange={page => { setPlaying(null); videos.setPage(page); }} />
+    </section>
+    <section aria-label="Chứng chỉ đã công bố">
+      <h3>Chứng chỉ đã công bố</h3>
+      <MediaStatus list={credentials} label="chứng chỉ đã công bố" empty={!documents.length} />
+      {documents.length > 0 && <ul>
+        {documents.map(document => <li key={document.id}>
+          <strong>{document.issuer || 'Chứng chỉ'}</strong>
+          <span>Nội dung đã duyệt</span>
+          <span>{document.authenticityStatus === 'authenticated' ? 'Đã xác minh tính xác thực' : 'Chưa xác minh tính xác thực'}</span>
+          <button type="button" className="button button--secondary button--sm" disabled={selection?.id === document.id && !preview}
+            onClick={() => { setPreview(null); setSelection({ id: document.id }); }}>
+            Xem chứng chỉ
+          </button>
+        </li>)}
+      </ul>}
+      {selection && !preview && <p role="status">Đang tải chứng chỉ…</p>}
+      {preview?.ok && <CredentialPreview blob={preview.data} fileName="chứng chỉ" onClose={closePreview} />}
+      {preview && !preview.ok && <p role="status">Không mở được chứng chỉ.{preview.requestId && <> Mã yêu cầu {preview.requestId}.</>}</p>}
+      <ApiPagination resource="publishedCredentials" label="Phân trang chứng chỉ" meta={credentials.meta} onPageChange={page => { closePreview(); credentials.setPage(page); }} />
+    </section>
+  </div>;
+}

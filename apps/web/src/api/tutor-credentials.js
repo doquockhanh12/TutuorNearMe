@@ -38,6 +38,25 @@ export const publishVideo = (id, operationId, published) => apiClient(`${videoBa
 export const removeVideo = (id, operationId) => apiClient(`${videoBase}/${encodeURIComponent(id)}`, { method: 'DELETE', body: { operationId } });
 export const videoAccessUrl = id => `${videoBase}/${encodeURIComponent(id)}/access`;
 
+const publishedBase = tutorId => `/api/tutors/${encodeURIComponent(tutorId)}`;
+export const listPublishedCredentials = (tutorId, page, signal) =>
+  apiClient(`${publishedBase(tutorId)}/documents?page=${page}&limit=20`, { cache: 'no-store', signal });
+export const listPublishedVideos = (tutorId, page, signal) =>
+  apiClient(`${publishedBase(tutorId)}/videos?page=${page}&limit=20`, { cache: 'no-store', signal });
+export const publishedCredentialContent = (tutorId, id, signal) =>
+  boundedBlobRequest(`${publishedBase(tutorId)}/documents/${encodeURIComponent(id)}/content`, CREDENTIAL_MAX_BYTES, signal);
+
+export async function publishedVideoContent(tutorId, { id, sizeBytes, mimeType }, signal) {
+  if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > VIDEO_MAX_BYTES || !VIDEO_PLAYBACK_TYPES.includes(mimeType)) return { ok: false };
+  const result = await apiClient(`${publishedBase(tutorId)}/videos/${encodeURIComponent(id)}/access`, {
+    headers: { Range: 'bytes=0-' }, responseType: 'blob', cache: 'no-store', maxResponseBytes: sizeBytes,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
+  });
+  if (!result.ok) return result;
+  if (result.status !== 206 || result.data.size !== sizeBytes || result.data.type !== mimeType) return { ok: false };
+  return result;
+}
+
 // --- User avatars (/api/users/me/avatar & /api/users/:userId/avatar) ---
 export const getOwnAvatar = signal => apiClient(avatarBase, { cache: 'no-store', signal });
 export const getUserAvatar = (userId, signal) => apiClient(`/api/users/${encodeURIComponent(userId)}/avatar`, { cache: 'no-store', signal });

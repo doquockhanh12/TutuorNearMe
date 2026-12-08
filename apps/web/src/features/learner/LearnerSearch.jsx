@@ -421,7 +421,7 @@ export default function LearnerSearch() {
 
         <p className="stitch-demo-notice">
           {isApiMode()
-            ? 'Dữ liệu từ API local. Chi tiết và lịch đề xuất yêu cầu xác minh danh tính. TEST MONEY — NO REAL VALUE.'
+            ? 'Xác minh danh tính để xem hồ sơ chi tiết và lịch đề xuất của gia sư.'
             : 'Bản demo giao diện · Hồ sơ, đánh giá và học phí là dữ liệu minh họa. Chưa kết nối API/KYC.'}
         </p>
 

@@ -16,8 +16,10 @@ import LandingPortalGate from './portal/LandingPortalGate.jsx';
 import RoleSelectModal from './RoleSelectModal.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { defaultDestination } from '../auth/authUtils.js';
+import { isApiMode } from '../../api/mode.js';
 
 export default function HomePage() {
+  const apiMode = isApiMode();
   const { user } = useDemoAuth();
   const { hash } = useLocation();
 
@@ -107,7 +109,10 @@ export default function HomePage() {
                   </button>
                 )}
               </div>
-              <div className="public-hero__proof">
+              {apiMode ? <div className="public-hero__proof">
+                <span><ShieldCheck size={16} aria-hidden="true" /> Hồ sơ gia sư được xét duyệt</span>
+                <span><CalendarDays size={16} aria-hidden="true" /> Học trực tuyến và tại nhà</span>
+              </div> : <div className="public-hero__proof">
                 <span>
                   <strong>1.200+</strong> hồ sơ đã xác thực
                 </span>
@@ -123,7 +128,7 @@ export default function HomePage() {
                 <span>
                   <ShieldCheck size={16} aria-hidden="true" /> <strong>Xác thực 100%</strong> kiểm duyệt hồ sơ
                 </span>
-              </div>
+              </div>}
             </div>
           </div>
         </section>
@@ -385,7 +390,11 @@ export default function HomePage() {
               </span>
             </div>
 
-            <form className="public-consult__form" onSubmit={handleConsultSubmit}>
+            {apiMode ? <div className="public-consult__form">
+              <h2>Cần hỗ trợ sử dụng TutorNearMe?</h2>
+              <p>Tra cứu cách tìm gia sư, đăng ký hồ sơ và các chính sách dành cho bạn.</p>
+              <Link to="/help" className="public-btn public-btn--blue">Mở Trung tâm trợ giúp <ArrowRight size={17} aria-hidden="true" /></Link>
+            </div> : <form className="public-consult__form" onSubmit={handleConsultSubmit}>
               <span className="public-kicker">TƯ VẤN ĐỊNH HƯỚNG NỀN TẢNG</span>
               <h2>Chia sẻ nhu cầu. Nhận hỗ trợ từ chuyên viên.</h2>
               <p>
@@ -458,7 +467,7 @@ export default function HomePage() {
                   Đã ghi nhận yêu cầu tư vấn trong hệ thống demo. Chuyên viên sẽ liên hệ trong thời gian sớm nhất!
                 </p>
               )}
-            </form>
+            </form>}
           </div>
         </section>
 

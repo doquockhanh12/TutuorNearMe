@@ -244,6 +244,26 @@
   color: var(--text-muted);
 }
 
+.profile-published-media {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.profile-published-media ul {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+
+.profile-published-media li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
 .profile-media-empty strong {
   font-size: 0.95rem;
   color: var(--color-ink);

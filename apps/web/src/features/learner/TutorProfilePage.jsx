@@ -31,6 +31,7 @@ import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { ScrollReveal } from '../../design-system/motion/MotionSystem.jsx';
 
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { learnerRead, learnerPage, mapTutor } from '../../api/learner.js';
 import { loadOfferingDetail } from '../../api/offeringDetail.js';
@@ -49,6 +50,7 @@ import {
 import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import TutorRequestForm from './TutorRequestForm.jsx';
+import TutorPublishedMedia from './TutorPublishedMedia.jsx';
 import { learnerDemoPortraits } from './learnerDemoPortraits.js';
 import { canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
 
@@ -57,12 +59,15 @@ import './profile.css';
 
 export default function TutorProfilePage() {
   const { id } = useParams();
+  const { user } = useDemoAuth();
   const [params] = useSearchParams();
   const requestedOffering = params.get('offering');
+  const profileKey = `${user?.context || ''}:${id}:${requestedOffering || ''}`;
   const domain = useDemoDomain();
   const tutors = domain.profiles || [];
   const reviews = domain.reviews || [];
-  const [liveTutor, setLiveTutor] = useState(null);
+  const [loadedTutor, setLoadedTutor] = useState(null);
+  const liveTutor = loadedTutor?.key === profileKey ? loadedTutor.tutor : null;
   const [detailError, setDetailError] = useState('');
   const [liveReviews, setLiveReviews] = useState([]);
   const [reviewsPage, setReviewsPage] = useState(1);
@@ -74,7 +79,7 @@ export default function TutorProfilePage() {
   useEffect(() => {
     if (!isApiMode()) return;
     let active = true;
-    setLiveTutor(null);
+    setLoadedTutor(null);
     setLiveReviews([]);
     setReviewsPage(1);
     setReviewsMeta(null);
@@ -87,7 +92,7 @@ export default function TutorProfilePage() {
       : learnerRead(`/tutors/${encodeURIComponent(id)}`).then(mapTutor);
     load
       .then((row) => {
-        if (active) setLiveTutor(row);
+        if (active) setLoadedTutor({ key: profileKey, tutor: row });
       })
       .catch((error) => {
         if (active)
@@ -103,7 +108,7 @@ export default function TutorProfilePage() {
     return () => {
       active = false;
     };
-  }, [id, requestedOffering]);
+  }, [id, requestedOffering, profileKey]);
 
   useEffect(() => {
     if (!isApiMode() || liveTutor?.id !== id || !reviewsRequested) return;
@@ -223,7 +228,8 @@ export default function TutorProfilePage() {
 
         {tutor ? (
           <ProfileContent
-            key={`${id}:${requestedOffering || liveTutor?.selectedOffering?.id || ''}`}
+            key={profileKey}
+            tutorId={id}
             tutor={tutor}
             reviews={isApiMode() ? liveReviews : reviews}
             reviewsMeta={reviewsMeta}
@@ -269,6 +275,7 @@ export default function TutorProfilePage() {
 }
 
 function ProfileContent({
+  tutorId,
   tutor: incomingTutor,
   reviews: propReviews,
   reviewsMeta,
@@ -483,17 +490,13 @@ function ProfileContent({
               </h2>
               <p>{tutor.intro}</p>
 
-              <div className="profile-media-empty" role="status">
+              {isApiMode() ? <TutorPublishedMedia tutorId={tutorId} /> : <div className="profile-media-empty" role="status">
                 <div className="profile-media-empty__illustration">
                   <TNMIcon name="reading_materials" size={72} animated decorative />
                 </div>
                 <strong>Chưa có video giới thiệu</strong>
-                <span>
-                  {isApiMode()
-                    ? 'Gia sư chưa cung cấp video giới thiệu.'
-                    : 'Hồ sơ DEMO này chưa có nội dung video.'}
-                </span>
-              </div>
+                <span>Hồ sơ này chưa có nội dung video minh họa.</span>
+              </div>}
 
               <h3>Phương pháp đồng hành</h3>
               <p>{profile.approach}</p>
