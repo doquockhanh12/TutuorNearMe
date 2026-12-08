@@ -1,0 +1,14 @@
+
+Running 4 tests using 1 worker
+
+(node:37512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies (1.7m)
+(node:37512) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 2 tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 tutor activates and enters business only with valid identity, profile and policies (1.2m)
+  ok 3 tests\e2e\live-v4-e01.spec.js:295:3 › TE-E01-03 AV-02 resumes email_password signup and activates only its first grant (1.1m)
+  ok 4 tests\e2e\live-v4-e01.spec.js:295:3 › TE-E01-03 AV-01 resumes google signup and activates only its first grant (1.1m)
+
+  Slow test file: tests\e2e\live-v4-e01.spec.js (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 passed (5.2m)

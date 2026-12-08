@@ -1,0 +1,14 @@
+
+Running 6 tests using 1 worker
+
+(node:19004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19004) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e02.spec.js:154:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (7.6s)
+  ok 2 tests\e2e\live-v4-e02.spec.js:196:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (3.2s)
+  ok 3 tests\e2e\live-v4-e02.spec.js:240:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (38.6s)
+  ok 4 tests\e2e\live-v4-e02.spec.js:331:1 › T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL (3.4s)
+  ok 5 tests\e2e\live-v4-e02.spec.js:371:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (1.0m)
+  ok 6 tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and requires reauthentication after lifting (1.2m)
+
+  6 passed (4.6m)
