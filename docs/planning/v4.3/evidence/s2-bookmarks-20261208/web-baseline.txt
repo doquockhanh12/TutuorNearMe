@@ -1,0 +1,3 @@
+Run ID s2-bookmark-web-baseline-8212ac1-20261208
+Playwright desktop 1440x900, source 8212ac1
+ok 1 tests\e2e\live-v4-e03.spec.js:109:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition (37.4s)

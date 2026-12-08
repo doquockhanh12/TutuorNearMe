@@ -1,0 +1,26 @@
+✔ TF-PUBLIC-01 discovers the active catalog as a guest on /learner (4239.0452ms)
+✔ TF-PUBLIC-01 /learner search honors catalog intent after the matching business role is selected (911.6171ms)
+✔ TF-PUBLIC-01 discovers the active catalog as a guest on /tutor (2546.606ms)
+✔ TF-PUBLIC-01 /tutor search honors catalog intent after the matching business role is selected (866.5254ms)
+✔ TF-PUBLIC-04 refreshes archived catalog entries and distinguishes empty data from an unavailable source (3539.2377ms)
+✔ TF-PUBLIC-03 PUB-08 the public desktop routes stay accessible across hard navigation and reload (11820.2648ms)
+✔ TF-PUBLIC-02 PUB-04 public navigation distinguishes 403, 404 and service failures (1541.5262ms)
+✔ TF-PUBLIC-04 the API homepage directs consultation to the existing Help Center without claiming simulated results (4943.5084ms)
+✔ PUB-02 guest opens Help and official policy groups, with one policy link in the charity content (4309.9767ms)
+✔ PUB-02 learner opens Help and official policy groups, with one policy link in the charity content (3738.0984ms)
+✔ PUB-02 tutor opens Help and official policy groups, with one policy link in the charity content (3129.1535ms)
+✔ TF-PUBLIC-04 API landings label the real catalog and start onboarding without claiming to save a sample profile (3390.184ms)
+✔ PUB-03 charity introduction keeps the balance private in scope guest (2403.5501ms)
+✔ PUB-03 charity introduction keeps the balance private in scope onboarding (957.4172ms)
+✔ PUB-03 charity introduction keeps the balance private in scope limited (1042.056ms)
+✔ PUB-03 learner reads the posted VND value and handles unavailable balance separately (3030.0527ms)
+✔ PUB-03 tutor reads the posted VND value and handles unavailable balance separately (4147.8822ms)
+✔ TF-PUBLIC-01 TF-PUBLIC-04 T-API-071-WEB-LIVE T-API-072-WEB-LIVE T-API-073-WEB-LIVE T-API-074-WEB-LIVE queries the real API and isolated PostgreSQL from both desktop landings (30742.3505ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92918.1094

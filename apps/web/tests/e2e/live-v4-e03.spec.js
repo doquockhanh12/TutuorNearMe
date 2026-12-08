@@ -123,7 +123,7 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     const { rows: [{ id: level }] } = await db.query("INSERT INTO public.education_levels(name,code) VALUES ($1,'S2_E03_LEVEL') RETURNING id", [levelName]);
     const selected = await seedOffering(db, near.tutorId, discipline, level, { name: title });
     const draft = await seedOffering(db, near.tutorId, discipline, level, { name: 'Đại số E03 bản nháp', status: 'draft' });
-    await seedOffering(db, near.tutorId, discipline, level, { name: 'Đại số E03 giá cao', fee: '310000' });
+    const alternate = await seedOffering(db, near.tutorId, discipline, level, { name: 'Đại số E03 giá cao', fee: '310000' });
     await seedOffering(db, far.tutorId, discipline, level, { name: 'Đại số E03 vượt bán kính' });
     const media = await seedMedia(db, near.tutorId);
     fixtures.objects.set('/storage/v1/object/tutor-credentials-private/' + media.key(media.document), { type: 'image/png', bytes: png });
@@ -134,7 +134,7 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     const page = await context.newPage();
     const pageErrors = [], apiCalls = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    page.on('request', request => apiCalls.push(new URL(request.url()).pathname));
+    page.on('request', request => apiCalls.push({ path: new URL(request.url()).pathname, method: request.method() }));
     await page.goto('/learner');
     await expect(page.getByRole('option', { name: subjectName })).toHaveCount(1);
     const profilePath = `/api/tutors/${near.tutorId}`;
@@ -200,6 +200,15 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     const { rows: [stored] } = await db.query(`SELECT fee_per_session_minor::text AS fee,status,currency FROM public.tutoring_requests WHERE id=$1`, [id]);
     expect(stored).toEqual({ fee: '180000', status: 'pending', currency: 'VND' });
 
+    await page.goto('/learner/dashboard');
+    const dashboard = page.locator('#saved-tutors');
+    const savedLink = dashboard.getByRole('link', { name: title, exact: true });
+    await expect(savedLink).toHaveAttribute('href', `/tutors/${near.tutorId}?offering=${selected.id}`);
+    await expect(dashboard.getByRole('link', { name: 'Đại số E03 giá cao', exact: true })).toHaveCount(0);
+    await page.goto(`/tutors/${near.tutorId}?offering=${alternate.id}`);
+    await expect(page.getByRole('button', { name: 'Lưu lớp học', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await page.goto('/learner/dashboard');
+    await savedLink.click();
     await page.reload();
     const saved = page.getByRole('button', { name: 'Đã lưu lớp học' });
     await expect(saved).toHaveAttribute('aria-pressed', 'true');
@@ -208,6 +217,9 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     expect((await deleteAck).status()).toBe(204);
     await expect(page.getByRole('button', { name: 'Lưu lớp học', exact: true })).toHaveAttribute('aria-pressed', 'false');
 
+    await page.goto('/learner/dashboard');
+    await expect(dashboard.getByRole('heading', { level: 2 })).toContainText('0');
+    await expect(savedLink).toHaveCount(0);
     const profileReply = page.waitForResponse(reply => new URL(reply.url()).pathname === profilePath);
     await page.goto(`/tutors/${near.tutorId}`);
     expect((await profileReply).status()).toBe(200);
@@ -218,9 +230,155 @@ test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays p
     expect(retired.status()).toBe(410);
     expect((await retired.json()).code).toBe('SHARED_AVAILABILITY_RETIRED');
     expect(pageErrors).toEqual([]);
-    expect(apiCalls.filter(path => /\/availability$|^\/api\/(?:conversations|commercial-offers)(?:\/|$)/.test(path))).toEqual([]);
+    expect(apiCalls.filter(({ path }) => /\/availability$|^\/api\/(?:conversations|commercial-offers)(?:\/|$)/.test(path))).toEqual([]);
+    expect(apiCalls.filter(({ path }) => /^\/api\/users\/me\/saved-tutors(?:\/|$)/.test(path))).toEqual([]);
+    expect(apiCalls.filter(({ path, method }) => path.startsWith('/api/users/me/saved-offerings/') && method !== 'GET'))
+      .toEqual([{ path: savedPath, method: 'PUT' }, { path: savedPath, method: 'DELETE' }]);
+    expect(apiCalls.some(({ path, method }) => path === '/api/users/me/saved-offerings' && method === 'GET')).toBe(true);
   } finally {
     try { await context?.close(); await live?.stop(); }
     finally { fixtures.restore(); }
+  }
+});
+
+test('S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics', async ({ browser, request }) => {
+  const fixtures = installProviderFixtures();
+  const contexts = [];
+  let live;
+  try {
+    live = await startLiveBackend(startPortableAuthProfile);
+    const db = live.profile.operator;
+    await seedPolicies(db);
+    const learnerA = await seedAccount(db, 'learner', 'Học viên A kiểm bookmark', 341);
+    const learnerB = await seedAccount(db, 'learner', 'Học viên B kiểm bookmark', 342);
+    const tutor = await seedAccount(db, 'tutor', 'Gia sư chính kiểm bookmark', 343);
+    const otherTutor = await seedAccount(db, 'tutor', 'Gia sư khác kiểm bookmark', 344);
+    const { rows: [{ id: discipline }] } = await db.query(
+      "INSERT INTO public.disciplines(name,slug,level_scheme) VALUES ('Toán bookmark','s2-bookmark','academic') RETURNING id",
+    );
+    const { rows: [{ id: level }] } = await db.query(
+      "INSERT INTO public.education_levels(name,code) VALUES ('Cấp bookmark','S2_BOOKMARK_LEVEL') RETURNING id",
+    );
+    const first = await seedOffering(db, tutor.tutorId, discipline, level, { name: 'Offering bookmark A1' });
+    const second = await seedOffering(db, tutor.tutorId, discipline, level, { name: 'Offering bookmark A2' });
+    const draft = await seedOffering(db, tutor.tutorId, discipline, level, { name: 'Offering bookmark nháp', status: 'draft' });
+    const { rows: [{ now }] } = await db.query('SELECT clock_timestamp() AS now');
+    const from = new Date(now.getTime() - 86400_000).toISOString();
+    const to = new Date(now.getTime() + 86400_000).toISOString();
+    const ledger = async () => (await db.query('SELECT id,status FROM public.ledger_transactions ORDER BY id')).rows;
+    const openingLedger = await ledger();
+
+    async function session(account, role) {
+      const context = await browser.newContext({ baseURL: live.origin, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      contexts.push(context);
+      await context.route('**/*', route => new URL(route.request().url()).origin === live.origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      const scoped = await signIn(page, account, role, role === 'tutor' ? '/tutor/find-students' : '/learner/search');
+      return { page, scoped };
+    }
+
+    async function mutationHeaders(actor) {
+      const csrf = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.scoped });
+      expect(csrf.status()).toBe(200);
+      return { ...actor.scoped, Origin: live.origin, 'X-CSRF-Token': (await csrf.json()).csrfToken };
+    }
+
+    const a = await session(learnerA, 'learner');
+    const b = await session(learnerB, 'learner');
+    const teaching = await session(tutor, 'tutor');
+    const endpoints = [
+      { name: 'saved-offerings', key: 'offeringId', filter: 'offeringIds', id: first.id, other: second.id, unavailable: draft.id,
+        table: 'tnm_private.saved_offerings', resource: 'offering_id', owner: 'user_id', read: 'API-144', put: 'API-300', remove: 'API-010' },
+      { name: 'saved-tutors', key: 'tutor_id', filter: 'tutorIds', id: tutor.tutorId, other: otherTutor.tutorId, unavailable: randomUUID(),
+        table: 'public.saved_tutors', resource: 'tutor_id', owner: 'learner_id', read: 'API-145', put: 'API-301', remove: 'API-011' },
+    ];
+    for (const endpoint of endpoints) {
+      const list = '/api/users/me/' + endpoint.name;
+      const path = list + '/' + endpoint.id;
+      const get = (actor, query = '') => actor.page.request.get(list + query, { headers: actor.scoped });
+      const stepHeaders = new Map();
+      const headersFor = async actor => {
+        if (!stepHeaders.has(actor)) stepHeaders.set(actor, await mutationHeaders(actor));
+        return stepHeaders.get(actor);
+      };
+      const change = async (actor, method, url = path, data = {}, headers) =>
+        actor.page.request.fetch(url, { method, data, headers: headers ?? await headersFor(actor) });
+      const owners = async () => (await db.query(
+        'SELECT ' + endpoint.owner + ' AS id FROM ' + endpoint.table + ' WHERE ' + endpoint.resource + '=$1 ORDER BY 1', [endpoint.id],
+      )).rows.map(row => row.id);
+
+      await test.step(endpoint.read + ' authenticated list and exact query boundaries', async () => {
+        expect((await request.get(new URL(list, live.origin).href)).status()).toBe(401);
+        expect((await get(teaching)).status()).toBe(403);
+        for (const query of ['page=0', 'limit=51', 'order=invalid', 'from=2035-02-30T00:00:00Z',
+          'to=invalid', 'from=2000-01-01T00:00:00Z&to=2099-01-01T00:00:00Z',
+          endpoint.filter + '=invalid', endpoint.filter + '=' + endpoint.id + ',' + endpoint.id]) {
+          expect((await get(a, '?' + query)).status()).toBe(400);
+        }
+      });
+
+      await test.step(endpoint.put + ' and ' + endpoint.remove + ' authenticate, validate and reject stale scope before writing', async () => {
+        for (const method of ['PUT', 'DELETE']) {
+          expect((await request.fetch(new URL(path, live.origin).href, { method, data: {} })).status()).toBe(401);
+          expect((await change(teaching, method)).status()).toBe(403);
+          expect((await change(a, method, path, {}, { ...a.scoped, Origin: live.origin })).status()).toBe(403);
+          const invalid = await change(a, method, list + '/invalid');
+          expect({ status: invalid.status(), code: (await invalid.json()).code }).toEqual({ status: 400, code: expect.any(String) });
+          expect((await change(a, method, path, { unexpected: true })).status()).toBe(400);
+          expect((await change(a, method, path + '?unexpected=true')).status()).toBe(400);
+          const conflict = await change(b, method, path, {}, { ...await headersFor(b), 'X-Account-Id': learnerA.id });
+          expect(conflict.status()).toBe(409);
+          expect(await conflict.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
+        }
+        expect(await owners()).toEqual([]);
+        expect((await change(a, 'PUT', list + '/' + endpoint.unavailable)).status()).toBe(404);
+      });
+
+      await test.step(endpoint.put + ' and ' + endpoint.read + ' persist, paginate and isolate bookmarks', async () => {
+        stepHeaders.clear();
+        const headers = await headersFor(a);
+        const raced = await Promise.all([change(a, 'PUT', path, {}, headers), change(a, 'PUT', path, {}, headers)]);
+        expect(raced.map(response => response.status())).toEqual([204, 204]);
+        expect((await change(a, 'PUT')).status()).toBe(204);
+        expect(await owners()).toEqual([learnerA.id]);
+        const query = new URLSearchParams({ [endpoint.filter]: endpoint.id, page: '1', limit: '1', order: 'asc', from, to });
+        const filtered = await get(a, '?' + query);
+        expect(filtered.status()).toBe(200);
+        expect(filtered.headers()['cache-control']).toBe('private, no-store');
+        const value = await filtered.json();
+        expect(value).toMatchObject({ data: [{ [endpoint.key]: endpoint.id }], meta: { page: 1, limit: 1, hasMore: false } });
+        expect(JSON.stringify(value)).not.toMatch(/email|phone|latitude|longitude|address_line|auth_user_id/);
+        expect((await (await get(a, '?to=2000-01-01T00:00:00Z')).json()).data).toEqual([]);
+        expect((await change(a, 'PUT', list + '/' + endpoint.other)).status()).toBe(204);
+        const pageOne = await (await get(a, '?page=1&limit=1&order=desc')).json();
+        const pageTwo = await (await get(a, '?page=2&limit=1&order=desc')).json();
+        expect(pageOne.meta).toMatchObject({ page: 1, limit: 1, hasMore: true });
+        expect(pageTwo.meta).toMatchObject({ page: 2, limit: 1, hasMore: false });
+        expect([pageOne.data[0][endpoint.key], pageTwo.data[0][endpoint.key]].sort()).toEqual([endpoint.id, endpoint.other].sort());
+        expect((await (await get(b)).json()).data).toEqual([]);
+      });
+
+      await test.step(endpoint.remove + ' keeps independent accounts isolated across a concurrent delete and replay', async () => {
+        stepHeaders.clear();
+        expect((await change(b, 'PUT')).status()).toBe(204);
+        expect(await owners()).toEqual([learnerA.id, learnerB.id].sort());
+        const headers = await headersFor(a);
+        const raced = await Promise.all([change(a, 'DELETE', path, {}, headers), change(a, 'DELETE', path, {}, headers)]);
+        expect(raced.map(response => response.status())).toEqual([204, 204]);
+        expect((await change(a, 'DELETE')).status()).toBe(204);
+        expect(await owners()).toEqual([learnerB.id]);
+        expect((await (await get(a, '?' + endpoint.filter + '=' + endpoint.id)).json()).data).toEqual([]);
+        expect((await (await get(b, '?' + endpoint.filter + '=' + endpoint.id)).json()).data).toMatchObject([{ [endpoint.key]: endpoint.id }]);
+        expect((await change(b, 'DELETE')).status()).toBe(204);
+        expect(await owners()).toEqual([]);
+      });
+    }
+    expect(await ledger()).toEqual(openingLedger);
+  } finally {
+    try { await Promise.all(contexts.map(context => context.close())); }
+    finally {
+      try { await live?.stop(); }
+      finally { fixtures.restore(); }
+    }
   }
 });

@@ -4,6 +4,7 @@ import { expect } from '@playwright/test';
 import { browserFixture } from './s0-browser-fixture.js';
 import { startPortableAuthProfile } from './s1-live/gotrue-profile.mjs';
 import { startLiveBackend } from './s1-live/harness.mjs';
+import { seedAccount, seedPolicies, signIn } from './s2-live/marketplace-fixture.mjs';
 
 const prefix = 'Fixture V43-S2';
 const discipline = `${prefix} môn hoạt động`;
@@ -19,6 +20,8 @@ test('TF-PUBLIC-01 TF-PUBLIC-04 T-API-071-WEB-LIVE T-API-072-WEB-LIVE T-API-073-
   let browser;
   try {
     const db = backend.profile.operator;
+    await seedPolicies(db);
+    const learner = await seedAccount(db, 'learner', 'Học viên kiểm danh mục', 445);
     await db.query(`INSERT INTO public.disciplines (name, slug, level_scheme, is_active)
       VALUES ($1, 's2-live-active', 'academic', true), ($2, 's2-live-archive', 'academic', false)`, [discipline, archivedDiscipline]);
     await db.query(`INSERT INTO public.education_levels (name, code, is_selectable) VALUES ($1, 'S2_LIVE_EDU', true)`, [level]);
@@ -54,10 +57,35 @@ test('TF-PUBLIC-01 TF-PUBLIC-04 T-API-071-WEB-LIVE T-API-072-WEB-LIVE T-API-073-
         await expect(filters.getByRole('list', { name: 'Trường học' })).toContainText(school);
         await expect(filters.getByRole('list', { name: 'Trường học' })).not.toContainText(archivedSchool);
       }
-      await db.query(`UPDATE public.disciplines SET is_active=false WHERE slug='s2-live-active'`);
+      await signIn(page, learner, 'learner');
+      await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
+      const searchFilters = page.getByRole('dialog', { name: 'Bộ lọc gia sư' });
+      await expect(searchFilters.getByRole('checkbox', { name: discipline, exact: true })).toBeVisible();
+      await expect(searchFilters.getByRole('checkbox', { name: archivedDiscipline, exact: true })).toHaveCount(0);
+
+      await db.query("UPDATE public.disciplines SET is_active=false WHERE slug='s2-live-active'");
+      await db.query("UPDATE tnm_private.school_catalog SET status='archived' WHERE school_name=$1", [school]);
       await page.reload();
-      await expect(page.getByRole('region', { name: 'Danh mục học tập' }).getByLabel('Môn học', { exact: true })).toBeEnabled();
-      await expect(page.getByRole('option', { name: discipline })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
+      await expect(searchFilters.getByRole('checkbox', { name: level, exact: true })).toBeVisible();
+      await expect(searchFilters.getByRole('checkbox', { name: discipline, exact: true })).toHaveCount(0);
+
+      for (const path of ['/learner', '/tutor']) {
+        await page.goto(path);
+        const filters = page.getByRole('region', { name: 'Danh mục học tập' });
+        await expect(filters.getByLabel('Môn học', { exact: true })).toBeEnabled();
+        await expect(filters.getByRole('option', { name: discipline, exact: true })).toHaveCount(0);
+        await filters.getByRole('searchbox', { name: 'Tên trường' }).fill(schoolAlias);
+        const reply = page.waitForResponse(response => {
+          const url = new URL(response.url());
+          return url.pathname === '/api/catalog/schools' && url.searchParams.get('q') === schoolAlias;
+        });
+        await filters.getByRole('button', { name: 'Tìm trường' }).click();
+        const archived = await reply;
+        assert.equal(archived.status(), 200);
+        assert.deepEqual((await archived.json()).data, []);
+        await expect(filters).toContainText('Không tìm thấy trường');
+      }
       assert.deepEqual(pageErrors, []);
     } finally { await context.close(); }
   } finally {
