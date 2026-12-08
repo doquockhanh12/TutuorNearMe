@@ -1,0 +1,23 @@
+{
+  "runId": "s2-app-scope-e1bcd90-20261208",
+  "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+  "status": "PASS",
+  "tests": {
+    "T-API-222-MUTATION": "PASS",
+    "T-API-222-AUTH-CSRF": "PASS",
+    "T-API-222-DTO-400": "PASS",
+    "T-API-222-SCOPE-OWN": "PASS",
+    "T-API-222-RACE-STATE": "PASS",
+    "T-API-222-WEB-SYNC": "PASS",
+    "TF-APP-01": "PASS",
+    "TF-APP-02": "PASS",
+    "TF-APP-03": "PASS",
+    "TF-APP-04": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-application-scope-20261208/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/e03-e04.txt",
+    "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/api.txt"
+  ]
+}

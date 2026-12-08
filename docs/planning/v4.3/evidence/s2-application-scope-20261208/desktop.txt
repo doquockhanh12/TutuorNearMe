@@ -1,0 +1,26 @@
+(node:40512) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-077 and API-128 return the authorized application projection and validate pagination (39933.5252ms)
+✔ T-API-077-SCOPE-ID returns the same denial for an unrelated class and an unknown class (48.2499ms)
+✔ T-API-077-WEB-LIVE distinguishes a rejected source from an empty class and can retry in the same view (1184.9747ms)
+✔ T-API-077-WEB-LIVE retries the same class in the desktop application dialog (614.6799ms)
+✔ T-API-128-WEB-LIVE keeps application errors distinct from an empty result (1213.0481ms)
+✔ T-API-128-WEB-LIVE restores the submitted filter in Tutor Classes without showing a false zero (1096.1249ms)
+✔ T-API-222 validates the actor and accepts only one durable submission (653.4165ms)
+✔ T-API-224 and T-API-225 enforce actor, resource, DTO and a single terminal application state (1006.5053ms)
+✔ T-API-222-WEB-SYNC and T-API-225-WEB-SYNC reflect submission and withdrawal in the Tutor desktop views (2481.6483ms)
+✔ TF-APP-04 and T-API-224-WEB-SYNC retain the rejected candidate status across desktop screens (2588.8142ms)
+✔ TF-APP-02 and T-API-223-WEB-SYNC require explicit consent and roll back an unfunded choice (1731.9423ms)
+✔ TF-APP-01 and TF-APP-03 reserve each session once and allow one application to reach BIND (3344.9361ms)
+✔ T-API-223-WEB-SYNC shows a pending desktop choice and the confirmed schedule after BIND (6762.9003ms)
+✔ TF-APP-04 reads the same applications and pending count across Learner and Tutor desktop routes (2720.2522ms)
+✔ T-API-222-SCOPE-OWN keeps two Tutor sessions and Offering ownership independent (440.4883ms)
+✔ TF-APP-02 Learner cannot select and fund a Tutor restricted after submission (1575.0229ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71062.0688

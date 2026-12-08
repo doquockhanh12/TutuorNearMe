@@ -7723,8 +7723,15 @@
             "T-API-222-RACE-STATE",
             "T-API-222-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-scope-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-scope-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-223",
@@ -8401,8 +8408,15 @@
             "TF-APP-03",
             "TF-APP-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-scope-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-scope-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-REQUEST",
