@@ -1,0 +1,12 @@
+(node:41608) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-287/285/006 enforces access, idempotency and validated credential bytes (21179.6731ms)
+✔ API-287/285/006 Tutor desktop confirms real bytes, previews, and retains deletion across reload (3061.8099ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27637.7639

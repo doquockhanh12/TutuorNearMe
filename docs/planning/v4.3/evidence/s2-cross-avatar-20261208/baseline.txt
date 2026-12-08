@@ -1,0 +1,11 @@
+not ok 1 - T-API-139-WEB-LIVE T-API-140-WEB-LIVE Tutor and Offering desktop links use the authenticated account ID and same-origin avatar
+    Locator: getByRole('img', { name: 'Ảnh đại diện của Gia sư ảnh hồ sơ tổng hợp', exact: true })
+not ok 2 - API-139 API-140 desktop shows source request IDs and retries metadata and bytes in place
+    Locator: getByRole('status').or(getByRole('alert')).filter({ hasText: 's2-avatar-metadata-source' })
+    Expected: visible
+not ok 3 - API-139 API-140 desktop accepts absent metadata and 404 bytes, and declines a nonmatching same-origin descriptor
+ok 4 - API-139 API-140 desktop does not start the avatar lookup before Offering authorization
+# tests 4
+# pass 1
+# fail 3
+# skipped 0

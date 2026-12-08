@@ -2,11 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { startPortableAuthProfile } from '../s1-live/gotrue-profile.mjs';
 
 export const storageOrigin = 'https://tnm-s2-storage-fixture.supabase.co';
-const bucket = 'user-avatars-private';
-const objectBase = `/storage/v1/object/${bucket}`;
-const signedBase = `/storage/v1/object/upload/sign/${bucket}`;
 
-export function avatarStorageFixture() {
+export function avatarStorageFixture(bucket = 'user-avatars-private') {
+  const objectBase = `/storage/v1/object/${bucket}`;
+  const signedBase = `/storage/v1/object/upload/sign/${bucket}`;
   const nativeFetch = globalThis.fetch;
   const objects = new Map();
   const signed = new Map();
