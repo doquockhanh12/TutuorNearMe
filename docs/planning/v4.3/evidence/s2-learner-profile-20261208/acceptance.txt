@@ -1,0 +1,15 @@
+(node:17148) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-086 and T-API-143 return the signed-in account and keep profile data scoped (30495.0609ms)
+✔ T-API-158 checks write scope and an exact address update through the desktop form (1664.146ms)
+✔ TF-LEARNER-02 rejects an unresolved address, keeps the input in the form and preserves the stored address (1087.6098ms)
+✔ T-API-086-WEB-LIVE reports a 500 without substituting a local profile (1734.6703ms)
+✔ T-API-143-WEB-LIVE reports a 500 without substituting a local profile (1680.1861ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41276.5428

@@ -1,0 +1,123 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-learner-profile-candidate/apps/api
+
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > normalizes address and stores only a precise unique geocode, preferring road access 64ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > does not guess coordinates from ambiguous/imprecise results {"resultType":"street","houseNumberType":"PA","position":{"lat":10.75,"lng":106.6},"access":[{"lat":10.8,"lng":106.7}],"scoring":{"queryScore":1,"fieldScore":{"houseNumber":1,"streets":[1]}}} 1ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > does not guess coordinates from ambiguous/imprecise results {"resultType":"houseNumber","houseNumberType":"PA","position":{"lat":10.75,"lng":106.6},"access":[{"lat":10.8,"lng":106.7}],"scoring":{"queryScore":1,"fieldScore":{"houseNumber":1,"streets":[1]}}} 1ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > does not guess coordinates from ambiguous/imprecise results {"resultType":"houseNumber","houseNumberType":"interpolated","position":{"lat":10.75,"lng":106.6},"access":[{"lat":10.8,"lng":106.7}],"scoring":{"queryScore":1,"fieldScore":{"houseNumber":1,"streets":[1]}}} 1ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > does not guess coordinates from ambiguous/imprecise results {"resultType":"houseNumber","houseNumberType":"PA","position":{"lat":10.75,"lng":106.6},"access":[{"lat":10.8,"lng":106.7}],"scoring":{"queryScore":0.7}} 1ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > does not guess coordinates from ambiguous/imprecise results {"resultType":"houseNumber","houseNumberType":"PA","position":{"lat":999,"lng":0},"access":[],"scoring":{"queryScore":1,"fieldScore":{"houseNumber":1,"streets":[1]}}} 2ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > caches geocodes with TTL and makes no call for a missing key 7ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > uses N Tutor origins to one Learner destination and preserves row-major direction 4ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > physically clears idle coordinate/address caches and releases them on shutdown 6ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > deduplicates same-address classes, caches only directed pairs, and never rounds a radius boundary 3ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > handles HTTP 401 safely without immediate retry 2ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > handles HTTP 403 safely without immediate retry 2ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > handles HTTP 429 safely without immediate retry 1ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > handles HTTP 500 safely without immediate retry 1ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > handles HTTP 503 safely without immediate retry 3ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > handles timeout, malformed shape, failed cells and invalid coordinates without false zero distances 2ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > batches 1 destinations into 1 Matrix calls and caps unbounded requests 4ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > batches 20 destinations into 1 Matrix calls and caps unbounded requests 4ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > batches 51 destinations into 2 Matrix calls and caps unbounded requests 5ms
+ ✓ src/common/here-location.service.spec.ts > HERE provider contract (synthetic HTTP responses; no real API key) > batches 200 destinations into 4 Matrix calls and caps unbounded requests 12ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > persists trusted geocoding before starting the address transaction and returns no coordinates 16ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > does not spend provider quota for a foreign-role account 5ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > GET only reads the authenticated learner profile 5ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > GET returns 404 for an unknown learner 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > updates the learner or parent label without changing role or adding guardian records 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > writes the student declaration through the current owner profile without updating legal identity 3ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects invalid account types and absent learner profile 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects a PATCH without editable fields 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects whitespace-only values before DB calls 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > normalizes the display name and does not create an address 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > creates an owned address and updates default_address_id 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > does not create a duplicate if the current owned address matches 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > refreshes stale geocodes without modifying the historical address row 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects suspended learners without writing 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects non-learner roles without writing 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > does not update the user when address creation fails 3ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects an unresolved address before changing any profile field 2ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > /api/users/me/profile requires authentication 381ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffering' denies every nonverified account before service and allows verified owner 190ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createClass' denies every nonverified account before service and allows verified owner 59ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects unauthenticated GET and PATCH 465ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows tutor setup in KYC state unverified 484ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'apply' denies every nonverified account before service and allows verified owner 50ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptApplication' denies every nonverified account before service and allows verified owner 43ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > /api/tutors/me/profile requires authentication 184ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createRequest' denies every nonverified account before service and allows verified owner 35ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptRequest' denies every nonverified account before service and allows verified owner 39ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffer' denies every nonverified account before service and allows verified owner 37ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects role tutor for both routes 183ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows tutor setup in KYC state pending 199ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits learner and excludes KYC/auth secrets 147ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptOffer' denies every nonverified account before service and allows verified owner 40ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffering' keeps role checks for learner, tutor, and admin 17ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createClass' keeps role checks for learner, tutor, and admin 17ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'apply' keeps role checks for learner, tutor, and admin 19ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects role admin for both routes 160ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptApplication' keeps role checks for learner, tutor, and admin 15ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createRequest' keeps role checks for learner, tutor, and admin 21ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptRequest' keeps role checks for learner, tutor, and admin 21ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffer' keeps role checks for learner, tutor, and admin 23ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptOffer' keeps role checks for learner, tutor, and admin 16ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits tutor and excludes KYC/auth secrets 130ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows tutor setup in KYC state rejected 172ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects role super_admin for both routes 117ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > GET tutor detail requires verified identity and serves only the discovery service after the gate 42ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > GET tutor availability requires verified identity and serves only the discovery service after the gate 35ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > requires authentication and a live session before KYC-gated mutations 30ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits admin and excludes KYC/auth secrets 148ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows tutor setup in KYC state verified 186ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects an expired session before reading the Learner profile 123ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits super_admin and excludes KYC/auth secrets 119ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows learner label update in KYC state unverified 119ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > GET returns owned profile with no-store cache header 154ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > rejects an expired session before resolving the self profile 159ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > GET rejects unknown query parameters 169ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows learner label update in KYC state pending 181ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > tutor profile denies learner 126ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > keeps listing, own setup, wallet, and identity status available in every account identity state 525ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > tutor profile denies admin 106ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows learner label update in KYC state rejected 178ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > PATCH derives learner identity from auth, never body 153ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > allows a tutor to update an ordinary profile field before verification 20ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > rejects protected tutor profile fields at the HTTP boundary 37ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > validates discovery paging, filter UUIDs, and detail IDs before business queries 42ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > reads owned tutor without subject tuition or private documents 127ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > allows learner label update in KYC state verified 110ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"legalName":"Tên pháp lý"} 148ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > returns 404 when own tutor profile is absent 125ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property role 126ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"identityVerificationStatus":"verified"} 111ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > rejects identity injection query on /api/users/me/profile 118ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property userId 152ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"email":"changed@example.test"} 113ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > rejects identity injection query on /api/tutors/me/profile 92ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property identityVerificationStatus 94ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"dateOfBirth":"2007-01-01"} 103ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > denies invalid roles and suspended accounts 137ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property moderationStatus 122ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > returns 404 for absent self profile without trying another account 99ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":null} 133ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property legalName 106ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"addressLine":null} 90ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":123} 103ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":"A"} 83ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property defaultAddressId 97ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects protected tutor property baseFeeMinor 83ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"addressLine":"123"} 89ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects invalid learner accountType null 114ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} 99ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"addressLine":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} 69ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects invalid learner accountType "admin" 97ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects invalid learner accountType "guardian" 100ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects absent or revoked authentication and wrong-role tutor access 101ms
+ ✓ test/profiles-phase2.http.spec.ts > phase 2 self-profile HTTP contracts > rejects nested availability owner injection and price authority in subject setup 75ms
+
+ Test Files  6 passed (6)
+      Tests  114 passed (114)
+   Start at  11:49:26
+   Duration  14.18s (transform 12.45s, setup 0ms, import 48.10s, tests 9.64s, environment 4ms)

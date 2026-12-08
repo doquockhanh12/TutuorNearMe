@@ -1,0 +1,18 @@
+{
+  "build": "s2-learner-profile-52e78427762e4f99f4470a1fadefefbc7910313f428b49a4af7da24dd2229b9d",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "fecb4aab7dd5db91e7ddfcc88f8d2072ab1b4220fb86cc49f6c6c7b203ef9a8c"
+    },
+    "web": {
+      "count": 399,
+      "sha256": "32abc65bbff2f3c420b8a93e4d7d64bb09ae45688bad57df12d071e3e0165cd7"
+    }
+  },
+  "commit": "2b45db6fe20eb1464f5d86ce3b9ca6d9443bf2c2",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

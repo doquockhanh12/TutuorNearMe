@@ -1,0 +1,26 @@
+{
+  "runId": "s2-learner-profile-acceptance-2b45db6-20261208",
+  "build": "s2-learner-profile-52e78427762e4f99f4470a1fadefefbc7910313f428b49a4af7da24dd2229b9d",
+  "status": "PASS",
+  "tests": {
+    "T-API-086-CONTRACT": "PASS",
+    "T-API-086-AUTH-RBAC": "PASS",
+    "T-API-086-WEB-LIVE": "PASS",
+    "T-API-143-CONTRACT": "PASS",
+    "T-API-143-AUTH-RBAC": "PASS",
+    "T-API-143-WEB-LIVE": "PASS",
+    "T-API-158-MUTATION": "PASS",
+    "T-API-158-AUTH-CSRF": "PASS",
+    "T-API-158-DTO-400": "PASS",
+    "T-API-158-SCOPE-OWN": "PASS",
+    "T-API-158-RACE-STATE": "PASS",
+    "T-API-158-WEB-SYNC": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-learner-profile-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-learner-profile-20261208/live.txt",
+    "docs/planning/v4.3/evidence/s2-learner-profile-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-learner-profile-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-learner-profile-20261208/s0.txt"
+  ]
+}
