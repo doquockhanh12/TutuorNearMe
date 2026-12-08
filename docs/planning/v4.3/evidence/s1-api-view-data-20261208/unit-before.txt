@@ -1,0 +1,59 @@
+✖ CORE-01 distinguishes missing money, a recorded zero and an exact VND string (22.2766ms)
+✖ CORE-01 preserves known ledger labels and gives a new type a neutral label (0.5594ms)
+✖ CORE-01 CORE-05 distinguish a valid empty API page from an incomplete response (33.6904ms)
+✔ CORE-05 preserves HTTP error status and presents a safe Auth action (6.134ms)
+✔ CORE-05 passes AbortSignal to a pending read and consumes no successful result after cancellation (0.8525ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.0232
+
+✖ failing tests:
+
+test at tests\v4\s1-view-model.test.js:18:1
+✖ CORE-01 distinguishes missing money, a recorded zero and an exact VND string (22.2766ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '0 đ'
+  - 'Chưa có học phí'
+
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s1-view-model.test.js:23:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0 đ',
+    expected: 'Chưa có học phí',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v4\s1-view-model.test.js:29:1
+✖ CORE-01 preserves known ledger labels and gives a new type a neutral label (0.5594ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'Giao dịch sổ cái (future_ledger_type)'
+  - 'Giao dịch sổ cái'
+                     ^
+
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s1-view-model.test.js:31:10)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Giao dịch sổ cái (future_ledger_type)',
+    expected: 'Giao dịch sổ cái',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v4\s1-view-model.test.js:34:1
+✖ CORE-01 CORE-05 distinguish a valid empty API page from an incomplete response (33.6904ms)
+  TypeError [Error]: Cannot read properties of null (reading 'data')
+      at apiPage (file:///D:/TutuorNearMe/apps/web/src/api/page.js:16:53)
+      at async TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s1-view-model.test.js:41:20)
