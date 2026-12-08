@@ -118,16 +118,27 @@ function useOwnAvatarMedia(apiMode) {
   const [avatarUrl, setAvatarUrl] = useState('');
   const [avatarRecord, setAvatarRecord] = useState(null);
   const [avatarError, setAvatarError] = useState('');
+  const [avatarReadError, setAvatarReadError] = useState('');
   const [loadingAvatar, setLoadingAvatar] = useState(false);
+  const readController = useRef(null);
 
-  const reloadAvatar = useCallback(async (signal) => {
+  const reloadAvatar = useCallback(async () => {
     if (!apiMode) return;
+    readController.current?.abort();
+    const controller = new AbortController();
+    readController.current = controller;
+    const { signal } = controller;
+    const failedRead = result => {
+      setLoadingAvatar(false);
+      const reference = result.requestId ? ` Mã yêu cầu: ${result.requestId}` : '';
+      setAvatarReadError(`Không tải được ảnh đại diện.${reference}`);
+    };
     setLoadingAvatar(true);
+    setAvatarReadError('');
     const meta = await getOwnAvatar(signal);
     if (signal?.aborted) return;
     if (!meta.ok) {
-      setLoadingAvatar(false);
-      setAvatarError(meta.error || 'Chưa tải được ảnh đại diện.');
+      failedRead(meta);
       return;
     }
     const avatar = meta.data?.avatar || null;
@@ -147,7 +158,7 @@ function useOwnAvatarMedia(apiMode) {
     if (signal?.aborted) return;
     setLoadingAvatar(false);
     if (!content.ok || !AVATAR_ALLOWED_TYPES.includes(content.data?.type)) {
-      setAvatarError(content.error || 'Không đọc được ảnh đại diện.');
+      failedRead(content);
       return;
     }
     const objectUrl = URL.createObjectURL(content.data);
@@ -157,19 +168,18 @@ function useOwnAvatarMedia(apiMode) {
 
   useEffect(() => {
     if (!apiMode) return undefined;
-    const controller = new AbortController();
-    reloadAvatar(controller.signal);
+    reloadAvatar();
     return () => {
-      controller.abort();
+      readController.current?.abort();
       setAvatarUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return ''; });
     };
   }, [apiMode, reloadAvatar]);
 
-  return { avatarUrl, avatarRecord, avatarError, loadingAvatar, reloadAvatar, setAvatarError };
+  return { avatarUrl, avatarRecord, avatarError, avatarReadError, loadingAvatar, reloadAvatar, setAvatarError };
 }
 
 function TutorAvatarManager({ name, initials, apiMode }) {
-  const { avatarUrl, avatarRecord, avatarError, loadingAvatar, reloadAvatar, setAvatarError } = useOwnAvatarMedia(apiMode);
+  const { avatarUrl, avatarRecord, avatarError, avatarReadError, loadingAvatar, reloadAvatar, setAvatarError } = useOwnAvatarMedia(apiMode);
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -279,6 +289,12 @@ function TutorAvatarManager({ name, initials, apiMode }) {
           </p>
           {uploading && <small style={{ color: 'var(--primary)', display: 'block', marginTop: '0.25rem' }}>Đang tải ảnh… {progress}%</small>}
           {loadingAvatar && !uploading && <small style={{ color: 'var(--on-surface-variant)', display: 'block', marginTop: '0.25rem' }}>Đang tải ảnh đại diện…</small>}
+          {avatarReadError && (
+            <div>
+              <small role="alert">{avatarReadError}</small>{' '}
+              <button className="button button--secondary button--sm" type="button" onClick={reloadAvatar}>Thử lại ảnh đại diện</button>
+            </div>
+          )}
           {avatarError && <small role="alert" style={{ color: 'var(--error)', display: 'block', marginTop: '0.25rem', fontWeight: 600 }}>{avatarError}</small>}
           {notice && <small role="status" style={{ color: 'var(--tertiary)', display: 'block', marginTop: '0.25rem', fontWeight: 600 }}>{notice}</small>}
         </div>
