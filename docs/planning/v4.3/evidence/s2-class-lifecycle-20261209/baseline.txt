@@ -1,0 +1,14 @@
+✖ LRN-17 LRN-18 TUT-09 desktop class terms stay fixed through a stale edit and BIND (29058.0327ms)
+✔ TUT-09 desktop withdrawal keeps the same application receipt in the list and class detail after F5 (2777.4172ms)
+✔ LRN-18 a cancelled class moves out of recruitment and stays closed after reload (5099.6206ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39896.7057
+✖ LRN-17 LRN-18 TUT-09 desktop class terms stay fixed through a stale edit and BIND (29058.0327ms)
+  Expected substring: "4 buổi"
+  Received string:    "ỨNG TUYỂN NHẬN LỚPĐại số ứng tuyển – Cấp học ứng tuyểnPhụ huynh: Học phí cố định của lớp180.000 đ / buổiLịch khóa 4 tuần: 17:00:00 10/12/2026–17:45:00; 17:00:00 17/12/2026–17:45:00; 17:00:00 24/12/2026–17:45:00; 17:00:00 31/12/2026–17:45:00 (8 buổi). Lịch học gắn trực tiếp theo lớp khi phụ huynh chấp nhận và tự kết thúc khi học đủ số buổi.Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *Chào phụ huynh, tôi là Gia sư nộp đơn tổng hợp. Tôi mong được đồng hành cùng học viên môn Đại số ứng tuyển.HủyGửi hồ sơ ứng tuyển"

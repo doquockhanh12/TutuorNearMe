@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T21:26:17.003Z",
-  "baseHeadSha": "aca8b889a3411914548838e75e576ac98c05c1c9",
+  "lockedAt": "2026-12-08T21:32:48.989Z",
+  "baseHeadSha": "2d25fea53ba8f30dd57f39015aedf24afcb09a09",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -58,9 +58,12 @@
     "apps/web/tests/v4/s2-application-reads.live.test.mjs": "5497b4217b4e4d35fbf56b34f70ea24cf13dd5f76443dbf759d13aea26eef87b",
     "apps/web/tests/v4/s2-avatar.live.test.mjs": "92dea4057e6b074a45f5ef9399a57bbbedfe9b0bc7697dd08afde094e1419611",
     "apps/web/tests/v4/s2-class-lesson-pagination.test.mjs": "f6b68976c797e881cd8dfa0c81c1471700388349dfca2b50170dc8f70b4a1f24",
+    "apps/web/tests/v4/s2-class-lifecycle.cases.mjs": "06207632aa4534db03e3a508aa3bf9764f78e9c5c44a30388fdf81d09a361c3d",
+    "apps/web/tests/v4/s2-class-lifecycle.live.test.mjs": "e4fb3d8234d47d836a2de7ef52a809b42fd09b8879650cb0dc639e9c7d56df6f",
     "apps/web/tests/v4/s2-class-page-deeplink.test.mjs": "455541295c45fc1afc5b2c41f7567757785c76d61820db55264a0d12e4d5c3c7",
     "apps/web/tests/v4/s2-class-route-desktop-scheduled.test.mjs": "423cd7ff7f4e18f01d493e27408349164dc94b7eecc63dd1f4ef2ad06dfaee68",
     "apps/web/tests/v4/s2-class-student-declaration.live.test.mjs": "c5097bd4891486c38a5e824038c434fe46e730b2a98b463742ab25ec26b42637",
+    "apps/web/tests/v4/s2-credential-preview-lifecycle.test.mjs": "c98b7b81537180b1f8b7e6acb033a99417a9ff77d093fdc3f0fc1fc048065478",
     "apps/web/tests/v4/s2-credential-upload.live.test.mjs": "cbeb710cedf35b32ce0d19dbbc5fb4b3bda7e3cd2f3aab0aab4deb21990f8b04",
     "apps/web/tests/v4/s2-desktop-classes.live.test.mjs": "93ccbe5dc1ecfd5735f27d787b7dacf623deb44eb9aa3ab3a301bfd534340614",
     "apps/web/tests/v4/s2-direct-requests.live.test.mjs": "dfb168ead640c2ddedfcd0dc0343cd693a0fcffde6cebcbdb5b66aa5e1a9495c",
