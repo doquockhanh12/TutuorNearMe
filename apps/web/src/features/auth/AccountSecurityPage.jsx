@@ -216,6 +216,7 @@ function LiveAccountSecurity() {
         setPrimaryValue('');
         setOtp('');
         setOtpStatus('idle');
+        await auth.refreshUser();
         await load();
         setNotice('Máy chủ đã xác nhận thay đổi thông tin chính. Hãy đăng nhập lại nếu phiên yêu cầu.');
         return;

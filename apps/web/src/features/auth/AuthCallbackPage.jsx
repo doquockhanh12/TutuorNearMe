@@ -66,10 +66,12 @@ export default function AuthCallbackPage() {
         const kind = flow.data.kind || flow.data.purpose || '';
         if (kind === 'recovery') return { ok: true, data: { state: 'recovery_required' } };
         if (/^primary/.test(kind)) {
-          return apiClient('/api/auth/primary/verify', {
+          const result = await apiClient('/api/auth/primary/verify', {
             method: 'POST',
             body: { flowId: input.flowId, ...(input.tokenHash ? { tokenHash: input.tokenHash } : { code: input.code }) },
           });
+          if (result.ok && result.data?.state === 'primary_updated') await auth.refreshUser();
+          return result;
         }
         if (/signup|method_link|credential_link/.test(kind) || input.tokenHash) {
           return auth.verifySignup(input.flowId, input.tokenHash ? { tokenHash: input.tokenHash } : { code: input.code });
