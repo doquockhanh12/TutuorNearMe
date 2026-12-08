@@ -1,0 +1,21 @@
+s2-public-policy-red-20261208
+Raw SHA-256 48a6e27c4b5cb84af7ba7b04d63ff9890b51ffde70354e968c3465c36c84ce52
+✖ PUB-02 guest opens Help and official policy groups, with one policy link in the charity content (6790.4105ms)
+✖ PUB-02 learner opens Help and official policy groups, with one policy link in the charity content (6783.2779ms)
+✖ PUB-02 tutor opens Help and official policy groups, with one policy link in the charity content (6730.3566ms)
+✖ TF-PUBLIC-04 API landings label the real catalog and start onboarding without claiming to save a sample profile (5297.8979ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26185.9816
+✖ failing tests:
+  Error: expect(locator).toHaveCount(expected) failed
+  Locator:  getByRole('main').locator('a[href="/policies?tab=rewards"]')
+  Expected: 1
+  Received: 2
+  Error: expect(locator).not.toContainText(expected) failed
+  Locator: getByRole('main')

@@ -1,0 +1,11 @@
+s2-e04-red-20261208
+Raw SHA-256 c66b930da33f29afe420b63280f22e8a386b497664a2ad481a99a69ee5336385
+Running 2 tests using 1 worker
+  x  1 tests\e2e\live-v4-e04.spec.js:88:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding (11.0s)
+  x  2 tests\e2e\live-v4-e04.spec.js:132:1 › API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persists the report without a legacy caller (10.4s)
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByRole('dialog').getByText('Tài khoản gia sư đang bị hạn chế nhận lớp mới.', { exact: true })
+    Expected: visible
+    Error: element(s) not found
+    Locator: getByRole('dialog').getByText('Ôn phương trình bậc nhất', { exact: true })
+  2 failed
