@@ -1,0 +1,25 @@
+✔ API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request (36975.973ms)
+✖ API-107/108 desktop reads renewal terms with an explicit source error and retry (6390.8992ms)
+✖ API-279/273 Tutor proposes a four-week cycle and Learner consents without funding (5320.6779ms)
+✖ API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation (3073.8509ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56424.9308
+✖ failing tests:
+✖ API-107/108 desktop reads renewal terms with an explicit source error and retry (6390.8992ms)
+  Locator: getByRole('region', { name: 'Gia hạn lớp học' }).getByText('s2-renewal-list-source')
+  Expected: visible
+  Timeout: 5000ms
+✖ API-279/273 Tutor proposes a four-week cycle and Learner consents without funding (5320.6779ms)
+  Locator: getByRole('region', { name: 'Gia hạn lớp học' }).getByRole('button', { name: 'Đề xuất gia hạn', exact: true })
+  Expected: visible
+  Timeout: 5000ms
+✖ API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation (3073.8509ms)
+  Error: INVALID_RENEWAL_PROPOSAL
+  Expected: 201
+  Received: 400
