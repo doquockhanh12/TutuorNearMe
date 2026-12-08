@@ -7141,8 +7141,15 @@
             "T-API-125-QUERY-EDGE",
             "T-API-125-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-lesson-review-reads-2b69458ff01378e50fcb4267990efb1e8d0447a313ecdf3fccce07625e35ffdb",
+            "criteria": "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-126",
@@ -7337,8 +7344,15 @@
             "T-API-136-QUERY-EDGE",
             "T-API-136-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-lesson-review-reads-2b69458ff01378e50fcb4267990efb1e8d0447a313ecdf3fccce07625e35ffdb",
+            "criteria": "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-137",

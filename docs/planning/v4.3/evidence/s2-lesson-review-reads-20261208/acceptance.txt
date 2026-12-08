@@ -1,0 +1,14 @@
+(node:11052) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-125-CONTRACT T-API-125-AUTH-RBAC T-API-125-SCOPE-ID T-API-125-QUERY-EDGE T-API-136-CONTRACT T-API-136-AUTH-RBAC T-API-136-QUERY-EDGE return approved, scoped reviews (30258.961ms)
+✔ T-API-125-WEB-LIVE renders classroom ratings and can retry rather than showing empty after a read error (1309.1954ms)
+✔ T-API-136-WEB-LIVE reads the Tutor session’s approved reviews in the desktop profile preview (1410.6664ms)
+✔ T-API-125-AUTH-RBAC T-API-136-AUTH-RBAC deny expired access tokens (47.8163ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36591.1755

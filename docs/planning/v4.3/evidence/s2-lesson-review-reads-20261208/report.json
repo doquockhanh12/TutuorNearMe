@@ -1,0 +1,25 @@
+{
+  "runId": "s2-lesson-review-reads-acceptance-c1f3ddb-20261208",
+  "build": "s2-lesson-review-reads-2b69458ff01378e50fcb4267990efb1e8d0447a313ecdf3fccce07625e35ffdb",
+  "status": "PASS",
+  "tests": {
+    "T-API-125-CONTRACT": "PASS",
+    "T-API-125-AUTH-RBAC": "PASS",
+    "T-API-125-QUERY-EDGE": "PASS",
+    "T-API-125-WEB-LIVE": "PASS",
+    "T-API-136-CONTRACT": "PASS",
+    "T-API-136-AUTH-RBAC": "PASS",
+    "T-API-136-QUERY-EDGE": "PASS",
+    "T-API-136-WEB-LIVE": "PASS",
+    "T-API-125-SCOPE-ID": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/offering-report.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/e03.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/s0.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/roles.txt"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "build": "s2-lesson-review-reads-2b69458ff01378e50fcb4267990efb1e8d0447a313ecdf3fccce07625e35ffdb",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "385223e39b99302e7d12fe0dd53738696e6e736a264a58c83f7309b82172397d"
+    },
+    "web": {
+      "count": 402,
+      "sha256": "09d9d8bf752c2aec3e99eeb634b9942a2c4aae00dbebe5499fd41b895f02890c"
+    }
+  },
+  "apiSource": "9078fc22c3d0c0761608a9b7c613cf0b94a7afb0",
+  "webSource": "c1f3ddbbb6974b9ff67b5770f69eb9ede9e4c54f",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

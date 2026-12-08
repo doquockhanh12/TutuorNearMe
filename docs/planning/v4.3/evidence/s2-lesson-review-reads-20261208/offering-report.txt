@@ -1,0 +1,13 @@
+(node:34784) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-284-AUTH-CSRF T-API-284-DTO-400 T-API-284-SCOPE-OWN requires a current authorized public Offering (24032.0561ms)
+✔ T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and removes the hidden revision from discovery (540.763ms)
+✔ T-API-284-WEB-SYNC reports exactly the revision displayed, recovers after a source error and reacts to hiding (1603.0496ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31708.0683
