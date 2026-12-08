@@ -1,0 +1,38 @@
+▶ Learner API adapters
+  ✔ uses offering-owned fees, duration, discipline and levels rather than tutor profile price (8.4492ms)
+  ✔ keeps the full shared availability slot id and boundaries (3.1385ms)
+  ✔ preserves elapsed duration for a slot crossing midnight (1.7564ms)
+  ✔ keeps immutable lesson fee and exposes no private tutor notes (1.1693ms)
+  ✔ preserves decimal strings that cannot be safely represented as JS numbers (0.8045ms)
+  ✔ class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals (54.9059ms)
+  ✔ initial learner load does not fan out per-class applications or duplicate shared wallet reads (90.4561ms)
+  ✔ loads search catalogs without requesting tutors until a submitted query is provided (7.9521ms)
+  ✔ propagates tutor search API errors instead of falling back to demo profiles (5.1867ms)
+  ✔ lazy application mutations refuse a class outside the current account state (3.7545ms)
+  ✔ does not invent a slot id or send a request without a real offering (1.3095ms)
+✔ Learner API adapters (188.7274ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (28.999ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (1.7961ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.7141ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (1.4991ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (4.2803ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (74.9381ms)
+✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (8490.044ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (5884.239ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (3893.4185ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (50.274ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (9.5233ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (1.9612ms)
+✔ queued or failed receipts never claim a confirmed match (0.9903ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (79.1834ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (3.3767ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (3.8658ms)
+✔ attendance guards show actionable text without reporting completion (0.9099ms)
+ℹ tests 28
+ℹ suites 1
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12118.3834

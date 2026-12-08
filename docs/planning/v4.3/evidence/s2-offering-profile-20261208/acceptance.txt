@@ -1,0 +1,16 @@
+(node:25580) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-129-GUARD T-API-168-GUARD T-API-299-GUARD retire global availability and protect legacy subject storage (55434.0061ms)
+✔ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (11651.2401ms)
+✔ TUT-05 desktop reports a duplicate Offering as awaiting moderation and leaves it unpublished (3079.3494ms)
+✔ TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing (14778.2738ms)
+✔ Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay (17422.6573ms)
+✔ T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows (4335.4857ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117305.8079
