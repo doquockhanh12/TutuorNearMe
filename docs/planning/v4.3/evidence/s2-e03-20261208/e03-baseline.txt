@@ -1,0 +1,10 @@
+s2-e03-baseline-20261208
+Raw SHA-256 56c930778b719ec15a2e1ce1ed960c44e60414319d2f22f1c0d74f28f8477f41
+Running 1 test using 1 worker
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByText('Đơn vị E03 tổng hợp')
+    Expected: visible
+    Error: element(s) not found
+      - Expect "toBeVisible" getByText('Đơn vị E03 tổng hợp') with timeout 5000ms
+      - waiting for getByText('Đơn vị E03 tổng hợp')
+  1 failed
