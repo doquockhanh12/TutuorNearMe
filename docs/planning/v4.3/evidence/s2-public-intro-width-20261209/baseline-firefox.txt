@@ -1,0 +1,97 @@
+PUB-05 firefox / 1024×900 active reveal {"clientWidth":1024,"scrollWidth":1029,"reached":5,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 firefox / 1440×900 active reveal {"clientWidth":1440,"scrollWidth":1447,"reached":7,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 firefox /learner 1024×900 active reveal {"clientWidth":1024,"scrollWidth":1029,"reached":5,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 firefox /learner 1440×900 active reveal {"clientWidth":1440,"scrollWidth":1447,"reached":7,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 firefox /tutor 1024×900 active reveal {"clientWidth":1024,"scrollWidth":1029,"reached":5,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 firefox /tutor 1440×900 active reveal {"clientWidth":1440,"scrollWidth":1447,"reached":7,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+✖ PUB-05 a visible landing reveal never scrolls the desktop document sideways (47066.1424ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47893.9432
+
+✖ failing tests:
+
+test at tmp\s2-request-route-agent\apps\web\tests\v4\s2-public-intro-width.test.mjs:6:1
+✖ PUB-05 a visible landing reveal never scrolls the desktop document sideways (47066.1424ms)
+  AssertionError [ERR_ASSERTION]: The reveal must fit the desktop document throughout the intro
+  + actual - expected
+
+  + [
+  +   {
+  +     clientWidth: 1024,
+  +     focusPreserved: true,
+  +     path: '/',
+  +     reached: 5,
+  +     reset: 0,
+  +     scrollWidth: 1029,
+  +     transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)',
+  +     width: 1024
+  +   },
+  +   {
+  +     clientWidth: 1440,
+  +     focusPreserved: true,
+  +     path: '/',
+  +     reached: 7,
+  +     reset: 0,
+  +     scrollWidth: 1447,
+  +     transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)',
+  +     width: 1440
+  +   },
+  +   {
+  +     clientWidth: 1024,
+  +     focusPreserved: true,
+  +     path: '/learner',
+  +     reached: 5,
+  +     reset: 0,
+  +     scrollWidth: 1029,
+  +     transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)',
+  +     width: 1024
+  +   },
+  +   {
+  +     clientWidth: 1440,
+  +     focusPreserved: true,
+  +     path: '/learner',
+  +     reached: 7,
+  +     reset: 0,
+  +     scrollWidth: 1447,
+  +     transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)',
+  +     width: 1440
+  +   },
+  +   {
+  +     clientWidth: 1024,
+  +     focusPreserved: true,
+  +     path: '/tutor',
+  +     reached: 5,
+  +     reset: 0,
+  +     scrollWidth: 1029,
+  +     transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)',
+  +     width: 1024
+  +   },
+  +   {
+  +     clientWidth: 1440,
+  +     focusPreserved: true,
+  +     path: '/tutor',
+  +     reached: 7,
+  +     reset: 0,
+  +     scrollWidth: 1447,
+  +     transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)',
+  +     width: 1440
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/tmp/s2-request-route-agent/apps/web/tests/v4/s2-public-intro-width.test.mjs:49:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { path: '/', width: 1024, clientWidth: 1024, scrollWidth: 1029, reached: 5, reset: 0, focusPreserved: true, transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)' }, { path: '/', width: 1440, clientWidth: 1440, scrollWidth: 1447, reached: 7, reset: 0, focusPreserved: true, transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)' }, { path: '/learner', width: 1024, clientWidth: 1024, scrollWidth: 1029, reached: 5, reset: 0, focusPreserved: true, transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)' }, { path: '/learner', width: 1440, clientWidth: 1440, scrollWidth: 1447, reached: 7, reset: 0, focusPreserved: true, transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)' }, { path: '/tutor', width: 1024, clientWidth: 1024, scrollWidth: 1029, reached: 5, reset: 0, focusPreserved: true, transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)' }, { path: '/tutor', width: 1440, clientWidth: 1440, scrollWidth: 1447, reached: 7, reset: 0, focusPreserved: true, transform: 'matrix(1.0102, 0, 0, 1.0102, 0, 0)' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
