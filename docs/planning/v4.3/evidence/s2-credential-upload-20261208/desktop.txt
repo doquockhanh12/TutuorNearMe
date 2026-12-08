@@ -1,0 +1,27 @@
+✔ verified deletion confirms, retries the same operation and shows pending after refresh (3558.6681ms)
+✔ accepts only HTTPS private bucket URLs and matching upload token (0.9371ms)
+✔ upload sends raw bytes without credentials and reports progress (0.6397ms)
+✔ video upload supports MOV (video/quicktime) with distinct playback vs upload MIME allowlists (0.7169ms)
+✔ retry confirms uncertain upload before deciding whether to resend (0.3124ms)
+✔ video and avatar confirm helpers respect bucket-specific missing codes and transcoding states (0.326ms)
+✔ preview accepts only the authenticated route for the selected document, video, and avatar (0.1721ms)
+✔ content fetch uses session cookies and bounds bytes even without Content-Length (23.313ms)
+✔ publication toggles and video intent/confirm helpers hit exact REST endpoints (2.7224ms)
+✔ canceling an upload aborts the transport and prevents confirm after upload (0.8872ms)
+(node:24216) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-296 API-295 API-009 enforce valid upload, ownership, validation and one active avatar (25444.6505ms)
+✔ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (2548.6389ms)
+✔ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (594.4049ms)
+(node:10604) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-287/285/006 enforces access, idempotency and validated credential bytes (22632.2035ms)
+✔ API-287/285/006 Tutor desktop confirms real bytes, previews, and retains deletion across reload (2827.1969ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65056.714

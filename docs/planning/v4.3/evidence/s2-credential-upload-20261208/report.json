@@ -1,0 +1,30 @@
+{
+  "runId": "s2-credential-upload-1662a69-20261208",
+  "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+  "status": "PASS",
+  "tests": {
+    "T-API-006-MUTATION": "PASS",
+    "T-API-006-AUTH-CSRF": "PASS",
+    "T-API-006-DTO-400": "PASS",
+    "T-API-006-SCOPE-OWN": "PASS",
+    "T-API-006-RACE-STATE": "PASS",
+    "T-API-006-WEB-SYNC": "PASS",
+    "T-API-285-MUTATION": "PASS",
+    "T-API-285-AUTH-CSRF": "PASS",
+    "T-API-285-DTO-400": "PASS",
+    "T-API-285-SCOPE-OWN": "PASS",
+    "T-API-285-RACE-STATE": "PASS",
+    "T-API-285-WEB-SYNC": "PASS",
+    "T-API-287-MUTATION": "PASS",
+    "T-API-287-AUTH-CSRF": "PASS",
+    "T-API-287-DTO-400": "PASS",
+    "T-API-287-SCOPE-OWN": "PASS",
+    "T-API-287-RACE-STATE": "PASS",
+    "T-API-287-WEB-SYNC": "PASS",
+    "TUT-15": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-credential-upload-20261208/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-credential-upload-20261208/api.txt"
+  ]
+}

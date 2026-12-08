@@ -6677,8 +6677,15 @@
             "T-API-006-RACE-STATE",
             "T-API-006-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-credential-upload-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-credential-upload-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-007",
@@ -8013,8 +8020,15 @@
             "T-API-285-RACE-STATE",
             "T-API-285-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-credential-upload-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-credential-upload-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-286",
@@ -8052,8 +8066,15 @@
             "T-API-287-RACE-STATE",
             "T-API-287-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-credential-upload-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-credential-upload-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-288",
@@ -9827,8 +9848,15 @@
           "tests": [
             "TUT-15"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-credential-upload-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-credential-upload-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-16",
