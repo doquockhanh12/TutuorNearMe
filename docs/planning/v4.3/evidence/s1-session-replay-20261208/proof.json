@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "criteria": "docs/planning/v4.3/evidence/s1-session-replay-20261208/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-session-replay-20261208/report.json"
+  ]
+}
