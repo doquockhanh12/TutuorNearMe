@@ -7,10 +7,13 @@ V4.3 là bộ nghiệm thu hiện hành cho S0–S6. V4.2 vẫn đối chiếu �
 - [Checklist hiện hành](checklist-v4.3.json) và [khóa SHA-256](v4.3-baseline.lock.json)
 - [Đính chính mã lỗi theo ngữ cảnh phiên S1](auth-context-errata.md)
 - [Đính chính quyền đọc danh mục Website S2](public-catalog-errata.md)
+- [Đính chính bookmark Offering và API tương thích S2](bookmark-errata.md)
 
 SHA-256 của biên bản đính chính sau khi chuẩn hóa xuống dòng LF là `15b4780178f593e21095dfcbd46574c191c17c77d670d997d5ddf30b24fb0715`.
 
 SHA-256 của biên bản quyền đọc danh mục Website sau khi chuẩn hóa xuống dòng LF là `fc0bcda8f4577b47ef7190a7a730dc9f7627aa02510353e8391a6ac46098bd4e`.
+
+SHA-256 của biên bản bookmark Offering sau khi chuẩn hóa xuống dòng LF là `6969584ac3d0f8d00c0e18d5303d39028a8fa156821301649e766625d977db12`.
 
 Các mục có tiêu chí hoặc ca bắt buộc thay đổi cần bằng chứng V4.3. Kết quả cũ còn hiệu lực nếu tiêu chí giữ nguyên. Khi đóng lát, tất cả mục của lát phải có bằng chứng đồng nhất trên một bản dựng.
 
