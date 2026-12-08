@@ -111,6 +111,8 @@ export default function TutorClassSearch() {
     setListQuery,
     refresh,
     listMeta = {},
+    classListError,
+    loading,
   } = useTutorWorkspace();
   const apiMode = isApiMode();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -452,9 +454,8 @@ export default function TutorClassSearch() {
               </div>
               <h2>Khám phá lớp học phù hợp với chuyên môn của bạn</h2>
               <p>
-                {openPosts.length} tin lớp{' '}
-                {apiMode ? 'trong trang hiện tại từ máy chủ' : 'đang mở tuyển gia sư'}. Học phí
-                và lịch học khóa 4 tuần gắn trực tiếp theo từng lớp do người học đăng.
+                {!classListError && <>{openPosts.length} tin lớp {apiMode ? 'trong trang hiện tại từ máy chủ' : 'đang mở tuyển gia sư'}.{' '}</>}
+                Học phí và lịch học khóa 4 tuần gắn trực tiếp theo từng lớp do người học đăng.
               </p>
             </div>
             <div className="tutor-find__hero-badges">
@@ -488,7 +489,7 @@ export default function TutorClassSearch() {
             className={activeTab === 'marketplace' ? 'is-active' : ''}
             onClick={() => setActiveTab('marketplace')}
           >
-            Bảng tin Lớp học Mới ({openPosts.length})
+            Bảng tin Lớp học Mới{!classListError && ` (${openPosts.length})`}
           </button>
           <button
             type="button"
@@ -747,10 +748,10 @@ export default function TutorClassSearch() {
             <div className="tutor-find__result-heading">
               <h2>
                 Lớp học đang tuyển gia sư{' '}
-                <span>
+                {!classListError && <span>
                   {filteredPosts.length} lớp
                   {apiMode ? ' trong trang hiện tại' : ''}
-                </span>
+                </span>}
               </h2>
               <label>
                 Sắp xếp
@@ -918,7 +919,7 @@ export default function TutorClassSearch() {
               })}
             </StaggerGroup>
 
-            {apiMode && submittedQuery && (
+            {apiMode && submittedQuery && !classListError && (
               <nav aria-label="Phân trang lớp học">
                 <Button
                   variant="secondary"
@@ -940,7 +941,17 @@ export default function TutorClassSearch() {
               </nav>
             )}
 
-            {!filteredPosts.length && (
+            {classListError ? (
+              <div className="tutor-find__empty">
+                <p role="alert">
+                  {classListError.message || 'Không tải được danh sách lớp.'}
+                  {classListError.requestId && ` Mã yêu cầu: ${classListError.requestId}`}
+                </p>
+                <Button type="button" variant="secondary" disabled={loading} onClick={() => refresh()}>
+                  Thử lại
+                </Button>
+              </div>
+            ) : !filteredPosts.length && (
               <div className="tutor-find__empty">
                 <TNMIcon
                   name="empty_search"
