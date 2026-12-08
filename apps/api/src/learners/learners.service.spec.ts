@@ -171,11 +171,12 @@ describe('LearnersService', () => {
   });
 
   it('creates an owned address and updates default_address_id', async () => {
+    vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.7, lng: 106.6 });
     await h.service.updateOwnProfile(USER_ID, {
       addressLine: '  123   Nguyễn Trãi  ',
     });
     expect(h.mocks.createAddress).toHaveBeenCalledWith({
-      data: { user_id: USER_ID, label: 'Home', address_line: '123 Nguyễn Trãi', latitude: null, longitude: null },
+      data: { user_id: USER_ID, label: 'Home', address_line: '123 Nguyễn Trãi', latitude: 10.7, longitude: 106.6 },
       select: { id: true },
     });
     expect(h.mocks.update).toHaveBeenCalledWith({
@@ -187,7 +188,8 @@ describe('LearnersService', () => {
 
   it('does not create a duplicate if the current owned address matches', async () => {
     h.record.default_address_id = ADDRESS_ID;
-    h.mocks.findAddress.mockResolvedValue({ address_line: '123 Nguyễn Trãi' });
+    h.mocks.findAddress.mockResolvedValue({ address_line: '123 Nguyễn Trãi', latitude: 10.7, longitude: 106.6, updated_at: new Date() });
+    vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.7, lng: 106.6 });
     await h.service.updateOwnProfile(USER_ID, { addressLine: '123 Nguyễn Trãi' });
     expect(h.mocks.findAddress).toHaveBeenCalledWith({
       where: { id: ADDRESS_ID, user_id: USER_ID },
@@ -224,9 +226,19 @@ describe('LearnersService', () => {
   });
 
   it('does not update the user when address creation fails', async () => {
+    vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.7, lng: 106.6 });
     h.mocks.createAddress.mockRejectedValue(new Error('DB failed'));
     await expect(h.service.updateOwnProfile(USER_ID, { addressLine: '123 Nguyễn Trãi' }))
       .rejects.toThrow('DB failed');
+    expect(h.mocks.update).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unresolved address before changing any profile field', async () => {
+    vi.spyOn(h.here, 'geocode').mockResolvedValue(null);
+    await expect(h.service.updateOwnProfile(USER_ID, { addressLine: 'Synthetic address not found', displayName: 'Tên khác' }))
+      .rejects.toMatchObject({ status: 400, response: { code: 'LEARNER_ADDRESS_UNRESOLVED' } });
+    expect(h.mocks.$transaction).not.toHaveBeenCalled();
+    expect(h.mocks.createAddress).not.toHaveBeenCalled();
     expect(h.mocks.update).not.toHaveBeenCalled();
   });
 });

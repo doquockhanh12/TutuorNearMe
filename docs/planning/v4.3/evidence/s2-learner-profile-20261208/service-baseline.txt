@@ -1,0 +1,99 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-offering-profile-candidate/apps/api
+
+ ✓ src/learners/learners.service.spec.ts > LearnersService > persists trusted geocoding before starting the address transaction and returns no coordinates 19ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > does not spend provider quota for a foreign-role account 7ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > GET only reads the authenticated learner profile 5ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > GET returns 404 for an unknown learner 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > updates the learner or parent label without changing role or adding guardian records 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > writes the student declaration through the current owner profile without updating legal identity 3ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects invalid account types and absent learner profile 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects a PATCH without editable fields 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects whitespace-only values before DB calls 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > normalizes the display name and does not create an address 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > creates an owned address and updates default_address_id 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > does not create a duplicate if the current owned address matches 3ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > refreshes stale geocodes without modifying the historical address row 2ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects suspended learners without writing 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > rejects non-learner roles without writing 1ms
+ ✓ src/learners/learners.service.spec.ts > LearnersService > does not update the user when address creation fails 4ms
+ × src/learners/learners.service.spec.ts > LearnersService > rejects an unresolved address before changing any profile field 23ms
+   → promise resolved "{ …(8) }" instead of rejecting
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > /api/users/me/profile requires authentication 350ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects unauthenticated GET and PATCH 424ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > /api/tutors/me/profile requires authentication 154ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects role tutor for both routes 163ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits learner and excludes KYC/auth secrets 169ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects role admin for both routes 187ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits tutor and excludes KYC/auth secrets 149ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects role super_admin for both routes 115ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits admin and excludes KYC/auth secrets 95ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects an expired session before reading the Learner profile 119ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > self user profile permits super_admin and excludes KYC/auth secrets 107ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > GET returns owned profile with no-store cache header 138ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > rejects an expired session before resolving the self profile 142ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > GET rejects unknown query parameters 115ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > tutor profile denies learner 112ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > tutor profile denies admin 133ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > PATCH derives learner identity from auth, never body 154ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > reads owned tutor without subject tuition or private documents 136ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"legalName":"Tên pháp lý"} 126ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > returns 404 when own tutor profile is absent 92ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > rejects identity injection query on /api/users/me/profile 77ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"identityVerificationStatus":"verified"} 108ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"email":"changed@example.test"} 75ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects protected property {"dateOfBirth":"2007-01-01"} 98ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > rejects identity injection query on /api/tutors/me/profile 100ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > denies invalid roles and suspended accounts 96ms
+ ✓ test/profiles-read.spec.ts > Batch A profile GETs (real guards/services; database adapter mocked) > returns 404 for absent self profile without trying another account 83ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":null} 89ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"addressLine":null} 82ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":123} 86ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":"A"} 73ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"addressLine":"123"} 71ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"displayName":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} 74ms
+ ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects invalid input {"addressLine":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} 65ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/learners/learners.service.spec.ts > LearnersService > rejects an unresolved address before changing any profile field
+AssertionError: promise resolved "{ …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "default_address_id": "33333333-3333-4333-8333-333333333333",
++   "display_name": "Tên khác",
++   "geocodingStatus": "unresolved",
++   "id": "11111111-1111-4111-8111-111111111111",
++   "role": "learner",
++   "status": "active",
++   "studentProfile": null,
++   "user_addresses": [
++     {
++       "address_line": "Synthetic",
++       "id": "33333333-3333-4333-8333-333333333333",
++       "label": null,
++     },
++   ],
+  }
+
+ ❯ src/learners/learners.service.spec.ts:238:127
+    236|   it('rejects an unresolved address before changing any profile field'…
+    237|     vi.spyOn(h.here, 'geocode').mockResolvedValue(null);
+    238|     await expect(h.service.updateOwnProfile(USER_ID, { addressLine: 'S…
+       |                                                                                                                               ^
+    239|       .rejects.toMatchObject({ status: 400, response: { code: 'LEARNER…
+    240|     expect(h.mocks.$transaction).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 50 passed (51)
+   Start at  11:50:27
+   Duration  12.75s (transform 7.34s, setup 0ms, import 22.50s, tests 4.45s, environment 1ms)

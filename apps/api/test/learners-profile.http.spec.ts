@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LearnersService } from '../src/learners/learners.service.js';
-import { createReadTestApp, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, USER_ID, READ_CONTEXT_HEADERS } from './read-test-app.js';
 
 type Harness = Awaited<ReturnType<typeof createReadTestApp>>;
 
@@ -58,7 +58,7 @@ describe('Learner profile HTTP boundary', () => {
     expect(service.updateOwnProfile).not.toHaveBeenCalled();
   });
 
-  it.each(['tutor', 'admin'] as const)(
+  it.each(['tutor', 'admin', 'super_admin'] as const)(
     'rejects role %s for both routes',
     async (role) => {
       h.identity.role = role;
@@ -69,6 +69,12 @@ describe('Learner profile HTTP boundary', () => {
       expect(service.updateOwnProfile).not.toHaveBeenCalled();
     },
   );
+
+  it('rejects an expired session before reading the Learner profile', async () => {
+    h.db.sessions.findUnique.mockResolvedValueOnce({ user_id: OTHER_ID, not_after: new Date(0) });
+    expect((await get()).status).toBe(401);
+    expect(service.getOwnProfile).not.toHaveBeenCalled();
+  });
 
   it('GET returns owned profile with no-store cache header', async () => {
     const response = await get();

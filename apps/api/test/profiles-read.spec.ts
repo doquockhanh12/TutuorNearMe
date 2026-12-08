@@ -49,6 +49,7 @@ describe(
       'learner',
       'tutor',
       'admin',
+      'super_admin',
     ])(
       'self user profile permits %s and excludes KYC/auth secrets',
       async (role) => {
@@ -75,6 +76,12 @@ describe(
         );
       },
     );
+
+    it('rejects an expired session before resolving the self profile', async () => {
+      h.db.sessions.findUnique.mockResolvedValueOnce({ user_id: OTHER_ID, not_after: new Date(0) });
+      expect((await get('/api/users/me/profile')).status).toBe(401);
+      expect(h.db.public_users.findUnique).not.toHaveBeenCalled();
+    });
 
     it.each([
       'learner',
