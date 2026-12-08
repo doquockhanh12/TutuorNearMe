@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T01:44:23.809Z",
-  "baseHeadSha": "5351b399ef0787cc2066d15e1be139999c170d21",
+  "lockedAt": "2026-12-08T02:03:06.651Z",
+  "baseHeadSha": "1cf5208ca92cf2efffcf4e958d977bc1402cf7b2",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -20,6 +20,7 @@
     "apps/api/test/v4/s1-method.v4.spec.ts": "e21eb868b7521a77e6954d9f778a29ba1fa8b5daa2c48bcd0add9766cceaeab0",
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "247afe172e36c26bfb8aebd44b6b6a71b8d235bad5bf733e83ca72f9a3ca4ff8",
+    "apps/api/test/v4/s2-media.v4.spec.ts": "3693a8a157436b144c025a2590aca99af78d9f53e7d134b7d2d9388eb0064b10",
     "apps/api/test/v4/s2-public.v4.spec.ts": "1d7ffd62c94daf269c1eefd5d708d8298097b4e91fd5c0faa6541baea0eb1eb1",
     "apps/web/tests/e2e/live-v4-e01.spec.js": "ba6d5a234a2b9563d23801a960f4ff7ef418f71595a825ceaf1c65ef0b3d7449",
     "apps/web/tests/e2e/live-v4-e02.spec.js": "8afb879ccf99815120b08f6092e6f5bbc0b881e360181d2b972115fc4398d8ac",
@@ -42,6 +43,9 @@
     "apps/web/tests/v4/s1-session.api.test.js": "d86fc834bf589cba2be0d391f3e3c02c3b99b4857ed3ae98d7cf1a6477fc8068",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
+    "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
+    "apps/web/tests/v4/s2-profile-media.api.test.js": "916d36699f4f3c4ca4e4502cb2502915115e80f70f3ddd8c81e918d96b18ac28",
+    "apps/web/tests/v4/s2-public-home.test.js": "dc0cb972b806e65e03299e060aa74c02ea8c928217775c2c35634709eec47047",
     "apps/web/tests/v4/s2-public.api.test.js": "f1701f4a7f8fe6c673d6fef36fb8969af210dc95c42f1df433be2a32a372049d",
     "apps/web/tests/v4/s2-public.live.test.mjs": "02de3c3475cc018cfa14ab8e48e2baa1bd51142fb28d0791eb207b251119b9f1",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",

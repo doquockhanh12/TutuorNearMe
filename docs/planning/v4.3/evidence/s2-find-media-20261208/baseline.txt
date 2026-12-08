@@ -1,0 +1,29 @@
+s2-find-media-p1-http-20261208
+Raw SHA-256 f104e87d719423eae10402cfd9b823b3594de8b17acdb85a9024b2bb5302314e
+ Test Files  1 passed (1)
+      Tests  37 passed (37)
+   Start at  09:02:05
+   Duration  9.67s (transform 2.58s, setup 0ms, import 6.65s, tests 2.77s, environment 0ms)
+
+s2-find-media-p1-desktop-20261208
+Raw SHA-256 e36ed5a2dc2c953d55b5a1d4fbd4bc93d969b9ae8febb712ec0c823ce2c59fbb
+✖ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (7891.1787ms)
+✖ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (7388.1593ms)
+✖ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (6816.3485ms)
+✖ TF-PUBLIC-04 the API homepage directs consultation to the existing Help Center without claiming simulated results (6194.1677ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31287.8913
+✖ failing tests:
+  Locator: getByRole('main')
+  Expected pattern: not /API local|TEST MONEY/i
+  Locator: getByRole('heading', { name: 'Chứng chỉ đã công bố' })
+  Expected: visible
+  Error: element(s) not found
+  Locator: getByRole('status').filter({ hasText: 'Không tải được video giới thiệu' })
+  Expected pattern: not /1\.200\+|15\.000\+|4\.9\/5|100% bảo vệ quyền lợi/i
