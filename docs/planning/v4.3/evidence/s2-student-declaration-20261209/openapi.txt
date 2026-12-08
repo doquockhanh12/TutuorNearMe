@@ -1,0 +1,4 @@
+CreateClassDto.studentDeclaration matches generated OpenAPI
+Class.studentDeclaration matches generated OpenAPI
+Class.registrantName matches generated OpenAPI
+LearnerProfile.registrantName matches generated OpenAPI

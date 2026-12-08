@@ -1,0 +1,23 @@
+{
+  "build": "s2-student-declaration-db091af00b6bbc043518822c389275bd534e0c3ad0336a5760da5e2677beb905",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "b2b2ded3ce536cb1b4b936b195c4c92c1478039a2baa84269e4c5e18090f8a69"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "a74dbb32638d6d627c9d371e3236e1b3785faeed9f0be8f48d1653a7c1bf76f3"
+    }
+  },
+  "apiSource": "a9698912a30d0ccd8b4400d3d4a2cb1b59f7e1bd",
+  "webSource": "a9698912a30d0ccd8b4400d3d4a2cb1b59f7e1bd",
+  "migrations": {
+    "supabase/migrations/20261209010000_class_post_student_declarations.sql": "5aaa4f780908dfc76b8d7fdbac58179772320b77cc00315aa0883958f5b19519"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

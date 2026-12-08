@@ -1,0 +1,17 @@
+{
+  "runId": "s2-lrn-11-a969891-20261209",
+  "build": "s2-student-declaration-db091af00b6bbc043518822c389275bd534e0c3ad0336a5760da5e2677beb905",
+  "status": "PASS",
+  "tests": {
+    "LRN-11": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/live.txt",
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/api.txt",
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/web.txt",
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/s0.txt",
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/migration.txt",
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/native-regression.txt",
+    "docs/planning/v4.3/evidence/s2-student-declaration-20261209/openapi.txt"
+  ]
+}

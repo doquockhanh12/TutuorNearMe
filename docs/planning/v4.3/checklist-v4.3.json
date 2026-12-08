@@ -9336,8 +9336,15 @@
           "tests": [
             "LRN-11"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-student-declaration-db091af00b6bbc043518822c389275bd534e0c3ad0336a5760da5e2677beb905",
+            "criteria": "docs/planning/v4.3/evidence/s2-student-declaration-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-student-declaration-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-12",
