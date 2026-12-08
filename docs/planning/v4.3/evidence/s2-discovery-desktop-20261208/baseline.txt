@@ -1,0 +1,31 @@
+TAP version 13
+# Subtest: LRN-01 desktop drafts do not query, page changes preserve applied filters, resubmission resets to page 1
+ok 1 - LRN-01 desktop drafts do not query, page changes preserve applied filters, resubmission resets to page 1
+# Subtest: LRN-01 desktop changing the category dropdown keeps it as a draft until submit
+not ok 2 - LRN-01 desktop changing the category dropdown keeps it as a draft until submit
+    Locator: getByText('Bạn chưa thiết lập bộ lọc gia sư')
+    Expected: visible
+    Timeout: 5000ms
+# Subtest: LRN-03 desktop isolates loading, 503 and empty results, and retry keeps the submitted query
+not ok 3 - LRN-03 desktop isolates loading, 503 and empty results, and retry keeps the submitted query
+    Locator: getByRole('main').getByText(/không tải được.*kết quả/i)
+    Expected: visible
+    Timeout: 5000ms
+# Subtest: LRN-05 desktop save and removal only change after ACK for the selected Offering, including F5
+ok 4 - LRN-05 desktop save and removal only change after ACK for the selected Offering, including F5
+# Subtest: LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels
+ok 5 - LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels
+# Subtest: TF-FIND-01 WEB-030 desktop map route uses server filters and pagination without coordinates
+not ok 6 - TF-FIND-01 WEB-030 desktop map route uses server filters and pagination without coordinates
+    Locator: getByRole('search', { name: 'Tìm kiếm gia sư' })
+    Expected: visible
+    Timeout: 5000ms
+# Subtest: LRN-06 desktop keeps two Offerings by the same Tutor separate and does not turn absent fees, schedules or ratings into values
+not ok 7 - LRN-06 desktop keeps two Offerings by the same Tutor separate and does not turn absent fees, schedules or ratings into values
+    Locator: locator('.tutor-card').filter({ hasText: 'Đại số nhóm B' }).locator('.tutor-card__fee')
+    Timeout: 5000ms
+1..7
+# tests 7
+# pass 3
+# fail 4
+# skipped 0
