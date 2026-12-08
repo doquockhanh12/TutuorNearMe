@@ -16,6 +16,7 @@ const initialTitle = 'Gói đại số bản nháp tổng hợp';
 const updatedTitle = 'Gói đại số sau khi sửa bản nháp';
 const tuition = '9007199254740993';
 const contexts = [];
+const sessions = new Map();
 const nativeFetch = globalThis.fetch;
 let live, browser, tutor, learner, disciplineId, levelId, ownedSubject, unrelatedSubject;
 
@@ -56,6 +57,14 @@ after(async () => {
 });
 
 async function openAccount(account, role) {
+  const target = role === 'tutor' ? '/tutor/post-class' : '/learner/search';
+  const existing = sessions.get(account.id);
+  if (existing) {
+    existing.calls.length = 0;
+    existing.errors.length = 0;
+    await existing.page.goto(target);
+    return existing;
+  }
   const context = await browser.newContext({ baseURL: live.origin, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   contexts.push(context);
   await context.route('**/*', route => new URL(route.request().url()).origin === live.origin ? route.continue() : route.abort());
@@ -63,8 +72,10 @@ async function openAccount(account, role) {
   const calls = [], errors = [];
   page.on('request', request => calls.push({ method: request.method(), path: new URL(request.url()).pathname }));
   page.on('pageerror', error => errors.push(error.message));
-  const headers = await signIn(page, account, role, role === 'tutor' ? '/tutor/post-class' : '/learner/search');
-  return { page, headers, calls, errors };
+  const headers = await signIn(page, account, role, target);
+  const session = { page, headers, calls, errors };
+  sessions.set(account.id, session);
+  return session;
 }
 
 async function apiChange(actor, method, path, data) {
@@ -227,7 +238,8 @@ test('TUT-05 desktop reports a duplicate Offering as awaiting moderation and lea
 });
 
 test('TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing', { timeout: 180_000 }, async () => {
-  const { page, headers, errors } = await openAccount(tutor, 'tutor');
+  const profileActor = await seedAccount(live.profile.operator, 'tutor', 'Gia sư quản lý gói môn từ hồ sơ', 464);
+  const { page, headers, errors } = await openAccount(profileActor, 'tutor');
   const title = 'Gói luyện đại số từ hồ sơ tổng hợp';
   await page.goto('/tutor/profile');
   await page.getByRole('button', { name: 'Thêm gói môn dạy mới' }).click();
@@ -284,7 +296,8 @@ test('TUT-05 creates a draft without a schedule from Profile and adds the schedu
 });
 
 test('Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay', { timeout: 180_000 }, async () => {
-  const owner = await openAccount(tutor, 'tutor');
+  const ownerAccount = await seedAccount(live.profile.operator, 'tutor', 'Gia sư kiểm hợp đồng gói môn', 465);
+  const owner = await openAccount(ownerAccount, 'tutor');
   const outsider = await openAccount(await seedAccount(live.profile.operator, 'tutor', 'Gia sư độc lập kiểm gói môn', 463), 'tutor');
   const viewer = await openAccount(learner, 'learner');
   const operationId = randomUUID();
@@ -303,10 +316,10 @@ test('Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revis
   expect((await guest(offerings, 'POST')).status).toBe(401);
   expect((await write(viewer, wrongRole, 'POST', offerings, input)).status()).toBe(403);
   expect((await write(owner, owner.headers, 'POST', offerings, input)).status()).toBe(403);
-  const crossed = await write(outsider, { ...foreign, 'X-Account-Id': tutor.id }, 'POST', offerings, input);
+  const crossed = await write(outsider, { ...foreign, 'X-Account-Id': ownerAccount.id }, 'POST', offerings, input);
   expect(crossed.status()).toBe(409);
   expect(await crossed.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
-  for (const bad of [{ operationId: 'bad' }, { feePerSessionMinor: 1 }, { sessionMinutes: 14 }, { formats: ['unknown'] }, { ownerId: tutor.id }]) {
+  for (const bad of [{ operationId: 'bad' }, { feePerSessionMinor: 1 }, { sessionMinutes: 14 }, { formats: ['unknown'] }, { ownerId: ownerAccount.id }]) {
     expect((await write(owner, owned, 'POST', offerings, { ...input, ...bad })).status()).toBe(400);
   }
   const create = () => write(owner, owned, 'POST', offerings, input);
