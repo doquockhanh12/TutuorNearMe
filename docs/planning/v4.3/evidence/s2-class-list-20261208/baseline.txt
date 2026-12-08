@@ -1,0 +1,33 @@
+(node:35748) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-075-QUERY-EDGE applies actual filters and page order across the Tutor catalog (48950.8454ms)
+✖ T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again (9591.5568ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63232.7339
+
+✖ failing tests:
+
+test at tests\v4\s2-post.live.test.mjs:347:1
+✖ T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again (9591.5568ms)
+  Error: expect(locator).toContainText(expected) failed
+
+  Locator: getByRole('alert').filter({ hasText: 's2-tutor-class-list-500' })
+  Expected substring: "Không tải được danh sách lớp."
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toContainText" getByRole('alert').filter({ hasText: 's2-tutor-class-list-500' }) with timeout 5000ms
+    - waiting for getByRole('alert').filter({ hasText: 's2-tutor-class-list-500' })
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toContainText (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-post.live.test.mjs:368:25) {
+  }

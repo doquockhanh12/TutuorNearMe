@@ -57,6 +57,7 @@ async function openAccount(account, role) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const headers = await signIn(page, account, role, role === 'tutor' ? '/tutor/find-students' : '/learner/my-classes');
+  await expect(page.getByRole('main')).toBeVisible();
   return { account, context, page, headers, errors };
 }
 
@@ -77,7 +78,8 @@ function classInput(title) {
 async function create(actor, input) {
   const response = await actor.page.request.post(classes, { data: input, headers: await mutationHeaders(actor) });
   const body = await response.json();
-  expect({ status: response.status(), code: body.code }).toEqual({ status: 201, code: undefined });
+  expect(response.status(), `Class creation fixture received ${body.code ?? 'the creation receipt'}${body.message === 'Invalid CSRF token' ? ' (CSRF)' : ''}`).toBe(201);
+  expect(body.code).toBeUndefined();
   return body;
 }
 
@@ -312,3 +314,66 @@ for (const [id, kind] of [['075', 'list'], ['076', 'detail']]) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   });
 }
+
+test('T-API-075-QUERY-EDGE applies actual filters and page order across the Tutor catalog', { timeout: 100_000 }, async () => {
+  const label = 'Đại số lọc nhiều tin';
+  const db = live.profile.operator;
+  const fixture = await openAccount(await seedAccount(db, 'learner', 'Học viên fixture lọc lớp', 474), 'learner');
+  const first = await create(fixture, { ...classInput(label + ' A'), feePerSessionMinor: '180000' });
+  const rich = await create(fixture, { ...classInput(label + ' B'), feePerSessionMinor: '230000' });
+  const unrelatedLevel = (await db.query(
+    "INSERT INTO public.education_levels(name,code) VALUES ('Cấp học kiểm loại trừ','S2_POST_FILTER') RETURNING id",
+  )).rows[0].id;
+  const unrelated = await create(fixture, { ...classInput(label + ' C'), feePerSessionMinor: '320000', educationLevelIds: [unrelatedLevel] });
+  for (const [id, hour] of [[first.id, '05'], [rich.id, '06'], [unrelated.id, '07']]) {
+    await db.query('UPDATE public.class_posts SET created_at=$2::timestamptz WHERE id=$1', [id, `2026-11-24T${hour}:00:00Z`]);
+  }
+  const base = { q: label, format: 'online', statuses: 'open,matched', educationLevelIds: levelId, disciplineIds: disciplineId };
+  const query = async params => {
+    const response = await get(tutor, classes, { ...base, ...params });
+    expect(response.status()).toBe(200);
+    const { data, meta } = await response.json();
+    return { ids: data.map(row => row.id), meta };
+  };
+  expect(await query({ limit: '1', sort: 'price_desc' })).toEqual({ ids: [rich.id], meta: { page: 1, limit: 1, hasMore: true } });
+  expect(await query({ limit: '1', page: '2', sort: 'price_desc' })).toEqual({ ids: [first.id], meta: { page: 2, limit: 1, hasMore: false } });
+  expect((await query({ sort: 'recent', order: 'asc' })).ids).toEqual([first.id, rich.id]);
+  expect((await query({ maxFee: '190000', maxDistanceKm: '0.1', sort: 'distance_asc' })).ids).toEqual([first.id]);
+  expect((await query({ from: '2026-11-24T05:30:00Z', to: '2026-11-24T07:30:00Z', minFee: '220000' })).ids).toEqual([rich.id]);
+  expect((await query({ statuses: 'matched' })).ids).toEqual([]);
+  expect((await query({ format: 'in_person' })).ids).toEqual([]);
+});
+
+test('T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again', { timeout: 90_000 }, async () => {
+  const title = 'Tin thử tìm lớp khi mất nguồn';
+  const fixture = await openAccount(await seedAccount(live.profile.operator, 'learner', 'Học viên fixture nguồn tin lớp', 475), 'learner');
+  const existing = await create(fixture, classInput(title));
+  const page = tutor.page;
+  const pattern = url => url.pathname === classes;
+  const requestId = 's2-tutor-class-list-500';
+  const status = route => route.fulfill({ status: 500, json: {
+    statusCode: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Không tải được danh sách lớp.', requestId,
+  } });
+  await page.goto('/tutor/find-students');
+  const search = page.getByRole('form', { name: 'Bộ lọc tìm lớp' });
+  await expect(search).toBeVisible();
+  await page.route(pattern, status);
+  const card = page.getByRole('article').filter({ hasText: existing.id });
+  const empty = page.getByRole('heading', { name: 'Chưa có lớp phù hợp với bộ lọc' });
+  const box = search.getByRole('searchbox', { name: 'Tìm lớp học', exact: true });
+  await box.fill(title);
+  await search.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
+  const alert = page.getByRole('alert').filter({ hasText: requestId });
+  try {
+    await expect(alert).toContainText('Không tải được danh sách lớp.');
+    await expect(card).toHaveCount(0);
+    await expect(empty).toHaveCount(0);
+  } finally { await page.unroute(pattern, status); }
+  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+  await expect(card).toBeVisible();
+  await expect(alert).toHaveCount(0);
+  await box.fill('Tin lớp không phù hợp 20261208');
+  await search.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
+  await expect(empty).toBeVisible();
+  await expect(card).toHaveCount(0);
+});
