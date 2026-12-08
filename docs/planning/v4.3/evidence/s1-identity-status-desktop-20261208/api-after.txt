@@ -1,0 +1,9 @@
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > uses blind FIFO claim, requires all server-viewed evidence and preserves immutable decisions/audit 345ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-084-SCOPE-DOC requires proxy authorization independently of the browser session 22ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-085-SCOPE-DOC requires proxy authorization independently of the browser session 12ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-083-CONTRACT T-API-083-AUTH-RBAC reads only the selected account identity status 40ms
+ ✓ src/authorization/identity-verification.guard.spec.ts > IdentityVerificationGuard > denies authoritative pending status 1ms
+ ✓ src/authorization/identity-verification.guard.spec.ts > IdentityVerificationGuard > denies authoritative rejected status 1ms
+ Test Files  6 passed (6)
+      Tests  89 passed (89)
+   Duration  66.26s (transform 9.51s, setup 0ms, import 45.40s, tests 14.48s, environment 4ms)

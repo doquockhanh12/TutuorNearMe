@@ -1,0 +1,27 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (48.3764ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (2.9052ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (1.1581ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (1.8003ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (12.1154ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (106.3948ms)
+✔ S1 Website has only the read-only identity API in its source (2905.2739ms)
+✔ T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 T-API-082-WEB-0CALL T-API-084-WEB-0CALL T-API-085-WEB-0CALL T-API-234-WEB-0CALL T-API-235-WEB-0CALL T-API-236-WEB-0CALL T-API-237-WEB-0CALL T-API-238-WEB-0CALL T-API-239-WEB-0CALL T-API-240-WEB-0CALL T-API-241-WEB-0CALL T-API-242-WEB-0CALL T-API-243-WEB-0CALL T-API-304-WEB-0CALL T-API-305-WEB-0CALL use account status read-only after reload (8816.5813ms)
+✔ TF-IDENTITY-04 shows the same read-only review outcome after reloading the role profile, wallet and security pages (23222.9957ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (3200.7103ms)
+✔ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (7194.02ms)
+✔ T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value (11774.6739ms)
+✔ AV-22/26/40 retains the primary settings form when either contact belongs to a different UID (8735.4168ms)
+✔ TF-SESSION-04 keeps Super Admin out of Learner and Tutor navigation and data (7394.0502ms)
+✔ T-API-064-WEB-LIVE stops login on nonce outage, shows request ID and retries through the role selector (7061.4864ms)
+✔ T-API-063/067/068-WEB-LIVE display server-backed account data or the correlated source error (17196.8528ms)
+✔ T-API-066-WEB-LIVE restores the role chooser and displays a correlated service error on reload (9918.5672ms)
+✔ T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context (9159.8731ms)
+✔ T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals (12378.3015ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136185.7179
