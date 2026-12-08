@@ -8123,8 +8123,15 @@
           "tests": [
             "TE-E04-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-df-open-5d7e0059a5b9c56ef8c8b2c7bfadd77b7eaa956c057722ff39624591470f3551",
+            "criteria": "docs/planning/v4.3/evidence/s2-df-open-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-df-open-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TE-E04-03",

@@ -1,0 +1,15 @@
+{
+  "runId": "s2-df-open-acceptance-54c6da2-20261208",
+  "build": "s2-df-open-5d7e0059a5b9c56ef8c8b2c7bfadd77b7eaa956c057722ff39624591470f3551",
+  "status": "PASS",
+  "tests": {
+    "TE-E04-02": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-df-open-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-df-open-20261208/e04.txt",
+    "docs/planning/v4.3/evidence/s2-df-open-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-df-open-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-df-open-20261208/s0.txt"
+  ]
+}

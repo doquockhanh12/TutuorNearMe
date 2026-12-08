@@ -1,0 +1,42 @@
+✔ transport preserves support request ID from headers even on invalid JSON (38.2755ms)
+✔ transport rejects external and normalized non-API paths before network access (0.5417ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (4.4379ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (1.7498ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (15.3203ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (1.4138ms)
+✔ network, invalid JSON and server failures fail closed without demo data (1.0844ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (1.1913ms)
+✔ DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses (11.8088ms)
+✔ DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity (4.772ms)
+✔ DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles (9.357ms)
+✔ DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync (5.9655ms)
+✔ DF-05 shared statusMetadata helpers return consistent labels and clean titles (0.6321ms)
+✔ Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent (23.3324ms)
+✔ Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105 (8.8631ms)
+✔ LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp (1.5213ms)
+✔ DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed (13.0697ms)
+✔ LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions (10.2994ms)
+✔ Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly (11.1461ms)
+✔ PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs (0.4504ms)
+✔ class fee accepts only bounded whole positive per-session amounts (1.1272ms)
+✔ creation operation stays stable for retries and changes with edited payload (0.5728ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (9.4551ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.7888ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.328ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.6415ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.8964ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (23.1083ms)
+✔ funding and lesson financial errors remain actionable and retain request IDs (1.4274ms)
+✔ whole request funding uses exact decimal money and authoritative statuses (0.64ms)
+✔ funding requires ownership and explicit consent without making a request (0.4296ms)
+✔ creating a direct request never invokes a funding or wallet endpoint (28.0339ms)
+✔ failed funding preserves operation id, reports insufficient balance, and refreshes only after success (1.7054ms)
+✔ application acceptance sends explicit consent and one operation id across retries (0.7208ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 819.4837

@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+(node:10116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10116) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed (28.6s)
+
+  1 passed (29.6s)
