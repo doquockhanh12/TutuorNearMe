@@ -103,7 +103,9 @@ test('LRN-15 a committed class survives a lost response, F5, and retry from a se
     return modal.getByRole('button', { name: 'Xác nhận & Đăng tin ngay' });
   }
   const isClassPost = request => request.method() === 'POST' && new URL(request.url()).pathname === classes;
-  const { page, context } = owner;
+  // Keep this actual submission outside the actor's moderation budget tested by later cases.
+  const retryAccount = await seedAccount(live.profile.operator, 'learner', 'Học viên thử lại đăng tin tổng hợp', 479);
+  const { page, context } = await openAccount(retryAccount, 'learner');
   await page.goto('/learner/post-class');
   const firstSubmit = await review(page);
   let release;
@@ -152,9 +154,9 @@ test('LRN-15 a committed class survives a lost response, F5, and retry from a se
     expect(result.request().postDataJSON()).toEqual(original.payload);
     expect(await result.json()).toEqual(original.receipt);
     await expect(second).toHaveURL(url => url.pathname === '/learner/classes/' + original.receipt.id);
-    const { rows } = await live.profile.operator.query('SELECT id FROM public.class_posts WHERE learner_id=$1 AND title=$2', [owner.account.id, title]);
+    const { rows } = await live.profile.operator.query('SELECT id FROM public.class_posts WHERE learner_id=$1 AND title=$2', [retryAccount.id, title]);
     expect(rows).toEqual([{ id: original.receipt.id }]);
-  } finally { await second.close(); }
+  } finally { await context.close(); }
 });
 
 test('T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission', { timeout: 180_000 }, async () => {

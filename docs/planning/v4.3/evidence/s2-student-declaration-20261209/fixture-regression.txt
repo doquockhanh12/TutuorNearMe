@@ -1,0 +1,38 @@
+Combined run before separating the retry Learner
+✖ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (1737.238ms)
+ℹ tests 23
+ℹ pass 22
+ℹ fail 1
+✖ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (1737.238ms)
+  -   "moderation_status": "approved",
+  +   "moderation_status": "pending",
+    matcherResult: { message: 'expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    "feePerSessionMinor": "180000",\n-   "moderation_status": "approved",\n+   "moderation_status": "pending",\n    "status": "open",\n    "title": "Bản sửa đã qua kiểm duyệt tự động",\n  }', pass: false, name: 'toMatchObject' }
+
+Moderation run alone
+✔ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (90599.5434ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104851.1467
+
+Full post suite after separating the retry Learner
+✔ LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab (200468.6579ms)
+✔ T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission (35475.679ms)
+✔ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (18549.7794ms)
+✔ T-API-004 desktop cancellation validates scope and safely retries after losing the response (20034.7966ms)
+✔ T-API-075-WEB-LIVE shows a request code when the list source fails (7924.5107ms)
+✔ T-API-076-WEB-LIVE shows a request code when the detail source fails (8058.6641ms)
+✔ T-API-075-QUERY-EDGE applies actual filters and page order across the Tutor catalog (27564.8018ms)
+✔ T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again (20170.6328ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 358706.8537
