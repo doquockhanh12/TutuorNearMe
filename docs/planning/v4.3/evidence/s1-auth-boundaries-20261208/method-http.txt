@@ -1,0 +1,40 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-48 requires an application session and forbids raw managed Auth access to private data 699ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-064-CONTRACT T-API-064-AUTH-RBAC issues an anonymous nonce without opening an App Session 126ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-063/065/067 CONTRACT and AUTH-RBAC enforce pinned session reads and revoke one SID 786ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account 4646ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session 638ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-202 validates logout-all and leaves the other UID role signed in 600ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-205 rotates the UID password once and revokes both roles without touching another UID 6696ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-213 refreshes a session once and pins every replay to its original role 969ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow 2902ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow 5064ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account 2798ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context 3885ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay 1990ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-AUTH-RBAC requires a session before listing methods and contact details 11ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-069-CONTRACT returns warning and restriction history for only the selected account 443ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 1759ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary 5692ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-41 changes the UID primary email while preserving an unconsenting sibling role through its alternate grant 2523ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003-RACE-STATE retains the only enabled login method for each active role 219ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003/203 AV-51 revokes the selected grant session without changing the UID credential 10402ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-198-DTO-400 rejects incomplete, oversized or unknown email verification inputs 111ms
+[Nest] 32352  - 12/08/2026, 8:00:23 AM   ERROR [AvatarsService] Avatar cleanup requires retry
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change 9792ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-217/218/219/220 keeps new signup browser-bound and provisions one pending role after email and phone proof 4518ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 3403ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 1494ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AUTH-08 refuses expired Google proofs and callbacks from a different browser before checking the provider 48ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 180ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-43 resets a Google-only UID via verified primary email without enabling password login 1100ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels 1553ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants 1927ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  07:58:36
+   Duration  128.50s (transform 1.93s, setup 0ms, import 9.70s, tests 118.11s, environment 0ms)

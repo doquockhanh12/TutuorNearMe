@@ -1,0 +1,119 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-48 requires an application session and forbids raw managed Auth access to private data 363ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-064-CONTRACT T-API-064-AUTH-RBAC issues an anonymous nonce without opening an App Session 63ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-063/065/067 CONTRACT and AUTH-RBAC enforce pinned session reads and revoke one SID 393ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account 2897ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session 362ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-202 validates logout-all and leaves the other UID role signed in 351ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-205 rotates the UID password once and revokes both roles without touching another UID 3594ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-213 refreshes a session once and pins every replay to its original role 467ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow 1383ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow 2985ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account 1599ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context 1788ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay 854ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-AUTH-RBAC requires a session before listing methods and contact details 4ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-069-CONTRACT returns warning and restriction history for only the selected account 180ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 936ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary 3977ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-41 changes the UID primary email while preserving an unconsenting sibling role through its alternate grant 1506ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003-RACE-STATE retains the only enabled login method for each active role 171ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003/203 lets each role manage its own grants without changing the UID credential 6663ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-198-DTO-400 rejects incomplete, oversized or unknown email verification inputs 90ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change 7299ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-217/218/219/220 keeps new signup browser-bound and provisions one pending role after email and phone proof 3571ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 3511ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 2125ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AUTH-08 refuses expired Google proofs and callbacks from a different browser before checking the provider 74ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 292ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-43 resets a Google-only UID via verified primary email without enabling password login 1611ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels 2465ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants 3443ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > has exactly one additive migration with only the four public registry tables 8ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > seeds the singleton at zero and rejects additional identity or negative generation 2ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > allows a nullable-generation tombstone but rejects an unadmitted unrevoked binding 2ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > bounds owner counters and keys receipts by owner and operation for durable idempotency 2ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > rejects deletion and truncation before entering a row-specific guard 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > guards immutable identities and monotonically increasing global and owner counters 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > locks binding identity, admission, creation time and committed revocation markers 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_generation 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_user_barriers 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_bindings 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_revoke_all_operations 0ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > has exactly eight guards and keeps the trigger function unprivileged with a fixed search path 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_generation 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_user_barriers 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_bindings 0ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_revoke_all_operations 0ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > revokes client/function access and grants no guessed runtime role or Auth hook 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > keeps SQL and Prisma foreign-key names/actions and lookup-index columns in parity 3ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for learner 294ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for tutor 108ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for admin 94ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-100-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 136ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-151-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 103ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-QUERY-EDGE applies limit, order, date and unread/read filters 140ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-151-CONTRACT opens a private SSE stream and emits empty ready/change frames 5165ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-MUTATION persists a read timestamp and removes the row from the unread page 167ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-AUTH-CSRF rejects unauthenticated, missing CSRF and ineligible roles before updating 98ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-DTO-400 rejects invalid IDs, query keys and unknown body keys before updating 138ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-SCOPE-OWN keeps a different recipient row unread 94ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-RACE-STATE keeps the first timestamp across repeat requests 93ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > accepts admitted cookie credentials without enrolling a session 555ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > accepts admitted bearer credentials without enrolling a session 62ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects an unknown cookie session instead of enrolling it 48ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects an unknown bearer session instead of enrolling it 53ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (0) 45ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (1) 43ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (2) 60ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (3) 31ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (4) 26ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (5) 31ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects stale/revoked/wrong-owner account bindings (6) 26ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > fails closed with 503 on registry outage without disclosing database errors 25ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > fails closed when account grant lookup is unavailable without a legacy account fallback 26ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > raw Supabase JWTs cannot access business data even if upstream sessions are valid 27ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > revoked sessions cannot regain cookies through refresh 85ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > refresh cannot issue credentials after a grant changed during rotation 50ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > preserves refresh cookies on retryable failure 409 without authorizing 42ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > preserves refresh cookies on retryable failure 503 without authorizing 42ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > both-absent refresh bootstrap remains pinned to the cookie SID rather than choosing an account by UID 45ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects partial refresh context (0) 46ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects partial refresh context (1) 42ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects a known stale refresh context after account switching 46ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > login cannot admit an unknown application session and cleans up the just-issued session 58ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > Mobile logout revokes the app session and the same JWT is denied afterward 50ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > revoke-one denies device A while device B of the same account remains valid 51ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > a failed response cannot restore revocation already committed in the database 40ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > cookie logout requires session CSRF before any revocation 31ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > cookie logout with session CSRF clears HttpOnly cookies 50ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > logout-all targets only the current account even if its UID owns two roles 56ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > validates operation ID and rejects client-selected identities (0) 27ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > validates operation ID and rejects client-selected identities (1) 32ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > validates operation ID and rejects client-selected identities (2) 24ms
+ ✓ test/auth-registry.http.spec.ts > V5 account-session registry HTTP security > rejects mixed Cookie/Bearer before registry lookup 22ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-082-SCOPE-DOC preserves role and session checks on get challenge 108ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-234-SCOPE-DOC preserves role and session checks on post document/complete 23ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-235-SCOPE-DOC preserves role and session checks on post document/start 24ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-236-SCOPE-DOC preserves role and session checks on post document/transport-grant 20ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-237-SCOPE-DOC preserves role and session checks on post face/complete 21ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-238-SCOPE-DOC preserves role and session checks on post face/start 16ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-239-SCOPE-DOC preserves role and session checks on post nfc/complete 18ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-240-SCOPE-DOC preserves role and session checks on post nfc/start 16ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-241-SCOPE-DOC preserves role and session checks on post start 17ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-242-SCOPE-DOC preserves role and session checks on post submit 17ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-243-SCOPE-DOC preserves role and session checks on post submit-provider 15ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-084-SCOPE-DOC requires proxy authorization independently of the browser session 12ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-085-SCOPE-DOC requires proxy authorization independently of the browser session 9ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-304-SCOPE-DOC is outside the Website API transport 12ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-305-SCOPE-DOC is outside the Website API transport 10ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-083-CONTRACT T-API-083-AUTH-RBAC reads only the selected account identity status 21ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects unknown DTO fields before calls to the booking service 177ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects malformed resource IDs before lookup 14ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-06 API envelopes and server logs redact internal detail across supported failure statuses 76ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > rejects incomplete, foreign and expired session bindings before changing state 104ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > T-API-070-AUTH-RBAC and T-API-069-AUTH-RBAC keep staff out of participant policy and discipline history 90ms
+ ✓ test/v4/cc-rate-limit.v4.spec.ts > S1 Auth V5 admission > CC-429-01 keeps the login window distinct from the default and lets the user retry after cooldown 610ms
+ ✓ src/auth/auth-admission.guard.spec.ts > Auth account admission > normalizes email, separates operations and stores neither raw email nor password 18ms
+ ✓ src/auth/auth-admission.guard.spec.ts > Auth account admission > keeps independent IP limits and blocks the same account across distinct IPs 14ms
+ Test Files  8 passed (8)
+      Tests  117 passed | 13 skipped (130)

@@ -1,0 +1,41 @@
+{"version":"postgres (PostgreSQL) 17.12","migrations":213,"credentialRollback":true}
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > has exactly one additive migration with only the four public registry tables 17ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > seeds the singleton at zero and rejects additional identity or negative generation 2ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > allows a nullable-generation tombstone but rejects an unadmitted unrevoked binding 2ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > bounds owner counters and keys receipts by owner and operation for durable idempotency 3ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > rejects deletion and truncation before entering a row-specific guard 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > guards immutable identities and monotonically increasing global and owner counters 4ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > locks binding identity, admission, creation time and committed revocation markers 3ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_generation 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_user_barriers 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_bindings 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > installs UPDATE/DELETE row guards and a statement TRUNCATE guard on app_session_revoke_all_operations 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > has exactly eight guards and keeps the trigger function unprivileged with a fixed search path 3ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_generation 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_user_barriers 1ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_bindings 0ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > enables and forces RLS on app_session_revoke_all_operations 0ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > revokes client/function access and grants no guessed runtime role or Auth hook 3ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 persistence (STATIC SQL/Prisma contracts; PostgreSQL integration NOT RUN) > keeps SQL and Prisma foreign-key names/actions and lookup-index columns in parity 5ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > revoke-one preserves another device and another owner across a fresh service connection 910ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > serializes different revoke-all operations without losing either durable receipt 372ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > concurrent revoke-one and revoke-all preserve the source tombstone and allow only later admission 126ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > admission ordered before a waiting revoke-all is invalidated; admission after commit survives 67ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > an authorization read after revocation commit denies while an earlier completed check is not retroactively cancelled 29ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > commits revocation, preserves it on a new connection and retries after the upstream session is absent 448ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > serializes simultaneous single-session retries without changing the committed marker 46ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > commits exactly one generation and receipt for concurrent revoke-all calls with the same operation ID 50ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > retries an old receipt without invalidating a session admitted after a newer revoke-all 95ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > enforces monotonic counters, immutable bindings/receipts, DELETE and statement TRUNCATE guards 140ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > rejects invalid counter/admission data and duplicate operation identities in PostgreSQL 73ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > accepts a committed tombstone with nullable admission and keeps it revoked 50ms
+ ✓ test/session-revocation.persistence.spec.ts > AUTH-01 LIVE PostgreSQL integration (NOT RUN without explicit opt-in) > observes FORCE RLS and denied client table/function privileges on the installed migration 37ms
+
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+   Start at  07:56:20
+   Duration  9.18s (transform 1.14s, setup 0ms, import 511ms, tests 7.79s, environment 0ms)

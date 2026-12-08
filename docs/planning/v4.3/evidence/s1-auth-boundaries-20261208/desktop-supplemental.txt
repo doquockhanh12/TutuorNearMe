@@ -1,0 +1,37 @@
+✔ transport preserves support request ID from headers even on invalid JSON (100.8186ms)
+✔ transport rejects external and normalized non-API paths before network access (1.2036ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (8.4187ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (4.6657ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (22.92ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (4.1091ms)
+✔ network, invalid JSON and server failures fail closed without demo data (2.3791ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (4.9627ms)
+✔ TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload (7038.0256ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes (4647.8558ms)
+✔ TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls (2935.705ms)
+✔ TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired (3608.6046ms)
+✔ TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list (5698.2095ms)
+✔ DV-30 discards a learner response released after the tutor notification list is visible (3812.5936ms)
+✔ T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications (6551.3488ms)
+✔ T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list (6359.0606ms)
+✔ S1 Website has only the read-only identity API in its source (2328.105ms)
+✔ T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 T-API-082-WEB-0CALL T-API-084-WEB-0CALL T-API-085-WEB-0CALL T-API-234-WEB-0CALL T-API-235-WEB-0CALL T-API-236-WEB-0CALL T-API-237-WEB-0CALL T-API-238-WEB-0CALL T-API-239-WEB-0CALL T-API-240-WEB-0CALL T-API-241-WEB-0CALL T-API-242-WEB-0CALL T-API-243-WEB-0CALL T-API-304-WEB-0CALL T-API-305-WEB-0CALL use account status read-only after reload (8340.3697ms)
+✔ TF-IDENTITY-04 shows the same read-only review outcome after reloading the role profile, wallet and security pages (20521.661ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (2886.0063ms)
+✔ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (6581.993ms)
+✔ T-API-204-WEB-SYNC browser fixture submits activation after provisioning and requires new login (6024.8204ms)
+✔ S1 SIGNUP browser fixture reads eKYC status and presents no Web start action (2327.4148ms)
+✔ CORE-01 distinguishes missing money, a recorded zero and an exact VND string (63.1838ms)
+✔ CORE-01 preserves known ledger labels and gives a new type a neutral label (0.8294ms)
+✔ CORE-01 CORE-05 distinguish a valid empty API page from an incomplete response (106.7691ms)
+✔ CORE-05 preserves HTTP error status and presents a safe Auth action (17.2012ms)
+✔ CORE-05 passes AbortSignal to a pending read and consumes no successful result after cancellation (3.3212ms)
+✔ CORE-02 waits for a confirmed response after the first write reached the server but lost its reply (3.2384ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97755.4208

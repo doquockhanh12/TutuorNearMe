@@ -1828,8 +1828,15 @@
             "TF-IDENTITY-04",
             "TF-NOTICE-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-002",
@@ -3963,8 +3970,15 @@
           "tests": [
             "AUTH-11"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-12",
@@ -3974,8 +3988,15 @@
           "tests": [
             "AUTH-12"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-13",
@@ -3985,8 +4006,15 @@
           "tests": [
             "AUTH-13"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-14",
@@ -4014,8 +4042,15 @@
           "tests": [
             "AUTH-15"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-01",
@@ -4941,8 +4976,15 @@
           "tests": [
             "AV-51"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-52",
@@ -4972,8 +5014,15 @@
           "tests": [
             "AV-53"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-54",
@@ -4994,8 +5043,15 @@
           "tests": [
             "AV-55"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-56",
@@ -5005,8 +5061,15 @@
           "tests": [
             "AV-56"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-boundaries-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-57",

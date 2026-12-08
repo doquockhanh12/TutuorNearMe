@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+(node:27288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27288) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 AV-53 AV-56 limits Tutor without removing support, then requires fresh sign-in after lifting (1.1m)
+
+  1 passed (2.2m)

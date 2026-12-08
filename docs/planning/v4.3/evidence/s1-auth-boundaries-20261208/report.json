@@ -1,0 +1,21 @@
+{
+  "runId": "s1-v43-registry-and-limited-scope-20261208",
+  "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "status": "PASS",
+  "tests": {
+    "AUTH-11": "PASS",
+    "AUTH-12": "PASS",
+    "AUTH-13": "PASS",
+    "AUTH-15": "PASS",
+    "AV-51": "PASS",
+    "AV-53": "PASS",
+    "AV-55": "PASS",
+    "AV-56": "PASS",
+    "TF-SESSION-04": "PASS",
+    "TF-SIGNUP-04": "PASS",
+    "TF-METHOD-04": "PASS",
+    "TF-POLICY-04": "PASS",
+    "TF-IDENTITY-04": "PASS",
+    "TF-NOTICE-04": "PASS"
+  }
+}
