@@ -1,0 +1,89 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > applies both migrations without changing legacy account ownership and grants 35ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > requires the complete authoritative legacy Lesson and posted Ledger set before revoking a disciplined business session 2410ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > revokes just the disciplined account after posted Ledger and case finality, with scope-safe reauth 2199ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > does not escalate ordinary admission restrictions to limited sessions and mints time-bounded formal ones 362ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > preserves trusted Super Admin enrollment and gives only that new Admin an email grant without requiring phone 107ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > requires an exact flow proof, one active claim and compare-and-swap completion 58ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > rejects expired flows and never silently retries a provider operation already processing 20ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > replays a completed flow only for its exact committed input hash 26ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > cannot replace the identity already established by a flow 43ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > provisions only phone-confirmed new roles, preserves legacy exemptions and replays a provision receipt once 107ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > never provisions a role using Facebook or assigns an Admin role 23ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > requires a live source account when provisioning the second role and does not copy Google into password grants 110ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > links a provider only to the current account, protects its last method and preserves sibling grants 312ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > does not accept a provider identity belonging to another UID or copy grants to a sibling 93ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > a grant operation receipt cannot be reused with another body or by another source session 206ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > secondary contacts may duplicate a primary but never create login or recovery authority 162ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > blocks direct primary changes and requires each sibling that depends on the old credential to consent 260ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > an unrelated UID cannot consent to another UID primary flow 130ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > protects an inactive sibling last credential so reactivation does not strand that role 171ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > logout-all invalidates an earlier primary consent without revoking the sibling role 268ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > does not count an enabled but unverified alternative as the sibling last valid login method 290ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > a bridge permit is lease-bound, primary-bound and prevents wrong-UID creation during generate_link 40ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > password recovery changes only its fixed target and rejects stale credential revision or payload replay 210ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > a recovery proof cannot recreate a revoked login grant 28ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > recovery outbox claims each send once and never resends a crashed or ambiguous delivery 48ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > SMS hook receipt is claimed once, replay-safe, terminal-outcome-safe and rate-limited without storing OTP 74ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > protects private tables with forced RLS and grants only the exact backend RPC surface 19ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > runs the password service against SQL RPCs: role-password isolation, context, refresh, switch and revocation 10436ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > keeps the selected grant provisional until a pinned adult role accepts the two current documents 1150ms
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > activates a second role with the same UID proof and invalidates the projection if the proof is superseded 956ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-02' at Vietnam birthday: 'learner' 'email_password' 2139ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-03' at Vietnam birthday: 'tutor' 'phone_password' 1586ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-01' at Vietnam birthday: 'tutor' 'google' 1452ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-03 one day before 18 in Vietnam' 1247ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-01 / DV-02 no verified eKYC record…' 1374ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Tutor occupation absent' 1213ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Current commitment absent' 1645ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE accepts only one concurrent activation and one audit record 1347ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > AV-09 validates the four Tutor occupation branches before activation 12032ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > AV-10 keeps one identity owner when two signup UIDs submit the same synthetic identity 1511ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-AUTH-CSRF and T-API-204-DTO-400 require session, CSRF and body without extra fields 1242ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another learner account during activation 2428ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another tutor account during activation 3684ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-214-UNMOUNTED has no mounted legacy registration handler 591ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-215-UNMOUNTED has no mounted legacy registration handler 595ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-303-UNMOUNTED has no mounted legacy registration handler 637ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-070-CONTRACT returns effective policy documents and receipt state for the current role and account 2391ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 7313ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > executes the migration and grants only checked RPCs to the backend 70ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > rejects actor mismatch, non-admin and SuperAdmin; expires and replaces sessions with fresh challenges 73ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > requires intent and completed document; prevents cross-user, cross-phase and replacement transaction references 150ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > rechecks score 74.99 => retry_required and persists encrypted identity before verification 113ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > rechecks score 75 => pending_review and persists encrypted identity before verification 82ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > rechecks score 89.99 => pending_review and persists encrypted identity before verification 76ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > rechecks score 90 => verified and persists encrypted identity before verification 70ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > denies NFC/liveness/policy spoofing and stale leases without changing identity 88ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > rolls back verified document, fingerprint, evidence and account when the atomic audit insert fails 75ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > uses blind FIFO claim, requires all server-viewed evidence and preserves immutable decisions/audit 175ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > audits expired leases, reassigns safely and never uses an old claim receipt for another case 109ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > denies pending review restart and preserves lifetime identity fingerprint ownership 97ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > limits fresh sessions and refuses to revive closed start receipts 32ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > preserves legacy submitted history but starts fresh instead of adopting untrusted completion 21ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > reclaims an expired processing lease, blocks its old worker, and rejects expired evidence 48ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > bounds retention work, keeps proof immutable, and marks purges with one atomic audit receipt 647ms
+ ✓ src/identity/ekyc-workflow.migration.spec.ts > eKYC SQL workflow with existing identity integrity triggers (offline) > reconciles only expired unreferenced ciphertext in the dedicated bucket, with idempotent audit 116ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > validates draft field types, trims self-declared text and rejects client-owned canonical fields 43ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > reads the stored occupation in the existing profile transaction after a successful patch 14ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > patches independently declared schools before occupation when both are supplied 6ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > accepts explicitly clearing known workplaces and rejects wrong IDs or formats 11ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > geocodes and persists an owned base address without exposing the private coordinates 5ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > updates only allowed teaching fields and display name without KYC writes 4ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > preserves address-only updates 2ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > rechecks active status under the user row lock 2ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > preserves verified DOB correction requirement and never changes legal name directly 4ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > owned tutor profile updates > rejects nulls, invalid durations, overlong fields and unknown protected writes 7ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > tutor profile evidence and schedule protection > changes legacy profile duration without reading or mutating published availability 2ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > tutor profile evidence and schedule protection > routes recognized DOB before verified through correction, with no direct identity write 2ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > tutor profile evidence and schedule protection > requires correction reason even before verified when a DOB has been recognized 2ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > tutor profile evidence and schedule protection > permits manually supplying DOB when no document recognized it 2ms
+ ✓ src/tutors/tutor-profile-update.spec.ts > tutor profile evidence and schedule protection > rejects a stale role inside the transaction without any write 2ms
+
+ Test Files  4 passed (4)
+      Tests  80 passed (80)
+   Start at  07:46:40
+   Duration  156.29s (transform 2.87s, setup 0ms, import 21.29s, tests 132.33s, environment 1ms)

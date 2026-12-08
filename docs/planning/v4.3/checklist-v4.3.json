@@ -3822,8 +3822,15 @@
           "tests": [
             "AUTH-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-04",
@@ -4175,8 +4182,15 @@
           "tests": [
             "AV-09"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-10",
@@ -4186,8 +4200,15 @@
           "tests": [
             "AV-10"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-11",
@@ -4309,8 +4330,15 @@
           "tests": [
             "AV-18"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-occupation-identity-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-19",
