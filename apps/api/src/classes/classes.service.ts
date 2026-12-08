@@ -652,7 +652,10 @@ export class ClassesService implements OnModuleInit {
       await this.assertNewClassAllowed(tx, candidateTutor.user_id);
       if (post.status !== 'open' || post.moderation_status !== 'approved' || application.status !== 'submitted' ||
           post.selected_application_id || (post.expires_at && post.expires_at <= new Date())) {
-        throw new ConflictException('Class/application cannot be accepted');
+        throw new ConflictException({
+          code: 'CLASS_APPLICATION_NOT_SELECTABLE',
+          message: 'Class/application cannot be accepted',
+        });
       }
       await tx.$executeRaw`SELECT tnm_private.assert_class_application_consent_open(${classId}::uuid,${applicationId}::uuid)`;
       const price = await this.price(tx, classId, null);

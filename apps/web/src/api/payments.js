@@ -27,6 +27,7 @@ export function financialError(result) {
     PRE_MATCH_FUNDING_REQUIRED: 'Cần giữ toàn bộ học phí trước khi chốt lớp. Hãy tải lại trạng thái yêu cầu.',
     FUNDING_EXPIRED: 'Yêu cầu hoặc khoản giữ học phí đã hết hạn. Hãy tải lại yêu cầu.',
     PAYMENT_CONSENT_REQUIRED: 'Cần xác nhận giữ toàn bộ học phí trước khi chốt lớp.',
+    CLASS_APPLICATION_NOT_SELECTABLE: 'Đơn ứng tuyển không còn hiệu lực. Vui lòng tải lại danh sách ứng viên.',
     TUITION_NOT_FUNDED: 'Học phí chưa được giữ đủ cho toàn bộ buổi học. Hãy kiểm tra yêu cầu và xác nhận thanh toán.',
     INVALID_REQUEST_STATE: 'Yêu cầu đã thay đổi hoặc không còn cho phép thao tác. Hãy tải lại.',
     LESSON_FUNDING_REQUIRED: 'Buổi học chưa có khoản học phí được giữ hợp lệ.',
