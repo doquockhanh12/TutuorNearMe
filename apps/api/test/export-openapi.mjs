@@ -5,6 +5,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AppModule } from '../dist/app.module.js';
+import { IS_PUBLIC_KEY } from '../dist/auth/public.decorator.js';
 import { ROLES_KEY } from '../dist/auth/roles.decorator.js';
 import { addResponseContracts } from './openapi-responses.mjs';
 import { addAuthV5Contracts } from './openapi-auth-v5.mjs';
@@ -115,6 +116,7 @@ try {
     const [controllerName,handlerName]=operation.operationId.split('_');
     const controller=controllers.get(controllerName),handler=controller?.prototype[handlerName.replace(/\[\d+\]$/,'')];
     const roles=handler&&(Reflect.getMetadata(ROLES_KEY,handler)??Reflect.getMetadata(ROLES_KEY,controller));
+    const publicCatalog=controllerName==='CatalogController'&&method==='get'&&handler&&Reflect.getMetadata(IS_PUBLIC_KEY,handler)===true;
     if(roles)operation['x-roles']=roles;
     for(const [,name] of path.matchAll(/\{([^}]+)\}/g)) {
       operation.parameters??=[];
@@ -122,7 +124,7 @@ try {
         operation.parameters.push({name,in:'path',required:true,schema:{type:'string'}});
     }
     const unsafe=method!=='get';
-    operation.security=publicPaths.has(path)?[]:[{bearer:[]},{cookieAuth:[],...(unsafe?{csrfToken:[]}: {})}];
+    operation.security=publicCatalog||publicPaths.has(path)?[]:[{bearer:[]},{cookieAuth:[],...(unsafe?{csrfToken:[]}: {})}];
     if(path==='/api/auth/refresh')operation.security=[{refreshCookie:[],csrfToken:[]}];
     else if(publicPaths.has(path)&&unsafe)operation.security=[{csrfToken:[]}];
     if(path==='/api/payments/webhooks/provider')operation.security=[{providerTimestamp:[],providerSignature:[]}];
@@ -177,7 +179,9 @@ try {
       operation.description='Reads the current posted VND balance of the segregated Staging charity ledger account. Requires an authenticated App Session with business access. An unavailable source returns 503.';
       operation.responses['200'].headers={'Cache-Control':{schema:{type:'string',enum:['private, no-store']}}};
     }
-    for(const status of fundBalance?[400,401,403,429,500,503]:[400,401,403,404,409,410,413,429,500,502,503])operation.responses[status]={description:`Safe API error ${status}`,
+    if(publicCatalog)operation.description='Public read of the active catalog used by Website filters. The response contains catalog fields only.';
+    const errorStatuses=publicCatalog?[400,429,500,503]:fundBalance?[400,401,403,429,500,503]:[400,401,403,404,409,410,413,429,500,502,503];
+    for(const status of errorStatuses)operation.responses[status]={description:`Safe API error ${status}`,
       content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.responses[422]={description:'Distance candidate set exceeds the safe search bound; refine filters',content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if(path==='/api/classes'&&method==='post')operation.requestBody={required:true,content:{'application/json':{

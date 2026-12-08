@@ -2,6 +2,7 @@ import { apiClient } from '../../api/client.js';
 import { tutorPages, calendarSlot, offeringView, retryOperation } from '../../api/tutor.js';
 import { currentWeek, financeView } from '../../api/page.js';
 import { hasRequestFunding } from '../../api/payments.js';
+import { catalogSearchIntent } from '../../api/search-query.js';
 
 const feeNumber = value => {
   const amount = Number(value);
@@ -17,6 +18,7 @@ export async function loadTutorDomain(user, options = {}) {
   const marketplace = path === '/tutor/find-students';
   const postClass = path === '/tutor/post-class';
   const applicationTab = marketplace && new URLSearchParams(options.search).get('tab') === 'applications';
+  const classSearch = queries.classes ?? catalogSearchIntent(options.search);
   const income = financeView(path, options.search) === 'income';
   const blank = { ok: true, data: [] };
   const single = async endpoint => { const result = await apiClient(endpoint); return result.ok ? { ...result, data: [result.data] } : result; };
@@ -31,7 +33,7 @@ export async function loadTutorDomain(user, options = {}) {
     profilePage || dashboard ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
     /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classes && ['all','requests'].includes(classTab) ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
     timeline || classes && !['requests','applied','created'].includes(classTab) || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
-    marketplace && !applicationTab && queries.classes !== undefined ? tutorPages('/api/classes', queries.classes) : blank,
+    marketplace && !applicationTab && classSearch ? tutorPages('/api/classes', classSearch) : blank,
     applicationTab || classes && ['all','applied'].includes(classTab) ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
     { ok: true, data: { slots: [] } },
     marketplace || profilePage || postClass ? apiClient('/api/catalog/disciplines') : blank,

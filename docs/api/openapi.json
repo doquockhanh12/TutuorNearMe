@@ -595,66 +595,6 @@
               }
             }
           },
-          "401": {
-            "description": "Safe API error 401",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe API error 403",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe API error 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe API error 409",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "410": {
-            "description": "Safe API error 410",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Safe API error 413",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Safe API error 429",
             "content": {
@@ -667,16 +607,6 @@
           },
           "500": {
             "description": "Safe API error 500",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Safe API error 502",
             "content": {
               "application/json": {
                 "schema": {
@@ -699,15 +629,8 @@
         "tags": [
           "Catalog"
         ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "security": [],
+        "description": "Public read of the active catalog used by Website filters. The response contains catalog fields only."
       }
     },
     "/api/catalog/disciplines": {
@@ -756,66 +679,6 @@
               }
             }
           },
-          "401": {
-            "description": "Safe API error 401",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe API error 403",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe API error 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe API error 409",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "410": {
-            "description": "Safe API error 410",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Safe API error 413",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Safe API error 429",
             "content": {
@@ -828,16 +691,6 @@
           },
           "500": {
             "description": "Safe API error 500",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Safe API error 502",
             "content": {
               "application/json": {
                 "schema": {
@@ -860,15 +713,8 @@
         "tags": [
           "Catalog"
         ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "security": [],
+        "description": "Public read of the active catalog used by Website filters. The response contains catalog fields only."
       }
     },
     "/api/catalog/education-levels": {
@@ -917,66 +763,6 @@
               }
             }
           },
-          "401": {
-            "description": "Safe API error 401",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe API error 403",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe API error 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe API error 409",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "410": {
-            "description": "Safe API error 410",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Safe API error 413",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Safe API error 429",
             "content": {
@@ -989,16 +775,6 @@
           },
           "500": {
             "description": "Safe API error 500",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Safe API error 502",
             "content": {
               "application/json": {
                 "schema": {
@@ -1021,15 +797,8 @@
         "tags": [
           "Catalog"
         ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "security": [],
+        "description": "Public read of the active catalog used by Website filters. The response contains catalog fields only."
       }
     },
     "/api/catalog/skill-levels": {
@@ -1078,66 +847,6 @@
               }
             }
           },
-          "401": {
-            "description": "Safe API error 401",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe API error 403",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe API error 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe API error 409",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "410": {
-            "description": "Safe API error 410",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Safe API error 413",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Safe API error 429",
             "content": {
@@ -1150,16 +859,6 @@
           },
           "500": {
             "description": "Safe API error 500",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Safe API error 502",
             "content": {
               "application/json": {
                 "schema": {
@@ -1182,15 +881,8 @@
         "tags": [
           "Catalog"
         ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "security": [],
+        "description": "Public read of the active catalog used by Website filters. The response contains catalog fields only."
       }
     },
     "/api/admin/catalog/schools": {

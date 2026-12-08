@@ -1,6 +1,7 @@
 // apps/api/src/catalog/catalog.controller.ts
 
 import { Controller, Get, Query } from '@nestjs/common';
+import { Public } from '../auth/public.decorator.js';
 
 import { CatalogService } from './catalog.service.js';
 import { SchoolCatalogQueryDto } from './school-catalog-query.dto.js';
@@ -13,22 +14,27 @@ export class CatalogController {
     private readonly schoolCatalogService: SchoolCatalogService,
   ) {}
 
+  @Public()
   @Get('schools')
   getSchools(@Query() query: SchoolCatalogQueryDto) {
     return this.schoolCatalogService.listSelectable(query);
   }
 
-    @Get('disciplines')
-    getDisciplines() {
-        return this.catalogService.getDisciplines();
-    }
-    @Get('education-levels')
-    getEducationLevels() {
-        return this.catalogService.getEducationLevels();
-    }
+  @Public()
+  @Get('disciplines')
+  getDisciplines() {
+    return this.catalogService.getDisciplines();
+  }
 
-    @Get('skill-levels')
-    getSkillLevels() {
-        return this.catalogService.getSkillLevels();
-    }
+  @Public()
+  @Get('education-levels')
+  getEducationLevels() {
+    return this.catalogService.getEducationLevels();
+  }
+
+  @Public()
+  @Get('skill-levels')
+  getSkillLevels() {
+    return this.catalogService.getSkillLevels();
+  }
 }

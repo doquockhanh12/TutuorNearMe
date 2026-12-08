@@ -12,11 +12,13 @@ import {
   Star,
 } from 'lucide-react';
 import LearnerHero from './LearnerHero.jsx';
+import PublicCatalog from './PublicCatalog.jsx';
 import { PublicDialog, PublicFooter, PublicHeader, SectionHead } from './PublicChrome.jsx';
 import LandingPortalGate from './portal/LandingPortalGate.jsx';
 import { DemoLink, PublicTutorCard } from './PublicPieces.jsx';
 import { money, photo, publicTutors } from '../../data/public.js';
 import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
+import { isApiMode } from '../../api/mode.js';
 
 const needs = [
   ['01', 'Củng cố kiến thức', 'Lấp phần kiến thức còn hổng và học lại theo nhịp dễ hiểu hơn.', 'Toán', 'blue'],
@@ -31,6 +33,7 @@ const ALL_TIMES = 'Mọi khung giờ';
 const ALL_BUDGETS = 'Mọi mức phí';
 
 export default function LearnerLanding() {
+  const apiMode = isApiMode();
   const { hash } = useLocation();
   const [subject, setSubject] = useState(ALL_SUBJECTS);
   const [area, setArea] = useState(ALL_AREAS);
@@ -119,8 +122,9 @@ export default function LearnerLanding() {
       <PublicHeader kind="learner" onInfo={(title, text) => setDialog({ title, text })} />
 
       <main>
-        <LearnerHero searchTarget="#finder" tutorsTarget="#tutors" />
+        <LearnerHero searchTarget="#finder" tutorsTarget="#tutors" catalogOnly={apiMode} />
 
+        {apiMode ? <PublicCatalog id="finder" resultsId="tutors" destination="/learner/search" /> : <>
         <section className="public-section public-learner-finder" id="finder">
           <div className="public-wrap">
             <ScrollIntro />
@@ -263,6 +267,7 @@ export default function LearnerLanding() {
           </div>
         </section>
 
+        </>}
         <section className="public-section public-confidence">
           <div className="public-wrap public-confidence__grid">
             <div>
@@ -293,7 +298,7 @@ export default function LearnerLanding() {
           </div>
         </section>
 
-        <section className="public-section public-map-section public-map-section--learner">
+        {!apiMode && <section className="public-section public-map-section public-map-section--learner">
           <div className="public-wrap public-map-section__grid">
             <div className="public-area-explorer" aria-label="Khám phá gia sư theo khu vực">
               <div className="public-area-explorer__head">
@@ -363,7 +368,7 @@ export default function LearnerLanding() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
         <section className="public-section public-learner-how" id="how">
           <div className="public-wrap">

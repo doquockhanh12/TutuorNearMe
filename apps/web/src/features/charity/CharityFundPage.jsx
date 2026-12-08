@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -7,6 +7,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { isApiMode } from '../../api/mode.js';
+import { apiClient } from '../../api/client.js';
 import { AuthLink } from '../auth/AuthNavigation.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
@@ -26,28 +27,46 @@ import './charity-fund.css';
 const moneyFmt = (value) =>
   `${new Intl.NumberFormat('vi-VN').format(Math.round(Number(value) || 0))} đ`;
 
+function formatLedgerBalance(data) {
+  if (data?.currency !== 'VND' || typeof data.balanceExact !== 'string') return null;
+  const amount = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(data.balanceExact);
+  if (!amount) return null;
+  const [, sign, whole, fraction = ''] = amount;
+  const integer = BigInt(whole);
+  const decimal = Number(fraction) ? `,${fraction.padEnd(2, '0')}` : '';
+  const prefix = integer || decimal ? sign : '';
+  return `${prefix}${new Intl.NumberFormat('vi-VN').format(integer)}${decimal} đ`;
+}
+
+function LedgerBalance() {
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient('/api/charity-fund/balance', { signal: controller.signal }).then(response => {
+      if (!controller.signal.aborted) setResult(response);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const balance = result?.ok ? formatLedgerBalance(result.data) : null;
+  return <div className="chf-total-crown">
+    <span className="chf-total-kicker">SỐ DƯ QUỸ TRẺ EM ĐÃ GHI SỔ</span>
+    {!result && <p role="status">Đang tải số dư quỹ…</p>}
+    {result && balance === null && <p role="status">Không tải được số dư quỹ.
+      {result.requestId && <> Mã yêu cầu {result.requestId}.</>}
+    </p>}
+    {balance !== null && <strong className="chf-total-amount" data-testid="charity-total-allocated">{balance}</strong>}
+  </div>;
+}
+
 function CharityFundContent({ role = 'guest' }) {
   const domain = useDemoDomain();
+  const { user, authenticated } = useDemoAuth();
   const apiMode = isApiMode();
-  const hasServerCharityPool = Boolean(
-    domain?.charityFundPool && Array.isArray(domain.charityFundPool.entries),
-  );
-
-  const charitySummary = useMemo(() => {
-    if (apiMode && !hasServerCharityPool) {
-      return {
-        fundName: CHARITY_FUND_NAME,
-        totalAllocatedMinor: 0,
-        totalTransferredMinor: 0,
-        pendingTransferMinor: 0,
-        hasServerData: false,
-      };
-    }
-    return {
-      ...summarizeCharityFundPool(domain?.charityFundPool),
-      hasServerData: true,
-    };
-  }, [apiMode, hasServerCharityPool, domain?.charityFundPool]);
+  const canReadBalance = authenticated && user?.context && !user.appealOnly
+    && !['onboarding', 'limited'].includes(user.accessScope) && user.role !== 'super_admin';
+  const charitySummary = useMemo(() => apiMode ? { fundName: CHARITY_FUND_NAME }
+    : summarizeCharityFundPool(domain?.charityFundPool), [apiMode, domain?.charityFundPool]);
 
   const officialArticles = useMemo(
     () => REWARDS_V2_ARTICLES.filter((a) => a.number === 'Điều 8' || a.number === 'Điều 9'),
@@ -92,13 +111,15 @@ function CharityFundContent({ role = 'guest' }) {
         aria-label="Hộp quà quyên góp"
         data-testid="charity-gift-hero"
       >
-        {role === 'guest' ? (
+        {apiMode && canReadBalance && <LedgerBalance key={user.context} />}
+        {!authenticated && (
           <div className="chf-total-crown">
             <AuthLink to="/charity" className="chf-btn chf-btn--primary">
               Đăng nhập để xem số dư quỹ
             </AuthLink>
           </div>
-        ) : <div className="chf-total-crown">
+        )}
+        {!apiMode && authenticated && role !== 'guest' && <div className="chf-total-crown">
           <span className="chf-total-kicker">TỔNG SỐ TIỀN HỆ THỐNG ĐÃ ĐÓNG GÓP VÀO QUỸ TRẺ EM</span>
           <strong className="chf-total-amount" data-testid="charity-total-allocated">
             {moneyFmt(charitySummary.totalAllocatedMinor)}
@@ -114,53 +135,24 @@ function CharityFundContent({ role = 'guest' }) {
             style={{ width: '100%', textAlign: 'left', marginTop: 6 }}
             data-testid="charity-accounting-breakdown"
           >
-            {apiMode && !charitySummary.hasServerData ? (
-              <>
-                <div className="chf-principle-card">
-                  <h3>Đã phân bổ theo sổ cái</h3>
-                  <p>
-                    <strong>Chưa có dữ liệu đối soát từ máy chủ</strong> ({moneyFmt(0)})
-                  </p>
-                </div>
-                <div className="chf-principle-card">
-                  <h3>Đã chuyển cho đơn vị tiếp nhận</h3>
-                  <p>
-                    <strong>Chưa có chứng từ chuyển khoản</strong>
-                  </p>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="chf-principle-card">
-                  <h3>Đã phân bổ vào quỹ</h3>
-                  <p>
-                    <strong>{moneyFmt(charitySummary.totalAllocatedMinor)}</strong>
-                  </p>
-                </div>
-                <div className="chf-principle-card">
-                  <h3>Đã chuyển cho đơn vị tiếp nhận</h3>
-                  <p>
-                    {transferredMinor > 0 ? (
-                      <>
-                        <strong>{moneyFmt(transferredMinor)}</strong>
-                        {pendingMinor > 0 ? ` (${moneyFmt(pendingMinor)} chờ đợt giải ngân định kỳ)` : ''}
-                      </>
-                    ) : (
-                      <strong>0 đ (chờ đợt giải ngân định kỳ)</strong>
-                    )}
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
-
-          {apiMode && !charitySummary.hasServerData && (
-            <div className="chf-legal-notice" role="status" style={{ width: '100%', textAlign: 'left' }}>
-              <span className="chf-legal-notice__copy">
-                Chưa có dữ liệu đối soát từ máy chủ cho quỹ ở môi trường hiện tại. Số liệu phân bổ và chứng từ giải ngân sẽ được cập nhật ngay khi máy chủ hoàn tất đối soát kỳ xét thưởng.
-              </span>
+            <div className="chf-principle-card">
+              <h3>Đã phân bổ vào quỹ</h3>
+              <p><strong>{moneyFmt(charitySummary.totalAllocatedMinor)}</strong></p>
             </div>
-          )}
+            <div className="chf-principle-card">
+              <h3>Đã chuyển cho đơn vị tiếp nhận</h3>
+              <p>
+                {transferredMinor > 0 ? (
+                  <>
+                    <strong>{moneyFmt(transferredMinor)}</strong>
+                    {pendingMinor > 0 ? ` (${moneyFmt(pendingMinor)} chờ đợt giải ngân định kỳ)` : ''}
+                  </>
+                ) : (
+                  <strong>0 đ (chờ đợt giải ngân định kỳ)</strong>
+                )}
+              </p>
+            </div>
+          </div>
         </div>}
 
         <GiantToyGiftBox fundName={charitySummary.fundName} />
@@ -223,14 +215,9 @@ function CharityFundContent({ role = 'guest' }) {
 
 export default function CharityFundPage({ shellMode = 'auto' }) {
   const { user } = useDemoAuth();
-  const effectiveShell =
-    shellMode !== 'auto'
-      ? shellMode
-      : user?.role === 'learner'
-        ? 'learner'
-        : user?.role === 'tutor'
-          ? 'tutor'
-          : 'public';
+  const publicOnly = user?.appealOnly || ['onboarding', 'limited'].includes(user?.accessScope);
+  const roleShell = ['learner', 'tutor'].includes(user?.role) ? user.role : 'public';
+  const effectiveShell = publicOnly ? 'public' : (shellMode === 'auto' ? roleShell : shellMode);
 
   if (effectiveShell === 'learner') {
     return (
@@ -255,7 +242,7 @@ export default function CharityFundPage({ shellMode = 'auto' }) {
     <div className="public-page public-page--home nl-v4">
       <PublicHeader kind="home" />
       <main id="main-content" className="chf-public-main">
-        <CharityFundContent role={user?.role || 'guest'} />
+        <CharityFundContent role={publicOnly ? 'guest' : user?.role || 'guest'} />
       </main>
       <PublicFooter />
     </div>

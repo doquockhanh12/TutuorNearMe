@@ -6,6 +6,7 @@ import { publicTutors } from '../../data/public.js';
 export default function LearnerHero({
   searchTarget = '#finder',
   tutorsTarget = '#tutors',
+  catalogOnly = false,
 }) {
   return (
     <section className="public-hero public-hero--learner">
@@ -27,17 +28,17 @@ export default function LearnerHero({
               Tìm gia sư ngay <ArrowRight size={18} />
             </a>
             <a className="public-hero__text-link" href={tutorsTarget}>
-              Xem danh sách gia sư ↘
+              {catalogOnly ? 'Xem danh mục môn học' : 'Xem danh sách gia sư'} ↘
             </a>
             <DemoLink to="/learner/search" className="public-btn--outline">
               Mở tìm kiếm nâng cao
             </DemoLink>
           </div>
           <div className="public-hero__proof">
-            <span>
+            {!catalogOnly && <span>
               <BadgeCheck size={16} />
               <strong>{publicTutors.length} hồ sơ</strong> đang sẵn sàng
-            </span>
+            </span>}
             <span>
               <MapPin size={16} />
               Hồ sơ &amp; khu vực rõ ràng

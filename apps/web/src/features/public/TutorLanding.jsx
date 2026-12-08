@@ -24,7 +24,9 @@ import {
 import CinematicScene from '../../review/CinematicScene.jsx';
 import { PublicDialog, PublicFooter, PublicHeader, SectionHead } from './PublicChrome.jsx';
 import LandingPortalGate from './portal/LandingPortalGate.jsx';
+import PublicCatalog from './PublicCatalog.jsx';
 import { money, publicRequests } from '../../data/public.js';
+import { isApiMode } from '../../api/mode.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 
 const DAYS_OF_WEEK = [
@@ -59,6 +61,7 @@ const ALL_AREAS = 'Tất cả khu vực';
 const ALL_TIMES = 'Mọi khung giờ';
 
 export default function TutorLanding() {
+  const apiMode = isApiMode();
   const { hash } = useLocation();
   const { user } = useDemoAuth();
   const isTutor = user?.role === 'tutor';
@@ -231,10 +234,10 @@ export default function TutorLanding() {
                 <span>
                   <Zap size={16} /> Kết nối minh bạch
                 </span>
-                <span>
+                {!apiMode && <span>
                   <strong>{publicRequests.length} lớp</strong> đang tìm gia sư
-                </span>
-                {firstRequest && (
+                </span>}
+                {!apiMode && firstRequest && (
                   <span>
                     <strong>LỚP MỚI</strong> {firstRequest.subject} · {firstRequest.area}
                   </span>
@@ -244,6 +247,7 @@ export default function TutorLanding() {
           </div>
         </section>
 
+        {apiMode ? <PublicCatalog id="setup" resultsId="opportunities" destination="/tutor/find-students" accent="yellow" /> : <>
         <section className="public-section public-tutor-setup" id="setup">
           <div className="public-wrap">
             <div className="public-tutor-setup__title">
@@ -484,6 +488,7 @@ export default function TutorLanding() {
           </div>
         </section>
 
+        </>}
         <section className="public-section public-tutor-income" id="income">
           <div className="public-wrap public-tutor-income__grid">
             <div className="public-tutor-income__left">

@@ -21,7 +21,7 @@ import { canonicalCategoryPills } from '../../data/canonicalDemoData.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
-import { classSearchQuery } from '../../api/search-query.js';
+import { catalogSearchIntent, classSearchQuery } from '../../api/search-query.js';
 import { distanceLabel } from '../../api/distance.js';
 import { tutorMoney } from '../../api/tutor.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
@@ -112,11 +112,12 @@ export default function TutorClassSearch() {
     listMeta = {},
   } = useTutorWorkspace();
   const apiMode = isApiMode();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const catalogIntent = apiMode ? catalogSearchIntent(searchParams) : null;
   const [page, setPage] = useState(1);
   const [applicationPage, setApplicationPage] = useState(1);
-  const [submittedQuery, setSubmittedQuery] = useState(null);
+  const [submittedQuery, setSubmittedQuery] = useState(catalogIntent);
   const currentTutorId = user?.id || tutorId;
-  const [searchParams, setSearchParams] = useSearchParams();
   const activeTab =
     searchParams.get('tab') === 'applications' ? 'my-proposals' : 'marketplace';
   const setActiveTab = (tab) =>
@@ -124,12 +125,12 @@ export default function TutorClassSearch() {
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
-  const [selectedSubjects, setSelectedSubjects] = useState([]);
+  const [selectedSubjects, setSelectedSubjects] = useState(catalogIntent?.disciplineIds ? [catalogIntent.disciplineIds] : []);
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [addressQuery, setAddressQuery] = useState('');
   const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [minFee, setMinFee] = useState(feeBounds.min);
-  const [grade, setGrade] = useState('');
+  const [grade, setGrade] = useState(catalogIntent?.educationLevelIds || '');
   const [format, setFormat] = useState('');
   const [maxFee, setMaxFee] = useState(feeBounds.max);
   const [sort, setSort] = useState('newest');

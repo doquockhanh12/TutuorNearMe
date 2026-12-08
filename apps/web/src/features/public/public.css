@@ -716,6 +716,30 @@
   color: #1e293b;
 }
 
+.public-catalog__fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.public-catalog__school-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.public-catalog__details {
+  margin-top: 24px;
+}
+
+.public-catalog__details ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding-left: 22px;
+}
+
+.public-catalog__pagination {
+  display: flex;
+  gap: 10px;
+}
+
 .public-page select,
 .public-page input:not([type=range]),
 .public-page textarea {

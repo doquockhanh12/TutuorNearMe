@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../../components/Button.jsx';
@@ -13,7 +13,7 @@ import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
 import useDemoDomain, { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
-import { tutorSearchQuery } from '../../api/search-query.js';
+import { catalogSearchIntent, tutorSearchQuery } from '../../api/search-query.js';
 import {
   canonicalAvailabilityOptions,
   canonicalCategoryPills,
@@ -67,8 +67,9 @@ export default function LearnerSearch() {
           (!approvedProfileIds.size || approvedProfileIds.has(item.tutorId)),
       );
   const apiMode = isApiMode();
+  const catalogIntent = apiMode ? catalogSearchIntent(searchParams) : null;
   const [page, setPage] = useState(1);
-  const [submittedQuery, setSubmittedQuery] = useState(null);
+  const [submittedQuery, setSubmittedQuery] = useState(catalogIntent);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(initialCategory);
   const [selectedSubjects, setSubjects] = useState([]);
@@ -78,6 +79,14 @@ export default function LearnerSearch() {
   const [maxPrice, setMaxPrice] = useState('all');
   const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [sortBy, setSortBy] = useState('recommended');
+  const selectedSubjectName = subjects.find(item => item.id === catalogIntent?.disciplineIds)?.name;
+  const selectedLevelName = educationLevels.find(item => item.id === catalogIntent?.educationLevelIds && item.is_selectable)?.name;
+  useEffect(() => {
+    if (selectedSubjectName) setSubjects([selectedSubjectName]);
+  }, [selectedSubjectName]);
+  useEffect(() => {
+    if (selectedLevelName) setLevels([selectedLevelName]);
+  }, [selectedLevelName]);
   const [appliedDemoFilters, setAppliedDemoFilters] = useState(() => ({
     query: '',
     category: initialCategory,
