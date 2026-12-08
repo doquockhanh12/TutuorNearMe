@@ -7,3 +7,5 @@ Run `s1-v43-view-model-before-20261208` trên `cbf3ceb`. Test đọc formatter v
 - `CORE-05` mã HTTP 400, 401, 403, 404, 409, 413, 415, 422, 429 và 500 được giữ nguyên. Nội dung lỗi của provider không xuất hiện trong thông báo và tải bị hủy không trả thành công.
 
 Hai ca lỗi và AbortSignal đã qua, ba ca ánh xạ và dữ liệu trả về đỏ đúng điều kiện cần sửa. [Bản nền](unit-before.txt)
+
+Sau khi sửa ánh xạ, hai lượt E02 đầy đủ dừng riêng ở báo cáo tin lớp đầu tiên với HTTP 403, trước khi trình duyệt Learner mở SSE. Ca E02-03 chạy riêng đạt trên cùng bản dựng. Giữ nguyên kỳ vọng 200 của yêu cầu báo cáo và bổ sung trạng thái verified/active/business cùng cờ lỗi CSRF vào trace để phân biệt nguyên nhân ở lượt đầy đủ. [Hồi quy ban đầu](e02-report-before.txt)

@@ -260,9 +260,19 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
       expect(principal.accessScope).toBe('business');
       const response = await post(reporter, reportPath, { expectedRevision: '1', operationId: randomUUID() }, principal.context);
       const result = await response.json();
-      expect(response.status(), `Tutor report produces ${expected} (${result.code ?? 'report receipt'})`).toBe(200);
+      const diagnostic = { path: '/api/classes/:id/reports', role: 'tutor', status: response.status(), state: result.state };
+      if (!response.ok()) {
+        const { rows: [state] } = await db.query(`SELECT u.status='active' AS active,
+          u.identity_verification_status='verified' AS verified,
+          tnm_private.auth_v5_session_access_scope(c.session_id)='business' AS business
+          FROM public.users u
+          LEFT JOIN tnm_private.account_session_contexts c ON c.account_id=u.id AND c.context_id=$2::uuid
+          WHERE u.id=$1::uuid`, [principal.user.id, principal.context.context]);
+        Object.assign(diagnostic, { code: result.code, account: state, csrfRejected: result.message === 'Invalid CSRF token' });
+      }
+      trace.push(diagnostic);
+      expect(response.status(), `Tutor report produces ${expected} (${JSON.stringify(diagnostic)})`).toBe(200);
       expect(result.state).toBe(expected);
-      trace.push({ path: '/api/classes/:id/reports', role: 'tutor', status: response.status(), state: expected });
     };
     await report(reporters[0], 'queued');
     const context = await desktop(browser, contexts);
