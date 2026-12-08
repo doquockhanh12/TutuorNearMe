@@ -3784,8 +3784,15 @@
           "tests": [
             "AUTH-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-05",
@@ -3844,8 +3851,15 @@
           "tests": [
             "AUTH-08"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-09",
@@ -4087,8 +4101,15 @@
           "tests": [
             "AV-08"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-09",
@@ -4330,8 +4351,15 @@
           "tests": [
             "AV-24"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-oauth-policy-edges-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-25",

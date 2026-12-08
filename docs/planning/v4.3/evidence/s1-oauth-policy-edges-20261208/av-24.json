@@ -1,0 +1,8 @@
+{
+  "runId": "s1-v43-av24-e01-20261208",
+  "outcome": {
+    "primaryPhoneConfirmed": true,
+    "loginStatus": 401,
+    "method": "google"
+  }
+}
