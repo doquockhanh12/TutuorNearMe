@@ -8,12 +8,13 @@ import { ClassesReadService } from './classes-read.service.js';
 
 describe('owned class application/offering reads (unit boundary adapter)', () => {
   const actor: AuthPrincipal = { userId: 'learner', authUserId: 'auth', sessionId: 'session', role: 'learner', expiresAt: 1 };
-  const db = { $transaction: vi.fn(), $executeRaw: vi.fn().mockResolvedValue(1), $queryRaw: vi.fn().mockResolvedValue([]), class_posts: { findFirst: vi.fn(), findMany: vi.fn() }, class_applications: { findMany: vi.fn() }, tutor_offerings: { findMany: vi.fn() } };
+  const db = { $transaction: vi.fn(), $executeRaw: vi.fn().mockResolvedValue(1), $queryRaw: vi.fn().mockResolvedValue([]), class_posts: { findFirst: vi.fn(), findMany: vi.fn() }, class_applications: { findFirst: vi.fn(), findMany: vi.fn() }, tutor_offerings: { findMany: vi.fn() } };
   let service: ClassesReadService;
   beforeEach(async () => {
     vi.resetAllMocks(); actor.role = 'learner';
     db.$transaction.mockImplementation(async (work: (tx: typeof db) => unknown) => work(db)); db.$executeRaw.mockResolvedValue(1); db.$queryRaw.mockResolvedValue([]);
     db.class_posts.findFirst.mockResolvedValue({ id: 'class' }); db.class_applications.findMany.mockResolvedValue([]);
+    db.class_applications.findFirst.mockResolvedValue({ id: 'application' });
     db.tutor_offerings.findMany.mockResolvedValue([]);
     const module = await Test.createTestingModule({ providers: [...offlineLocationProviders(),ClassesReadService, { provide: PrismaService, useValue: db }] }).compile();
     service = module.get(ClassesReadService);
@@ -34,10 +35,17 @@ describe('owned class application/offering reads (unit boundary adapter)', () =>
     expect(query.select.tutor_profiles.select.users_tutor_profiles_user_idTousers.select).toEqual({ display_name: true });
   });
 
-  it('Tutor receives only own applications even when requesting another class path', async () => {
+  it('Tutor receives only own applications for the requested class', async () => {
     actor.role = 'tutor';
     await service.applications(actor, new PageQueryDto(), 'class');
     expect(db.class_applications.findMany.mock.calls[0][0].where).toMatchObject({ tutor_profiles: { user_id: actor.userId }, class_post_id: 'class' });
+  });
+
+  it('denies a class-scoped list before reading candidates when the Tutor has no application there', async () => {
+    actor.role = 'tutor';
+    db.class_applications.findFirst.mockResolvedValue(null);
+    await expect(service.applications(actor, new PageQueryDto(), 'foreign')).rejects.toMatchObject({ status: 404 });
+    expect(db.class_applications.findMany).not.toHaveBeenCalled();
   });
 
   it('own matched class read exposes only the accepted request id and keeps participant scoping', async () => {

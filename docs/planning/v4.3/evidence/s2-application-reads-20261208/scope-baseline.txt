@@ -1,0 +1,31 @@
+(node:6252) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-077 and API-128 return the authorized application projection and validate pagination (56480.0765ms)
+✖ T-API-077-SCOPE-ID returns the same denial for an unrelated class and an unknown class (43.8731ms)
+✔ T-API-077-WEB-LIVE distinguishes a rejected source from an empty class and can retry in the same view (1227.1857ms)
+✔ T-API-077-WEB-LIVE retries the same class in the desktop application dialog (1235.3427ms)
+✔ T-API-128-WEB-LIVE keeps application errors distinct from an empty result (1270.2302ms)
+✔ T-API-128-WEB-LIVE restores the submitted filter in Tutor Classes without showing a false zero (1258.5378ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69412.2092
+
+✖ failing tests:
+
+test at tests\v4\s2-application-reads.live.test.mjs:174:1
+✖ T-API-077-SCOPE-ID returns the same denial for an unrelated class and an unknown class (43.8731ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+
+  Expected: 404
+  Received: 200
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-application-reads.live.test.mjs:178:31) {
+    matcherResult: { actual: 200, expected: 404, message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: 404\nReceived: 200', name: 'toBe', pass: false }
+  }

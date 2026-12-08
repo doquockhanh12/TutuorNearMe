@@ -94,6 +94,8 @@ before(async () => {
   const second = await create('Lớp có đơn đã rút trong fixture');
   withdrawn = await apply(second);
   expect((await mutate(tutor, classApplications(second) + '/' + withdrawn + '/withdraw', {})).status()).toBe(200);
+  await db.query("UPDATE public.class_applications SET created_at='2026-12-06T01:00:00Z' WHERE id=$1", [submitted]);
+  await db.query("UPDATE public.class_applications SET created_at='2026-12-07T01:00:00Z' WHERE id=$1", [withdrawn]);
 });
 
 after(async () => {
@@ -111,8 +113,27 @@ test('API-077 and API-128 return the authorized application projection and valid
   const path = classApplications(post);
   for (const target of [path, applications]) {
     expect((await nativeFetch(new URL(target, live.origin))).status).toBe(401);
-    for (const query of ['page=0', 'limit=51', 'order=unrecognized', 'status=unrecognized', 'from=invalid', 'tutorId=' + tutor.tutorId]) {
+    for (const query of [
+      'page=0', 'page=10001', 'limit=0', 'limit=51', 'order=unrecognized', 'status=unrecognized',
+      'from=invalid', 'to=invalid', 'from=2026-12-07T00:00:00Z&to=2026-12-06T00:00:00Z',
+      'from=2020-01-01T00:00:00Z&to=2030-01-01T00:00:00Z', 'tutorId=' + tutor.tutorId,
+    ]) {
       expect((await get(tutor, target + '?' + query)).status()).toBe(400);
+    }
+    const exact = new URLSearchParams({
+      status: 'submitted', from: '2026-12-06T08:00:00+07:00', to: '2026-12-06T01:00:00Z',
+      page: '1', limit: '50', order: 'desc',
+    });
+    const response = await get(tutor, target + '?' + exact);
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({
+      data: [{ id: submitted, status: 'submitted' }], meta: { page: 1, limit: 50, hasMore: false },
+    });
+    for (const param of ['to=2026-12-06T00:59:59Z', 'from=2026-12-08T00:00:00Z', 'status=selected',
+      'status=rejected', 'status=schedule_conflict', 'status=cancelled', 'page=10000']) {
+      const filtered = await get(tutor, target + '?' + param);
+      expect(filtered.status()).toBe(200);
+      expect((await filtered.json()).data).toEqual([]);
     }
   }
   expect((await get(independent, path)).status()).toBe(404);
@@ -133,11 +154,9 @@ test('API-077 and API-128 return the authorized application projection and valid
     expect(value.data[0].classPost).not.toHaveProperty('address_id');
   }
   expect((await (await get(owner, path + '?status=withdrawn')).json()).data).toEqual([]);
-  for (const target of [path, applications]) {
-    const response = await get(otherTutor, target);
-    expect(response.status()).toBe(200);
-    expect((await response.json()).data).toEqual([]);
-  }
+  const ownEmpty = await get(otherTutor, applications);
+  expect(ownEmpty.status()).toBe(200);
+  expect((await ownEmpty.json()).data).toEqual([]);
   const pages = [];
   for (const page of [1, 2]) {
     const response = await get(tutor, applications + `?page=${page}&limit=1&order=asc`);
@@ -150,6 +169,19 @@ test('API-077 and API-128 return the authorized application projection and valid
   }
   expect(pages).toEqual([submitted, withdrawn]);
   expect((await (await get(tutor, applications + '?status=withdrawn')).json()).data).toMatchObject([{ id: withdrawn, status: 'withdrawn' }]);
+});
+
+test('T-API-077-SCOPE-ID returns the same denial for an unrelated class and an unknown class', { timeout: 45_000 }, async () => {
+  let denied;
+  for (const id of [post, randomUUID()]) {
+    const response = await get(otherTutor, classApplications(id));
+    expect(response.status()).toBe(404);
+    const { requestId, ...body } = await response.json();
+    expect(requestId).toEqual(expect.any(String));
+    expect(body).not.toHaveProperty('data');
+    if (denied) expect(body).toEqual(denied);
+    denied = body;
+  }
 });
 
 async function failApplicationRead(page, endpoint) {
