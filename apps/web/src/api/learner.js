@@ -102,6 +102,7 @@ export function mapApplication(row) {
 
 export async function loadLearnerDomain(user, { path = '/learner/dashboard', search = '', queries = {} } = {}) {
   const state = { profiles: [], classPosts: [], requests: [], lessons: [], proposals: [], listMeta: {} };
+  const dashboard = path === '/learner/dashboard';
   const discovery = path === '/learner/search' || path === '/learner/map';
   const catalog = discovery || /post-class|^\/tutors\//.test(path);
   if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
@@ -130,7 +131,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
       }
     }
   }
-  if (path === '/learner/dashboard') {
+  if (dashboard) {
     const saved = await apiPage('/api/users/me/saved-offerings', queries.saved);
     state.savedOfferings = saved.ok ? saved.data : [];
     state.savedOfferingSourceError = saved.ok ? null : { requestId: saved.requestId };
@@ -138,8 +139,9 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     state.listMeta.saved = saved.meta;
   }
   if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-offerings', { offeringIds: new URLSearchParams(search).get('offering') || undefined }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.offeringId) }; }
-  if (path === '/learner/my-classes') {
-    await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), queries.classes);
+  if (dashboard || path === '/learner/my-classes') {
+    const classQuery = dashboard ? { status: 'matched' } : queries.classes;
+    await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), classQuery);
     const linked = await Promise.all(state.classPosts.filter(post => post.status !== 'open' && post.requestId).map(async post => {
       const [request, lessons] = await Promise.all([
         learnerRead(`/requests/${encodeURIComponent(post.requestId)}`),
