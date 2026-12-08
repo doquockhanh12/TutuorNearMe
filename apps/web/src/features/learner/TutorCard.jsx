@@ -45,6 +45,7 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
   const singleSubject = tutor.subject || offering?.subject || tutor.subjects?.[0] || 'Môn học';
   const classTitle = tutor.classTitle || offering?.title || `${singleSubject} · ${tutor.name}`;
   const briefLevel = tutor.level || offering?.level || (tutor.levels || [])[0] || '';
+  const sessionFee = tutor.apiRecord ? offering?.feePerSessionMinor : tutor.price;
   const formatText = tutor.format || offering?.format || (tutor.formats || [])[0] || 'Chưa có hình thức học';
   const isOnline = formatText.toLowerCase().includes('online') || formatText.toLowerCase().includes('trực tuyến');
   const scheduleOverview = tutor.apiRecord
@@ -149,13 +150,9 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
       <div className="tutor-card__bottom">
         <div className="tutor-card__fee">
           <strong>
-            {money(
-              tutor.apiRecord && offering?.feePerSessionMinor != null
-                ? BigInt(offering.feePerSessionMinor)
-                : tutor.price
-            )}
+            {sessionFee == null ? 'Chưa có học phí' : money(tutor.apiRecord ? BigInt(sessionFee) : sessionFee)}
           </strong>
-          <span>/ buổi</span>
+          {sessionFee != null && <span>/ buổi</span>}
         </div>
         <Link
           className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`}

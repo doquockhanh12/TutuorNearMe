@@ -87,7 +87,8 @@ export function mapApplication(row) {
 
 export async function loadLearnerDomain(user, { path = '/learner/dashboard', search = '', queries = {} } = {}) {
   const state = { profiles: [], classPosts: [], requests: [], lessons: [], proposals: [], listMeta: {} };
-  const catalog = /search|post-class|^\/tutors\//.test(path);
+  const discovery = path === '/learner/search' || path === '/learner/map';
+  const catalog = discovery || /post-class|^\/tutors\//.test(path);
   if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
   if (path === '/learner/post-class') state.skillLevels = await learnerRead('/catalog/skill-levels');
   if (/dashboard|post-class|^\/tutors\//.test(path)) state.learnerProfile = await learnerRead('/learners/me/profile');
@@ -96,11 +97,23 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     state[key] = result.data.map(mapper); state.listMeta[key] = result.meta;
   };
   const tutorSearch = queries.tutors ?? catalogSearchIntent(search);
-  if (path === '/learner/search' && tutorSearch) {
-    await list('profiles', '/tutors', mapTutor, tutorSearch);
-    state.listMeta.tutors = state.listMeta.profiles;
-    const saved = state.profiles.length ? await learnerPage('/users/me/saved-offerings', { offeringIds: state.profiles.flatMap(row => row.offerings.map(item => item.id)).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
-    state.savedByAccount = { [user.id]: saved.data.map(row => row.offeringId) }; state.listMeta.saved = saved.meta;
+  if (discovery) {
+    state.tutorSearchError = null;
+    if (tutorSearch) {
+      const result = await apiPage('/api/tutors', tutorSearch);
+      if (result.ok) {
+        state.profiles = result.data.map(mapTutor);
+        state.listMeta.profiles = result.meta;
+        state.listMeta.tutors = result.meta;
+        const offeringIds = state.profiles.flatMap(row => row.offerings.map(item => item.id)).join(',');
+        const saved = offeringIds ? await learnerPage('/users/me/saved-offerings', { offeringIds, ...queries.saved })
+          : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
+        state.savedByAccount = { [user.id]: saved.data.map(row => row.offeringId) };
+        state.listMeta.saved = saved.meta;
+      } else {
+        state.tutorSearchError = { requestId: result.requestId };
+      }
+    }
   }
   if (path === '/learner/dashboard') {
     const saved = await apiPage('/api/users/me/saved-offerings', queries.saved);

@@ -31,7 +31,7 @@ export const CATEGORY_ICONS = Object.fromEntries(
   canonicalCategoryPills.map((cat) => [cat.id, cat.iconName || 'find_tutor'])
 );
 
-export default function LearnerSearch() {
+export default function LearnerSearch({ mapView = false }) {
   const [searchParams] = useSearchParams();
   const initialSubjectParam = (searchParams.get('subject') || '').trim();
   const initialCategory = useMemo(() => {
@@ -47,7 +47,7 @@ export default function LearnerSearch() {
   }, [initialSubjectParam]);
 
   const apiTutors = useScheduledTutors();
-  const { subjects, educationLevels = [], tutorOfferings = [], profiles = [], setListQuery, listMeta = {}, loading } = useDemoDomain();
+  const { subjects, educationLevels = [], tutorOfferings = [], profiles = [], setListQuery, listMeta = {}, loading, tutorSearchError, refresh } = useDemoDomain();
   const approvedProfileIds = useMemo(
     () =>
       new Set(
@@ -259,26 +259,17 @@ export default function LearnerSearch() {
 
   const selectCategoryPill = (catId) => {
     setCategory(catId);
-    if (!apiMode) {
-      setAppliedDemoFilters({
-        query,
-        category: catId,
-        selectedSubjects,
-        levels,
-        availability,
-        format,
-        maxPrice,
-        sortBy,
-      });
-      return;
-    }
-    const nextQuery = tutorSearchQuery(
-      { query, category: catId, selectedSubjects, levels, format, maxPrice, sortBy, maxDistanceKm },
-      { subjects, educationLevels }
-    );
-    setPage(1);
-    setSubmittedQuery(nextQuery);
-    setListQuery('tutors', nextQuery);
+    if (apiMode) return;
+    setAppliedDemoFilters({
+      query,
+      category: catId,
+      selectedSubjects,
+      levels,
+      availability,
+      format,
+      maxPrice,
+      sortBy,
+    });
   };
 
   return (
@@ -286,7 +277,15 @@ export default function LearnerSearch() {
       <LearnerHeader stitch />
       <main id="main-content" className="stitch-search-main learner-container">
         {/* Playful Premium Discovery Hero */}
-        <ScrollReveal variant="fade-up" delay={0.04}>
+        {mapView ? (
+          <section className="learner-empty" aria-labelledby="learner-map-title">
+            <MapPin size={32} aria-hidden="true" />
+            <h1 id="learner-map-title">Bản đồ gia sư gần bạn</h1>
+            <h2>Bản đồ đang chờ dữ liệu khu vực công khai</h2>
+            <p>Để tìm theo khoảng cách đường đi, hãy dùng bộ lọc bên dưới.</p>
+            <Link className="button button--secondary" to="/learner/search">Tìm gia sư</Link>
+          </section>
+        ) : <ScrollReveal variant="fade-up" delay={0.04}>
           <section className="stitch-discovery-hero" aria-label="Giới thiệu tìm gia sư">
             <div className="stitch-discovery-hero__text">
               <div className="stitch-discovery-hero__kicker">
@@ -315,7 +314,7 @@ export default function LearnerSearch() {
               </div>
             </div>
           </section>
-        </ScrollReveal>
+        </ScrollReveal>}
 
         {/* Search Bar Form */}
         <ScrollReveal variant="fade-up" delay={0.08}>
@@ -427,8 +426,10 @@ export default function LearnerSearch() {
 
         <div className="stitch-search-summary" id="ket-qua" tabIndex={-1}>
           <h2 aria-live="polite" className="stitch-search-count">
-            Tìm thấy <span>{apiMode && !submittedQuery ? 0 : results.length}</span>{' '}
-            {apiMode ? 'gói dạy phù hợp trong trang hiện tại' : 'lớp học phù hợp'}
+            {apiMode && (loading || tutorSearchError) ? 'Kết quả tìm gia sư' : <>
+              Tìm thấy <span>{apiMode && !submittedQuery ? 0 : results.length}</span>{' '}
+              {apiMode ? 'gói dạy phù hợp trong trang hiện tại' : 'lớp học phù hợp'}
+            </>}
           </h2>
           <div className="stitch-search-sort">
             {activeFilterCount > 0 && (
@@ -462,6 +463,14 @@ export default function LearnerSearch() {
           <p className="learner-empty">Bạn chưa thiết lập bộ lọc gia sư</p>
         ) : loading && apiMode ? (
           <p role="status">Đang tìm gia sư…</p>
+        ) : apiMode && tutorSearchError ? (
+          <section className="learner-empty">
+            <p role="status">
+              Không tải được kết quả tìm kiếm.
+              {tutorSearchError.requestId && <> Mã yêu cầu: {tutorSearchError.requestId}</>}
+            </p>
+            <Button variant="secondary" onClick={() => refresh()}>Thử lại</Button>
+          </section>
         ) : results.length ? (
           <StaggerGroup
             as="section"
