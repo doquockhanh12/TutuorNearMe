@@ -13,6 +13,8 @@ const offeringPath = `${path}/offerings/${offeringId}`;
 const profileRoute = `/tutors/${tutorId}?offering=${offeringId}`;
 const meta = { page: 1, limit: 20, hasMore: false };
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aDYsAAAAASUVORK5CYII=', 'base64');
+// Three solid 32×32 VP8 frames encoded locally as WebM.
+const webm = Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZ0DgFUmpZpsq17GDD0JATYCHRml4dHVyZVdBh0ZpeHR1cmUWVK5rm66Z14EBc8WBAYOBAYaFVl9WUDjghrCBILqBIB9DtnVAmueBAKPDgQAAgBADAJ0BKiAAIAAABwiFhYiZhIgBJBAOwD+AP6AgurWm7AD++sQ///7XYuA3A/+12v//3+vzp453/v6eLjdjgKOagQBkANEBAAAQCSAAwADyv6BgAHzA/v+j3gCjtIEAyADxAQAAEAkgAMABUr+gYAWuYAD+/4Dln//9zoSzY0Wv/3Oh//+UpCpEFSTpQ2ZAXwA=', 'base64');
 const tutor = { id: tutorId, displayName: 'Gia sư học liệu kiểm thử', rating: { average: null, count: 0 }, bio: 'Bài học <nhóm kỹ năng>' };
 
 let browser;
@@ -31,29 +33,6 @@ test('FIND/MEDIA desktop opens approved credential and video using account-scope
   const { context, page, pageErrors } = await scenario(browser, { role: 'learner' });
   try {
     await isolatedProfile(context);
-    const bytes = await page.evaluate(async () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 32;
-      canvas.height = 32;
-      const drawing = canvas.getContext('2d');
-      const stream = canvas.captureStream(20);
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      const chunks = [];
-      recorder.ondataavailable = event => chunks.push(event.data);
-      const result = new Promise(resolve => { recorder.onstop = resolve; });
-      recorder.start();
-      for (const color of ['blue', 'green', 'white']) {
-        drawing.fillStyle = color;
-        drawing.fillRect(0, 0, 32, 32);
-        await new Promise(resolve => setTimeout(resolve, 70));
-      }
-      recorder.stop();
-      await result;
-      stream.getTracks().forEach(track => track.stop());
-      return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
-    });
-    const webm = Buffer.from(bytes);
-    assert.ok(webm.length > 0);
     await context.route(`**${path}/documents?*`, route => route.fulfill({ json: { data: [
       { id: documentId, issuer: 'Đơn vị cấp kiểm thử', documentType: 'certificate', mimeType: 'image/png', sizeBytes: png.length, contentModerationStatus: 'approved', authenticityStatus: 'unverified' },
       { id: hiddenId, issuer: 'Chứng chỉ chưa duyệt', documentType: 'certificate', mimeType: 'image/png', contentModerationStatus: 'pending_review' },
@@ -95,7 +74,7 @@ test('FIND/MEDIA desktop opens approved credential and video using account-scope
     await page.getByRole('button', { name: 'Xem video', exact: true }).click();
     const player = page.locator('video[controls]');
     await expect(player).toBeVisible();
-    await expect.poll(() => player.evaluate(video => video.readyState)).toBeGreaterThan(0);
+    await expect.poll(() => player.evaluate(video => video.videoWidth)).toBe(32);
     assert.deepEqual(mediaReads.map(row => row.kind), ['document', 'video']);
     assert.ok(mediaReads.every(row => row.account && row.context));
     assert.equal(mediaReads[1].range, 'bytes=0-');

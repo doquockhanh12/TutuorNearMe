@@ -1,0 +1,21 @@
+s2-video-fixture-baseline-20261208
+Raw SHA-256 4c08631d5f0b9300ca4ff84c5ec751086d3bdbf7aeb4da1c8ec7d33a588c975c
+✖ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (7269.137ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8192.4465
+
+✖ failing tests:
+
+test at tests\v4\s2-profile-media.api.test.js:32:1
+✖ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (7269.137ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('heading', { name: 'Chứng chỉ đã công bố' })
+  Expected: visible
+  Timeout: 5000ms
