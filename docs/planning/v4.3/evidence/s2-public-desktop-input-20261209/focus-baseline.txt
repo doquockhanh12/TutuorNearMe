@@ -1,0 +1,17 @@
+PUB-05 chromium / 1024×900 portal focus [{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"TutorNearMe — trang chủ","background":true,"portal":false},{"label":"Chuyển sang chế độ ban đêm","background":true,"portal":false}]
+PUB-05 chromium / 1440×900 portal focus [{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"TutorNearMe — trang chủ","background":true,"portal":false},{"label":"Chọn vai trò","background":true,"portal":false}]
+PUB-05 chromium /learner 1024×900 portal focus [{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"TutorNearMe — trang chủ","background":true,"portal":false},{"label":"Chuyển sang chế độ ban đêm","background":true,"portal":false}]
+PUB-05 chromium /learner 1440×900 portal focus [{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"TutorNearMe — trang chủ","background":true,"portal":false},{"label":"Tìm gia sư","background":true,"portal":false}]
+PUB-05 chromium /tutor 1024×900 portal focus [{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"TutorNearMe — trang chủ","background":true,"portal":false},{"label":"Chuyển sang chế độ ban đêm","background":true,"portal":false}]
+PUB-05 chromium /tutor 1440×900 portal focus [{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"TutorNearMe — trang chủ","background":true,"portal":false},{"label":"Tìm lớp","background":true,"portal":false}]
+✖ PUB-05 desktop portal keeps tab focus visible until its landing is available (20898.3692ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21754.7182
+✖ PUB-05 desktop portal keeps tab focus visible until its landing is available (20898.3692ms)
+  AssertionError [ERR_ASSERTION]: Keyboard focus must stay out of the covered landing while the intro is active
