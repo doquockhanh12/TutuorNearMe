@@ -741,6 +741,7 @@ export function TutorProfile() {
   const previewAvatar = useOwnAvatarMedia(apiMode && isPreview);
   const evaluation = useTutorEvaluationSummary(apiMode && isPreview, lessons);
   const [previewVideos, setPreviewVideos] = useState([]);
+  const { tutorProfileLoadError, tutorProfileRaw, saveTutorOccupation, refresh, loading } = domain;
 
   useEffect(() => {
     if (!apiMode || !isPreview) return undefined;
@@ -758,6 +759,7 @@ export function TutorProfile() {
   }));
 
   const [saved, setSaved] = useState(false);
+  const [profileDraftBase, setProfileDraftBase] = useState(null);
   const [profileError, setProfileError] = useState('');
   const [hydratedTutorId, setHydratedTutorId] = useState(null);
   const hasProfile = Boolean(tutorId && profiles.some(item => item.id === tutorId));
@@ -766,7 +768,13 @@ export function TutorProfile() {
 
   useEffect(() => {
     if (!apiMode || !hasProfile || hydratedTutorId === tutorId) return;
-    setDraft({ ...profile, sessionMinutes });
+    const profileFields = {
+      ...profile, sessionMinutes,
+      formatIds: tutorProfileRaw.tutor_formats.map(row => row.format),
+      travelRadiusKm: tutorProfileRaw.max_travel_distance_meters == null ? '' : String(tutorProfileRaw.max_travel_distance_meters / 1000),
+    };
+    setDraft(profileFields);
+    setProfileDraftBase(profileFields);
     setHydratedTutorId(tutorId);
   }, [apiMode, tutorId, hasProfile]);
 
@@ -776,6 +784,16 @@ export function TutorProfile() {
   };
 
   const previewCourses = selectFourWeekCourses(domain, { tutorId });
+  if (apiMode && (tutorProfileLoadError || !hasProfile)) {
+    return <TutorShell title="Hồ sơ gia sư">
+      <p role="status">{loading || !tutorProfileLoadError ? 'Đang tải hồ sơ gia sư…' : <>
+        Không tải được hồ sơ gia sư.
+        {tutorProfileLoadError.requestId && <> Mã yêu cầu: {tutorProfileLoadError.requestId}</>}
+      </>}</p>
+      {tutorProfileLoadError && <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary"
+        onClick={() => refresh()} disabled={loading}>Thử lại</button>}
+    </TutorShell>;
+  }
 
   // 1. Preview Mode
   if (isPreview) {
@@ -1135,10 +1153,22 @@ export function TutorProfile() {
                 event.preventDefault();
                 if (!profileReady || profileSaving) return;
                 setProfileSaving(true);
-                const result = await setProfile(draft);
+                const changes = apiMode ? {
+                  ...(draft.bio !== profileDraftBase.bio ? { bio: draft.bio } : {}),
+                  ...(draft.area.trim() !== profileDraftBase.area.trim() ? { addressLine: draft.area.trim() } : {}),
+                  ...(draft.formatIds.length !== profileDraftBase.formatIds.length || draft.formatIds.some(format => !profileDraftBase.formatIds.includes(format))
+                    ? { formats: draft.formatIds } : {}),
+                  ...(draft.travelRadiusKm !== profileDraftBase.travelRadiusKm ? {
+                    maxTravelDistanceMeters: draft.travelRadiusKm === '' ? null : Math.round(Number(draft.travelRadiusKm) * 1000),
+                  } : {}),
+                  ...(draft.levels.length !== profileDraftBase.levels.length || draft.levels.some(level => !profileDraftBase.levels.includes(level))
+                    ? { levels: draft.levels } : {}),
+                } : draft;
+                const result = await setProfile(changes);
                 setProfileSaving(false);
                 if (result?.error) { setProfileError(result.error); return; }
-                if (!isApiMode()) setSessionMinutes(draft.sessionMinutes);
+                if (apiMode) setProfileDraftBase(draft);
+                else setSessionMinutes(draft.sessionMinutes);
                 setProfileError(''); setSaved(true);
               }}
               style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
@@ -1211,14 +1241,32 @@ export function TutorProfile() {
                   id="tutor-address-input"
                   className="tutor-stitch-input"
                   value={draft.area || ''}
-                  disabled={isApiMode()}
+                  disabled={!profileReady || profileSaving}
                   onChange={(event) => change('area', event.target.value)}
                   placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
                 />
-                <small>Thông tin địa chỉ cụ thể từ hồ sơ; không sử dụng danh mục khu vực do Admin quản lý.
-                  {isApiMode() ? ' Cập nhật địa chỉ qua quy trình hồ sơ API riêng.' : ''}
-                </small>
+                <small>Địa chỉ cụ thể được lưu riêng trong hồ sơ của bạn.</small>
               </div>
+
+              {apiMode && <>
+                <fieldset className="tutor-stitch-form-group" disabled={!profileReady || profileSaving}>
+                  <legend>Hình thức giảng dạy</legend>
+                  {[['online', 'Trực tuyến'], ['in_person', 'Tại nhà']].map(([format, label]) => (
+                    <label key={format}>
+                      <input type="checkbox" checked={draft.formatIds?.includes(format) || false} onChange={event => change(
+                        'formatIds', event.target.checked ? [...draft.formatIds, format] : draft.formatIds.filter(value => value !== format)
+                      )} /> {label}
+                    </label>
+                  ))}
+                </fieldset>
+                <div className="tutor-stitch-form-group">
+                  <label htmlFor="tutor-travel-radius">Bán kính di chuyển (km)</label>
+                  <input id="tutor-travel-radius" className="tutor-stitch-input" type="number" min="0.001" max="2147483.647" step="0.001"
+                    disabled={!profileReady || profileSaving} value={draft.travelRadiusKm ?? ''}
+                    onChange={event => change('travelRadiusKm', event.target.value)} />
+                  <small>Để trống nếu bạn chưa đặt bán kính.</small>
+                </div>
+              </>}
 
               <p className="tutor-profile-notice">Học phí và thời lượng được quy định riêng cho từng gói môn dạy. Không có thiết lập thời lượng chung trên hồ sơ gia sư.</p>
 
@@ -1250,7 +1298,8 @@ export function TutorProfile() {
           </StaggerItem>
 
           <StaggerItem>
-            <TutorOccupationProfileCard profile={profile} />
+            <TutorOccupationProfileCard key={tutorId || 'no-tutor'} profile={profile}
+              serverProfile={apiMode ? tutorProfileRaw : null} saveTutorOccupation={saveTutorOccupation} />
           </StaggerItem>
 
           <StaggerItem>

@@ -58371,6 +58371,13 @@
             "minLength": 5,
             "maxLength": 500
           },
+          "maxTravelDistanceMeters": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true,
+            "description": "Travel radius in meters. Omit to retain the current value or send null to clear it."
+          },
           "requestedLegalName": {
             "type": "string",
             "minLength": 2,

@@ -54,7 +54,8 @@ export default function ApiAuthProvider({ context: Context, children }) {
       ]);
       if (!snapshotCurrent(current)) return { ok: false, status: 409, code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' };
       const identityUnavailable = identity && !identity.ok && (identity.status === 0 || identity.status >= 500);
-      const failed = [profile, tutor, identityUnavailable ? null : identity].find(result => result && !result.ok);
+      const tutorProfileUnavailable = tutor && !tutor.ok && (tutor.status === 0 || tutor.status >= 500);
+      const failed = [profile, tutorProfileUnavailable ? null : tutor, identityUnavailable ? null : identity].find(result => result && !result.ok);
       if (failed) { setUser(null); return failed; }
       const identityStatus = identityUnavailable ? 'unavailable' : identity?.data?.status ?? 'not_applicable';
       const p = profile.data;

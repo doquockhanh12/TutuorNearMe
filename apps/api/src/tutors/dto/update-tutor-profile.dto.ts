@@ -1,4 +1,5 @@
 import { Type } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -97,6 +98,14 @@ export class UpdateTutorProfileDto {
   @MinLength(5)
   @MaxLength(500)
   addressLine?: string;
+
+  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: 2147483647, nullable: true,
+    description: 'Travel radius in meters. Omit to retain the current value or send null to clear it.' })
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  maxTravelDistanceMeters?: number | null;
 
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()

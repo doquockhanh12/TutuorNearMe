@@ -147,6 +147,7 @@ export class TutorsService {
       ...(input.teachingApproach !== undefined ? { teaching_approach: input.teachingApproach } : {}),
       ...(input.sessionMinutes !== undefined ? { session_minutes: input.sessionMinutes } : {}),
       ...(input.experienceMonths !== undefined ? { experience_months: input.experienceMonths } : {}),
+      ...(input.maxTravelDistanceMeters !== undefined ? { max_travel_distance_meters: input.maxTravelDistanceMeters } : {}),
     };
     const addressLine = input.addressLine?.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 

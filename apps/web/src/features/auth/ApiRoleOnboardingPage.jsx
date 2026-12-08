@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../api/client.js';
+import ApiSchoolSelect, { TUTOR_GROUPS } from '../../components/ApiSchoolSelect.jsx';
 import useAuth from './DemoAuthContext.jsx';
 import AuthFrame from './AuthFrame.jsx';
 import AuthLucianStepper from './AuthLucianStepper.jsx';
@@ -11,42 +12,8 @@ import { authPath } from './authUtils.js';
 const STEPS = ['Kế thừa định danh', 'Hồ sơ vai trò', 'Điều khoản & Hoàn tất'];
 const METHODS = { email_password: 'Email chính và mật khẩu', phone_password: 'Số điện thoại chính và mật khẩu', google: 'Google', facebook: 'Facebook' };
 const TUTOR_KINDS = { student: 'Sinh viên', university_lecturer: 'Giảng viên đại học', school_teacher: 'Giáo viên đang công tác', other: 'Khác' };
-const SCHOOL_GROUPS = { PRIMARY: 'Tiểu học', LOWER_SECONDARY: 'THCS', UPPER_SECONDARY: 'THPT', UNIVERSITY: 'Đại học', COLLEGE: 'Cao đẳng' };
-const TUTOR_GROUPS = { student: ['UNIVERSITY', 'COLLEGE'], university_lecturer: ['UNIVERSITY'], school_teacher: ['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY'] };
 const LEARNER_GROUPS = { PRIMARY: ['PRIMARY'], MIDDLE: ['LOWER_SECONDARY'], HIGH: ['UPPER_SECONDARY'], UNIVERSITY: ['UNIVERSITY', 'COLLEGE'] };
 const POLICY_KINDS = ['terms_and_policy', 'role_commitment'];
-
-function SchoolSelect({ groups, value, onChange }) {
-  const [group, setGroup] = useState(groups[0]);
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
-  const [results, setResults] = useState(null);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    const params = new URLSearchParams({ group, page });
-    if (query.trim()) params.set('q', query.trim());
-    apiClient(`/api/catalog/schools?${params}`, { signal: ctrl.signal }).then(result => {
-      if (!ctrl.signal.aborted) setResults(result);
-    });
-    return () => ctrl.abort();
-  }, [group, query, page]);
-  return <fieldset>
-    <legend>Trường đang theo học hoặc công tác</legend>
-    {groups.length > 1 && <label className="auth-field">Bậc trường<select value={group} onChange={event => {
-      setGroup(event.target.value); setPage(1); setResults(null); onChange('');
-    }}>{groups.map(id => <option key={id} value={id}>{SCHOOL_GROUPS[id]}</option>)}</select></label>}
-    <label className="auth-field">Tìm trường<input type="search" value={query} maxLength={120} onChange={event => {
-      setQuery(event.target.value); setPage(1); setResults(null);
-    }} /></label>
-    <label className="auth-field">Chọn trường<select required value={value} onChange={event => onChange(event.target.value)}>
-      <option value="">Chọn từ danh mục</option>
-      {results?.data?.data?.map(school => <option key={school.schoolId} value={school.schoolId}>{school.schoolName} · {school.administrativeArea}</option>)}
-    </select></label>
-    {results && !results.ok && <p>Chưa tải được danh mục trường. Hãy thử tìm lại.</p>}
-    {page > 1 && <button type="button" onClick={() => { setPage(page - 1); setResults(null); }}>Trang trước</button>}
-    {results?.data?.meta?.hasMore && <button type="button" onClick={() => { setPage(page + 1); setResults(null); }}>Trang sau</button>}
-  </fieldset>;
-}
 
 function RoleDeclaration({ role, onSave, busy }) {
   const tutor = role === 'tutor';
@@ -125,7 +92,7 @@ function RoleDeclaration({ role, onSave, busy }) {
         <label className="auth-field">Nghề nghiệp hiện tại<input name="occupation" defaultValue={occupation?.occupationName} required maxLength={200} /></label>
         <label className="auth-field">Đơn vị công tác<input name="workplace" defaultValue={occupation?.workplaceName} required maxLength={250} /></label>
       </> : <>
-        <SchoolSelect key={kind} groups={TUTOR_GROUPS[kind]} value={schoolId} onChange={setSchoolId} />
+        <ApiSchoolSelect key={kind} groups={TUTOR_GROUPS[kind]} value={schoolId} onChange={setSchoolId} />
         <label className="auth-field" key={`specialty-${kind}`}>
           {kind === 'student' ? 'Chuyên ngành' : kind === 'university_lecturer' ? 'Chuyên môn' : 'Môn được phân công (cách nhau bằng dấu phẩy)'}
           <input name="specialty" defaultValue={occupation?.kind === kind ? occupation.major || occupation.expertise || occupation.assignedSubjects?.join(', ') : ''} required />
@@ -143,7 +110,7 @@ function RoleDeclaration({ role, onSave, busy }) {
           <option value="">Chọn lớp hoặc bậc học</option>
           {levels.filter(level => level.is_selectable).map(level => <option key={level.id} value={level.id}>{level.name}</option>)}
         </select></label>
-        {LEARNER_GROUPS[schoolGroup] && <SchoolSelect key={schoolGroup} groups={LEARNER_GROUPS[schoolGroup]} value={schoolId} onChange={setSchoolId} />}
+        {LEARNER_GROUPS[schoolGroup] && <ApiSchoolSelect key={schoolGroup} groups={LEARNER_GROUPS[schoolGroup]} value={schoolId} onChange={setSchoolId} />}
       </>}
       <label><input type="checkbox" name="authorized" required defaultChecked={learner?.authorizedToEnroll} /> Tôi có quyền đăng ký cho người học này.</label>
       <label><input type="checkbox" name="voluntary" required defaultChecked={learner?.voluntaryParticipation} /> Người học tự nguyện tham gia.</label>

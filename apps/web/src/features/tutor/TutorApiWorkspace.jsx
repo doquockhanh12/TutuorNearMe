@@ -75,6 +75,7 @@ export async function loadTutorDomain(user, options = {}) {
     status: row.status === 'submitted' ? 'pending' : row.status }));
   const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
   return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
+    tutorProfileLoadError: profileResult.ok ? null : { status: profileResult.status, requestId: profileResult.requestId },
     requestLoadError: requestResult.ok ? null : { status: requestResult.status, requestId: requestResult.requestId },
     classListError: classResult.ok ? null : { message: classResult.error, requestId: classResult.requestId },
     applicationListError: applicationResult.ok ? null : { message: applicationResult.error, requestId: applicationResult.requestId },
@@ -88,7 +89,7 @@ export async function loadTutorDomain(user, options = {}) {
       moderationStatus: profile.moderation_status, identityVerificationStatus: (user.identityStatus || user.kycStatus || user.identityVerificationStatus), verified: (user.identityStatus || user.kycStatus || user.identityVerificationStatus) === 'verified',
       formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
     settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
-    loadErrors: results.filter(result => result !== classResult && result !== applicationResult &&
+    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && (!profilePage || result !== profileResult) &&
       (!requestWorkspace || result !== requestResult) && !result.ok).map(result => ({ status: result.status, error: result.error })) };
 }
 
@@ -98,6 +99,14 @@ export function createTutorActions({ user, refresh, getState }) {
     const result = await apiClient(endpoint, { method, body: payload });
     if (result.ok) await refresh({ availabilityWindow: getState().availabilityMeta });
     return result;
+  };
+  const patchProfile = async payload => {
+    const result = await mutateEndpoint('/api/tutors/me/profile', payload, 'PATCH');
+    if (result.ok) return result;
+    const message = result.status === 400 ? 'Vui lòng kiểm tra lại thông tin hồ sơ đã nhập.'
+      : result.status === 403 ? 'Tài khoản hiện chưa thể cập nhật hồ sơ.'
+      : 'Chưa lưu được hồ sơ. Vui lòng thử lại.';
+    return { ...result, error: result.requestId ? `${message} Mã yêu cầu: ${result.requestId}` : message };
   };
   return {
     changeAvailabilityWindow: (from, to) => refresh({ availabilityWindow: { from, to } }),
@@ -115,8 +124,20 @@ export function createTutorActions({ user, refresh, getState }) {
       return result.ok ? status === 'accepted' ? result.data : '' : result.error;
     },
     saveAvailability: async () => 'Thiết lập lịch đề xuất riêng trong từng gói môn dạy.',
-    saveTutorProfile: async draft => mutateEndpoint('/api/tutors/me/profile', { displayName: draft.name, bio: draft.bio,
-      educationLevelIds: getState().educationLevels.filter(level => draft.levels.includes(level.name)).map(level => level.id) }, 'PATCH'),
+    saveTutorProfile: async changes => {
+      const { bio, levels, addressLine, formats, maxTravelDistanceMeters } = changes;
+      const payload = {
+        ...(bio !== undefined ? { bio } : {}),
+        ...(addressLine !== undefined ? { addressLine } : {}),
+        ...(formats !== undefined ? { formats } : {}),
+        ...(maxTravelDistanceMeters !== undefined ? { maxTravelDistanceMeters } : {}),
+        ...(levels !== undefined ? {
+          educationLevelIds: getState().educationLevels.filter(level => levels.includes(level.name)).map(level => level.id),
+        } : {}),
+      };
+      return Object.keys(payload).length ? patchProfile(payload) : { ok: true };
+    },
+    saveTutorOccupation: patchProfile,
     setSessionMinutes: async () => ({ error: 'Thời lượng thuộc từng gói môn dạy.' }),
     submitProposal: async values => operation('apply', values, operationId => mutateEndpoint(`/api/classes/${encodeURIComponent(values.classPostId)}/applications`, { operationId, coverNote: values.coverNote })),
     withdrawProposal: async id => {

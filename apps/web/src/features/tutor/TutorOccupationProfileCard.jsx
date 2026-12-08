@@ -3,10 +3,106 @@ import { Link } from 'react-router-dom';
 import { Briefcase, CheckCircle2, FileCheck2 } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import TutorOccupationFieldset from '../../components/TutorOccupationFieldset.jsx';
+import ApiSchoolSelect, { TUTOR_GROUPS } from '../../components/ApiSchoolSelect.jsx';
 import { validateTutorOccupationProfile } from '../../data/schoolCatalog.js';
 import '../../components/legal-compliance.css';
 
-export default function TutorOccupationProfileCard({ profile }) {
+const branches = {
+  student: { label: 'Sinh viên', specialty: 'Chuyên ngành' },
+  university_lecturer: { label: 'Giảng viên đại học', specialty: 'Chuyên môn' },
+  school_teacher: { label: 'Giáo viên đang công tác', specialty: 'Môn được phân công (cách nhau bằng dấu phẩy)' },
+  other: { label: 'Khác' },
+};
+
+function ApiOccupationForm({ occupation, workplaces: initialWorkplaces, onSave }) {
+  const [kind, setKind] = useState(occupation?.kind || 'student');
+  const [schoolId, setSchoolId] = useState(occupation?.schoolId || '');
+  const [schoolName, setSchoolName] = useState(occupation?.schoolName || '');
+  const [schoolType, setSchoolType] = useState(occupation?.schoolType || '');
+  const [workplaces, setWorkplaces] = useState(initialWorkplaces);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const other = kind === 'other';
+  const teacher = kind === 'school_teacher';
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    setSaved(false);
+    const fields = new FormData(event.currentTarget);
+    const field = name => String(fields.get(name) || '').trim();
+    const specialty = field('specialty');
+    const assignedSubjects = [...new Set(specialty.split(',').map(value => value.trim()).filter(Boolean))];
+    const occupationName = field('occupation');
+    const workplaceName = field('workplace');
+    if (!other && !schoolId) { setError('Vui lòng chọn trường trong danh mục.'); return; }
+    if (other ? !occupationName || !workplaceName : !specialty || teacher && !assignedSubjects.length) {
+      setError('Vui lòng điền đủ thông tin nghề nghiệp và đơn vị công tác.');
+      return;
+    }
+    const payload = { occupation: { kind, ...(other ? { occupationName, workplaceName } : {
+      schoolId, ...(kind === 'student' ? { major: specialty }
+        : kind === 'university_lecturer' ? { expertise: specialty } : { assignedSubjects }),
+    }) } };
+    if (teacher && workplaces !== initialWorkplaces) payload.currentSchoolWorkplaceIds = workplaces.map(school => school.schoolId);
+    setError('');
+    setBusy(true);
+    try {
+      const result = await onSave(payload);
+      if (result.ok) setSaved(true);
+      else setError(result.error);
+    } finally { setBusy(false); }
+  }
+
+  return <form noValidate onSubmit={submit} onChange={() => { setError(''); setSaved(false); }}>
+    <fieldset disabled={busy} className="lgc-occ">
+      <div className="lgc-occ__grid" role="radiogroup" aria-label="Nghề nghiệp gia sư">
+        {Object.entries(branches).map(([key, branch]) => <button key={key} type="button" role="radio"
+          className={`lgc-occ__card${kind === key ? ' is-active' : ''}`} aria-checked={kind === key}
+          onClick={() => {
+            if (kind === key) return;
+            setKind(key); setSchoolId(''); setSchoolName(''); setSchoolType(''); setError(''); setSaved(false);
+          }}>{branch.label}</button>)}
+      </div>
+      <div key={kind} className="lgc-occ__panel">
+        {other ? <div className="lgc-occ__row-2">
+          <label className="lgc-occ__field">Nghề nghiệp<input name="occupation" className="lgc-occ__input" required maxLength={200} defaultValue={occupation?.occupationName} /></label>
+          <label className="lgc-occ__field">Đơn vị đang công tác<input name="workplace" className="lgc-occ__input" required maxLength={250} defaultValue={occupation?.workplaceName} /></label>
+        </div> : <>
+          <ApiSchoolSelect groups={TUTOR_GROUPS[kind]} value={schoolId} selectedName={schoolName} onChange={value => {
+            setSchoolId(value);
+            if (!value) { setSchoolName(''); setSchoolType(''); }
+          }} onSelect={school => { setSchoolName(school?.schoolName || ''); setSchoolType(school?.schoolType || ''); }} />
+          <label className="lgc-occ__field">{branches[kind].specialty}<input name="specialty" className="lgc-occ__input" required
+            maxLength={teacher ? undefined : 200} defaultValue={occupation?.kind === kind ? occupation.major || occupation.expertise || occupation.assignedSubjects?.join(', ') : ''} /></label>
+          {teacher && <>
+            {schoolType && <p>Loại hình trường công tác · {schoolType === 'PUBLIC' ? 'Công lập' : 'Tư thục'}</p>}
+            <details>
+              <summary>Trường phổ thông khác đang công tác</summary>
+              <ApiSchoolSelect groups={TUTOR_GROUPS.school_teacher} value="" required={false} selectionLabel="Thêm trường đang công tác"
+                onChange={() => {}} onSelect={school => {
+                  if (school && school.schoolId !== schoolId && !workplaces.some(row => row.schoolId === school.schoolId)) setWorkplaces([...workplaces, school]);
+                }} />
+              {workplaces.length > 0 && <ul>{workplaces.map(school => <li key={school.schoolId}>
+                {school.schoolName} <button type="button" onClick={() => {
+                  setWorkplaces(workplaces.filter(row => row.schoolId !== school.schoolId)); setSaved(false);
+                }} aria-label={`Bỏ ${school.schoolName}`}>Bỏ trường</button>
+              </li>)}</ul>}
+            </details>
+            <p>Giáo viên đang công tác cần báo cáo Hiệu trưởng trước khi dạy thêm ngoài nhà trường. <a
+              href="/documents/mau-so-03-bao-cao-day-them.docx" download>Tải Mẫu số 03</a></p>
+          </>}
+        </>}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {saved && <p role="status">Đã lưu hồ sơ nghề nghiệp.</p>}
+      <button type="submit" className="tutor-stitch-btn tutor-stitch-btn--primary">{busy ? 'Đang lưu…' : 'Lưu chức vụ & đơn vị'}</button>
+    </fieldset>
+  </form>;
+}
+
+export default function TutorOccupationProfileCard({ profile, serverProfile, saveTutorOccupation }) {
   const { user, updateProfile } = useDemoAuth();
   const initialOcc = user?.occupationProfile || profile?.occupationProfile || {
     occupationType: 'university_lecturer',
@@ -72,6 +168,8 @@ export default function TutorOccupationProfileCard({ profile }) {
         </Link>
       </div>
 
+      {serverProfile ? <ApiOccupationForm occupation={serverProfile.occupation}
+        workplaces={serverProfile.currentSchoolWorkplaces || []} onSave={saveTutorOccupation} /> :
       <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <TutorOccupationFieldset
           value={draft}
@@ -105,7 +203,7 @@ export default function TutorOccupationProfileCard({ profile }) {
             Lưu chức vụ &amp; đơn vị
           </button>
         </div>
-      </form>
+      </form>}
     </section>
   );
 }
