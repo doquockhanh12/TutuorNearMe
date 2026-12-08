@@ -9380,8 +9380,15 @@
           "tests": [
             "LRN-15"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-post-operation-0c7f14f309dd8d3c707c21dc75c4a6a3ae2e159568ded0df34fa1b76e4427c60",
+            "criteria": "docs/planning/v4.3/evidence/s2-post-operation-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-post-operation-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-16",

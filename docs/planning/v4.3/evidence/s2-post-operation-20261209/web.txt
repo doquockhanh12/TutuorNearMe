@@ -1,0 +1,25 @@
+✔ class fee accepts only bounded whole positive per-session amounts (4.7227ms)
+✔ creation operation stays stable for retries and changes with edited payload (5.0811ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (71.175ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (5.6148ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (1.4825ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (3.396ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (16.3358ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (145.1988ms)
+✔ LRN-15 desktop preserves one operation after a lost acknowledgement, reload, and retry in another tab (23631.7773ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (380.178ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (33.0714ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (3.9783ms)
+✔ queued or failed receipts never claim a confirmed match (1.3792ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (219.3764ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (6.2366ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (10.133ms)
+✔ attendance guards show actionable text without reporting completion (2.3374ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29797.1067

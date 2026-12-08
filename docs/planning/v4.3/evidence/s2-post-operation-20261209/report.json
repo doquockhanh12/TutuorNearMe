@@ -1,0 +1,13 @@
+{
+  "runId": "s2-lrn-15-994cab0-20261209",
+  "build": "s2-post-operation-0c7f14f309dd8d3c707c21dc75c4a6a3ae2e159568ded0df34fa1b76e4427c60",
+  "status": "PASS",
+  "tests": {
+    "LRN-15": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-post-operation-20261209/live.txt",
+    "docs/planning/v4.3/evidence/s2-post-operation-20261209/web.txt",
+    "docs/planning/v4.3/evidence/s2-post-operation-20261209/s0.txt"
+  ]
+}

@@ -1,0 +1,13 @@
+(node:41796) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab (113582.3863ms)
+✔ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (2335.3871ms)
+✔ T-API-004 desktop cancellation validates scope and safely retries after losing the response (3753.9942ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129138.8421
