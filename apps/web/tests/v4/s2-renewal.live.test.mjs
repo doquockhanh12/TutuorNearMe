@@ -13,7 +13,7 @@ const originalFee = '180000';
 const duration = 45 * 60000;
 const nativeFetch = globalThis.fetch;
 const contexts = [];
-let live, browser, learner, tutor, outsider, original, rateStart;
+let live, browser, learner, tutor, outsider, original, rateStart, homeCourse;
 
 async function login(actor, role) {
   const context = await browser.newContext({
@@ -254,15 +254,25 @@ test('API-279/273 Tutor proposes a four-week cycle and Learner consents without 
   await expect(section.getByRole('button', { name: 'Chấp thuận đề xuất', exact: true })).toHaveCount(0);
 });
 
-test('API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation', { timeout: 55000 }, async () => {
+async function setupHomeCourse() {
+  if (homeCourse) return homeCourse;
   const db = live.profile.operator;
+  const oldLocation = 'Địa chỉ lớp cũ tổng hợp';
+  const alternateLocation = 'Địa chỉ khác tổng hợp';
   const { rows: [originalAddress, alternate, tutorAddress] } = await db.query(`
     INSERT INTO public.user_addresses(user_id,address_line,latitude,longitude)
-    VALUES ($1,'Địa chỉ lớp cũ tổng hợp',10.77,106.70),($1,'Địa chỉ khác tổng hợp',10.79,106.73),
-      ($2,'Nơi ở gia sư tổng hợp',10.77,106.70) RETURNING id`, [learner.id, tutor.id]);
+    VALUES ($1,$3,10.77,106.70),($1,$4,10.79,106.73),
+      ($2,'Nơi ở gia sư tổng hợp',10.77,106.70) RETURNING id`, [learner.id, tutor.id, oldLocation, alternateLocation]);
   await db.query('UPDATE public.tutor_profiles SET base_address_id=$2 WHERE id=$1', [tutor.tutorId, tutorAddress.id]);
   await db.query('UPDATE public.users SET default_address_id=$2 WHERE id=$1', [learner.id, alternate.id]);
   const course = await setupOriginal(db, { format: 'in_person', addressId: originalAddress.id });
+  homeCourse = { course, originalAddress, alternate, oldLocation, alternateLocation };
+  return homeCourse;
+}
+
+test('API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation', { timeout: 55000 }, async () => {
+  const db = live.profile.operator;
+  const { course, originalAddress, alternate } = await setupHomeCourse();
   const post = await writer(tutor);
   const payload = { ...proposalFor(course.firstRenewalStart), format: 'in_person' };
   const path = createPath(course.requestId);
@@ -282,4 +292,141 @@ test('API-279/273 a Tutor in-person renewal inherits only the original address a
   expect((await db.query(`SELECT address_id FROM public.tutoring_requests WHERE id=$1`, [accepted.requestId])).rows)
     .toEqual([{ address_id: originalAddress.id }]);
   await assertNoNewObligation(proposal.proposalId, accepted.requestId);
+});
+
+async function assertRenewalBadRequest(response, code) {
+  expect(response.status()).toBe(400);
+  const error = await response.json();
+  expect(error).toMatchObject({ statusCode: 400, code, requestId: expect.stringMatching(/^[\da-f-]{36}$/i) });
+  expect(typeof error.message === 'string' || (Array.isArray(error.message) && error.message.length > 0)).toBe(true);
+  expect(response.headers()['x-request-id']).toBe(error.requestId);
+  return error.requestId;
+}
+
+function waitRenewalWrite(page, path) {
+  return page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === path);
+}
+
+const vietnamTime = value => new Date(value + 7 * 3600000).toISOString().slice(0, 16);
+
+async function fillRenewalForm(section, start, format = 'online') {
+  await section.getByRole('button', { name: 'Đề xuất gia hạn', exact: true }).click();
+  await section.getByLabel('Học phí mỗi buổi').fill(fee);
+  await section.getByLabel('Buổi đầu tiên').fill(vietnamTime(start));
+  await section.getByLabel('Thời lượng mỗi buổi').fill('45');
+  if (format === 'in_person') await section.getByLabel('Hình thức học').selectOption(format);
+  return section.getByRole('button', { name: 'Gửi đề xuất', exact: true });
+}
+
+function observeFailedRenewalAcknowledgment(page, path, reference) {
+  return page.route(`**${path}`, route => {
+    expect(route.request().method()).toBe('POST');
+    return route.fulfill({ status: 503, json: { statusCode: 503, code: 'SERVICE_UNAVAILABLE', message: 'Synthetic source failure', requestId: reference } });
+  }, { times: 1 });
+}
+
+test('supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure', { timeout: 55000 }, async () => {
+  const { page } = tutor;
+  const path = createPath();
+  const writerForTutor = await writer(tutor);
+  await assertRenewalBadRequest(await writerForTutor(path, { ...proposalFor(rateStart), operationId: 'invalid' }), 'INVALID_INPUT');
+  const before = await successful(await read(tutor, api), 200);
+  await page.goto(`/tutor/classes/${original}`);
+  const section = page.getByRole('region', { name: 'Gia hạn lớp học' });
+  const create = await fillRenewalForm(section, rateStart - 2 * week);
+  const invalidTime = waitRenewalWrite(page, path);
+  await create.click();
+  const badStartError = await assertRenewalBadRequest(await invalidTime, 'INVALID_RENEWAL_PROPOSAL');
+  await expect(section.getByText('Học phí, lịch hoặc địa chỉ chưa hợp lệ.', { exact: false })).toContainText(badStartError);
+  await expect(section.getByText('Renewal terms or schedule are invalid', { exact: false })).toHaveCount(0);
+  expect(await successful(await read(tutor, api), 200)).toEqual(before);
+
+  await section.getByLabel('Buổi đầu tiên').fill(vietnamTime(rateStart + 3 * week));
+  const createReference = randomUUID();
+  await observeFailedRenewalAcknowledgment(page, path, createReference);
+  const interrupted = waitRenewalWrite(page, path);
+  await create.click();
+  const interruptedResponse = await interrupted;
+  expect(interruptedResponse.status()).toBe(503);
+  await expect(section.getByText('Chưa gửi được đề xuất.', { exact: false })).toContainText(createReference);
+  expect(await successful(await read(tutor, api), 200)).toEqual(before);
+  const renewed = waitRenewalWrite(page, path);
+  await create.click();
+  const renewedResponse = await renewed;
+  expect(renewedResponse.request().postDataJSON()).toEqual(interruptedResponse.request().postDataJSON());
+  const created = await successful(renewedResponse, 201);
+  expect(created).toMatchObject({ proposerRole: 'tutor', responderRole: 'learner', status: 'pending' });
+  expect(await successful(await read(tutor, api), 200)).toHaveLength(before.length + 1);
+
+  const { page: learnerPage } = learner;
+  const consentPath = `${api}/${created.proposalId}/accept`;
+  await assertRenewalBadRequest(await (await writer(learner))(consentPath, { operationId: randomUUID(), addressConfirmed: 'not-a-boolean' }), 'INVALID_INPUT');
+  await learnerPage.goto(`/learner/classes/${original}`);
+  const learnerSection = learnerPage.getByRole('region', { name: 'Gia hạn lớp học' });
+  await learnerSection.getByTestId(`renewal-open-${created.proposalId}`).click();
+  const consent = learnerSection.getByRole('button', { name: 'Chấp thuận đề xuất', exact: true });
+  await learnerPage.route(`**${consentPath}`, route => route.continue({
+    postData: JSON.stringify({ ...route.request().postDataJSON(), addressConfirmed: 'not-a-boolean' }),
+  }), { times: 1 });
+  const invalidConsent = waitRenewalWrite(learnerPage, consentPath);
+  await consent.click();
+  const badConsentError = await assertRenewalBadRequest(await invalidConsent, 'INVALID_INPUT');
+  const visibleConsentError = learnerSection.getByText('Chưa chấp thuận được đề xuất.', { exact: false });
+  await expect(visibleConsentError).toContainText(badConsentError);
+  await expect(visibleConsentError).not.toContainText('addressConfirmed');
+  await assertNoNewObligation(created.proposalId);
+  const consentReference = randomUUID();
+  await observeFailedRenewalAcknowledgment(learnerPage, consentPath, consentReference);
+  const failedConsent = waitRenewalWrite(learnerPage, consentPath);
+  await consent.click();
+  const failedConsentResponse = await failedConsent;
+  expect(failedConsentResponse.status()).toBe(503);
+  await expect(learnerSection.getByText('Chưa chấp thuận được đề xuất.', { exact: false })).toContainText(consentReference);
+  await assertNoNewObligation(created.proposalId);
+  const retry = waitRenewalWrite(learnerPage, consentPath);
+  await consent.click();
+  const retryResponse = await retry;
+  expect(retryResponse.request().postDataJSON()).toEqual(failedConsentResponse.request().postDataJSON());
+  const accepted = await successful(retryResponse, 200);
+  expect(accepted).toMatchObject({ proposalId: created.proposalId, status: 'counterparty_consented', fundingStatus: 'unfunded', classCreated: false });
+  await assertNoNewObligation(created.proposalId, accepted.requestId);
+  await expect(learnerSection.getByRole('link', { name: 'Xem yêu cầu giữ học phí' })).toBeVisible();
+  await expect(learnerSection.getByText(consentReference, { exact: false })).toHaveCount(0);
+});
+
+test('supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation', { timeout: 55000 }, async () => {
+  const db = live.profile.operator;
+  const { course, originalAddress: address, oldLocation: previousHome, alternateLocation: alternate } = await setupHomeCourse();
+
+  const { page } = tutor;
+  await page.goto(`/tutor/classes/${course.requestId}`);
+  const tutorPanel = page.getByRole('region', { name: 'Gia hạn lớp học' });
+  const create = await fillRenewalForm(tutorPanel, course.firstRenewalStart + week, 'in_person');
+  const made = waitRenewalWrite(page, createPath(course.requestId));
+  await create.click();
+  const createResponse = await made;
+  expect(createResponse.request().postDataJSON()).not.toHaveProperty('addressId');
+  const created = await successful(createResponse, 201);
+  await assertNoNewObligation(created.proposalId);
+
+  const { page: learnerPage } = learner;
+  await learnerPage.goto(`/learner/classes/${course.requestId}`);
+  const learnerPanel = learnerPage.getByRole('region', { name: 'Gia hạn lớp học' });
+  await learnerPanel.getByTestId(`renewal-open-${created.proposalId}`).click();
+  const addressConfirm = learnerPanel.getByRole('checkbox', { name: `Tôi xác nhận học tại địa chỉ của lớp cũ: ${previousHome}` });
+  const accept = learnerPanel.getByRole('button', { name: 'Chấp thuận đề xuất', exact: true });
+  await expect(addressConfirm).toBeVisible();
+  await expect(learnerPanel.getByText(alternate, { exact: false })).toHaveCount(0);
+  await expect(accept).toBeDisabled();
+  await assertNoNewObligation(created.proposalId);
+  await addressConfirm.check();
+  const consent = waitRenewalWrite(learnerPage, `${api}/${created.proposalId}/accept`);
+  await accept.click();
+  const consentResponse = await consent;
+  expect(consentResponse.request().postDataJSON()).toEqual({ operationId: expect.any(String), addressConfirmed: true });
+  const accepted = await successful(consentResponse, 200);
+  expect(accepted).toMatchObject({ addressConfirmed: true, fundingStatus: 'unfunded', classCreated: false });
+  expect((await db.query('SELECT address_id FROM public.tutoring_requests WHERE id=$1', [accepted.requestId])).rows)
+    .toEqual([{ address_id: address.id }]);
+  await assertNoNewObligation(created.proposalId, accepted.requestId);
 });
