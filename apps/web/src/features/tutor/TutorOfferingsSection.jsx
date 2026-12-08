@@ -64,6 +64,11 @@ function adaptDomainOffering(o = {}, subjects = []) {
   };
 }
 
+function offeringReadError(result, fallback) {
+  const message = result.error || fallback;
+  return result.requestId ? `${message} Mã yêu cầu: ${result.requestId}` : message;
+}
+
 export default function TutorOfferingsSection() {
   const domain = useDemoDomain();
   const { user } = useDemoAuth();
@@ -77,6 +82,7 @@ export default function TutorOfferingsSection() {
   const [apiOfferings, setApiOfferings] = useState([]);
   const [pageMeta, setPageMeta] = useState(null);
   const [loading, setLoading] = useState(apiMode);
+  const [listError, setListError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOffering, setEditingOffering] = useState(null);
   const [feedback, setFeedback] = useState('');
@@ -105,11 +111,11 @@ export default function TutorOfferingsSection() {
     setLoading(true);
     const res = await fetchTutorOfferings({ page, limit: 20 });
     if (res.ok) {
+      setListError('');
       setApiOfferings(res.data || []);
       setPageMeta(res.meta);
     } else {
-      setFeedbackError(true);
-      setFeedback(res.error || 'Không tải được gói môn dạy.');
+      setListError(offeringReadError(res, 'Không tải được gói môn dạy.'));
     }
     setLoading(false);
   };
@@ -120,10 +126,11 @@ export default function TutorOfferingsSection() {
   };
 
   const handleOpenEdit = async (offering) => {
+    setFeedback('');
     const detail = apiMode ? await fetchTutorOffering(offering.id) : { ok: true, data: offering };
     if (!detail.ok) {
       setFeedbackError(true);
-      setFeedback(detail.error || 'Chưa tải được gói môn dạy để chỉnh sửa.');
+      setFeedback(offeringReadError(detail, 'Chưa tải được gói môn dạy để chỉnh sửa.'));
       return;
     }
     setEditingOffering(detail.data);
@@ -185,7 +192,9 @@ export default function TutorOfferingsSection() {
       setTimeout(() => setFeedback(''), 3000);
     } else {
       setFeedbackError(true);
-      setFeedback(res.error || 'Yêu cầu không thành công.');
+      setFeedback(res.code === 'OFFERING_SCHEDULE_REQUIRED'
+        ? 'Thêm lịch dạy hằng tuần trước khi công bố gói môn.'
+        : res.error || 'Yêu cầu không thành công.');
     }
   };
 
@@ -267,6 +276,11 @@ export default function TutorOfferingsSection() {
 
       {loading ? (
         <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.9rem' }}>Đang tải danh sách môn dạy...</p>
+      ) : listError ? (
+        <div>
+          <p role="alert">{listError}</p>
+          <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" onClick={() => loadOfferings()}>Thử lại</button>
+        </div>
       ) : offerings.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md)' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}><TNMIcon name="empty_offerings" size={80} animated /></div>
@@ -500,8 +514,10 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
     const nextEducationIds = levelScheme === 'skill' ? [] : educationLevelIds;
     const nextSkillIds = levelScheme === 'academic' ? [] : skillLevelIds;
 
+    const hasSchedule = Boolean(schedule.slots.length);
     if (isApiMode()) {
-      const scheduleErr = weeklyScheduleError(schedule, Number(sessionMinutes));
+      const requiresSchedule = hasSchedule || publishNow || Boolean(offering?.schedule?.weeklySlots.length);
+      const scheduleErr = requiresSchedule ? weeklyScheduleError(schedule, Number(sessionMinutes)) : '';
       if (scheduleErr) { setError(scheduleErr); return; }
       if (!offering && publishNow && !nextEducationIds.length && !nextSkillIds.length) {
         setError('Cần chọn ít nhất một cấp độ học tập hoặc kỹ năng trước khi công bố gói môn');
@@ -518,7 +534,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
       feePerSessionMinor: fee,
       teachingFormats,
       educationLevelIds: nextEducationIds,
-      schedule,
+      ...(hasSchedule ? { schedule } : {}),
       skillLevelIds: nextSkillIds,
       description: description.trim(),
       published: offering ? offering.published : publishNow,

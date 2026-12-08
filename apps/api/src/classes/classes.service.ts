@@ -474,7 +474,9 @@ export class ClassesService implements OnModuleInit {
       await this.offeringLevels(tx, row.discipline_id, (await tx.tutor_offering_education_levels.findMany({ where: { offering_id: id }, select: { education_level_id: true } })).map(level => level.education_level_id), (await tx.tutor_offering_skill_levels.findMany({ where: { offering_id: id }, select: { skill_level_id: true } })).map(level => level.skill_level_id), true);
       if (!row.session_minutes || !(await tx.tutor_offering_formats.count({ where: { offering_id: id } }))) throw new ConflictException('Offering requires duration and formats');
       const [proposal] = await tx.$queryRaw<Array<{ data: OfferingSchedule | null }>>`SELECT tnm_private.offering_schedule_public(${id}::uuid) AS data`;
-      if (!proposal?.data?.weeklySlots.length) throw new ConflictException('Published offerings require their own weekly schedule');
+      if (!proposal?.data?.weeklySlots.length) throw new ConflictException({
+        code: 'OFFERING_SCHEDULE_REQUIRED', message: 'Published offerings require their own weekly schedule',
+      });
       expandFourWeekSchedule({ timezone: proposal.data.timezone, weeklySlots: proposal.data.weeklySlots }, new Date());
       await this.price(tx, null, id);
       await this.requireTutorOccupationForPublication(tx, userId, tutor.id);

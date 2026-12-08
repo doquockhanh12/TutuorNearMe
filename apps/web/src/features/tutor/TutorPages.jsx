@@ -27,6 +27,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { teachingLevels } from '../../data/tutorProfiles.js';
 import TutorVerification from './TutorVerification.jsx';
 import TutorCredentialsPanel from './TutorCredentialsPanel.jsx';
+import TutorOfferingsSection from './TutorOfferingsSection.jsx';
 import TutorTierSummary from './TutorTierSummary.jsx';
 import TutorOccupationProfileCard from './TutorOccupationProfileCard.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
@@ -1359,6 +1360,7 @@ export function TutorProfile() {
           </StaggerItem>
         </StaggerGroup>
       </div>
+      {apiMode && <TutorOfferingsSection />}
     </TutorShell>
   );
 }
