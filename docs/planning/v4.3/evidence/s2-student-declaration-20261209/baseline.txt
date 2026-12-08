@@ -1,0 +1,14 @@
+✖ LRN-11 persists separate declarations, preserves defaults, validates school and primary restrictions, and keeps public reads private (103874.3257ms)
+✖ LRN-11 desktop autofills saved details, uses a school from the active API catalog, and writes edited details (6602.5331ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+✖ LRN-11 persists separate declarations, preserves defaults, validates school and primary restrictions, and keeps public reads private (103874.3257ms)
+  Expected: 201
+  Received: 400
+✖ LRN-11 desktop autofills saved details, uses a school from the active API catalog, and writes edited details (6602.5331ms)
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByText('Người đăng ký kiểm thử tổng hợp', { exact: true }).first()
+  Expected: visible
+  Error: element(s) not found
