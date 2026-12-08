@@ -1,0 +1,20 @@
+{
+  "runId": "s2-selection-acceptance-8212ac1-20261208",
+  "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+  "status": "PASS",
+  "tests": {
+    "TE-E04-03": "PASS",
+    "T-API-226-MUTATION": "PASS",
+    "T-API-226-AUTH-CSRF": "PASS",
+    "T-API-226-DTO-400": "PASS",
+    "T-API-226-SCOPE-OWN": "PASS",
+    "T-API-226-RACE-STATE": "PASS",
+    "T-API-226-WEB-SYNC": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-selection-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-selection-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-selection-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-selection-20261208/s0.txt"
+  ]
+}

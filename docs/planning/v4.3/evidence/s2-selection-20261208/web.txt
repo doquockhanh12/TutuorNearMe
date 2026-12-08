@@ -1,0 +1,31 @@
+✔ transport preserves support request ID from headers even on invalid JSON (26.09ms)
+✔ transport rejects external and normalized non-API paths before network access (0.2214ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (2.5837ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (0.9987ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (23.2517ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (1.1963ms)
+✔ network, invalid JSON and server failures fail closed without demo data (0.5526ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (0.526ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (8.5009ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.8291ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.2963ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (1.7641ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.0294ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (26.5122ms)
+✔ Wallet money formatting preserves integers beyond JavaScript safe range (35.4766ms)
+✔ Wallet error text maps trusted codes and never exposes backend exceptions (0.4999ms)
+✔ Teaching earnings and evidence errors explain restrictions without disclosing internals (0.282ms)
+✔ funding and lesson financial errors remain actionable and retain request IDs (1.4752ms)
+✔ whole request funding uses exact decimal money and authoritative statuses (0.9795ms)
+✔ funding requires ownership and explicit consent without making a request (0.7423ms)
+✔ creating a direct request never invokes a funding or wallet endpoint (33.8759ms)
+✔ failed funding preserves operation id, reports insufficient balance, and refreshes only after success (4.161ms)
+✔ application acceptance sends explicit consent and one operation id across retries (1.109ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 599.2448
