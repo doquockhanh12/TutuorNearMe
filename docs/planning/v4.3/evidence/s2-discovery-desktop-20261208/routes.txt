@@ -1,0 +1,20 @@
+WEB-030 learner desktop PASS
+WEB-035 learner desktop PASS
+WEB-068 learner desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for learner (9007.7914ms)
+WEB-030 guest desktop PASS
+WEB-035 guest desktop PASS
+WEB-068 guest desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for guest (2274.58ms)
+WEB-030 tutor desktop PASS
+WEB-035 tutor desktop PASS
+WEB-068 tutor desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for tutor (1790.0958ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14824.9246

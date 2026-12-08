@@ -1,0 +1,22 @@
+{
+  "runId": "s2-discovery-acceptance-962091f-20261208",
+  "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+  "status": "PASS",
+  "tests": {
+    "LRN-01": "PASS",
+    "LRN-02": "PASS",
+    "LRN-03": "PASS",
+    "LRN-04": "PASS",
+    "LRN-05": "PASS",
+    "LRN-06": "PASS",
+    "WEB-035": "PASS",
+    "WEB-068": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/s0.txt",
+    "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/e03.txt",
+    "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/routes.txt"
+  ]
+}

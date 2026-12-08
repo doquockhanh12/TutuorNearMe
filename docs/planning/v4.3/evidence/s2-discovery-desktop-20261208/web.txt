@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: HERE filters are submitted as server query parameters and survive pagination
+ok 1 - HERE filters are submitted as server query parameters and survive pagination
+  ---
+  duration_ms: 5.4198
+  type: 'test'
+  ...
+# Subtest: distance labels distinguish online, precise HERE estimates and unknown routes
+ok 2 - distance labels distinguish online, precise HERE estimates and unknown routes
+  ---
+  duration_ms: 27.8042
+  type: 'test'
+  ...
+# Subtest: search adapters retain server estimates without calculating locations or collapsing offerings
+ok 3 - search adapters retain server estimates without calculating locations or collapsing offerings
+  ---
+  duration_ms: 0.9215
+  type: 'test'
+  ...
+# Subtest: LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+ok 4 - LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+  ---
+  duration_ms: 19.3858
+  type: 'test'
+  ...
+# Subtest: LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+ok 5 - LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+  ---
+  duration_ms: 0.911
+  type: 'test'
+  ...
+# Subtest: LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+ok 6 - LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+  ---
+  duration_ms: 0.3881
+  type: 'test'
+  ...
+# Subtest: LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+ok 7 - LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+  ---
+  duration_ms: 2.3239
+  type: 'test'
+  ...
+# Subtest: LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+ok 8 - LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+  ---
+  duration_ms: 1.3543
+  type: 'test'
+  ...
+# Subtest: LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+ok 9 - LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+  ---
+  duration_ms: 51.8509
+  type: 'test'
+  ...
+# Subtest: rich detail maps one API response to the existing profile and preserves exact offering price and rating
+ok 10 - rich detail maps one API response to the existing profile and preserves exact offering price and rating
+  ---
+  duration_ms: 2.9327
+  type: 'test'
+  ...
+# Subtest: new profile detail loads a single bound offering endpoint without catalog or availability fan-out
+ok 11 - new profile detail loads a single bound offering endpoint without catalog or availability fan-out
+  ---
+  duration_ms: 75.3182
+  type: 'test'
+  ...
+# Subtest: weekly proposal preview keeps its server ID, individual duration and explicit timezone across weeks
+ok 12 - weekly proposal preview keeps its server ID, individual duration and explicit timezone across weeks
+  ---
+  duration_ms: 0.9259
+  type: 'test'
+  ...
+# Subtest: overlapping weekly proposals remain independent choices and are not merged into occupancy
+ok 13 - overlapping weekly proposals remain independent choices and are not merged into occupancy
+  ---
+  duration_ms: 0.3585
+  type: 'test'
+  ...
+# Subtest: session choices preserve saved start, use tutor duration and omit incomplete remainder
+ok 14 - session choices preserve saved start, use tutor duration and omit incomplete remainder
+  ---
+  duration_ms: 3.3448
+  type: 'test'
+  ...
+# Subtest: session choices never bridge unavailable gaps; starts after 22:00 are allowed when they fit
+ok 15 - session choices never bridge unavailable gaps; starts after 22:00 are allowed when they fit
+  ---
+  duration_ms: 0.4733
+  type: 'test'
+  ...
+# Subtest: Learner request selection accepts the selected 45 or 90 minute duration inside bookable ranges
+ok 16 - Learner request selection accepts the selected 45 or 90 minute duration inside bookable ranges
+  ---
+  duration_ms: 0.3253
+  type: 'test'
+  ...
+# Subtest: Learner request selection rejects gaps and overlaps with already selected proposals
+ok 17 - Learner request selection rejects gaps and overlaps with already selected proposals
+  ---
+  duration_ms: 0.3265
+  type: 'test'
+  ...
+# Subtest: Learner removes a proposal by exact local date, start and end identity
+ok 18 - Learner removes a proposal by exact local date, start and end identity
+  ---
+  duration_ms: 0.568
+  type: 'test'
+  ...
+# Subtest: proposal label alias formats a concrete date and local minute interval
+ok 19 - proposal label alias formats a concrete date and local minute interval
+  ---
+  duration_ms: 21.0321
+  type: 'test'
+  ...
+# Subtest: BUG-010 concrete sessions reject past dates and elapsed starts with a fixed local clock
+ok 20 - BUG-010 concrete sessions reject past dates and elapsed starts with a fixed local clock
+  ---
+  duration_ms: 1.3946
+  type: 'test'
+  ...
+# Subtest: Tutor search forwards server filters as catalog UUID CSV without client-page data
+ok 21 - Tutor search forwards server filters as catalog UUID CSV without client-page data
+  ---
+  duration_ms: 4.8472
+  type: 'test'
+  ...
+# Subtest: Tutor default query omits unsupported rating, availability, location and all sentinels
+ok 22 - Tutor default query omits unsupported rating, availability, location and all sentinels
+  ---
+  duration_ms: 1.6866
+  type: 'test'
+  ...
+# Subtest: Class search forwards exact fees, IDs, sort and canonical format to server
+ok 23 - Class search forwards exact fees, IDs, sort and canonical format to server
+  ---
+  duration_ms: 0.5077
+  type: 'test'
+  ...
+# Subtest: Filter query replacement defaults back to page one and preserves decimal strings
+ok 24 - Filter query replacement defaults back to page one and preserves decimal strings
+  ---
+  duration_ms: 0.4492
+  type: 'test'
+  ...
+# Subtest: Query mapping does not mutate catalog or selections used by explicit DEMO filtering
+ok 25 - Query mapping does not mutate catalog or selections used by explicit DEMO filtering
+  ---
+  duration_ms: 0.6611
+  type: 'test'
+  ...
+# Subtest: LRN-01 desktop drafts do not query, page changes preserve applied filters, resubmission resets to page 1
+ok 26 - LRN-01 desktop drafts do not query, page changes preserve applied filters, resubmission resets to page 1
+  ---
+  duration_ms: 6419.4876
+  type: 'test'
+  ...
+# Subtest: LRN-01 desktop changing the category dropdown keeps it as a draft until submit
+ok 27 - LRN-01 desktop changing the category dropdown keeps it as a draft until submit
+  ---
+  duration_ms: 2852.2195
+  type: 'test'
+  ...
+# Subtest: LRN-03 desktop isolates loading, 503 and empty results, and retry keeps the submitted query
+ok 28 - LRN-03 desktop isolates loading, 503 and empty results, and retry keeps the submitted query
+  ---
+  duration_ms: 2531.7126
+  type: 'test'
+  ...
+# Subtest: LRN-05 desktop save and removal only change after ACK for the selected Offering, including F5
+ok 29 - LRN-05 desktop save and removal only change after ACK for the selected Offering, including F5
+  ---
+  duration_ms: 3602.8382
+  type: 'test'
+  ...
+# Subtest: LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels
+ok 30 - LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels
+  ---
+  duration_ms: 3347.2504
+  type: 'test'
+  ...
+# Subtest: TF-FIND-01 WEB-030 desktop map route uses server filters and pagination without coordinates
+ok 31 - TF-FIND-01 WEB-030 desktop map route uses server filters and pagination without coordinates
+  ---
+  duration_ms: 2781.1488
+  type: 'test'
+  ...
+# Subtest: LRN-06 desktop keeps two Offerings by the same Tutor separate and does not turn absent fees, schedules or ratings into values
+ok 32 - LRN-06 desktop keeps two Offerings by the same Tutor separate and does not turn absent fees, schedules or ratings into values
+  ---
+  duration_ms: 1769.74
+  type: 'test'
+  ...
+# Subtest: FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark
+ok 33 - FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark
+  ---
+  duration_ms: 9267.6999
+  type: 'test'
+  ...
+# Subtest: FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads
+ok 34 - FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads
+  ---
+  duration_ms: 5997.5339
+  type: 'test'
+  ...
+# Subtest: FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization
+ok 35 - FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization
+  ---
+  duration_ms: 4660.0316
+  type: 'test'
+  ...
+# Subtest: TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account
+ok 36 - TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account
+  ---
+  duration_ms: 8243.9036
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25144.9962

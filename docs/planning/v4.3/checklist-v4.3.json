@@ -8642,8 +8642,15 @@
           "tests": [
             "WEB-035"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "WEB-041",
@@ -8847,8 +8854,15 @@
           "tests": [
             "WEB-068"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "PUB-01",
@@ -8988,8 +9002,15 @@
           "tests": [
             "LRN-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-02",
@@ -8999,8 +9020,15 @@
           "tests": [
             "LRN-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-03",
@@ -9010,8 +9038,15 @@
           "tests": [
             "LRN-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-04",
@@ -9021,8 +9056,15 @@
           "tests": [
             "LRN-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-05",
@@ -9032,8 +9074,15 @@
           "tests": [
             "LRN-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-06",
@@ -9043,8 +9092,15 @@
           "tests": [
             "LRN-06"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
+            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-07",
