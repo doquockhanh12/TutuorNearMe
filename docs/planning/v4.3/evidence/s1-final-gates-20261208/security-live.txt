@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+(node:13412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "/help" to /help (7.0s)
+  ok 2 tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "https://unrelated.example.test/help" to /learner/search (3.9s)
+  ok 3 tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "/he\tlp" to /learner/search (4.0s)
+  ok 4 tests\e2e\live-v4-security-a11y.spec.js:45:1 › CC-SEC-02 OAuth callback ignores a foreign return location stored for the flow (3.6s)
+
+  4 passed (20.9s)

@@ -823,8 +823,15 @@
           "tests": [
             "SDD-LOCK"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+            ]
+          }
         },
         {
           "id": "SDD-2",
@@ -1376,8 +1383,15 @@
             "T-API-307-RACE-STATE",
             "T-API-307-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+            ]
+          }
         },
         {
           "id": "C-04",
@@ -1613,8 +1627,15 @@
             "T-API-307-RACE-STATE",
             "T-API-307-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+            ]
+          }
         },
         {
           "id": "C-05",
@@ -1767,8 +1788,15 @@
             "T-API-307-AUTH-CSRF",
             "T-API-307-SCOPE-OWN"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+            ]
+          }
         },
         {
           "id": "C-08",
@@ -5114,8 +5142,15 @@
           "tests": [
             "AV-57"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/contract-report.json"
+            ]
+          }
         },
         {
           "id": "DV-01",

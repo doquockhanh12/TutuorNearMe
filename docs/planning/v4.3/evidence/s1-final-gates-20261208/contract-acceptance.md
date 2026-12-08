@@ -1,0 +1,8 @@
+# S1 V4.3 · Cổng hợp đồng và bảo mật
+
+Bản dựng `cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673`. Checksum Website SHA-256 `d555348989b64214e19bd69a08c81714d6c76daf47edbf4cb6d0067df9930b63`. API SHA-256 `2218cb9b7c0f00bafe97cd5404c57351b758c98f816c7ae50df17a979e90d029`.
+
+- `C-03` và `C-04` đối chiếu 227/227 ID của 58 API với bằng chứng theo từng API và chạy hồi quy theo nhóm route. Bao gồm session và cookie, role/ownership, CSRF, schema, xung đột, race/replay, SMS webhook và SSE, các route đã gỡ và API eKYC Website không gọi. Chỉ mục lưu phiên bản và báo cáo gốc của mỗi ca. [Chỉ mục ca API](api-sources.json) · [HTTP](../s1-core-providers-20261208/http.txt) · [NOTICE](../s1-session-scope-20261208/notice-http.txt) · [Desktop](../s1-primary-profile-20261208/desktop-after.txt)
+- `C-07` kiểm 74 ID, gồm bốn ca điều hướng an toàn hiện hành và ngữ cảnh request thật, ownership qua account ID, phân biệt nonce CSRF, RLS và quyền liên kết/tệp. Kết quả 401/403/409 được kiểm trước mọi ghi trái phạm vi. [Chuyển hướng](security-live.txt) · [Registry và tệp](../s1-auth-boundaries-20261208/acceptance.md)
+- `AV-57` phiên limited đọc được danh sách khiếu nại đúng vai trò và bị chặn khi qua route disputes/attendance. Kiểm id canonical, ngữ cảnh role switch, quyền chủ thể, cùng mốc SLA và lần xem xét lại. Guard, service và HTTP 66/66. [API alias](alias-after.txt) · [Quyền phiên](../s1-auth-boundaries-20261208/scope-live.txt) · [Phán quyết và SLA](../s1-primary-profile-20261208/appeal-regression.txt)
+- `SDD-1` 35 spec khóa SHA-256 trong bốn scope. Giữ baseline trước sửa cho các ca phát hiện lỗi và log kiểm thành công cho hành vi đã đúng. [Khóa SDD](sdd-lock.txt) · [Ví dụ ca đỏ và thứ tự commit](../s1-primary-profile-20261208/phase1.md)
