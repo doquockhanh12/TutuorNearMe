@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ClipboardList, HelpCircle, LayoutDashboard, LogOut, Moon, Settings, ShieldCheck, Sun, UserRound, Wallet } from 'lucide-react';
 import Avatar from './Avatar.jsx';
+import TutorAccountAvatar from './TutorAccountAvatar.jsx';
 import { isApiMode } from '../api/mode.js';
 import { useTheme } from '../features/theme/ThemeContext.jsx';
 import {
@@ -204,7 +205,10 @@ export default function UserAvatarMenu({
           onClick={() => setOpen((prev) => !prev)}
           onKeyDown={handleTriggerKeyDown}
         >
-          <Avatar initials={effectiveInitials} name={identity.name} tone={tone} size="sm" />
+          {apiMode && role === 'tutor' && user?.role === 'tutor' && user.id && user.context ? (
+            <TutorAccountAvatar key={`${user.id}:${user.context}`} userId={user.id} accountContext={user.context}
+              initials={effectiveInitials} name={identity.name} tone={tone} />
+          ) : <Avatar initials={effectiveInitials} name={identity.name} tone={tone} size="sm" />}
           <span className="u408-dot" aria-hidden="true" />
         </button>
         {showUsername && (

@@ -11,6 +11,7 @@ export const VIDEO_PLAYBACK_TYPES = ['video/mp4', 'video/webm'];
 export const VIDEO_MAX_BYTES = 50_000_000;
 export const AVATAR_ALLOWED_TYPES = ['image/png', 'image/jpeg'];
 export const AVATAR_MAX_BYTES = 10 * 1024 * 1024;
+export const OWN_AVATAR_CHANGED = 'tnm:own-avatar-changed';
 
 function boundedBlobRequest(path, maxResponseBytes, signal) {
   return apiClient(path, {
@@ -65,10 +66,16 @@ async function readVideoContent(path, { sizeBytes, mimeType }, signal) {
 export const getOwnAvatar = signal => apiClient(avatarBase, { cache: 'no-store', signal });
 export const getUserAvatar = (userId, signal) => apiClient(`/api/users/${encodeURIComponent(userId)}/avatar`, { cache: 'no-store', signal });
 export const createAvatarIntent = body => apiClient(`${avatarBase}/upload-intents`, { method: 'POST', body });
-export const confirmAvatar = (id, operationId) => apiClient(`${avatarBase}/${encodeURIComponent(id)}/confirm`, { method: 'POST', body: { operationId } });
-export const removeAvatar = operationId => apiClient(avatarBase, { method: 'DELETE', body: { operationId } });
+export const confirmAvatar = (id, operationId) => changeOwnAvatar(`${avatarBase}/${encodeURIComponent(id)}/confirm`, 'POST', operationId);
+export const removeAvatar = operationId => changeOwnAvatar(avatarBase, 'DELETE', operationId);
 export const ownAvatarContent = signal => boundedBlobRequest(`${avatarBase}/content`, AVATAR_MAX_BYTES, signal);
 export const userAvatarContent = (userId, signal) => boundedBlobRequest(`/api/users/${encodeURIComponent(userId)}/avatar/content`, AVATAR_MAX_BYTES, signal);
+
+async function changeOwnAvatar(path, method, operationId) {
+  const result = await apiClient(path, { method, body: { operationId } });
+  if (result.ok && typeof window !== 'undefined') window.dispatchEvent(new Event(OWN_AVATAR_CHANGED));
+  return result;
+}
 
 export function validStorageUrl(value, kind, token, bucket = 'tutor-credentials-private') {
   if (!PRIVATE_BUCKETS.has(bucket)) return false;

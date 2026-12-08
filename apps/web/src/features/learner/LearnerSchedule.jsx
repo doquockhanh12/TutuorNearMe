@@ -28,6 +28,7 @@ import useDialogFocus from '../../hooks/useDialogFocus.js';
 import OfferSessionPicker from '../chat/OfferSessionPicker.jsx';
 import { weekDates, localDateKey, timeLabel, shortDate, overlaps } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
+import { learnerTimetableWeek } from '../scheduling/learnerTimetable.js';
 import * as demoDomain from '../domain/demoDomain.js';
 
 const { selectFourWeekCourses } = demoDomain;
@@ -63,11 +64,10 @@ export default function LearnerSchedule() {
     );
   }, [lessons, user]);
 
-  const dates = weekDates(weekOffset);
-  const weekStart = new Date(dates[0]); weekStart.setHours(0, 0, 0, 0);
-  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 7);
-  const from = weekStart.toISOString();
-  const to = new Date(weekEnd.getTime() - 1).toISOString();
+  const officialWeek = isApiMode() ? learnerTimetableWeek(weekOffset) : null;
+  const dates = officialWeek?.dates ?? weekDates(weekOffset);
+  const from = officialWeek?.from;
+  const to = officialWeek?.to;
   useEffect(() => {
     if (isApiMode()) setListQuery('lessons', { from, to, order: 'asc', page: 1, limit: 20 });
   }, [from, to, setListQuery]);
@@ -444,9 +444,10 @@ function LearnerLessonDetailModal({
   const effectiveStatus = isApiMode() ? (lesson.status || 'confirmed') : resolveEffectiveLessonStatus(lesson);
   const isCancelled = effectiveStatus === 'cancelled';
   const lessonMeta = sessionStatusMeta(effectiveStatus);
-  const lessonStart = new Date(`${lesson.date}T00:00:00`);
-  lessonStart.setMinutes(lesson.start);
-  const hoursBeforeLesson = (lessonStart.getTime() - Date.now()) / 3600000;
+  const lessonStartMs = isApiMode() && lesson.startsAt
+    ? Date.parse(lesson.startsAt)
+    : new Date(`${lesson.date}T00:00:00`).setMinutes(lesson.start);
+  const hoursBeforeLesson = (lessonStartMs - Date.now()) / 3600000;
 
   const uploadHomework = event => {
     if (isCancelled || isApiMode()) return;

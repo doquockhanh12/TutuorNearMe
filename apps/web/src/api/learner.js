@@ -1,6 +1,7 @@
 import { apiClient } from './client.js';
 import { contextError, contextSnapshot, snapshotCurrent } from './session-context.js';
-import { apiPage, currentWeek } from './page.js';
+import { apiPage } from './page.js';
+import { learnerLessonSlot, learnerTimetableWeek } from '../features/scheduling/learnerTimetable.js';
 import { weeklyScheduleError } from '../features/scheduling/weeklySchedule.js';
 import { financialError } from './payments.js';
 import { catalogSearchIntent } from './search-query.js';
@@ -60,7 +61,7 @@ export function mapRequest(row) {
     feePerSessionMinor: row.fee_per_session_minor, sessionFee: displayMoneyNumber(row.fee_per_session_minor), funding: row.funding, completed: Boolean(row.completed), apiRecord: true };
 }
 export function mapLesson(row) {
-  return { ...mapSlot(row), tutorId: row.tutor_id, learnerId: row.learner_id, requestId: row.request_id,
+  return { ...learnerLessonSlot(row), tutorId: row.tutor_id, learnerId: row.learner_id, requestId: row.request_id,
     subject: row.subjects?.name || row.disciplines?.name || row.learning_title_snapshot || '',
     tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name,
     learnerName: row.users?.display_name, status: row.status === 'scheduled' ? 'confirmed' : row.status,
@@ -179,7 +180,10 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
       if (isList) state.listMeta.requests = result.meta;
     }
   }
-  if (path === '/learner/schedule') await list('lessons', '/lessons', mapLesson, currentWeek());
+  if (path === '/learner/schedule') {
+    const { from, to } = learnerTimetableWeek();
+    await list('lessons', '/lessons', mapLesson, { from, to, order: 'asc' });
+  }
   if (state.listMeta.classPosts) state.listMeta.classes = state.listMeta.classPosts;
   return state;
 }
