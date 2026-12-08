@@ -12,7 +12,7 @@ const schedule = { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt:
 const contexts = [];
 let owner, qualified, restricted, tutorC, discipline, level;
 
-test.beforeAll(async ({ browser }) => {
+test.beforeEach(async ({ browser }) => {
   globalThis.fetch = (input, options) => {
     if (new URL(input instanceof Request ? input.url : input).hostname !== '127.0.0.1') throw new Error('S2 live fixture denied outbound request');
     return nativeFetch(input, options);
@@ -47,7 +47,7 @@ test.beforeAll(async ({ browser }) => {
   restricted = await authenticated(browser, 'tutor', tutorC);
 });
 
-test.afterAll(async () => {
+test.afterEach(async () => {
   try { await Promise.all(contexts.splice(0).map(context => context.close())); }
   finally {
     try { await live?.stop(); }
@@ -190,7 +190,8 @@ test('TE-E04-03 desktop rejects a restricted tutor and a withdrawn application w
   const beforeLedger = await ledgerSnapshot();
   const withdrawPath = `${applicationPath}/${applicationId}/withdraw`;
   const withdrawn = qualified.page.waitForResponse(response => new URL(response.url()).pathname === withdrawPath);
-  await qualified.page.getByRole('button', { name: 'Rút đơn ứng tuyển' }).click();
+  const submittedCard = qualified.page.getByRole('article').filter({ hasText: applicationId });
+  await submittedCard.getByRole('button', { name: 'Rút đơn ứng tuyển' }).click();
   expect((await withdrawn).status()).toBe(200);
 
   const rejectSelection = owner.page.waitForResponse(response => new URL(response.url()).pathname === `${applicationPath}/${applicationId}/accept`);
