@@ -19,6 +19,7 @@ import Badge from '../../components/Badge.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import { requestLabel, requestTone } from '../domain/statusMetadata.js';
+import { LessonReviewPageStatus, useLessonReviewPage } from '../domain/lessonReviewPage.jsx';
 import { selectFourWeekCourses } from '../domain/demoDomain.js';
 import TutorHeader from './TutorHeader.jsx';
 import { ThemeSettingsCard } from '../theme/ThemeContext.jsx';
@@ -720,6 +721,7 @@ export function TutorProfile() {
   const [profile, setProfile] = useTutorProfile();
   const apiMode = isApiMode();
   const isPreview = searchParams.get('view') === 'preview';
+  const liveReviews = useLessonReviewPage(apiMode && isPreview ? '/api/tutors/me/reviews' : null, { accountContext: user?.context });
   const previewAvatar = useOwnAvatarMedia(apiMode && isPreview);
   const evaluation = useTutorEvaluationSummary(apiMode && isPreview, lessons);
   const [previewVideos, setPreviewVideos] = useState([]);
@@ -772,7 +774,9 @@ export function TutorProfile() {
         .join('')
         .toUpperCase() ||
       'GS';
-    const publicReviews = reviews.filter(review => review.tutorId === tutorId && review.visibility === 'public' && review.moderationStatus === 'approved');
+    const publicReviews = apiMode ? liveReviews.rows : reviews.filter(
+      review => review.tutorId === tutorId && review.visibility === 'public' && review.moderationStatus === 'approved',
+    );
     const verifiedIdentity = Boolean(profile?.verified || profile?.identityVerificationStatus === 'verified');
     const publishedPreviewVideo = previewVideos.find((v) => v.published && v.status === 'approved' && VIDEO_PLAYBACK_TYPES.includes(v.mimeType) && validVideoAccessUrl(videoAccessUrl(v.id), v.id));
     const earnedBadges = evaluation?.teachingEnded
@@ -995,22 +999,26 @@ export function TutorProfile() {
                   </div>
                   <div>
                     <h2 id="tutor-preview-reviews" className="tutor-stitch-card__title">Đánh giá & phản hồi</h2>
-                    <p className="tutor-stitch-card__desc">Chỉ phản hồi công khai đã được duyệt trong dữ liệu demo.</p>
+                    <p className="tutor-stitch-card__desc">{apiMode ? 'Nhận xét đã được duyệt từ các buổi học.' : 'Nhận xét minh họa.'}</p>
                   </div>
                 </div>
-                <span className="tutor-stitch-badge tutor-stitch-badge--primary">{publicReviews.length} phản hồi</span>
+                {!apiMode && <span className="tutor-stitch-badge tutor-stitch-badge--primary">{publicReviews.length} phản hồi</span>}
               </div>
+              {apiMode && <LessonReviewPageStatus list={liveReviews} />}
               <div className="tutor-profile-review-grid">
                 {publicReviews.map(review => (
                   <article key={review.id}>
                     <span className="tutor-stitch-badge tutor-stitch-badge--secondary">★ {review.rating} / {isApiMode() ? 10 : 5}</span>
                     <h3>Phản hồi học viên</h3>
-                    <p>{review.text}</p>
-                    <small>{review.date || 'Chưa có ngày đăng'}</small>
+                    <p>{apiMode ? (review.comment || 'Học viên chỉ chấm điểm.') : review.text}</p>
+                    <small>{review.created_at ? new Date(review.created_at).toLocaleDateString('vi-VN') : review.date || 'Chưa có ngày đăng'}</small>
                   </article>
                 ))}
               </div>
-              {!publicReviews.length && (
+              {apiMode && liveReviews.loaded && (
+                <ApiPagination meta={liveReviews.meta} onPageChange={liveReviews.setPage} label="Đánh giá của gia sư" />
+              )}
+              {!publicReviews.length && (!apiMode || liveReviews.loaded) && (
                 <div className="tutor-profile-empty">
                   <TNMIcon name="review_request" size={68} animated motion="float" />
                   <h3>Chưa có phản hồi công khai</h3>

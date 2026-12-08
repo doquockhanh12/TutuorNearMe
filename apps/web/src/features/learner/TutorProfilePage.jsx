@@ -33,8 +33,9 @@ import { ScrollReveal } from '../../design-system/motion/MotionSystem.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { isApiMode } from '../../api/mode.js';
-import { learnerRead, learnerPage, mapTutor } from '../../api/learner.js';
+import { learnerRead, mapTutor } from '../../api/learner.js';
 import { loadOfferingDetail } from '../../api/offeringDetail.js';
+import { LessonReviewPageStatus, useLessonReviewPage } from '../domain/lessonReviewPage.jsx';
 
 import ProfileCalendar from './ProfileCalendar.jsx';
 import ProfileChoices from './ProfileChoices.jsx';
@@ -70,22 +71,12 @@ export default function TutorProfilePage() {
   const [loadedTutor, setLoadedTutor] = useState(null);
   const liveTutor = loadedTutor?.key === profileKey ? loadedTutor.tutor : null;
   const [detailError, setDetailError] = useState('');
-  const [liveReviews, setLiveReviews] = useState([]);
-  const [reviewsPage, setReviewsPage] = useState(1);
-  const [reviewsMeta, setReviewsMeta] = useState(null);
-  const [reviewsError, setReviewsError] = useState('');
-  const [reviewsRequested, setReviewsRequested] = useState(false);
   const [detailLoading, setDetailLoading] = useState(isApiMode());
 
   useEffect(() => {
     if (!isApiMode()) return;
     let active = true;
     setLoadedTutor(null);
-    setLiveReviews([]);
-    setReviewsPage(1);
-    setReviewsMeta(null);
-    setReviewsError('');
-    setReviewsRequested(false);
     setDetailError('');
     setDetailLoading(true);
     const load = requestedOffering
@@ -110,34 +101,6 @@ export default function TutorProfilePage() {
       active = false;
     };
   }, [id, requestedOffering, profileKey]);
-
-  useEffect(() => {
-    if (!isApiMode() || liveTutor?.id !== id || !reviewsRequested) return;
-    let active = true;
-    setLiveReviews([]);
-    setReviewsError('');
-    learnerPage(`/tutors/${encodeURIComponent(id)}/reviews`, { page: reviewsPage, limit: 20 })
-      .then((result) => {
-        if (active) {
-          setLiveReviews(
-            result.data.map((record) => ({
-              ...record,
-              tutorId: id,
-              moderationStatus: 'approved',
-              visibility: 'public',
-              date: record.created_at,
-            }))
-          );
-          setReviewsMeta(result.meta);
-        }
-      })
-      .catch((error) => {
-        if (active) setReviewsError(error.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, liveTutor?.id, reviewsPage, reviewsRequested]);
 
   const { hash } = useLocation();
 
@@ -232,12 +195,7 @@ export default function TutorProfilePage() {
             key={profileKey}
             tutorId={id}
             tutor={tutor}
-            reviews={isApiMode() ? liveReviews : reviews}
-            reviewsMeta={reviewsMeta}
-            reviewsError={reviewsError}
-            onReviewPage={setReviewsPage}
-            reviewsRequested={reviewsRequested}
-            onLoadReviews={() => setReviewsRequested(true)}
+            reviews={reviews}
           />
         ) : (
           <ScrollReveal variant="scale-up">
@@ -279,11 +237,6 @@ function ProfileContent({
   tutorId,
   tutor: incomingTutor,
   reviews: propReviews,
-  reviewsMeta,
-  reviewsError,
-  onReviewPage,
-  reviewsRequested,
-  onLoadReviews,
 }) {
   const domain = useDemoDomain();
   const navigate = useNavigate();
@@ -302,16 +255,19 @@ function ProfileContent({
         }
       : incomingTutor;
   const reviews = propReviews || domain.reviews || [];
+  const apiMode = isApiMode();
+  const liveReviews = useLessonReviewPage(apiMode ? `/api/tutors/${encodeURIComponent(tutorId)}/reviews` : null, { manual: true });
 
   const visibleReviews = useMemo(() => {
+    if (apiMode) return liveReviews.rows;
     const tid = tutor?.id;
     return reviews.filter(
       (r) =>
-        (r.tutorId === tid || r.tutorId === tutor?.id) &&
+        r.tutorId === tid &&
         (r.moderationStatus || 'approved') === 'approved' &&
         (r.visibility || 'public') === 'public'
     );
-  }, [reviews, tutor?.id]);
+  }, [apiMode, liveReviews.rows, reviews, tutor?.id]);
 
   const ratingSummary = useMemo(() => {
     if (isApiMode() && tutor.ratingSummary) return tutor.ratingSummary;
@@ -643,33 +599,23 @@ function ProfileContent({
                 Đánh giá gần đây
               </h2>
               <p className="profile-reviews__note">
-                {isApiMode()
-                  ? 'Nhận xét đã được duyệt trong trang hiện tại do API trả về.'
+                {apiMode
+                  ? 'Nhận xét đã được duyệt từ các buổi học.'
                   : 'Nhận xét minh họa cho giao diện.'}
               </p>
 
-              {isApiMode() && reviewsError && <p role="alert">{reviewsError}</p>}
-              {isApiMode() && !reviewsRequested && (
-                <button
-                  type="button"
-                  className="button button--secondary button--sm"
-                  onClick={onLoadReviews}
-                >
-                  Xem nhận xét đã duyệt
-                </button>
-              )}
-              {isApiMode() && (
-                <ApiPagination meta={reviewsMeta} onPageChange={onReviewPage} label="Đánh giá gia sư" />
+              {apiMode && <LessonReviewPageStatus list={liveReviews} />}
+              {apiMode && liveReviews.loaded && (
+                <ApiPagination meta={liveReviews.meta} onPageChange={liveReviews.setPage} label="Đánh giá gia sư" />
               )}
 
               {visibleReviews.length === 0 ? (
+                (!apiMode || liveReviews.loaded) &&
                 <p
                   className="profile-reviews__note"
                   style={{ fontStyle: 'italic', marginTop: 'var(--space-2)' }}
                 >
-                  {isApiMode() && !reviewsRequested
-                    ? 'Nhấn để tải nội dung nhận xét.'
-                    : 'Chưa có nhận xét trong trang này.'}
+                  Chưa có nhận xét trong trang này.
                 </p>
               ) : (
                 visibleReviews.map((review) => {
@@ -687,9 +633,8 @@ function ProfileContent({
                     'HV';
                   const reviewText =
                     review.text || review.comment || review.excerpt || '';
-                  const reviewDate =
-                    review.date ||
-                    (review.createdAt ? new Date(review.createdAt).toLocaleDateString('vi-VN') : '');
+                  const recordedAt = review.created_at || review.createdAt;
+                  const reviewDate = review.date || (recordedAt ? new Date(recordedAt).toLocaleDateString('vi-VN') : '');
 
                   return (
                     <article key={review.id} className="profile-review-card">
