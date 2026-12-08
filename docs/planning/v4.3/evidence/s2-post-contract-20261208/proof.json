@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+  "criteria": "docs/planning/v4.3/evidence/s2-post-contract-20261208/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json"
+  ]
+}

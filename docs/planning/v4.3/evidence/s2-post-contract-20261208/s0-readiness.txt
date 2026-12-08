@@ -1,0 +1,14 @@
+✔ S0 real PostgreSQL protocol, Nest readiness and Vite proxy on the candidate (24894.4569ms)
+ℹ PASS T-API-012-OK T-API-080-OK T-API-081-OK — authenticated Nest + actual isolated PostgreSQL over the Vite proxy
+ℹ PASS TF-OPS-03 — 20 concurrent DB health requests, migration fixture, SPA reloads and pool drained
+ℹ TF-OPS-01 proxy, live DB and candidate login HTML verified; pair with OpenAPI parity test
+ℹ PASS T-API-012-DB-FAIL T-API-080-DB-FAIL T-API-081-DB-FAIL — liveness 200, readiness 503, valid request IDs and sanitized JSON
+ℹ TF-OPS-02 and TF-OPS-04 API portions verified; pair with browser error-state assertions
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29009.5529

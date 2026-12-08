@@ -1,0 +1,38 @@
+{
+  "runId": "s2-post-acceptance-489da7a-20261208",
+  "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+  "status": "PASS",
+  "tests": {
+    "T-API-004-MUTATION": "PASS",
+    "T-API-004-AUTH-CSRF": "PASS",
+    "T-API-004-DTO-400": "PASS",
+    "T-API-004-SCOPE-OWN": "PASS",
+    "T-API-004-RACE-STATE": "PASS",
+    "T-API-004-WEB-SYNC": "PASS",
+    "T-API-076-CONTRACT": "PASS",
+    "T-API-076-AUTH-RBAC": "PASS",
+    "T-API-076-SCOPE-ID": "PASS",
+    "T-API-076-WEB-LIVE": "PASS",
+    "T-API-157-MUTATION": "PASS",
+    "T-API-157-AUTH-CSRF": "PASS",
+    "T-API-157-DTO-400": "PASS",
+    "T-API-157-SCOPE-OWN": "PASS",
+    "T-API-157-RACE-STATE": "PASS",
+    "T-API-157-WEB-SYNC": "PASS",
+    "T-API-221-MUTATION": "PASS",
+    "T-API-221-AUTH-CSRF": "PASS",
+    "T-API-221-DTO-400": "PASS",
+    "T-API-221-SCOPE-OWN": "PASS",
+    "T-API-221-RACE-STATE": "PASS",
+    "T-API-221-WEB-SYNC": "PASS",
+    "LRN-12": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/e04.txt",
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/s0-contract.txt",
+    "docs/planning/v4.3/evidence/s2-post-contract-20261208/s0-readiness.txt"
+  ]
+}

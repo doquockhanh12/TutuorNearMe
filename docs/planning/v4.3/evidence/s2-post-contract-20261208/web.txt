@@ -1,0 +1,50 @@
+✔ DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses (57.8322ms)
+✔ DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity (25.8337ms)
+✔ DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles (45.3905ms)
+✔ DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync (26.2988ms)
+✔ DF-05 shared statusMetadata helpers return consistent labels and clean titles (2.6155ms)
+✔ Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent (113.1027ms)
+✔ Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105 (53.8709ms)
+✔ LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp (11.4392ms)
+✔ DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed (66.849ms)
+✔ LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions (40.237ms)
+✔ Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly (35.8449ms)
+✔ PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs (1.1846ms)
+▶ Learner API adapters
+  ✔ uses offering-owned fees, duration, discipline and levels rather than tutor profile price (14.5331ms)
+  ✔ keeps the full shared availability slot id and boundaries (10.2888ms)
+  ✔ preserves elapsed duration for a slot crossing midnight (0.7118ms)
+  ✔ keeps immutable lesson fee and exposes no private tutor notes (3.7648ms)
+  ✔ preserves decimal strings that cannot be safely represented as JS numbers (2.7155ms)
+  ✔ class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals (91.0035ms)
+  ✔ initial learner load does not fan out per-class applications or duplicate shared wallet reads (165.7363ms)
+  ✔ loads search catalogs without requesting tutors until a submitted query is provided (17.3714ms)
+  ✔ propagates tutor search API errors instead of falling back to demo profiles (9.5685ms)
+  ✔ lazy application mutations refuse a class outside the current account state (3.8977ms)
+  ✔ does not invent a slot id or send a request without a real offering (1.2753ms)
+✔ Learner API adapters (332.4733ms)
+✔ class fee accepts only bounded whole positive per-session amounts (5.2261ms)
+✔ creation operation stays stable for retries and changes with edited payload (2.4081ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (50.7555ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (4.8517ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (2.7036ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (3.2956ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (9.1593ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (109.5892ms)
+✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (21397.1681ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (102.1952ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (17.676ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (3.6905ms)
+✔ queued or failed receipts never claim a confirmed match (2.4509ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (189.4604ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (3.0926ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (6.4049ms)
+✔ attendance guards show actionable text without reporting completion (1.7126ms)
+ℹ tests 40
+ℹ suites 1
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27962.9852

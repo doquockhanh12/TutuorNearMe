@@ -1,0 +1,15 @@
+(node:2488) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission (87352.176ms)
+✔ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (4765.9764ms)
+✔ T-API-004 desktop cancellation validates scope and safely retries after losing the response (7259.2413ms)
+✔ T-API-075-WEB-LIVE shows a request code when the list source fails (3250.8276ms)
+✔ T-API-076-WEB-LIVE shows a request code when the detail source fails (3208.413ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117571.8147

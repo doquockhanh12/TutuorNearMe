@@ -1,0 +1,264 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-post-contract-candidate/apps/api
+
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > soft-cancels open owned class and expires pending applications 59ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > returns 404 when the class is missing or owned by someone else 25ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > is idempotent for an already cancelled listing 7ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > does not repeat the terminal transition when cancellation is replayed 3ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects status matched 3ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects status closed 2ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects status expired 3ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects status awaiting_deposit 6ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects a selected_application_id 10ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects selected application even without linked ID 10ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects an outstanding commitment in tutoring_requests 23ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects an outstanding commitment in commercial_offers 12ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rejects an outstanding commitment in escrows 9ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > does not change class status if expiring applications fails 8ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > fails closed on an unexpected database error 8ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > maps Prisma 7 adapter SQLSTATE 23505 to a safe conflict 12ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > maps Prisma 7 adapter SQLSTATE 23P01 to a safe conflict 10ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > maps Prisma 7 adapter SQLSTATE 40001 to a safe conflict 5ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > maps Prisma 7 adapter SQLSTATE 40P01 to a safe conflict 4ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rechecks authority under user lock before touching listing {"status":"suspended"} 6ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rechecks authority under user lock before touching listing {"role":"tutor"} 2ms
+ ✓ src/classes/learner-class-cancellation.service.spec.ts > Learner class listing cancellation > rechecks authority under user lock before touching listing {"identity_verification_status":"rejected"} 3ms
+ ✓ src/classes/listing-moderation.migration.spec.ts > publishes clean revisions, preserves exception SLA and catches shared deterministic moderation signals 17135ms
+ ✓ src/classes/class-post-reports.migration.spec.ts > deduplicates verified reports by exact publication revision and keeps Admin review separate from contracts 17957ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects invalid tuition 0 52ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects invalid tuition -1 5ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects invalid tuition 1.5 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects invalid tuition 1e3 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects invalid tuition 9223372036854775808 8ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > preserves BIGINT precision 13ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects numeric input instead of accepting already-rounded money 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > keeps a flagged Offering in draft when publication is requested at creation 85ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > creates Tutor class with its creator price, not a subject/profile fee 16ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > allows different creator tuition for different classes 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > creates Learner class with fixed non-negotiable creator fee 35ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > requires a concrete level for Learner posts and published offerings while allowing incomplete drafts 24ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > requires a complete current occupation before creating an active Offering but keeps draft creation 14ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > checks occupation at draft publish and preserves the existing active replay 21ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > routes only paused public-text edits and an explicit resubmission through moderation 9ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > reads owner Offering occupation without exposing unverified identity metadata 14ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > reads owner Offering occupation without exposing verified identity metadata 4ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > does not substitute arts skill levels for academic levels 13ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > blocks a restricted Tutor from new obligations through apply 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > blocks a restricted Tutor from new obligations through request 5ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > blocks a restricted Tutor from new obligations through accept 8ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects overlapping creator schedule and never writes it 14ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rebuilds a Learner class from weekly proposals at matching after its posting dates have elapsed 21ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > refuses unapproved Tutor class creation 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > refuses unverified Tutor commercial activity even with an approved profile 6ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > applications take the Learner class price even when an offering is present 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > does not invent missing platform commission configuration 9ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > direct request snapshots the canonical class price 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > missing canonical price fails closed, without fallback 14ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > preliminary consent leaves the request pending, then funding queues the exact committed schedule 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > expands offering proposals into exactly four lessons without reading the global pool 11ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects proposal ids from another offering 8ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > requires each selected offering to cover all Learner class levels and format 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > validates expertise without requiring an offering reference or changing the nullable contract 16ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > apply cannot bypass expertise by omitting its offering reference 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > accept-application cannot bypass expertise by omitting its offering reference 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > create-invitation cannot bypass expertise by omitting its offering reference 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > accept-invitation cannot bypass expertise by omitting its offering reference 10ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > does not fall back to another offering when an explicit reference is incompatible 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rechecks current matching expertise at acceptance while preserving a legacy null application reference 11ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rechecks current matching expertise at acceptance while preserving a null class invitation reference 13ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > refuses a mismatched request snapshot before booking 7ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects acceptance by a different tutor 9ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > preserves the legacy accepted readback from the consent RPC without creating another lesson 9ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > refuses mismatched application price before selecting Tutor 6ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > does not allow another Learner to accept the class application 6ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > locks the selected application against a second Learner choice before BIND 30ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > accepts class application with fixed Learner price into Request and Lesson 15ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > commercial invitation takes class price, not a Tutor counteroffer 13ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > commercial invitation cannot replace a Learner class schedule 12ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > commercial offer accept rejects a mismatched stored fee 8ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects a closed conversation after participant locks without creating an invitation 9ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > rejects group conversation sources instead of creating a fixed invitation for an ambiguous pair 9ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > commercial acceptance snapshots the fixed class fee 5ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps concurrent write failure 23505 to safe conflict 5ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps concurrent write failure 23P01 to safe conflict 8ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps concurrent write failure 40001 to safe conflict 4ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps concurrent write failure 40P01 to safe conflict 3ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps Prisma 7 adapter SQLSTATE 23514 without leaking database details 5ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps Prisma 7 adapter SQLSTATE 23505 without leaking database details 3ms
+ ✓ src/classes/classes.service.spec.ts > creator-owned class tuition > maps Prisma 7 adapter SQLSTATE 40P01 without leaking database details 3ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'Learner class' rechecks every nonverified actor under transaction lock 23ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'Tutor class' rechecks every nonverified actor under transaction lock 10ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'application' rechecks every nonverified actor under transaction lock 12ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'request' rechecks every nonverified actor under transaction lock 10ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'application acceptance' rechecks every nonverified actor under transaction lock 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'request acceptance' rechecks every nonverified actor under transaction lock 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'invitation' rechecks every nonverified actor under transaction lock 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'invitation acceptance' rechecks every nonverified actor under transaction lock 18ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'application' rejects a nonverified counterparty before creating the relationship 13ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'request' rejects a nonverified counterparty before creating the relationship 14ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'application acceptance' rejects a nonverified counterparty before creating the relationship 32ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > denies applicant list for foreign learner class without querying its candidates 1489ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > scopes learner application query through own class and returns exact money without identity/contact evidence 19ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > Tutor receives only own applications even when requesting another class path 14ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > own matched class read exposes only the accepted request id and keeps participant scoping 20ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > returns saved weekly proposals on detail and batches list reads with an actor-bound transaction 11ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > foreign detail remains 404 and never leaks a relationship id 10ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > open classes and relationship ownership mismatches return a null request id 11ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > own offerings include archived listings and exact price, legacy missing price stays null 12ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'request acceptance' rejects a nonverified counterparty before creating the relationship 12ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'invitation' rejects a nonverified counterparty before creating the relationship 16ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'invitation acceptance' rejects a nonverified counterparty before creating the relationship 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'Learner class' rejects a changed actor role and inactive account at commit boundary 13ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'Tutor class' rejects a changed actor role and inactive account at commit boundary 4ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'application' rejects a changed actor role and inactive account at commit boundary 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'request' rejects a changed actor role and inactive account at commit boundary 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'application acceptance' rejects a changed actor role and inactive account at commit boundary 5ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'request acceptance' rejects a changed actor role and inactive account at commit boundary 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'invitation' rejects a changed actor role and inactive account at commit boundary 4ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > 'invitation acceptance' rejects a changed actor role and inactive account at commit boundary 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > locks both application participants before Tutor and class rows, in deterministic order 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > orders actual canonical UUID participant locks consistently 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > does not apply to a missing class 5ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > does not create a class using another account address 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > does not accept an invitation for another learner 5ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > replays accepted application without duplicate Request or Lesson 5ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 transaction authorization > replays accepted invitation without duplicate Request or Lesson 4ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_application' replays the original decimal-string response without a second creation 10ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'learner_class' replays the original decimal-string response without a second creation 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'tutor_class' replays the original decimal-string response without a second creation 6ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'direct_request' replays the original decimal-string response without a second creation 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_offer' replays the original decimal-string response without a second creation 15ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_application' serializes concurrent retries in the mock adapter 9ms
+ ✓ src/classes/class-post-reports.http.spec.ts > enforces role, verified identity, UUID and exact revision string before a report reaches the service 390ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'learner_class' serializes concurrent retries in the mock adapter 10ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'tutor_class' serializes concurrent retries in the mock adapter 11ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'direct_request' serializes concurrent retries in the mock adapter 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_offer' serializes concurrent retries in the mock adapter 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > rejects changed payload and cross-operation reuse without extra writes 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > canonicalizes nested key order and operation UUID case 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > preserves the original receipt even after Learner session times have elapsed 6ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_application' rechecks KYC, role and activity before replaying a receipt 10ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'learner_class' rechecks KYC, role and activity before replaying a receipt 179ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'tutor_class' rechecks KYC, role and activity before replaying a receipt 11ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'direct_request' rechecks KYC, role and activity before replaying a receipt 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_offer' rechecks KYC, role and activity before replaying a receipt 12ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > does not publish a receipt when transaction work fails, and allows a later retry 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > preserves education gate TE006 for the public error filter 8ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > preserves education gate TE007 for the public error filter 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > preserves education gate TE008 for the public error filter 6ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > discards a staged receipt when receipt insertion fails in the mock adapter 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > application receipt includes the class path in its hash 6ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_application' rejects missing/null/invalid operationId before opening a transaction 7ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'learner_class' rejects missing/null/invalid operationId before opening a transaction 6ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'tutor_class' rejects missing/null/invalid operationId before opening a transaction 9ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'direct_request' rejects missing/null/invalid operationId before opening a transaction 32ms
+ ✓ src/classes/classes.service.spec.ts > Classes Phase 2 creation receipts (mock transaction adapter) > 'class_offer' rejects missing/null/invalid operationId before opening a transaction 4ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > only learner participant can cancel/reject a pending direct request without changing prices or lessons 6ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > only tutor participant can cancel/reject a pending direct request without changing prices or lessons 4ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > locks both accounts in UUID order but permits withdrawal when counterpart is suspended or unverified 2ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > learner cannot cancel request status accepted 3ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > learner cannot cancel request status rejected 2ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > replays cancellation without another update but rechecks actor authority 2ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > acknowledges an already closed schedule-conflict request for its learner without another refund 2ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > acknowledges an already closed schedule-conflict request for its tutor without another refund 4ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > hides another learner participant request 9ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > hides another tutor participant request 3ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > does not cancel legacy class-backed requests through direct route 2ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > only learner participant can reject/withdraw submitted application 3ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > only tutor participant can reject/withdraw submitted application 3ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > cannot withdraw selected application or touch another participant application 4ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > delegates owned text revision and preserves class errors without updating price or schedule 5ms
+ ✓ src/classes/classes.service.spec.ts > unconfirmed relationship terminal actions > archive is owned, soft, replay-safe and leaves accepted relationships unchanged 5ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > refuses application acceptance without explicit payment consent before opening a transaction 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > refuses offer acceptance without explicit payment consent before opening a transaction 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > validates consent and UUID strictly without accepting client tuition 23ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > receipts keep application acceptance retries from reserving twice and reject changed resources 16ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > receipts keep offer acceptance retries from reserving twice and reject changed resources 7ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > does not publish a application acceptance receipt when reservation fails 15ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > does not publish a offer acceptance receipt when reservation fails 8ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > creates the complete direct request as unpaid pending without any wallet debit or lessons 8ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > fails closed if reservation is underfunded or unavailable (23514) 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > fails closed if reservation is underfunded or unavailable (42883) 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > maps funding SQLSTATE TF005 to safe actionable code INSUFFICIENT_BALANCE 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > maps funding SQLSTATE TF004 to safe actionable code TUITION_NOT_FUNDED 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > maps funding SQLSTATE TF008 to safe actionable code PRE_MATCH_FUNDING_REQUIRED 5ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > maps funding SQLSTATE TF009 to safe actionable code FUNDING_EXPIRED 5ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > maps funding SQLSTATE TF010 to safe actionable code INVALID_REQUEST_STATE 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > maps funding SQLSTATE TS007 to safe actionable code TUTOR_CONSENT_REQUIRED 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > queues only after Learner funding and returns the full reserve without matching 6ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > funds an accepted renewal proposal via its pending request without a listing price lookup 6ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > preserves validation and ownership HTTP status for SQL TF001 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > preserves validation and ownership HTTP status for SQL TF002 8ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > preserves validation and ownership HTTP status for SQL TF003 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > hides another Learner request and rejects unsupported or nonpending funding without a debit 8ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > funding rejects a Tutor or nonverified Learner before reserving 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > fresh funding locks canonical participant UUIDs in order before reserving 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > preserves the server-derived multi-session BIGINT total without rounding or accepting client tuition 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > rejects an invalid funding response rather than publishing a successful receipt 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > funding receipt keys the request, reauthorizes the Learner, and can replay after matching 9ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > exposes an explicit funding endpoint with a strict UUID operation-only payload 7ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > Tutor records preliminary consent before funding or queue admission 5ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > rejects legacy or partially funded direct requests before creating even one session 6ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > binds only after every session exists and never marks accepted if binding fails 6ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > Learner application acceptance reserves after its pending request and before any lesson 12ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > Learner offer acceptance reserves after its pending request and before any lesson 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > underfunded application acceptance rejects the transaction before Request acceptance or lessons 8ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > underfunded offer acceptance rejects the transaction before Request acceptance or lessons 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > accepted application retry verifies bound funding without reserving or duplicating lessons 4ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > accepted offer retry verifies bound funding without reserving or duplicating lessons 7ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > does not publish a funding receipt on failure and reserves once on successful funding retry 7ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > learner direct termination identifies the actor for the atomic reservation-release trigger 3ms
+ ✓ src/classes/classes.service.spec.ts > request tuition reservation before matching > tutor direct termination identifies the actor for the atomic reservation-release trigger 4ms
+ ✓ src/classes/classes.service.spec.ts > creator recurrence HTTP DTO contract > rejects explicit dates, missing recurrence and multiple Learner education levels 24ms
+ ✓ src/classes/classes.service.spec.ts > creator recurrence HTTP DTO contract > permits multiple Tutor levels and only independent proposal ids in requests 11ms
+ ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies the admin role 109ms
+ ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies the super_admin role 38ms
+ ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies an expired session before reading any rows 26ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' derives current actor and returns 200/no-store 138ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' derives current actor and returns 200/no-store 21ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' derives current actor and returns 200/no-store 22ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' derives current actor and returns 200/no-store 12ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/tutors/me/offerings/22222222-222…' derives current actor and returns 200/no-store 13ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffering' denies every nonverified account before service and allows verified owner 210ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createClass' denies every nonverified account before service and allows verified owner 61ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' rejects unknown fields, protects relationship KYC, role and authentication 57ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' rejects unknown fields, protects relationship KYC, role and authentication 41ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' rejects unknown fields, protects relationship KYC, role and authentication 37ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'apply' denies every nonverified account before service and allows verified owner 49ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptApplication' denies every nonverified account before service and allows verified owner 43ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' rejects unknown fields, protects relationship KYC, role and authentication 43ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/tutors/me/offerings/22222222-222…' rejects unknown fields, protects relationship KYC, role and authentication 41ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' retains cookie CSRF boundary 11ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' retains cookie CSRF boundary 8ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' retains cookie CSRF boundary 8ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' retains cookie CSRF boundary 8ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/tutors/me/offerings/22222222-222…' retains cookie CSRF boundary 8ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createRequest' denies every nonverified account before service and allows verified owner 42ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptRequest' denies every nonverified account before service and allows verified owner 36ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffer' denies every nonverified account before service and allows verified owner 35ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > text edit rejects immutable fee/slots, whitespace, unknown queries and empty update reaches service for rejection 79ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptOffer' denies every nonverified account before service and allows verified owner 30ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffering' keeps role checks for learner, tutor, and admin 14ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createClass' keeps role checks for learner, tutor, and admin 16ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'apply' keeps role checks for learner, tutor, and admin 12ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptApplication' keeps role checks for learner, tutor, and admin 15ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createRequest' keeps role checks for learner, tutor, and admin 15ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > saved tutor is learner-only, available before KYC, validates UUID, empty body and returns 204 50ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > applicant reads validate pagination and reject cross-account filters 36ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > application creation requires UUIDv4 operationId before service 9ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptRequest' keeps role checks for learner, tutor, and admin 14ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'createOffer' keeps role checks for learner, tutor, and admin 16ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > 'acceptOffer' keeps role checks for learner, tutor, and admin 15ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > GET tutor detail requires verified identity and serves only the discovery service after the gate 29ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > GET tutor availability requires verified identity and serves only the discovery service after the gate 23ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > requires authentication and a live session before KYC-gated mutations 22ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > keeps listing, own setup, wallet, and identity status available in every account identity state 370ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > allows a tutor to update an ordinary profile field before verification 15ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > rejects protected tutor profile fields at the HTTP boundary 29ms
+ ✓ test/core-phases.http.spec.ts > core phase identity HTTP gates > validates discovery paging, filter UUIDs, and detail IDs before business queries 29ms
+
+ Test Files  9 passed (9)
+      Tests  255 passed (255)
+   Start at  10:48:43
+   Duration  33.56s (transform 25.47s, setup 0ms, import 165.71s, tests 43.38s, environment 7ms)

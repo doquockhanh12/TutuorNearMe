@@ -1,0 +1,31 @@
+✖ S0 real PostgreSQL protocol, Nest readiness and Vite proxy on the candidate (30275.8597ms)
+ℹ PASS T-API-012-OK T-API-080-OK T-API-081-OK — authenticated Nest + actual isolated PostgreSQL over the Vite proxy
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37948.3506
+
+✖ failing tests:
+
+test at docs\planning\v4\sdd-gates\s0-readiness-proxy.test.mjs:20:1
+✖ S0 real PostgreSQL protocol, Nest readiness and Vite proxy on the candidate (30275.8597ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/docs/planning/v4/sdd-gates/s0-readiness-proxy.test.mjs:146:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

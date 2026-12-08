@@ -6654,8 +6654,15 @@
             "T-API-004-RACE-STATE",
             "T-API-004-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+            "criteria": "docs/planning/v4.3/evidence/s2-post-contract-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-006",
@@ -6877,8 +6884,15 @@
             "T-API-076-SCOPE-ID",
             "T-API-076-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+            "criteria": "docs/planning/v4.3/evidence/s2-post-contract-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-077",
@@ -7435,8 +7449,15 @@
             "T-API-157-RACE-STATE",
             "T-API-157-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+            "criteria": "docs/planning/v4.3/evidence/s2-post-contract-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-158",
@@ -7518,8 +7539,15 @@
             "T-API-221-RACE-STATE",
             "T-API-221-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+            "criteria": "docs/planning/v4.3/evidence/s2-post-contract-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-222",
@@ -8829,8 +8857,15 @@
           "tests": [
             "LRN-12"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+            "criteria": "docs/planning/v4.3/evidence/s2-post-contract-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-13",

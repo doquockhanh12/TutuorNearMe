@@ -1,0 +1,15 @@
+{
+  "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+  "commit": "489da7a5f59e9ba5c14d31bfe92d059a1c5e0047",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "f34b912f23f45588db42b62c49250cea9a6728bc342ea4d5be665933a1c06e3f"
+    },
+    "web": {
+      "count": 400,
+      "sha256": "fdf5eed5740e33baa0a9578dc1b80dfca96479b86216efe838f00b2373b17db7"
+    }
+  },
+  "algorithm": "SHA-256 sorted tree lines with file SHA-256, two spaces, relative POSIX path and LF. Build hashes the API and Web tree hashes separated by LF."
+}
