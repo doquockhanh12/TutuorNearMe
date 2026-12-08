@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T15:24:32.612Z",
-  "baseHeadSha": "735cda738493cb68856e2334180dd435f37cf912",
+  "lockedAt": "2026-12-08T15:29:23.886Z",
+  "baseHeadSha": "34779b98f91f164eeef0a3c5b660a4a2a84f4421",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -57,6 +57,7 @@
     "apps/web/tests/v4/s2-desktop-classes.live.test.mjs": "93ccbe5dc1ecfd5735f27d787b7dacf623deb44eb9aa3ab3a301bfd534340614",
     "apps/web/tests/v4/s2-direct-requests.live.test.mjs": "94f8f5cadfa59c3478d46b3f14099a316b94c8ab3aabb53bbbf090530c443452",
     "apps/web/tests/v4/s2-discovery-extra.test.mjs": "b458f5eb6d146e90c2b6d27b1bee37c955030cbfc7b50e9240510457d0831bbc",
+    "apps/web/tests/v4/s2-discovery-routes.test.mjs": "9e7ad4b67770d21c620680219552699a9f623fe430e5bec37422fb8a0b8b10b1",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
     "apps/web/tests/v4/s2-learner-profile.live.test.mjs": "6bdee651075f9be20afceeb1a8eb63dbada532bdfa97fd2e44f5c6d395d02fb2",
     "apps/web/tests/v4/s2-lesson-review-reads.live.test.mjs": "73bb6b3bb14de567715a35db286e085b9d80e15542999e663769489cf970618d",
