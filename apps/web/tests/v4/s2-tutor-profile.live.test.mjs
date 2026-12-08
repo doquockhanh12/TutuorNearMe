@@ -13,12 +13,13 @@ const updatedBio = 'Tiểu sử đã lưu của gia sư tổng hợp';
 const syntheticName = 'Gia sư hồ sơ tổng hợp';
 const universityName = 'Đại học Tổng Hợp Hồ Sơ S2';
 const schoolName = 'Trung học Tổng Hợp Hồ Sơ S2';
+const archivedSchoolName = 'Đại học lưu trữ hồ sơ S2';
 const nativeFetch = globalThis.fetch;
 const previousHereKey = process.env.HERE_API_KEY;
 const updatedAddress = '123 Đường Tổng Hợp, Thành phố Hồ Chí Minh';
 const geocoded = [];
 const contexts = [];
-let live, browser, owner, otherTutor, learner, universityId, schoolId;
+let live, browser, owner, otherTutor, learner, universityId, schoolId, archivedSchoolId;
 
 async function openSession(account, role) {
   const context = await browser.newContext({ baseURL: live.origin, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -57,6 +58,15 @@ before(async () => {
     ($1,ARRAY['UNIVERSITY'],'PRIVATE','Khu vực tổng hợp','https://example.test/school'),
     ($2,ARRAY['LOWER_SECONDARY'],'PUBLIC','Khu vực tổng hợp','https://example.test/school') RETURNING id`, [universityName, schoolName]);
   [universityId, schoolId] = schoolRows.map(row => row.id);
+  ({ rows: [{ id: archivedSchoolId }] } = await db.query(`INSERT INTO tnm_private.school_catalog
+    (school_name,school_levels,school_type,administrative_area,source_ref,status)
+    VALUES ($1,ARRAY['UNIVERSITY'],'PUBLIC','Khu vực tổng hợp','https://example.test/archived','archived') RETURNING id`, [archivedSchoolName]));
+  await db.query(`WITH schools AS (
+    INSERT INTO tnm_private.school_catalog(school_name,school_levels,school_type,administrative_area,source_ref)
+    SELECT name,ARRAY['UPPER_SECONDARY'],'PUBLIC','Khu vực tổng hợp','https://example.test/workplace' FROM unnest($1::text[]) AS names(name)
+    RETURNING id,school_name,revision
+  ) INSERT INTO tnm_private.tutor_school_workplace_declarations(tutor_id,school_id,school_name,school_revision)
+    SELECT $2,id,school_name,revision FROM schools`, [['Trường công tác tổng hợp A', 'Trường công tác tổng hợp B'], tutor.tutorId]);
   browser = await browserFixture();
   [owner, otherTutor, learner] = await Promise.all([openSession(tutor, 'tutor'), openSession(other, 'tutor'), openSession(student, 'learner')]);
 }, { timeout: 110000 });
@@ -220,6 +230,12 @@ test('TUT-01 desktop fixed occupation branches send catalog UUIDs and an incompl
   await expect(card.getByRole('alert')).toBeVisible();
   await expect(card.getByLabel(/^Chuyên ngành/)).toHaveValue('Toán học tổng hợp');
   assert.deepEqual(changes, []);
+  const searchArchived = `${'/api/catalog/schools'}?group=UNIVERSITY&q=${encodeURIComponent(archivedSchoolName)}`;
+  const catalog = await owner.page.request.get(searchArchived, { headers: owner.headers });
+  expect(catalog.status()).toBe(200);
+  expect(JSON.stringify(await catalog.json())).not.toContain(archivedSchoolId);
+  const outsideCatalog = await (await writer(owner))({ occupation: { kind: 'student', schoolId: archivedSchoolId, major: 'Toán học tổng hợp' } });
+  expect(outsideCatalog.status()).toBe(400);
 
   const fixed = [
     { branch: /Sinh viên/, category: null, search: universityName, name: /^Chuyên ngành/, value: 'Toán học tổng hợp', occupation: { kind: 'student', schoolId: universityId, major: 'Toán học tổng hợp' } },
@@ -292,6 +308,7 @@ test('TUT-02 radius desktop uses kilometers and saves only edited profile fields
   await expect(radius).toHaveValue('12.5');
   const beforeAddressChange = await canRead(owner);
   expect(beforeAddressChange.max_travel_distance_meters).toBe(12500);
+  expect(beforeAddressChange.currentSchoolWorkplaces).toHaveLength(2);
 
   const form = radius.locator('xpath=ancestor::form');
   const addressField = form.getByLabel('Địa chỉ giảng dạy cụ thể', { exact: true });
@@ -313,6 +330,7 @@ test('TUT-02 radius desktop uses kilometers and saves only edited profile fields
   await expect(radius).toHaveValue('12.5');
   expect(await canRead(owner)).toMatchObject({
     occupation: beforeAddressChange.occupation, max_travel_distance_meters: 12500,
+    currentSchoolWorkplaces: beforeAddressChange.currentSchoolWorkplaces,
     tutor_formats: expect.arrayContaining([{ format: 'online' }, { format: 'in_person' }]),
     user_addresses: expect.objectContaining({ address_line: updatedAddress }),
   });

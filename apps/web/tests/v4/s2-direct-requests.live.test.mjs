@@ -275,7 +275,7 @@ test('TF-REQUEST-01 TF-REQUEST-04 keep payment unavailable until Tutor consent a
   await assertNotBooked(id);
 });
 
-test('T-API-276-WEB-SYNC and T-API-278-WEB-SYNC show the server’s terminal decisions to both participants', { timeout: 55_000 }, async () => {
+test('TF-REQUEST-04 T-API-276-WEB-SYNC T-API-278-WEB-SYNC show matching terminal decisions after reload on both desktop roles', { timeout: 55_000 }, async () => {
   for (const [actor, action, label, state] of [
     [learner, 'cancel', 'Hủy yêu cầu', 'cancelled'],
     [tutor, 'reject', 'Từ chối', 'rejected'],
@@ -290,9 +290,26 @@ test('T-API-276-WEB-SYNC and T-API-278-WEB-SYNC show the server’s terminal dec
     await button.click();
     expect((await next).status()).toBe(200);
     await expect(button).toHaveCount(0);
-    for (const participant of [learner, tutor]) {
-      expect(await (await read(participant, api + '/' + id)).json()).toMatchObject({ id, status: state });
+    const badge = state === 'cancelled' ? 'Đã hủy' : 'Đã từ chối';
+    for (const [participant, prefix] of [[learner, ''], [tutor, '/tutor']]) {
+      const expected = await read(participant, api + '/' + id);
+      expect(expected.status()).toBe(200);
+      expect(await expected.json()).toMatchObject({ id, status: state, funding: { fundingStatus: 'unfunded' } });
+      const peer = participant.page;
+      const target = prefix + '/requests/' + id;
+      if (new URL(peer.url()).pathname !== target) await peer.goto(target);
+      const fresh = peer.waitForResponse(response => response.request().method() === 'GET'
+        && new URL(response.url()).pathname === api + '/' + id);
+      await peer.reload();
+      expect((await fresh).status()).toBe(200);
+      const main = peer.getByRole('main');
+      await expect(main.getByText(badge, { exact: true }).first()).toBeVisible();
+      for (const name of ['Chấp thuận điều kiện', 'Từ chối', 'Hủy yêu cầu', 'Xác nhận giữ toàn bộ học phí']) {
+        await expect(main.getByRole('button', { name, exact: true })).toHaveCount(0);
+      }
     }
+    const funding = learner.page.getByRole('region', { name: 'Học phí yêu cầu học' });
+    await expect(funding.getByRole('heading', { name: 'Chưa thanh toán' })).toBeVisible();
     await assertNotBooked(id);
   }
 });
@@ -322,4 +339,61 @@ test('T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from m
     await retried;
     await expect(main.getByRole('alert').filter({ hasText: marker })).toHaveCount(0);
   }
+});
+
+test('TF-REQUEST-02 rejects late Tutor consent over real HTTP while retaining the pending request and zero obligations', { timeout: 30000 }, async () => {
+  const id = await create(learner, 'Yêu cầu tổng hợp đã qua hạn phản hồi của gia sư.');
+  const path = `${api}/${id}`;
+  const db = live.profile.operator;
+  const { rows: [{ consent_cutoff: cutoff }] } = await db.query(`
+    UPDATE public.tutoring_requests SET created_at = clock_timestamp() - interval '25 hours'
+    WHERE id=$1 RETURNING created_at + interval '24 hours' AS consent_cutoff`, [id]);
+  const before = await (await read(learner, path)).json();
+  expect(before).toMatchObject({ id, status: 'pending', funding: { consentStatus: 'awaiting_tutor', fundingStatus: 'unfunded' } });
+  expect(Date.parse(before.funding.consentDeadline)).toBe(cutoff.getTime());
+  const tutorPost = await mutations(tutor);
+  const late = await tutorPost(`${path}/accept`, { operationId: randomUUID() });
+  expect(late.status()).toBe(409);
+  const error = await late.json();
+  expect(error).toMatchObject({ statusCode: 409, code: 'CONSENT_DEADLINE_EXPIRED', message: expect.any(String), requestId: expect.any(String) });
+  expect(late.headers()['x-request-id']).toBe(error.requestId);
+  expect(Object.keys(error).sort()).toEqual(['code', 'error', 'message', 'requestId', 'statusCode']);
+  for (const participant of [learner, tutor]) expect(await (await read(participant, path)).json()).toEqual(before);
+  expect((await db.query('SELECT request_id FROM tnm_private.direct_request_consents WHERE request_id=$1', [id])).rows).toHaveLength(0);
+  await assertNotBooked(id);
+});
+
+test('TF-REQUEST-03 concurrently consents and cancels, then replays without reopening or booking', { timeout: 30000 }, async () => {
+  const id = await create(learner, 'Yêu cầu tổng hợp để kiểm tra chấp thuận và hủy đồng thời.');
+  const path = `${api}/${id}`;
+  const operation = { operationId: randomUUID() };
+  const learnerPost = await mutations(learner);
+  const tutorPost = await mutations(tutor);
+  const [consent, cancel] = await Promise.all([tutorPost(`${path}/accept`, operation), learnerPost(`${path}/cancel`, {})]);
+  expect(cancel.status()).toBe(200);
+  expect(await cancel.json()).toMatchObject({ id, status: 'cancelled' });
+  const consentBody = await consent.json();
+  if (consent.ok()) {
+    expect(consent.status()).toBe(200);
+    expect(consentBody).toMatchObject({ id, status: 'pending', consentStatus: 'approved' });
+  } else {
+    expect(consent.status()).toBe(409);
+    expect(consentBody).toMatchObject({ code: 'INVALID_REQUEST_STATE' });
+  }
+  const receiptCount = async () => (await live.profile.operator.query(
+    'SELECT operation_id FROM tnm_private.direct_request_consents WHERE request_id=$1', [id],
+  )).rows;
+  const expectedReceipts = consent.ok() ? [{ operation_id: operation.operationId }] : [];
+  const permanent = await (await read(learner, path)).json();
+  expect(permanent).toMatchObject({ id, status: 'cancelled', funding: { fundingStatus: 'unfunded' } });
+  expect(await receiptCount()).toEqual(expectedReceipts);
+  await assertNotBooked(id);
+  const replay = await tutorPost(`${path}/accept`, operation);
+  expect(replay.status()).toBe(consent.status());
+  const replayBody = await replay.json();
+  if (consent.ok()) expect(replayBody).toEqual(consentBody);
+  else expect(replayBody).toMatchObject({ code: consentBody.code });
+  for (const participant of [learner, tutor]) expect(await (await read(participant, path)).json()).toEqual(permanent);
+  expect(await receiptCount()).toEqual(expectedReceipts);
+  await assertNotBooked(id);
 });
