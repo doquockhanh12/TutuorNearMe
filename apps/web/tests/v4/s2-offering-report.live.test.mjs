@@ -21,10 +21,14 @@ async function openSession(account, role, entry) {
   const page = await context.newPage();
   const headers = await signIn(page, account, role, entry);
   await expect(page.getByRole('main')).toBeVisible();
-  const response = await page.request.get('/api/auth/csrf/session', { headers });
+  return { ...account, page, headers };
+}
+
+async function refreshCsrf(actor) {
+  const response = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
   expect(response.status()).toBe(200);
   const { csrfToken } = await response.json();
-  return { ...account, page, headers, mutationHeaders: { ...headers, Origin: live.origin, 'X-CSRF-Token': csrfToken } };
+  actor.mutationHeaders = { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': csrfToken };
 }
 
 async function seedOffering(db, name, status) {
@@ -90,7 +94,9 @@ test('T-API-284-AUTH-CSRF T-API-284-DTO-400 T-API-284-SCOPE-OWN requires a curre
   const body = { expectedRevision: target.revision, operationId: randomUUID() };
   expect((await originalFetch(new URL(path, live.origin), { method: 'POST' })).status).toBe(401);
   expect((await first.page.request.post(path, { headers: { ...first.headers, Origin: live.origin }, data: body })).status()).toBe(403);
+  await refreshCsrf(owner);
   expect((await submit(owner, path, body)).status()).toBe(403);
+  await refreshCsrf(first);
   for (const invalid of [{}, { ...body, expectedRevision: 1 }, { ...body, expectedRevision: '0' },
     { ...body, operationId: 'invalid' }, { ...body, offeringId: target.id }]) {
     const response = await submit(first, path, invalid);
@@ -111,6 +117,7 @@ test('T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and re
   const offering = await seedOffering(db, 'Lớp chỉ dùng cho báo cáo đồng thời', 'active');
   const path = reportPath(offering.id);
   const input = { expectedRevision: offering.revision, operationId: randomUUID() };
+  await refreshCsrf(first);
   const repeats = await Promise.all([submit(first, path, input), submit(first, path, input)]);
   const receipt = { offeringId: offering.id, revision: offering.revision, state: 'queued' };
   for (const replay of repeats) {
@@ -123,8 +130,9 @@ test('T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and re
   expect(await newOperation.json()).toEqual(receipt);
   expect((await read(first, detailPath(offering.id))).status()).toBe(200);
   const independent = { ...input, operationId: randomUUID() };
+  await refreshCsrf(second);
   const next = await submit(second, path, independent);
-  expect(next.status()).toBe(200);
+  expect(next.status(), next.ok() ? 'independent report' : (await next.json()).code).toBe(200);
   expect(await next.json()).toEqual({ ...receipt, state: 'hidden' });
   const firstRetry = await submit(first, path, input);
   expect(firstRetry.status()).toBe(200);
