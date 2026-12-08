@@ -1,0 +1,34 @@
+{
+  "runId": "s2-tutor-media-acceptance-30de85c-20261208",
+  "build": "s2-tutor-media-3ce59c9765d54347e95589284e52cca3c460106292ce075dcbbaa780bd3be9a0",
+  "status": "PASS",
+  "tests": {
+    "T-API-130-CONTRACT": "PASS",
+    "T-API-130-AUTH-RBAC": "PASS",
+    "T-API-130-QUERY-EDGE": "PASS",
+    "T-API-130-WEB-LIVE": "PASS",
+    "T-API-131-CONTRACT": "PASS",
+    "T-API-131-AUTH-RBAC": "PASS",
+    "T-API-131-SCOPE-ID": "PASS",
+    "T-API-131-WEB-LIVE": "PASS",
+    "T-API-132-CONTRACT": "PASS",
+    "T-API-132-AUTH-RBAC": "PASS",
+    "T-API-132-SCOPE-ID": "PASS",
+    "T-API-132-WEB-LIVE": "PASS",
+    "T-API-137-CONTRACT": "PASS",
+    "T-API-137-AUTH-RBAC": "PASS",
+    "T-API-137-QUERY-EDGE": "PASS",
+    "T-API-137-WEB-LIVE": "PASS",
+    "T-API-138-CONTRACT": "PASS",
+    "T-API-138-AUTH-RBAC": "PASS",
+    "T-API-138-SCOPE-ID": "PASS",
+    "T-API-138-WEB-LIVE": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-tutor-media-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-media-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-media-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-media-20261208/s0.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-media-20261208/e03.txt"
+  ]
+}

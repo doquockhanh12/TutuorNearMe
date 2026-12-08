@@ -1,0 +1,13 @@
+(node:14888) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-130/131/132/137/138 real API lists only owned media and denies access across accounts (109614.8445ms)
+✔ API-131/132/138 Tutor desktop opens the private credential and decodes the private video (752.3765ms)
+✔ API-130/137 Tutor desktop distinguishes a list error from an empty list and retries (2585.8452ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123710.1451

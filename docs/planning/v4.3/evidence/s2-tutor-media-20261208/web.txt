@@ -1,0 +1,26 @@
+10:15:23 PM [vite] (client) [optimizer] scanning dependencies...
+10:15:28 PM [vite] (client) [optimizer] bundling dependencies...
+✔ PDF.js renders one page on demand in an opaque, network-blocked sandbox without PDF scripting (34679.804ms)
+10:15:20 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+10:15:21 PM [vite] (client) [optimizer] scanning dependencies...
+10:15:26 PM [vite] (client) [optimizer] bundling dependencies...
+✔ verified deletion confirms, retries the same operation and shows pending after refresh (14001.7818ms)
+✔ accepts only HTTPS private bucket URLs and matching upload token (5.4644ms)
+✔ upload sends raw bytes without credentials and reports progress (4.4897ms)
+✔ video upload supports MOV (video/quicktime) with distinct playback vs upload MIME allowlists (3.1237ms)
+✔ retry confirms uncertain upload before deciding whether to resend (1.1338ms)
+✔ video and avatar confirm helpers respect bucket-specific missing codes and transcoding states (1.0131ms)
+✔ preview accepts only the authenticated route for the selected document, video, and avatar (0.51ms)
+✔ content fetch uses session cookies and bounds bytes even without Content-Length (104.6881ms)
+✔ publication toggles and video intent/confirm helpers hit exact REST endpoints (11.7709ms)
+✔ canceling an upload aborts the transport and prevents confirm after upload (3.3154ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (6377.2204ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (4586.4392ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37666.0864
