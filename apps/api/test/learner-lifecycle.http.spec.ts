@@ -87,6 +87,20 @@ describe('Learner/Tutor lifecycle HTTP contracts (boundary adapters; not product
     for (const query of ['limit=51', `learnerId=${TUTOR_ID}`]) expect((await request(h.app.getHttpServer()).get(`${path}?${query}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS)).status).toBe(400);
     h.identity.role = 'admin'; expect((await request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS)).status).toBe(403);
   });
+  it.each([`/api/classes/${OTHER_ID}/applications`, '/api/tutors/me/applications'])(
+    '%s rejects Administrator, SuperAdmin and expired sessions before reading applications',
+    async path => {
+      const get = () => request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
+      for (const role of ['admin', 'super_admin'] as const) {
+        h.identity.role = role;
+        expect((await get()).status).toBe(403);
+      }
+      h.identity.role = 'tutor';
+      h.db.sessions.findUnique.mockResolvedValueOnce({ user_id: OTHER_ID, not_after: new Date(0) });
+      expect((await get()).status).toBe(401);
+      expect(apps).not.toHaveBeenCalled();
+    },
+  );
   it('application creation requires UUIDv4 operationId before service', async () => {
     h.identity.role = 'tutor';
     const service = vi.spyOn(h.app.get(ClassesService), 'apply');

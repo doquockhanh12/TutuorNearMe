@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T05:01:07.644Z",
-  "baseHeadSha": "ef96e0b6651dea6d9698158c7a96fd56b368a4c7",
+  "lockedAt": "2026-12-08T05:18:53.794Z",
+  "baseHeadSha": "d87d941ed2c69267fd72228883bc80971a79c194",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -11,6 +11,7 @@
   "files": {
     "apps/api/src/auth/identity-session.gateway.spec.ts": "7f88fea82ffff655e42c443d97d0a7b1e8c10f475a0dd0297cde1f09a49445ee",
     "apps/api/test/auth-test-app.ts": "be22425e0c8cba6c634ba8eb13944066ce098359db35d9ece3e6e59814585982",
+    "apps/api/test/learner-lifecycle.http.spec.ts": "dac94f39d0cd4df6d52ee975d4b7380d6c5ff6435340cedd44f9b5122f8c7e9c",
     "apps/api/test/read-test-app.ts": "93f2a6d6e42e87c68a7065e6cc1d5dc6427ce74ed1b4b1137e457cf15d411446",
     "apps/api/test/v4/cc-rate-limit.v4.spec.ts": "c862aec9c62f8ea7a8e1426a2d86f9583e8482d9e4c82a1202d01257b02bd54e",
     "apps/api/test/v4/cc-security-boundaries.v4.spec.ts": "f497781bc35c4cb0d417421864b785796d51c304020dde97bf745098bcd1dcdd",
@@ -48,6 +49,7 @@
     "apps/web/tests/v4/s1-session.api.test.js": "d86fc834bf589cba2be0d391f3e3c02c3b99b4857ed3ae98d7cf1a6477fc8068",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
+    "apps/web/tests/v4/s2-application-reads.live.test.mjs": "4f70bb84a37d3f3f95b28f5900afb02159109670f63065bde24989aa8b10052b",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
     "apps/web/tests/v4/s2-learner-profile.live.test.mjs": "155fa47f87d1621ae39cf9c3d08f9a070e98f46f73f98b57f73724a60ef7a322",
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",

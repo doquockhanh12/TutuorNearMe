@@ -1,0 +1,79 @@
+(node:26108) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-077 and API-128 return the authorized application projection and validate pagination (33374.0695ms)
+✖ T-API-077-WEB-LIVE distinguishes a rejected source from an empty class and can retry in the same view (6152.1788ms)
+✖ T-API-077-WEB-LIVE retries the same class in the desktop application dialog (6223.2555ms)
+✖ T-API-128-WEB-LIVE keeps application errors distinct from an empty result (5242.0172ms)
+✖ T-API-128-WEB-LIVE restores the submitted filter in Tutor Classes without showing a false zero (5203.7714ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60671.5299
+
+✖ failing tests:
+
+test at tests\v4\s2-application-reads.live.test.mjs:165:1
+✖ T-API-077-WEB-LIVE distinguishes a rejected source from an empty class and can retry in the same view (6152.1788ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+    - waiting for getByRole('button', { name: 'Thử tải lại ứng tuyển', exact: true })
+
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-application-reads.live.test.mjs:175:82) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Thử tải lại ứng tuyển', exact: true })" ]
+  }
+
+test at tests\v4\s2-application-reads.live.test.mjs:180:1
+✖ T-API-077-WEB-LIVE retries the same class in the desktop application dialog (6223.2555ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+    - waiting for getByRole('dialog', { name: /Ứng viên gia sư/ }).getByRole('button', { name: 'Thử tải lại ứng tuyển', exact: true })
+
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-application-reads.live.test.mjs:191:84) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('dialog', { name: /Ứng viên gia sư/ }).getByRole('button', { name: 'Thử tải lại ứng tuyển', exact: true })" ]
+  }
+
+test at tests\v4\s2-application-reads.live.test.mjs:196:1
+✖ T-API-128-WEB-LIVE keeps application errors distinct from an empty result (5242.0172ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first()
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first() with timeout 5000ms
+    - waiting for getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first()
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-application-reads.live.test.mjs:202:65) {
+    matcherResult: { message: 'expect(locator).toBeVisible() failed\n\nLocator: getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toBeVisible" getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first() with timeout 5000ms\n  - waiting for getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first()\n', pass: false, actual: undefined, name: 'toBeVisible', expected: 'visible', log: [ '  - Expect "toBeVisible" getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first() with timeout 5000ms', '  - waiting for getByText(/936bec3c-328f-42b4-bc1f-8b999ec648f5/).first()' ], timeout: 5000, ariaSnapshot: '- alert: "500: Không tải được hồ sơ ứng tuyển."\n- complementary "Điều hướng cổng gia sư":\n  - link "TutorNearMe Cổng Gia Sư":\n    - /url: /tutor/dashboard\n    - strong: TutorNearMe\n    - text: Cổng Gia Sư\n  - link "Tạo lớp dạy mới":\n    - /url: /tutor/post-class\n  - navigation "Điều hướng chính cổng gia sư":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Lớp dạy":\n      - /url: /tutor/classes\n    - link "Thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Ví thu nhập":\n      - /url: /tutor/wallet\n    - link "Xét thưởng":\n      - /url: /tutor/rewards\n    - link "Quỹ từ thiện":\n      - /url: /tutor/charity\n    - link "Hồ sơ & Xác minh":\n      - /url: /tutor/profile\n    - link "Kháng cáo":\n      - /url: /appeals\n    - link "Bảo mật tài khoản":\n      - /url: /account/security\n  - link "Gia sư nộp đơn tổng hợp":\n    - /url: /tutor/profile\n    - img "Ảnh đại diện của Gia sư nộp đơn tổng hợp"\n    - strong: Gia sư nộp đơn tổng hợp\n    - text: Tài khoản Gia sư\n  - button "Đăng xuất"\n  - button "Thu gọn thanh bên" [expanded]\n- banner:\n  - text: Không gian gia sư\n  - link "Đăng tin mở lớp":\n    - /url: /tutor/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo"\n  - button "Tài khoản Gia sư nộp đơn tổng hợp":\n    - img "Ảnh đại diện của Gia sư nộp đơn tổng hợp"\n- main:\n  - navigation "Đường dẫn trang":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - text: Tìm lớp mới\n  - heading "Tìm lớp mới" [level=1]\n  - paragraph: Kết nối với học viên và phụ huynh theo lịch khóa 4 tuần gắn trực tiếp từng lớp.\n  - region "Giới thiệu tìm lớp mới":\n    - text: Đăng ký lớp của người học · Khóa 4 tuần\n    - heading "Khám phá lớp học phù hợp với chuyên môn của bạn" [level=2]\n    - paragraph: 0 tin lớp trong trang hiện tại từ máy chủ. Học phí và lịch học khóa 4 tuần gắn trực tiếp theo từng lớp do người học đăng.\n    - strong: 100% Lịch gắn theo lớp\n    - text: Chu kỳ 4 tuần · Tự kết thúc\n    - strong: Học phí cố định\n    - text: Minh bạch từng buổi\n  - tablist "Bảng tin lớp và ứng tuyển":\n    - tab "Bảng tin Lớp học Mới (0)"\n    - tab "Đơn ứng tuyển của tôi (0)" [selected]\n    - link "Thời khóa biểu của tôi":\n      - /url: /tutor/timetable\n  - region "Đơn ứng tuyển của tôi":\n    - heading "Quản lý hồ sơ ứng tuyển (0 trong trang hiện tại)" [level=2]\n    - navigation "Phân trang ứng tuyển":\n      - button "Trang trước" [disabled]\n      - text: Trang 1\n      - button "Trang sau" [disabled]\n    - heading "Bạn chưa nộp đơn ứng tuyển nào" [level=3]\n    - button "Xem bảng tin lớp học mới"\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /tutor/dashboard\n  - paragraph: Nền tảng kết nối học viên và gia sư.\n  - navigation "Liên kết hỗ trợ gia sư":\n    - link "Trợ giúp & an toàn":\n      - /url: /help\n    - link "Hồ sơ gia sư":\n      - /url: /tutor/profile\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Thu nhập":\n      - /url: /tutor/wallet?tab=income\n  - text: © 2026 TutorNearMe · Nền tảng kết nối gia sư minh bạch' }
+  }
+
+test at tests\v4\s2-application-reads.live.test.mjs:213:1
+✖ T-API-128-WEB-LIVE restores the submitted filter in Tutor Classes without showing a false zero (5203.7714ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/)
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/) with timeout 5000ms
+    - waiting for getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/)
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-application-reads.live.test.mjs:219:60) {
+    matcherResult: { message: `expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toBeVisible" getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/) with timeout 5000ms\n  - waiting for getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/)\n`, pass: false, actual: undefined, name: 'toBeVisible', expected: 'visible', log: [ `  - Expect "toBeVisible" getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/) with timeout 5000ms`, "  - waiting for getByRole('region', { name: /Lớp đang ứng tuyển/ }).getByText(/de0cb7de-5b5a-44ac-bb9d-25440615d663/)" ], timeout: 5000, ariaSnapshot: '- alert: "500: Không tải được hồ sơ ứng tuyển."\n- complementary "Điều hướng cổng gia sư":\n  - link "TutorNearMe Cổng Gia Sư":\n    - /url: /tutor/dashboard\n    - strong: TutorNearMe\n    - text: Cổng Gia Sư\n  - link "Tạo lớp dạy mới":\n    - /url: /tutor/post-class\n  - navigation "Điều hướng chính cổng gia sư":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Lớp dạy":\n      - /url: /tutor/classes\n    - link "Thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Ví thu nhập":\n      - /url: /tutor/wallet\n    - link "Xét thưởng":\n      - /url: /tutor/rewards\n    - link "Quỹ từ thiện":\n      - /url: /tutor/charity\n    - link "Hồ sơ & Xác minh":\n      - /url: /tutor/profile\n    - link "Kháng cáo":\n      - /url: /appeals\n    - link "Bảo mật tài khoản":\n      - /url: /account/security\n  - link "Gia sư nộp đơn tổng hợp":\n    - /url: /tutor/profile\n    - img "Ảnh đại diện của Gia sư nộp đơn tổng hợp"\n    - strong: Gia sư nộp đơn tổng hợp\n    - text: Tài khoản Gia sư\n  - button "Đăng xuất"\n  - button "Thu gọn thanh bên" [expanded]\n- banner:\n  - text: Không gian gia sư\n  - link "Đăng tin mở lớp":\n    - /url: /tutor/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo"\n  - button "Tài khoản Gia sư nộp đơn tổng hợp":\n    - img "Ảnh đại diện của Gia sư nộp đơn tổng hợp"\n- main:\n  - navigation "Đường dẫn trang":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - text: Quản lý lớp dạy & Tiến độ\n  - heading "Quản lý lớp dạy & Tiến độ" [level=1]\n  - paragraph: Theo dõi yêu cầu, đơn ứng tuyển, tiến độ khóa 4 tuần và lịch sử từng buổi dạy.\n  - text: Không gian giảng dạy · Khóa 4 tuần\n  - heading "Đồng hành cùng học viên mỗi ngày" [level=2]\n  - paragraph: Lịch học 4 tuần gắn trực tiếp với từng lớp khi kết nối hai bên và tự kết thúc khi học đủ số buổi. Các số lượng và tiến độ bên dưới phản ánh các buổi đã tải trong trang hiện tại.\n  - link "Xem thời khóa biểu 4 tuần":\n    - /url: /tutor/timetable\n  - region "Thống kê lớp dạy theo trạng thái":\n    - article:\n      - text: Đang giảng dạy\n      - strong: 0 lớp\n      - text: 0 buổi đang theo lịch\n    - article:\n      - text: Yêu cầu chờ xác nhận\n      - strong: 0 yêu cầu\n      - text: Chờ bạn kiểm tra lịch & phản hồi\n    - article:\n      - text: Đã ứng tuyển - Chờ phản hồi\n      - strong: 0 đơn\n      - text: Đang chờ phụ huynh lựa chọn\n    - article:\n      - text: Hoàn tất khóa 4 tuần\n      - strong: 0 lớp\n      - text: 0 buổi thuộc các lớp đã kết thúc\n  - tablist "Trạng thái lớp dạy":\n    - tab "Tất cả 0"\n    - tab "Yêu cầu chờ xác nhận 0"\n    - tab "Đã ứng tuyển - Chờ phản hồi 0" [selected]\n    - tab "Đang giảng dạy 0"\n    - tab "Lịch sử lớp học 0"\n    - tab "Lớp tôi mở 0"\n  - text: Theo dõi yêu cầu, đơn ứng tuyển và tiến độ lớp dạy\n  - searchbox "Tìm lớp đang dạy" [disabled]\n  - region "Lớp đang ứng tuyển · Chờ phản hồi 0":\n    - heading "Lớp đang ứng tuyển · Chờ phản hồi 0" [level=2]\n    - link "Xem các đơn ứng tuyển →":\n      - /url: /tutor/find-students?tab=applications\n    - heading "Chưa có đơn ứng tuyển đang chờ" [level=3]\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n  - complementary:\n    - strong: Lịch dạy đồng bộ theo chu kỳ khóa học 4 tuần\n    - paragraph: Lịch học 4 tuần gắn trực tiếp với từng lớp khi kết nối hai bên; tự động kết thúc khi học đủ số buổi.\n    - link "Mở thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Hỗ trợ & Kháng cáo →":\n      - /url: /appeals\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /tutor/dashboard\n  - paragraph: Nền tảng kết nối học viên và gia sư.\n  - navigation "Liên kết hỗ trợ gia sư":\n    - link "Trợ giúp & an toàn":\n      - /url: /help\n    - link "Hồ sơ gia sư":\n      - /url: /tutor/profile\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Thu nhập":\n      - /url: /tutor/wallet?tab=income\n  - text: © 2026 TutorNearMe · Nền tảng kết nối gia sư minh bạch' }
+  }
