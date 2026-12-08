@@ -9,14 +9,15 @@ export function tutorFeeInput(value) {
 
 export function tutorMoney(value) {
   if (typeof value === 'number' && !Number.isSafeInteger(value)) return 'Chưa có học phí';
-  const text = String(value ?? '0');
+  const text = String(value ?? '');
   return /^-?\d+$/.test(text) ? `${new Intl.NumberFormat('vi-VN').format(BigInt(text))} đ` : 'Chưa có học phí';
 }
 
 export function tutorTransactionLabel(type) {
-  return ({ deposit: 'Nguồn tiền thử nghiệm', lesson_disbursed: 'Giải ngân buổi dạy',
+  const labels = { deposit: 'Nguồn tiền thử nghiệm', lesson_disbursed: 'Giải ngân buổi dạy',
     cancellation_compensation: 'Bồi thường', refund: 'Hoàn tiền', payout: 'Chi trả',
-    payout_hold: 'Tạm giữ cho chi trả' })[type] || `Giao dịch sổ cái (${type || 'chưa có loại'})`;
+    payout_hold: 'Tạm giữ cho chi trả' };
+  return Object.hasOwn(labels, type) ? labels[type] : 'Giao dịch sổ cái';
 }
 
 export const tutorPages = apiPage;

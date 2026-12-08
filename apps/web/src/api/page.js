@@ -13,7 +13,12 @@ export async function apiPage(path, params = {}) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
   }
   const result = await apiClient(`${url.pathname}${url.search}`);
-  return result.ok ? { ...result, data: result.data.data, meta: result.data.meta, summary: result.data.summary } : result;
+  if (!result.ok) return result;
+  const { data, meta, summary } = result.data ?? {};
+  if (!Array.isArray(data)) {
+    return { ok: false, status: 502, code: 'INVALID_RESPONSE', error: 'Phản hồi danh sách từ API không hợp lệ.' };
+  }
+  return { ...result, data, meta, summary };
 }
 
 export function currentWeek() {
