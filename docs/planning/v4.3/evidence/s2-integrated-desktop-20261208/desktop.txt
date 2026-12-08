@@ -1,0 +1,38 @@
+(node:38516) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DF-01 desktop recruiting cards and details show no assigned Tutor or Lessons (30009.1948ms)
+✔ LRN-27 and LRN-40 desktop funded class cards agree with the class detail after reload (1947.8878ms)
+✔ LRN-28 LRN-40 TUT-13 official schedules open all four funded lessons in server order (3274.0774ms)
+✔ LRN-29 desktop Learner can follow a timetable event to the same Lesson and reopen its link (2909.802ms)
+✔ WEB-052 WEB-053 TUT-12 desktop Tutor list opens funded class detail after reload and excludes other Tutor (3121.7649ms)
+(node:24012) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-109 API-110 return the same pending request for both participants, validate queries and isolate the outsider (32401.6573ms)
+✔ API-274 writes one pending request and rejects caller-selected fees, invalid slots and repeat payload changes (483.9156ms)
+✔ API-275 returns preliminary consent and a deadline without reserving tuition or creating lessons (366.0272ms)
+✔ API-276 API-278 permit the related actors to end a pending request exactly once (334.9354ms)
+✔ T-API-275-WEB-SYNC sends preliminary consent to the mounted accept action (1200.2698ms)
+✔ TF-REQUEST-01 TF-REQUEST-04 keep payment unavailable until Tutor consent and preserve it after desktop reload (5523.2964ms)
+✔ T-API-276-WEB-SYNC and T-API-278-WEB-SYNC show the server’s terminal decisions to both participants (2673.095ms)
+✔ T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from missing data and recover in place (4892.6184ms)
+(node:41300) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request (34878.1536ms)
+✔ API-107/108 desktop reads renewal terms with an explicit source error and retry (1565.014ms)
+✔ API-279/273 Tutor proposes a four-week cycle and Learner consents without funding (5294.8216ms)
+✔ API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation (5561.9078ms)
+(node:33080) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-130/131/132/137/138 real API lists only owned media and denies access across accounts (34574.9641ms)
+✔ API-131/132/138 Tutor desktop opens the private credential and decodes the private video (518.5419ms)
+✔ API-130/137 Tutor desktop distinguishes a list error from an empty list and retries (1572.4343ms)
+✔ API-286/293 publication guards, same-role ownership, state and retries persist one effect (4059.984ms)
+✔ API-286/293 TUT-16 LRN-08 Tutor desktop retries publishing and Learner loses access after withdrawal (7557.7892ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 211360.5104

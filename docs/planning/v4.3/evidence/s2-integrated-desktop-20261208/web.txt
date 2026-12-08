@@ -1,0 +1,59 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (11.106ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.4284ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.1687ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.3365ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.1857ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (29.42ms)
+✔ accepts only HTTPS private bucket URLs and matching upload token (0.9235ms)
+✔ upload sends raw bytes without credentials and reports progress (0.541ms)
+✔ video upload supports MOV (video/quicktime) with distinct playback vs upload MIME allowlists (0.7032ms)
+✔ retry confirms uncertain upload before deciding whether to resend (0.3067ms)
+✔ video and avatar confirm helpers respect bucket-specific missing codes and transcoding states (0.3373ms)
+✔ preview accepts only the authenticated route for the selected document, video, and avatar (0.17ms)
+✔ content fetch uses session cookies and bounds bytes even without Content-Length (26.0412ms)
+✔ publication toggles and video intent/confirm helpers hit exact REST endpoints (2.2177ms)
+✔ canceling an upload aborts the transport and prevents confirm after upload (0.6909ms)
+✔ LRN-28 uses all lesson pages for the same class totals in list and detail (32.8988ms)
+✔ LRN-28 mismatched server page stops rather than claiming a complete class (1.6759ms)
+✔ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (3398.1755ms)
+✔ LRN-01 desktop drafts do not query, page changes preserve applied filters, resubmission resets to page 1 (2357.0001ms)
+✔ LRN-01 desktop changing the category dropdown keeps it as a draft until submit (1056.2073ms)
+✔ LRN-03 desktop isolates loading, 503 and empty results, and retry keeps the submitted query (1214.6502ms)
+✔ LRN-05 desktop save and removal only change after ACK for the selected Offering, including F5 (2040.9735ms)
+✔ LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels (1806.008ms)
+✔ TF-FIND-01 WEB-030 desktop map route uses server filters and pagination without coordinates (1824.1095ms)
+✔ LRN-06 desktop keeps two Offerings by the same Tutor separate and does not turn absent fees, schedules or ratings into values (1453.0946ms)
+WEB-030 learner desktop PASS
+WEB-035 learner desktop PASS
+WEB-068 learner desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for learner (5581.6786ms)
+WEB-030 guest desktop PASS
+WEB-035 guest desktop PASS
+WEB-068 guest desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for guest (1101.801ms)
+WEB-030 tutor desktop PASS
+WEB-035 tutor desktop PASS
+WEB-068 tutor desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for tutor (910.1484ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (2744.7582ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (2741.8266ms)
+✔ BASE-01 — current Website routes and V4.3 requirements have owners and testcase references (3.1396ms)
+✔ BASE-03 — every Web Core operation has a contract case and a boundary case (0.9757ms)
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (24.6875ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (45.2155ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (38.6987ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (16.4923ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (167.0044ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (4.2196ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (5.7655ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (8.7346ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (55.0937ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (2.2413ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18902.1167

@@ -1,0 +1,16 @@
+(node:31748) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request (28418.3162ms)
+✔ API-107/108 desktop reads renewal terms with an explicit source error and retry (1412.8073ms)
+✔ API-279/273 Tutor proposes a four-week cycle and Learner consents without funding (3593.4886ms)
+✔ API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation (3091.5963ms)
+✔ supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure (3207.1689ms)
+✔ supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation (2825.0594ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46935.7978

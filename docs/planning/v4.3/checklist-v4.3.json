@@ -6960,8 +6960,15 @@
             "T-API-107-AUTH-RBAC",
             "T-API-107-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-108",
@@ -6974,8 +6981,15 @@
             "T-API-108-SCOPE-ID",
             "T-API-108-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-109",
@@ -7817,8 +7831,15 @@
             "T-API-273-RACE-STATE",
             "T-API-273-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-274",
@@ -7925,8 +7946,15 @@
             "T-API-279-RACE-STATE",
             "T-API-279-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-284",
@@ -7980,8 +8008,15 @@
             "T-API-286-RACE-STATE",
             "T-API-286-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-287",
@@ -8113,8 +8148,15 @@
             "T-API-293-RACE-STATE",
             "T-API-293-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-294",
@@ -8275,8 +8317,15 @@
             "TF-FIND-03",
             "TF-FIND-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-LEARNER",
@@ -8598,8 +8647,15 @@
           "tests": [
             "WEB-030"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "WEB-031",
@@ -9110,8 +9166,15 @@
           "tests": [
             "LRN-07"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-08",
@@ -9121,8 +9184,15 @@
           "tests": [
             "LRN-08"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-09",
@@ -9464,8 +9534,15 @@
           "tests": [
             "LRN-36"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-37",
@@ -9712,8 +9789,15 @@
           "tests": [
             "TUT-16"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-17",
