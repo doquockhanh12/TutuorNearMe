@@ -1,0 +1,23 @@
+{
+  "runId": "s2-cross-avatar-locked-20261209",
+  "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+  "status": "PASS",
+  "tests": {
+    "T-API-139-CONTRACT": "PASS",
+    "T-API-139-AUTH-RBAC": "PASS",
+    "T-API-139-SCOPE-ID": "PASS",
+    "T-API-139-WEB-LIVE": "PASS",
+    "T-API-140-CONTRACT": "PASS",
+    "T-API-140-AUTH-RBAC": "PASS",
+    "T-API-140-SCOPE-ID": "PASS",
+    "T-API-140-WEB-LIVE": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/contract.txt",
+    "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/guard.txt",
+    "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/scope.txt",
+    "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/web-regression.txt",
+    "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/s0.txt"
+  ]
+}

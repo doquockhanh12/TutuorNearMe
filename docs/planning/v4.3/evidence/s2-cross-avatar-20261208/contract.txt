@@ -1,0 +1,2 @@
+T-API-139-CONTRACT PASS: path, role, response schema and source states
+T-API-140-CONTRACT PASS: role, binary MIME, source states and private Cache-Control

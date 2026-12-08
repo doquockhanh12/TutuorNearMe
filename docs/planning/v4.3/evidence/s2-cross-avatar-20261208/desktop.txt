@@ -1,0 +1,12 @@
+✔ T-API-139-WEB-LIVE T-API-140-WEB-LIVE Tutor and Offering desktop links use the authenticated account ID and same-origin avatar (6008.4116ms)
+✔ API-139 API-140 desktop shows source request IDs and retries metadata and bytes in place (2649.2544ms)
+✔ API-139 API-140 desktop accepts absent metadata and 404 bytes, and declines a nonmatching same-origin descriptor (4134.276ms)
+✔ API-139 API-140 desktop does not start the avatar lookup before Offering authorization (1746.504ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15798.2383
