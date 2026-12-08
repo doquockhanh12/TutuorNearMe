@@ -1,0 +1,24 @@
+{
+  "runId": "s2-secondary-desktop-1cba2a0-20261209",
+  "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
+  "status": "PASS",
+  "tests": {
+    "WEB-031": "PASS",
+    "WEB-033": "PASS",
+    "WEB-045": "PASS",
+    "WEB-054": "PASS",
+    "WEB-055": "PASS",
+    "WEB-056": "PASS",
+    "WEB-058": "PASS",
+    "WEB-059": "PASS",
+    "WEB-060": "PASS",
+    "WEB-061": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/web-unit.txt",
+    "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/api.txt",
+    "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/s0.txt",
+    "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/openapi.txt"
+  ]
+}

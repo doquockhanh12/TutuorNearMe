@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
+  "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+  ]
+}

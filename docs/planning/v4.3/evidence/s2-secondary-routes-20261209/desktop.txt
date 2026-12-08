@@ -1,0 +1,28 @@
+WEB-031 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-031 API-mode desktop renders exact role-scoped data and restores after F5 (21594.0991ms)
+WEB-033 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-033 API-mode desktop renders exact role-scoped data and restores after F5 (12811.7976ms)
+WEB-054 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-054 API-mode desktop renders exact role-scoped data and restores after F5 (9195.1287ms)
+WEB-055 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-055 API-mode desktop renders exact role-scoped data and restores after F5 (6458.1104ms)
+WEB-056 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-056 API-mode desktop renders exact role-scoped data and restores after F5 (4848.0885ms)
+WEB-058 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-058 API-mode desktop renders exact role-scoped data and restores after F5 (5001.2633ms)
+WEB-059 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-059 API-mode desktop renders exact role-scoped data and restores after F5 (4522.2067ms)
+WEB-060 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-060 API-mode desktop renders exact role-scoped data and restores after F5 (5041.1561ms)
+WEB-045 desktop fixture PASS: API mode deferred screen exposes no trip information
+✔ WEB-045 /safety/trip remains an API-mode deferred screen across desktop roles without lesson data (5390.1673ms)
+WEB-061 desktop fixture PASS: registration alias, F5 and Tutor signup continuation
+✔ WEB-061 Tutor registration alias keeps the role and desktop return target through direct visit and reload (5006.187ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84490.7521

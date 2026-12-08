@@ -1,0 +1,20 @@
+{
+  "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
+  "artifacts": {
+    "api": {
+      "sha256": "ae1bcc02bf44769d448e531aeae810fdf20372eea1c5b70fbea520e1c7dea689",
+      "count": 1170
+    },
+    "web": {
+      "count": 403,
+      "sha256": "2748baf6aa09bc70f500610b34ed1e86752f8b580c4561698637fdb138575191"
+    }
+  },
+  "apiSource": "1cba2a0eb61f02d0854354525774b604fc0607c1",
+  "webSource": "1cba2a0eb61f02d0854354525774b604fc0607c1",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}
