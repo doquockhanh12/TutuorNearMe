@@ -1,0 +1,12 @@
+✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (10216.8535ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (7210.6584ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (4932.2108ms)
+✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (9244.0599ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14260.7886

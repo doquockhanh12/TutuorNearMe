@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-learner-flow-9b9ee7b6ba7deb00cdc4e9a9fdf7bce1b52ef3e7e8f8e133939d1aba60867de9",
+  "criteria": "docs/planning/v4.3/evidence/s2-learner-flow-20261208/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/report.json"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "build": "s2-learner-flow-9b9ee7b6ba7deb00cdc4e9a9fdf7bce1b52ef3e7e8f8e133939d1aba60867de9",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "fecb4aab7dd5db91e7ddfcc88f8d2072ab1b4220fb86cc49f6c6c7b203ef9a8c"
+    },
+    "web": {
+      "count": 400,
+      "sha256": "a842d7e1f0d2e3b9a2774e23e4a8e3cb5b813121277ce3ee9c36bdb0ddf3e0a0"
+    }
+  },
+  "webSource": "8a9c16eb33e172ada569b2cb9903824a2e946273",
+  "apiSource": "2b45db6fe20eb1464f5d86ce3b9ca6d9443bf2c2",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

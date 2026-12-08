@@ -1,0 +1,23 @@
+{
+  "runId": "s2-learner-flow-acceptance-8a9c16e-20261208",
+  "build": "s2-learner-flow-9b9ee7b6ba7deb00cdc4e9a9fdf7bce1b52ef3e7e8f8e133939d1aba60867de9",
+  "status": "PASS",
+  "tests": {
+    "TF-LEARNER-01": "PASS",
+    "TF-LEARNER-02": "PASS",
+    "TF-LEARNER-03": "PASS",
+    "TF-LEARNER-04": "PASS",
+    "LRN-10": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/e03.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/e04.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/s0.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/s1.txt",
+    "docs/planning/v4.3/evidence/s2-learner-flow-20261208/find-regression.txt"
+  ]
+}

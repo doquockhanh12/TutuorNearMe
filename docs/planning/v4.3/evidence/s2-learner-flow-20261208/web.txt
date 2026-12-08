@@ -1,0 +1,31 @@
+▶ Learner API adapters
+  ✔ uses offering-owned fees, duration, discipline and levels rather than tutor profile price (3.2406ms)
+  ✔ keeps the full shared availability slot id and boundaries (2.5772ms)
+  ✔ preserves elapsed duration for a slot crossing midnight (0.4358ms)
+  ✔ keeps immutable lesson fee and exposes no private tutor notes (0.5416ms)
+  ✔ preserves decimal strings that cannot be safely represented as JS numbers (1.8547ms)
+  ✔ class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals (28.6097ms)
+  ✔ initial learner load does not fan out per-class applications or duplicate shared wallet reads (41.7957ms)
+  ✔ loads search catalogs without requesting tutors until a submitted query is provided (5.0155ms)
+  ✔ propagates tutor search API errors instead of falling back to demo profiles (2.8712ms)
+  ✔ lazy application mutations refuse a class outside the current account state (1.2186ms)
+  ✔ does not invent a slot id or send a request without a real offering (0.6732ms)
+✔ Learner API adapters (91.8156ms)
+✔ class fee accepts only bounded whole positive per-session amounts (1.5405ms)
+✔ creation operation stays stable for retries and changes with edited payload (0.5935ms)
+✔ wallet metrics use historical amounts and local calendar month boundaries (28.1397ms)
+✔ empty and malformed records stay zero without invented dates or amounts (3.2257ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (14.4507ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.9063ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.3785ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.7228ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (2.5092ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (34.9905ms)
+ℹ tests 21
+ℹ suites 1
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 266.6836

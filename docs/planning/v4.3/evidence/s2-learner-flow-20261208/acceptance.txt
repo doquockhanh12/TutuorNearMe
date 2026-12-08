@@ -1,0 +1,20 @@
+(node:7784) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-086 and T-API-143 return the signed-in account and keep profile data scoped (66008.0249ms)
+✔ T-API-158 checks write scope and an exact address update through the desktop form (3059.4128ms)
+✔ TF-LEARNER-02 rejects an unresolved address, keeps the input in the form and preserves the stored address (2653.8968ms)
+✔ T-API-086-WEB-LIVE reports a 500 without substituting a local profile (3719.7292ms)
+✔ T-API-143-WEB-LIVE reports a 500 without substituting a local profile (2679.8687ms)
+✔ TF-LEARNER-02 accepts a school from the catalog and rejects missing, archived or wrong-level schools (861.7632ms)
+✔ TF-LEARNER-03 and TF-LEARNER-04 read the current learner and address after two desktop tabs save (6594.4947ms)
+✔ TF-LEARNER-01 uses the resolved default when posting an in-person class through the desktop Website (5300.8055ms)
+✔ TF-LEARNER-04 opens an exact direct request and sends the same server-owned address (2851.9422ms)
+✔ LRN-10 posts online without any address and shows the error when the source rejects the save (4741.3348ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109472.255
