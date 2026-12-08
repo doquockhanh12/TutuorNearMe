@@ -1,0 +1,21 @@
+{
+  "runId": "s2-offer-acceptance-3977a7e-20261208",
+  "build": "s2-offer-b03370d8a8589e5eae43d15e189a5e6d77b1d6849c09ae15289f8975a7b7fa6a",
+  "status": "PASS",
+  "tests": {
+    "T-API-129-GUARD": "PASS",
+    "T-API-129-WEB-0CALL": "PASS",
+    "T-API-168-GUARD": "PASS",
+    "T-API-168-WEB-0CALL": "PASS",
+    "T-API-299-GUARD": "PASS",
+    "T-API-299-WEB-0CALL": "PASS",
+    "TUT-04": "PASS",
+    "TUT-06": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/live.txt",
+    "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/schedule.txt",
+    "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/web.txt"
+  ]
+}

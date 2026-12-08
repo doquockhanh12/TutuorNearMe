@@ -1,0 +1,26 @@
+✔ SCHED-004 collision lanes preserve every block and handle chains, adjacent times and short rendered blocks (2.5187ms)
+✔ timeline uses 72px collapsed hours and expands one hour to 240px (0.1208ms)
+✔ minute-to-y and y-to-minute invert each other in collapsed and expanded layouts (0.1581ms)
+✔ expanded hours snap to five minutes while collapsed hours snap to ten (0.0889ms)
+✔ offering money preserves decimal strings beyond Number precision (31.4257ms)
+✔ ledger labels never misidentify test funding as a payout (0.1443ms)
+✔ TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings (0.728ms)
+✔ calendar mapper preserves original slot interval without splitting (0.9051ms)
+✔ uncertain mutation retries preserve operation id; successful operation releases it (4.414ms)
+✔ calendar mapper keeps end-of-day and cross-midnight durations positive (0.3121ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (22.5381ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (2.8939ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (0.3929ms)
+✔ queued or failed receipts never claim a confirmed match (0.1893ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (23.747ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (0.4485ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (0.9445ms)
+✔ attendance guards show actionable text without reporting completion (0.2617ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 419.1127

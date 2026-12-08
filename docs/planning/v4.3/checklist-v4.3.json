@@ -7177,8 +7177,15 @@
             "T-API-129-GUARD",
             "T-API-129-WEB-0CALL"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-b03370d8a8589e5eae43d15e189a5e6d77b1d6849c09ae15289f8975a7b7fa6a",
+            "criteria": "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-130",
@@ -7488,8 +7495,15 @@
             "T-API-168-GUARD",
             "T-API-168-WEB-0CALL"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-b03370d8a8589e5eae43d15e189a5e6d77b1d6849c09ae15289f8975a7b7fa6a",
+            "criteria": "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-221",
@@ -7907,8 +7921,15 @@
             "T-API-299-GUARD",
             "T-API-299-WEB-0CALL"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-b03370d8a8589e5eae43d15e189a5e6d77b1d6849c09ae15289f8975a7b7fa6a",
+            "criteria": "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-300",
@@ -9153,8 +9174,15 @@
           "tests": [
             "TUT-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-b03370d8a8589e5eae43d15e189a5e6d77b1d6849c09ae15289f8975a7b7fa6a",
+            "criteria": "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-05",
@@ -9175,8 +9203,15 @@
           "tests": [
             "TUT-06"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-b03370d8a8589e5eae43d15e189a5e6d77b1d6849c09ae15289f8975a7b7fa6a",
+            "criteria": "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-07",

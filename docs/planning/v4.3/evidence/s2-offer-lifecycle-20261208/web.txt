@@ -1,0 +1,36 @@
+✔ transport preserves support request ID from headers even on invalid JSON (28.1843ms)
+✔ transport rejects external and normalized non-API paths before network access (0.2592ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (2.971ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (1.0754ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (20.4988ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (1.6302ms)
+✔ network, invalid JSON and server failures fail closed without demo data (0.8087ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (0.8928ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (8.1859ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.4599ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.1971ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.3703ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.2688ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (22.0183ms)
+✔ offering money preserves decimal strings beyond Number precision (14.5602ms)
+✔ ledger labels never misidentify test funding as a payout (0.1676ms)
+✔ TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings (0.7576ms)
+✔ calendar mapper preserves original slot interval without splitting (9.4276ms)
+✔ uncertain mutation retries preserve operation id; successful operation releases it (5.0536ms)
+✔ calendar mapper keeps end-of-day and cross-midnight durations positive (0.2148ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (47.1896ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (3.9913ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (0.8213ms)
+✔ queued or failed receipts never claim a confirmed match (0.4242ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (41.5902ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (0.7068ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (1.5471ms)
+✔ attendance guards show actionable text without reporting completion (0.5878ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 639.0467
