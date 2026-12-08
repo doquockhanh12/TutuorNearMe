@@ -1,0 +1,22 @@
+{
+  "runId": "s2-legacy-subjects-3bb6e3f-20261209",
+  "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+  "status": "PASS",
+  "tests": {
+    "T-API-007-MUTATION": "PASS",
+    "T-API-007-AUTH-CSRF": "PASS",
+    "T-API-007-DTO-400": "PASS",
+    "T-API-007-SCOPE-OWN": "PASS",
+    "T-API-007-RACE-STATE": "PASS",
+    "T-API-007-WEB-SYNC": "PASS",
+    "T-API-291-MUTATION": "PASS",
+    "T-API-291-AUTH-CSRF": "PASS",
+    "T-API-291-DTO-400": "PASS",
+    "T-API-291-SCOPE-OWN": "PASS",
+    "T-API-291-RACE-STATE": "PASS",
+    "T-API-291-WEB-SYNC": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-legacy-subjects-20261209/desktop.txt"
+  ]
+}
