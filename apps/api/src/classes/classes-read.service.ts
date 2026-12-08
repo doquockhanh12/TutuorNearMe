@@ -98,16 +98,24 @@ export class ClassesReadService {
   }
 
   async applications(user: AuthPrincipal, query: ApplicationListQueryDto, classId?: string) {
-    if (classId && user.role === 'learner' && !await this.prisma.class_posts.findFirst({
-      where: { id: classId, learner_id: user.userId }, select: { id: true },
-    })) throw new NotFoundException('Class not found');
+    const tutorScope = { tutor_profiles: { user_id: user.userId } };
+    if (classId) {
+      const owned = user.role === 'learner'
+        ? await this.prisma.class_posts.findFirst({
+            where: { id: classId, learner_id: user.userId }, select: { id: true },
+          })
+        : await this.prisma.class_applications.findFirst({
+            where: { class_post_id: classId, ...tutorScope }, select: { id: true },
+          });
+      if (!owned) throw new NotFoundException('Class not found');
+    }
     const rows = await this.prisma.class_applications.findMany({
       where: {
         ...(classId ? { class_post_id: classId } : {}),
         ...(query.status ? { status: query.status } : {}),
         ...(user.role === 'learner'
           ? { class_posts_class_applications_class_post_idToclass_posts: { learner_id: user.userId } }
-          : { tutor_profiles: { user_id: user.userId } }),
+          : tutorScope),
         created_at: dateRange(query),
       },
       select: {
