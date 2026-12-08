@@ -1,0 +1,14 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (7606.222ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (1041.5469ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1248.3933ms)
+✔ TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network (34071.91ms)
+✔ DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action (2821.2932ms)
+✔ TF-DEFER-03 browser: two tabs reopen legacy path after three account switches (12228.2527ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62420.7795

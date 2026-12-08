@@ -1,0 +1,16 @@
+{
+  "runId": "s2-public-legacy-9fa45ac-20261208",
+  "build": "s2-e04-c2299c29d96668251f30a80871f12cb126300eb70be37717bc79531048dc6105",
+  "status": "PASS",
+  "tests": {
+    "PUB-02": "PASS",
+    "PUB-07": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-e04-20261208/public.txt",
+    "docs/planning/v4.3/evidence/s2-e04-20261208/public-menu.txt",
+    "docs/planning/v4.3/evidence/s2-e04-20261208/public-chat-scope.txt",
+    "docs/planning/v4.3/evidence/s2-e04-20261208/gates.txt",
+    "docs/planning/v4.3/evidence/s2-e04-20261208/s0-desktop.txt"
+  ]
+}

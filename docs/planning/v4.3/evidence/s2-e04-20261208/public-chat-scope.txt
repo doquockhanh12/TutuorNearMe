@@ -1,0 +1,4 @@
+PASS PUB-07 guest /messages → /, /help and desktop menu show no chat entry or calls
+PASS PUB-07 learner /messages → /learner/dashboard, /help and desktop menu show no chat entry or calls
+PASS PUB-07 tutor /messages → /tutor/dashboard, /help and desktop menu show no chat entry or calls
+PASS PUB-07 admin /messages → /admin/dashboard, /help and desktop menu show no chat entry or calls

@@ -1,0 +1,11 @@
+
+Running 3 tests using 1 worker
+
+(node:26240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26240) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e03.spec.js:109:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition (1.0m)
+  ok 2 tests\e2e\live-v4-e04.spec.js:88:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding (13.1s)
+  ok 3 tests\e2e\live-v4-e04.spec.js:132:1 › API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persists the report without a legacy caller (7.2s)
+
+  3 passed (2.1m)

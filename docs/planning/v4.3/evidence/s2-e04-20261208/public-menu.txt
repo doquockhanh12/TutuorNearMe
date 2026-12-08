@@ -1,0 +1,3 @@
+PASS PUB-02 guest direct /policies, /learner navigation to /help, back to /learner
+PASS PUB-02 learner direct /policies, /learner/dashboard navigation to /help, back to /learner/dashboard
+PASS PUB-02 tutor direct /policies, /tutor/dashboard navigation to /help, back to /tutor/dashboard
