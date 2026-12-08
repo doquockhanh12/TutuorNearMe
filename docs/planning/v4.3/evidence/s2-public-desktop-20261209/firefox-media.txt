@@ -1,0 +1,27 @@
+Desktop firefox 155.0, guest API fixture, Web artifact D:/TutuorNearMe/tmp/s2-public-intro-clip-candidate/apps/web/dist
+PUB-06 / 1024×900 reduced motion completed and primary action hit-tested
+PUB-06 / 1024×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 / 1024×900 reduced motion and unavailable media (7526.2862ms)
+PUB-06 / 1440×900 reduced motion completed and primary action hit-tested
+PUB-06 / 1440×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 / 1440×900 reduced motion and unavailable media (4736.3994ms)
+PUB-06 /learner 1024×900 reduced motion completed and primary action hit-tested
+PUB-06 /learner 1024×900 automatic fallback; failed WebM + stills; main navigation works
+✔ PUB-06 /learner 1024×900 reduced motion and unavailable media (12136.2947ms)
+PUB-06 /learner 1440×900 reduced motion completed and primary action hit-tested
+PUB-06 /learner 1440×900 automatic fallback; failed WebM + stills; main navigation works
+✔ PUB-06 /learner 1440×900 reduced motion and unavailable media (12269.2741ms)
+PUB-06 /tutor 1024×900 reduced motion completed and primary action hit-tested
+PUB-06 /tutor 1024×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 /tutor 1024×900 reduced motion and unavailable media (4876.2275ms)
+PUB-06 /tutor 1440×900 reduced motion completed and primary action hit-tested
+PUB-06 /tutor 1440×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 /tutor 1440×900 reduced motion and unavailable media (4844.6397ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47002.6634

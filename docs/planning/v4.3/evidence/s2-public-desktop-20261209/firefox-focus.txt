@@ -1,0 +1,15 @@
+PUB-05 firefox / 1024×900 portal focus [{"label":"","background":false,"portal":true},{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true}]
+PUB-05 firefox / 1440×900 portal focus [{"label":"","background":false,"portal":true},{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true}]
+PUB-05 firefox /learner 1024×900 portal focus [{"label":"","background":false,"portal":true},{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true}]
+PUB-05 firefox /learner 1440×900 portal focus [{"label":"","background":false,"portal":true},{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true}]
+PUB-05 firefox /tutor 1024×900 portal focus [{"label":"","background":false,"portal":true},{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true}]
+PUB-05 firefox /tutor 1440×900 portal focus [{"label":"","background":false,"portal":true},{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true}]
+✔ PUB-05 desktop portal keeps tab focus visible until its landing is available (43207.2036ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46085.3528

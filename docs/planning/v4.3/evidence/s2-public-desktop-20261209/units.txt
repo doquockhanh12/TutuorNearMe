@@ -1,0 +1,16 @@
+✔ timeline holds antique cover, flips 3 pages, expands magic circle, reveals quote, and finishes at 8.3s (15.0005ms)
+✔ reduced motion timeline degrades gracefully without 3D spin/tilt and completes quickly (1.9083ms)
+✔ query parameter helpers parse skipIntro, autostart, introAt, and quoteId cleanly (4.1479ms)
+✔ expanded famous quote library has >= 60 unique quotes spanning all 7 domains and preserves original quotes (13.5329ms)
+✔ pickRandomKnowledgeQuote and pickNextLandingQuote avoid repeats across consecutive landings (40.0959ms)
+✔ all 3 landing pages integrate LandingPortalGate cleanly without importing temporary inner pages (40.866ms)
+✔ portalQualityProfile resolves hardware tiers, overrides, and adaptive watchdog accurately (15.6778ms)
+✔ cinema video portal assets and media helpers enforce zero-Three.js runtime and bounded quote placement (69.9533ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1872.4988

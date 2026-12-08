@@ -1,0 +1,15 @@
+PUB-05 webkit / 1024×900 active reveal {"clientWidth":1024,"scrollWidth":1024,"reached":0,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 webkit / 1440×900 active reveal {"clientWidth":1440,"scrollWidth":1440,"reached":0,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 webkit /learner 1024×900 active reveal {"clientWidth":1024,"scrollWidth":1024,"reached":0,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 webkit /learner 1440×900 active reveal {"clientWidth":1440,"scrollWidth":1440,"reached":0,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 webkit /tutor 1024×900 active reveal {"clientWidth":1024,"scrollWidth":1024,"reached":0,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+PUB-05 webkit /tutor 1440×900 active reveal {"clientWidth":1440,"scrollWidth":1440,"reached":0,"reset":0,"focusPreserved":true,"transform":"matrix(1.0102, 0, 0, 1.0102, 0, 0)"}
+✔ PUB-05 a visible landing reveal never scrolls the desktop document sideways (6805.0425ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7121.3646

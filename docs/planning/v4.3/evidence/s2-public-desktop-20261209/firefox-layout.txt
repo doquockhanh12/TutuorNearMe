@@ -1,0 +1,50 @@
+Desktop firefox 155.0, guest API fixture, Web artifact D:/TutuorNearMe/tmp/s2-public-intro-clip-candidate/apps/web/dist
+PUB-05 Firefox reveal / light 1440×900 100%: {"viewport":1440,"body":1440,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 / light 1440×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban đêm > Đăng nhập
+PUB-05 Firefox reveal / light 1024×900 100%: {"viewport":1024,"body":1024,"transform":"matrix(1.001, 0, 0, 1.001, 0, 0)","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 / light 1024×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Bắt đầu ngay > Đăng ký thành viên > Khám phá Cổng Người học > Khám phá Cổng Gia sư > Đăng ký miễn phí ngay
+PUB-05 Firefox reveal / dark 1440×900 100%: {"viewport":1440,"body":1440,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 / dark 1440×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban ngày > Đăng nhập
+PUB-05 Firefox reveal / dark 1024×900 100%: {"viewport":1024,"body":1024,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 / dark 1024×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Bắt đầu ngay > Đăng ký thành viên > Khám phá Cổng Người học > Khám phá Cổng Gia sư > Đăng ký miễn phí ngay
+✔ PUB-05 / desktop readability, action, and keyboard order (35031.6053ms)
+PUB-05 Firefox reveal /learner light 1440×900 100%: {"viewport":1440,"body":1440,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /learner light 1440×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Tìm gia sư > Nhu cầu học > Gia sư nổi bật > Quỹ từ thiện > Góc học tập > Chuyển sang chế độ ban đêm > Đăng nhập
+PUB-05 Firefox reveal /learner light 1024×900 100%: {"viewport":1024,"body":1024,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /learner light 1024×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Tìm gia sư ngay > Xem danh mục môn học ↘ > Mở tìm kiếm nâng cao > Xem kết quả > INPUT
+PUB-05 Firefox reveal /learner dark 1440×900 100%: {"viewport":1440,"body":1440,"transform":"matrix(1, 0, 0, 1, 0, 0)","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /learner dark 1440×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Tìm gia sư > Nhu cầu học > Gia sư nổi bật > Quỹ từ thiện > Góc học tập > Chuyển sang chế độ ban ngày > Đăng nhập
+PUB-05 Firefox reveal /learner dark 1024×900 100%: {"viewport":1024,"body":1024,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /learner dark 1024×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Tìm gia sư ngay > Xem danh mục môn học ↘ > Mở tìm kiếm nâng cao > Xem kết quả > INPUT
+✔ PUB-05 /learner desktop readability, action, and keyboard order (22407.0948ms)
+PUB-05 Firefox reveal /tutor light 1440×900 100%: {"viewport":1440,"body":1440,"transform":"matrix(1.0004, 0, 0, 1.0004, 0, 0)","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /tutor light 1440×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Tìm lớp > Bảng giá > Quy trình > Quỹ từ thiện > Chuyển sang chế độ ban đêm > Đăng nhập > Đăng ký
+PUB-05 Firefox reveal /tutor light 1024×900 100%: {"viewport":1024,"body":1024,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /tutor light 1024×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Đăng ký làm Gia sư ngay > Xem quy trình tạo hồ sơ ↘ > Xem kết quả > INPUT > Tìm trường
+PUB-05 Firefox reveal /tutor dark 1440×900 100%: {"viewport":1440,"body":1440,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /tutor dark 1440×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Tìm lớp > Bảng giá > Quy trình > Quỹ từ thiện > Chuyển sang chế độ ban ngày > Đăng nhập > Đăng ký
+PUB-05 Firefox reveal /tutor dark 1024×900 100%: {"viewport":1024,"body":1024,"transform":"none","measured":0,"restored":0,"focusPreserved":true}
+PUB-05 /tutor dark 1024×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Đăng ký làm Gia sư ngay > Xem quy trình tạo hồ sơ ↘ > Xem kết quả > INPUT > Tìm trường
+✔ PUB-05 /tutor desktop readability, action, and keyboard order (24103.688ms)
+PUB-05 /help light 1440×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help light 1024×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help light 720×450 200% reflow at 1440×900 heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help dark 1440×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help dark 1024×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help dark 720×450 200% reflow at 1440×900 heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+✔ PUB-05 /help desktop readability, action, and keyboard order (17302.9386ms)
+PUB-05 /policies light 1440×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban đêm > Đăng nhập
+PUB-05 /policies light 1024×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+PUB-05 /policies light 720×450 200% reflow at 1440×900 heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+PUB-05 /policies dark 1440×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban ngày > Đăng nhập
+PUB-05 /policies dark 1024×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+PUB-05 /policies dark 720×450 200% reflow at 1440×900 heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+✔ PUB-05 /policies desktop readability, action, and keyboard order (23149.292ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124778.1836

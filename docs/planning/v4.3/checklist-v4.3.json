@@ -9189,8 +9189,15 @@
           "tests": [
             "PUB-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-desktop-7a867e951f38ca0d0f1042b8b03db9485e41ca9d0add603e8161c8e85aef9252",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-desktop-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-desktop-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "PUB-06",
@@ -9200,8 +9207,15 @@
           "tests": [
             "PUB-06"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-desktop-7a867e951f38ca0d0f1042b8b03db9485e41ca9d0add603e8161c8e85aef9252",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-desktop-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-desktop-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "PUB-07",

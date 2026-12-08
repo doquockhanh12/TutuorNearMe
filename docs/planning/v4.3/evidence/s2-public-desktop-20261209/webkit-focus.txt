@@ -1,0 +1,21 @@
+PUB-05 webkit / 1024×900 portal focus [{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Ba người cùng đi, ắt có người là thầy của ta.”— Khổng Tử·Triết lý Phư","background":false,"portal":false},{"label":"Bước vào TutorNearMe","background":false,"portal":true}]
+PUB-05 webkit / 1024×900 landing focus after skip [{"label":"Chuyển sang chế độ ban đêm","visible":true},{"label":"Mở menu","visible":true}]
+PUB-05 webkit / 1440×900 portal focus [{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Hãy đầu tư nhiều nhất có thể vào chính bản thân bạn; bạn chính là tài","background":false,"portal":false},{"label":"Bước vào TutorNearMe","background":false,"portal":true}]
+PUB-05 webkit / 1440×900 landing focus after skip [{"label":"Chuyển sang chế độ ban đêm","visible":true},{"label":"Đăng ký","visible":true}]
+PUB-05 webkit /learner 1024×900 portal focus [{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Hướng đi mà giáo dục khởi đầu cho một con người sẽ định đoạt tương la","background":false,"portal":false},{"label":"Bước vào Cổng Người học","background":false,"portal":true}]
+PUB-05 webkit /learner 1024×900 landing focus after skip [{"label":"Chuyển sang chế độ ban đêm","visible":true},{"label":"Mở menu","visible":true}]
+PUB-05 webkit /learner 1440×900 portal focus [{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Trí tuệ là khả năng thích nghi trước sự thay đổi.”— Stephen Hawking·K","background":false,"portal":false},{"label":"Bước vào Cổng Người học","background":false,"portal":true}]
+PUB-05 webkit /learner 1440×900 landing focus after skip [{"label":"Chuyển sang chế độ ban đêm","visible":true},{"label":"","visible":true}]
+PUB-05 webkit /tutor 1024×900 portal focus [{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Học mà không suy nghĩ thì mờ mịt; suy nghĩ mà không học thì hiểm nguy","background":false,"portal":false},{"label":"Bước vào Cổng Gia sư","background":false,"portal":true}]
+PUB-05 webkit /tutor 1024×900 landing focus after skip [{"label":"Chuyển sang chế độ ban đêm","visible":true},{"label":"Mở menu","visible":true}]
+PUB-05 webkit /tutor 1440×900 portal focus [{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Trong cuộc sống không có gì đáng sợ, chỉ có những điều cần được thấu ","background":false,"portal":false},{"label":"Bước vào Cổng Gia sư","background":false,"portal":true}]
+PUB-05 webkit /tutor 1440×900 landing focus after skip [{"label":"Chuyển sang chế độ ban đêm","visible":true},{"label":"","visible":true}]
+✔ PUB-05 desktop portal keeps tab focus visible until its landing is available (9008.1798ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9333.9929

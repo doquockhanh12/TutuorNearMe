@@ -1,0 +1,28 @@
+{
+  "build": "s2-public-desktop-7a867e951f38ca0d0f1042b8b03db9485e41ca9d0add603e8161c8e85aef9252",
+  "artifacts": {
+    "web": {
+      "count": 403,
+      "sha256": "7a867e951f38ca0d0f1042b8b03db9485e41ca9d0add603e8161c8e85aef9252"
+    }
+  },
+  "webBase": "3bb6e3f8ac1dedc775ed6c0e975a42b8fefe2e46",
+  "webPatch": "e441543e5c7e586cd3bbc3b3a8325d53127fca68",
+  "api": "isolated guest transport fixture",
+  "mode": "API",
+  "viewports": [
+    {
+      "width": 1024,
+      "height": 900
+    },
+    {
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "browsers": [
+    "Chromium 158",
+    "Firefox 155",
+    "WebKit 26.6"
+  ]
+}

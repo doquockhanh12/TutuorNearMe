@@ -1,0 +1,14 @@
+{
+  "baseInputs": 499,
+  "webBase": "3bb6e3f8ac1dedc775ed6c0e975a42b8fefe2e46",
+  "webPatch": "e441543e5c7e586cd3bbc3b3a8325d53127fca68",
+  "patchPaths": [
+    "apps/web/src/features/public/portal/LandingPortalGate.jsx",
+    "apps/web/src/features/public/portal/book-portal-intro.css"
+  ],
+  "checks": [
+    "Base to inert: only LandingPortalGate.jsx differed",
+    "Inert to clip: only book-portal-intro.css differed",
+    "Both staged Git blobs matched the tested final source"
+  ]
+}

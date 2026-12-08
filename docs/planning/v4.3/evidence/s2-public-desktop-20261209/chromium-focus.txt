@@ -1,0 +1,15 @@
+PUB-05 chromium / 1024×900 portal focus [{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải ","background":false,"portal":false},{"label":"Bước vào TutorNearMe","background":false,"portal":true}]
+PUB-05 chromium / 1440×900 portal focus [{"label":"Bước vào TutorNearMe","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Giáo dục không trực tiếp thay đổi thế giới; giáo dục thay đổi những c","background":false,"portal":false},{"label":"Bước vào TutorNearMe","background":false,"portal":true}]
+PUB-05 chromium /learner 1024×900 portal focus [{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Khi bạn hiểu biết tốt hơn, hãy hành động tốt đẹp hơn.”— Maya Angelou·","background":false,"portal":false},{"label":"Bước vào Cổng Người học","background":false,"portal":true}]
+PUB-05 chromium /learner 1440×900 portal focus [{"label":"Bước vào Cổng Người học","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Một cái đầu được rèn giũa tư duy tốt hơn hẳn một cái đầu chỉ chất đầy","background":false,"portal":false},{"label":"Bước vào Cổng Người học","background":false,"portal":true}]
+PUB-05 chromium /tutor 1024×900 portal focus [{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Đọc những cuốn sách hay giống như trò chuyện với những bộ óc tuyệt vờ","background":false,"portal":false},{"label":"Bước vào Cổng Gia sư","background":false,"portal":true}]
+PUB-05 chromium /tutor 1440×900 portal focus [{"label":"Bước vào Cổng Gia sư","background":false,"portal":true},{"label":"Bỏ qua phần mở đầu","background":false,"portal":true},{"label":"“Hãy luôn khát khao, hãy cứ dại khờ.”— Steve Jobs·Tư duy & Khát vọngBư","background":false,"portal":false},{"label":"Bước vào Cổng Gia sư","background":false,"portal":true}]
+✔ PUB-05 desktop portal keeps tab focus visible until its landing is available (4421.8124ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4875.5672

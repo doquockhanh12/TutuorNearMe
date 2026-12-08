@@ -1,0 +1,7 @@
+WebKit 26.6, candidate Web, loopback HTTP 404 fixture
+PUB-06 / 1024×900 PASS: reduced/slow 404, skip, native HTTP video and poster, main destination
+PUB-06 / 1440×900 PASS: reduced/slow 404, skip, native HTTP video and poster, main destination
+PUB-06 /learner 1024×900 PASS: reduced/slow 404, automatic recovery, native HTTP video and poster, main destination
+PUB-06 /learner 1440×900 PASS: reduced/slow 404, automatic recovery, native HTTP video and poster, main destination
+PUB-06 /tutor 1024×900 PASS: reduced/slow 404, skip, native HTTP video and poster, main destination
+PUB-06 /tutor 1440×900 PASS: reduced/slow 404, skip, native HTTP video and poster, main destination
