@@ -140,12 +140,17 @@ test('T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 wi
   await expect(page.getByLabel('Địa chỉ giảng dạy cụ thể')).toHaveValue(address);
   await expect(page.locator('#tutor-name-input')).toHaveValue(syntheticName);
   await expect(page.locator('#tutor-name-input')).toHaveAttribute('readonly', '');
-  await page.route(`**${profilePath}`, route => route.fulfill({ status: 500, json: { requestId: 's2-tutor-profile-source' } }), { times: 1 });
-  await page.reload();
-  const feedback = page.getByRole('status').or(page.getByRole('alert')).filter({ hasText: 's2-tutor-profile-source' });
-  await expect(feedback).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lưu hồ sơ', exact: true })).not.toBeEnabled();
-  await expect(page.getByText('Toán học & IELTS', { exact: true })).toHaveCount(0);
+  const outage = route => route.fulfill({ status: 500, json: { requestId: 's2-tutor-profile-source' } });
+  await page.route(`**${profilePath}`, outage);
+  try {
+    await page.reload();
+    const feedback = page.getByRole('status').or(page.getByRole('alert')).filter({ hasText: 's2-tutor-profile-source' });
+    await expect(feedback).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Lưu hồ sơ', exact: true })).toHaveCount(0);
+    await expect(page.getByText('Toán học & IELTS', { exact: true })).toHaveCount(0);
+  } finally { await page.unroute(`**${profilePath}`, outage); }
+  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+  await expect(page.getByLabel('Giới thiệu cách dạy')).toHaveValue(stored.bio);
 });
 
 test('T-API-167-WEB-SYNC desktop saves only the changed canonical field, reports validation and reloads the saved value', { timeout: 35000 }, async () => {
@@ -183,7 +188,7 @@ test('TUT-01 desktop occupation shows the canonical Other branch and acknowledge
   await page.goto('/tutor/profile');
   const card = page.getByTestId('tutor-occupation-profile-card');
   const branch = card.getByRole('radio', { name: /Khác/ });
-  const occupation = card.getByLabel(/^Nghề nghiệp/);
+  const occupation = card.getByRole('textbox', { name: 'Nghề nghiệp', exact: true });
   await expect(branch).toHaveAttribute('aria-checked', 'true');
   await expect(occupation).toHaveValue('Synthetic occupation');
   await expect(card.getByLabel(/^Đơn vị đang công tác/)).toHaveValue('Synthetic workplace');

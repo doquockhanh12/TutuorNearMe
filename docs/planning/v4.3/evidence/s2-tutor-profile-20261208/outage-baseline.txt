@@ -1,0 +1,15 @@
+✖ T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 without demo values (22566.5889ms)
+✔ TUT-01 desktop occupation shows the canonical Other branch and acknowledges only a persisted owner PATCH (1804.8261ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27394.5498
+✖ failing tests:
+✖ T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 without demo values (22566.5889ms)
+  Locator: getByRole('status').or(getByRole('alert')).filter({ hasText: 's2-tutor-profile-source' })
+  Expected: visible
+  Timeout: 5000ms
