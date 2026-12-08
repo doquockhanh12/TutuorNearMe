@@ -496,7 +496,7 @@ function LearnerLessonDetailModal({
 
   const refundAmount = sessionFee === null ? 0 : Math.round((sessionFee * learnerRefundPercent) / 100);
   const compensationAmount = sessionFee === null ? 0 : Math.round((sessionFee * tutorCompensationPercent) / 100);
-  const classTargetId = lesson.classPostId || lesson.courseId;
+  const classTargetId = lesson.classPostId || lesson.courseId || (isApiMode() ? lesson.requestId : null);
   const classDetailHref = classTargetId
     ? `/learner/classes/${encodeURIComponent(classTargetId)}?lesson=${encodeURIComponent(lesson.id)}`
     : null;

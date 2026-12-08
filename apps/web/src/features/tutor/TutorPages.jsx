@@ -469,7 +469,8 @@ function TutorVideosSection({ apiMode }) {
     try {
       const res = await publishVideo(video.id, op, nextPublished);
       if (!res.ok) {
-        setError(res.error || 'Không cập nhật được trạng thái công khai video.');
+        const message = res.error || 'Không cập nhật được trạng thái công khai video.';
+        setError(res.requestId ? `${message} Mã yêu cầu ${res.requestId}.` : message);
         return;
       }
       publishOps.current.delete(opKey);

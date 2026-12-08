@@ -239,7 +239,8 @@ export default function TutorCredentialsPanel({ enabled }) {
     try {
       const result = await publishCredential(doc.id, op, nextPublished);
       if (!result.ok) {
-        setError(result.error || 'Không cập nhật được trạng thái công khai chứng chỉ.');
+        const message = result.error || 'Không cập nhật được trạng thái công khai chứng chỉ.';
+        setError(result.requestId ? `${message} Mã yêu cầu ${result.requestId}.` : message);
         return;
       }
       publishOps.current.delete(opKey);

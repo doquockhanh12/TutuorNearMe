@@ -66,6 +66,20 @@ export function mapLesson(row) {
     sessionFee: displayMoneyNumber(row.fee_per_session_minor), feePerSessionMinor: row.fee_per_session_minor,
     format: row.format === 'in_person' ? 'offline' : row.format, meeting: row.meeting_url, materials: [], submissions: [], apiRecord: true };
 }
+
+async function learnerClassLessons(requestId, classPostId) {
+  const lessons = [];
+  for (let page = 1; ; page += 1) {
+    const result = await learnerPage('/lessons', { requestId, page, limit: 50, order: 'asc' });
+    const { meta } = result;
+    if (meta?.page !== page || typeof meta.hasMore !== 'boolean' || (meta.hasMore && !result.data.length)) {
+      throw learnerReadError({ status: 502, code: 'INVALID_RESPONSE', error: 'Không tải được đầy đủ danh sách buổi học.' });
+    }
+    lessons.push(...result.data.map(row => ({ ...mapLesson(row), classPostId })));
+    if (!meta.hasMore) return lessons;
+  }
+}
+
 export function mapClass(row, user, subjects = []) {
   return { id: row.id, requestId: row.request_id || null, learnerId: user.id, subject: row.disciplines?.name || subjects.find(item => item.id === row.discipline_id)?.name || row.title,
     title: row.title, grade: (row.class_post_education_levels || []).map(item => item.education_levels.name).join(', '),
@@ -123,11 +137,34 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     state.listMeta.saved = saved.meta;
   }
   if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-offerings', { offeringIds: new URLSearchParams(search).get('offering') || undefined }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.offeringId) }; }
-  if (path === '/learner/my-classes') await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), queries.classes);
+  if (path === '/learner/my-classes') {
+    await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), queries.classes);
+    const linked = await Promise.all(state.classPosts.filter(post => post.status !== 'open' && post.requestId).map(async post => {
+      const [request, lessons] = await Promise.all([
+        learnerRead(`/requests/${encodeURIComponent(post.requestId)}`),
+        learnerClassLessons(post.requestId, post.id),
+      ]);
+      return { request: mapRequest(request), lessons };
+    }));
+    state.requests = linked.map(item => item.request);
+    state.lessons = linked.flatMap(item => item.lessons);
+  }
   if (path.startsWith('/learner/classes/')) {
-    const row = await learnerRead(`/classes/${encodeURIComponent(path.split('/').at(-1))}`);
-    state.classPosts = [mapClass(row, user)];
-    if (row.request_id) { state.requests = [mapRequest(await learnerRead(`/requests/${row.request_id}`))]; await list('lessons', '/lessons', mapLesson, { requestId: row.request_id }); }
+    const id = path.split('/').at(-1);
+    const row = await learnerRead(`/classes/${encodeURIComponent(id)}`).catch(error => {
+      if (error.status !== 404) throw error;
+      return null;
+    });
+    if (row) state.classPosts = [mapClass(row, user)];
+    const requestId = row ? row.request_id : id;
+    if (requestId) {
+      const [request, lessons] = await Promise.all([
+        learnerRead(`/requests/${encodeURIComponent(requestId)}`),
+        learnerClassLessons(requestId, row?.id),
+      ]);
+      state.requests = [mapRequest(request)];
+      state.lessons = lessons;
+    }
   }
   if (path === '/requests' || /^\/requests\/(?!new$)/.test(path)) {
     const isList = path === '/requests';
