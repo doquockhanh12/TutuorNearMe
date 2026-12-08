@@ -1,0 +1,14 @@
+✖ TUT-20 desktop preserves the active avatar after invalid input and revalidates header and profile across updates, tabs and deletion (5531.5713ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6320.0675
+✖ TUT-20 desktop preserves the active avatar after invalid input and revalidates header and profile across updates, tabs and deletion (5531.5713ms)
+  Locator: getByRole('button', { name: /^Tài khoản / }).filter({ has: locator('span.u408-dot') }).locator('img')
+  Expected pattern: /^blob:/
+  Error: element(s) not found
+    - Tutor account header must display the current authenticated avatar getByRole('button', { name: /^Tài khoản / }).filter({ has: locator('span.u408-dot') }).locator('img') with timeout 4000ms

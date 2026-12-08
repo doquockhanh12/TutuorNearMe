@@ -1,0 +1,10 @@
+✔ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (2241.167ms)
+✔ LRN-29 invalid Lesson links show the default session and isolate homework after switching (2240.5314ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4998.4118
