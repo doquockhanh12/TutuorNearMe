@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import ApiPagination from '../../components/ApiPagination.jsx';
+import AccountVideoPlayer from '../../components/AccountVideoPlayer.jsx';
 import CredentialPreview from '../../components/CredentialPreview.jsx';
 import {
-  listPublishedCredentials, listPublishedVideos, publishedCredentialContent, publishedVideoContent,
+  listPublishedCredentials, listPublishedVideos, publishedCredentialContent,
   VIDEO_PLAYBACK_TYPES,
 } from '../../api/tutor-credentials.js';
 import '../tutor/TutorCredentialsPanel.css';
@@ -35,30 +36,6 @@ function MediaStatus({ list, label, empty }) {
   return empty ? <p role="status">Chưa có {label}.</p> : null;
 }
 
-function PublishedVideo({ tutorId, video }) {
-  const [result, setResult] = useState(null);
-  useEffect(() => {
-    let src;
-    const controller = new AbortController();
-    publishedVideoContent(tutorId, video, controller.signal).then(response => {
-      if (controller.signal.aborted) return;
-      if (response.ok) src = URL.createObjectURL(response.data);
-      setResult({ src, requestId: response.requestId });
-    });
-    return () => {
-      controller.abort();
-      if (src) URL.revokeObjectURL(src);
-    };
-  }, [tutorId, video]);
-
-  if (!result) return <p role="status">Đang tải video…</p>;
-  if (!result.src) return <p role="status">Không phát được video.
-    {result.requestId && <> Mã yêu cầu {result.requestId}.</>}
-  </p>;
-  return <video className="tutor-video-player" controls preload="metadata" src={result.src}
-    aria-label={video.title || 'Video giới thiệu'} onError={() => setResult({})} />;
-}
-
 export default function TutorPublishedMedia({ tutorId }) {
   const credentials = usePublishedList(tutorId, listPublishedCredentials);
   const videos = usePublishedList(tutorId, listPublishedVideos);
@@ -88,7 +65,7 @@ export default function TutorPublishedMedia({ tutorId }) {
           <button type="button" className="button button--secondary button--sm" onClick={() => setPlaying(playing === video.id ? null : video.id)}>
             {playing === video.id ? 'Đóng video' : 'Xem video'}
           </button>
-          {playing === video.id && <PublishedVideo tutorId={tutorId} video={video} />}
+          {playing === video.id && <AccountVideoPlayer tutorId={tutorId} video={video} />}
         </li>)}
       </ul>}
       <ApiPagination resource="publishedVideos" label="Phân trang video" meta={videos.meta} onPageChange={page => { setPlaying(null); videos.setPage(page); }} />

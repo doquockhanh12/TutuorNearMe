@@ -31,6 +31,7 @@ import TutorVerification from './TutorVerification.jsx';
 import TutorCredentialsPanel from './TutorCredentialsPanel.jsx';
 import TutorOfferingsSection from './TutorOfferingsSection.jsx';
 import TutorTierSummary from './TutorTierSummary.jsx';
+import AccountVideoPlayer from '../../components/AccountVideoPlayer.jsx';
 import TutorOccupationProfileCard from './TutorOccupationProfileCard.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorFooter from './TutorFooter.jsx';
@@ -325,6 +326,7 @@ function TutorVideosSection({ apiMode }) {
   const [title, setTitle] = useState('');
   const [jobs, setJobs] = useState([]);
   const [error, setError] = useState('');
+  const [listError, setListError] = useState(null);
   const [playingId, setPlayingId] = useState('');
   const [removing, setRemoving] = useState({});
   const [publishing, setPublishing] = useState({});
@@ -340,9 +342,10 @@ function TutorVideosSection({ apiMode }) {
     const res = await listVideos(page, signal);
     if (signal?.aborted || !mounted.current) return;
     if (!res.ok) {
-      setError(res.error || 'Chưa tải được danh sách video.');
+      setListError(res);
       return;
     }
+    setListError(null);
     setVideos(res.data?.data || []);
     setMeta(res.data?.meta || null);
     setError('');
@@ -560,6 +563,9 @@ function TutorVideosSection({ apiMode }) {
       </div>
 
       {error && <p role="alert" style={{ color: 'var(--error)', fontSize: '0.84rem', fontWeight: 600 }}>{error}</p>}
+      {listError && <p role="alert" style={{ color: 'var(--error)', fontSize: '0.84rem' }}>Không tải được danh sách video.
+        {listError.requestId && <> Mã yêu cầu {listError.requestId}.</>}
+      </p>}
 
       {jobs.length > 0 && (
         <ul style={{ listStyle: 'none', padding: 0, margin: '0.75rem 0', display: 'grid', gap: '0.5rem' }}>
@@ -588,11 +594,11 @@ function TutorVideosSection({ apiMode }) {
         </ul>
       )}
 
-      {videos.length === 0 ? (
+      {meta && !listError && videos.length === 0 ? (
         <div style={{ padding: '1.25rem', borderRadius: 'var(--radius-md)', background: 'var(--surface-container-low)', textAlign: 'center', fontSize: '0.85rem', color: 'var(--on-surface-variant)' }}>
           Chưa có video giới thiệu nào. Hãy tải lên tệp MP4, WebM hoặc MOV.
         </div>
-      ) : (
+      ) : videos.length > 0 && (
         <ul style={{ listStyle: 'none', padding: 0, margin: '0.75rem 0', display: 'grid', gap: '0.75rem' }}>
           {videos.map((video) => {
             const playable = ['pending_review', 'approved'].includes(video.status) && VIDEO_PLAYBACK_TYPES.includes(video.mimeType) && validVideoAccessUrl(videoAccessUrl(video.id), video.id);
@@ -647,15 +653,7 @@ function TutorVideosSection({ apiMode }) {
                     )}
                   </div>
                 </div>
-                {isPlaying && playable && (
-                  <video
-                    className="tutor-video-player"
-                    controls
-                    preload="metadata"
-                    src={videoAccessUrl(video.id)}
-                    onError={() => setError('Không phát được video chuẩn MP4/WebM.')}
-                  />
-                )}
+                {isPlaying && playable && <AccountVideoPlayer video={video} />}
               </li>
             );
           })}
@@ -895,7 +893,7 @@ export function TutorProfile() {
                 <div className="tutor-profile-video-caption">
                   <h3 id="tutor-preview-video">{publishedPreviewVideo?.title || 'Video giới thiệu bản thân'}</h3>
                   {publishedPreviewVideo ? (
-                    <video className="tutor-video-player" controls preload="metadata" src={videoAccessUrl(publishedPreviewVideo.id)} />
+                    <AccountVideoPlayer key={publishedPreviewVideo.id} video={publishedPreviewVideo} />
                   ) : (
                     <>
                       <p>

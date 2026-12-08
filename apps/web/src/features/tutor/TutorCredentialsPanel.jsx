@@ -48,6 +48,7 @@ export default function TutorCredentialsPanel({ enabled }) {
   const [documents, setDocuments] = useState([]);
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState(null);
+  const [listError, setListError] = useState(null);
   const [error, setError] = useState('');
   const [issuer, setIssuer] = useState('');
   const [jobs, setJobs] = useState([]);
@@ -76,7 +77,8 @@ export default function TutorCredentialsPanel({ enabled }) {
     const sequence = ++loadSequence.current;
     const result = await listCredentials(page);
     if (sequence !== loadSequence.current) return;
-    if (!result.ok) { setError(result.error); return; }
+    if (!result.ok) { setListError(result); return; }
+    setListError(null);
     setDocuments(result.data?.data || []); setMeta(result.data?.meta || null); setError('');
   }, [page]);
 
@@ -341,6 +343,9 @@ export default function TutorCredentialsPanel({ enabled }) {
           </div>
 
           {error && <p role="alert" style={{ color: 'var(--error)', fontSize: '0.85rem', fontWeight: 600, margin: '0.5rem 0' }}>{error}</p>}
+          {listError && <p role="alert" style={{ color: 'var(--error)', fontSize: '0.85rem' }}>Không tải được danh sách chứng chỉ.
+            {listError.requestId && <> Mã yêu cầu {listError.requestId}.</>}
+          </p>}
 
           {jobs.length > 0 && (
             <StaggerGroup as="ul" style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.5rem' }}>
@@ -444,7 +449,7 @@ export default function TutorCredentialsPanel({ enabled }) {
             ))}
           </StaggerGroup>
 
-          {!documents.some(doc => !['deletion_requested', 'purging'].includes(doc.status)) && (
+          {meta && !listError && !documents.some(doc => !['deletion_requested', 'purging'].includes(doc.status)) && (
             <div style={{ textAlign: 'center', padding: '2rem 1.5rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md, 14px)', border: '1px dashed var(--surface-container-high)', margin: '1rem 0' }}>
               <TNMIcon name="credential_pending" size={68} animated motion="float" />
               <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.85rem', margin: '0.5rem 0 0' }}>Chưa có tài liệu hiện hành trên trang này.</p>

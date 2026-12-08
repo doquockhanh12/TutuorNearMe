@@ -46,9 +46,13 @@ export const listPublishedVideos = (tutorId, page, signal) =>
 export const publishedCredentialContent = (tutorId, id, signal) =>
   boundedBlobRequest(`${publishedBase(tutorId)}/documents/${encodeURIComponent(id)}/content`, CREDENTIAL_MAX_BYTES, signal);
 
-export async function publishedVideoContent(tutorId, { id, sizeBytes, mimeType }, signal) {
+export const ownVideoContent = (video, signal) => readVideoContent(videoAccessUrl(video.id), video, signal);
+export const publishedVideoContent = (tutorId, video, signal) =>
+  readVideoContent(`${publishedBase(tutorId)}/videos/${encodeURIComponent(video.id)}/access`, video, signal);
+
+async function readVideoContent(path, { sizeBytes, mimeType }, signal) {
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > VIDEO_MAX_BYTES || !VIDEO_PLAYBACK_TYPES.includes(mimeType)) return { ok: false };
-  const result = await apiClient(`${publishedBase(tutorId)}/videos/${encodeURIComponent(id)}/access`, {
+  const result = await apiClient(path, {
     headers: { Range: 'bytes=0-' }, responseType: 'blob', cache: 'no-store', maxResponseBytes: sizeBytes,
     signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
   });
