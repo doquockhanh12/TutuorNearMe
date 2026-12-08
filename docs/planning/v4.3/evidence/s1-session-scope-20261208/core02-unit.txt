@@ -1,0 +1,44 @@
+✔ transport preserves support request ID from headers even on invalid JSON (93.8783ms)
+✔ transport rejects external and normalized non-API paths before network access (0.9937ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (8.909ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (4.0999ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (18.9195ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (2.8429ms)
+✔ network, invalid JSON and server failures fail closed without demo data (2.2136ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (1.9851ms)
+✔ OAuth redirects reject insecure or credential-bearing provider URLs (5.2226ms)
+✔ independent tabs share an exclusive browser lock until each cookie-changing response is processed (8.7872ms)
+✔ shared cookie revision fences another tab before its BroadcastChannel event is delivered (26.8077ms)
+✔ V5 transport pins both context headers and callers cannot replace them (75.793ms)
+✔ V5 transport merges custom headers such as X-Capture-Nonce for multipart POST and GET retries (11.505ms)
+✔ a late old-account response is discarded without clearing the new account (2.2813ms)
+✔ a context switch during CSRF preparation prevents the mutation from being sent (2.0136ms)
+✔ queued account switches never execute under the preceding switch result (3.0065ms)
+✔ refresh cannot adopt another account or context (3.2471ms)
+✔ a refresh with no account binding is never accepted as a session (2.1944ms)
+✔ refresh timeout retains operation ID and account context for an explicit retry (3.323ms)
+✔ a transient refresh failure does not turn into a false logout or replay a mutation (3.1338ms)
+✔ a stale tab cannot silently bootstrap or send business mutations (1.0804ms)
+✔ identifier normalization distinguishes primary email/password and phone/password without OTP login (1.526ms)
+✔ callback parser never treats an ordinary access token as recovery proof (1.0498ms)
+✔ callback parser rejects duplicated or ambiguous proof parameters before consuming a flow (1.2179ms)
+✔ primary verification uses anonymous flow CSRF, not the old role session binding (2.0342ms)
+✔ new account and method-link session results adopt the exact confirmed server context (1.815ms)
+✔ unlinking the active method ends the local account context without selecting a sibling method (1.0712ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role (94.7296ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role (2.4664ms)
+✔ TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context (23.1758ms)
+✔ CORE-01 distinguishes missing money, a recorded zero and an exact VND string (70.5423ms)
+✔ CORE-01 preserves known ledger labels and gives a new type a neutral label (0.6646ms)
+✔ CORE-01 CORE-05 distinguish a valid empty API page from an incomplete response (105.6633ms)
+✔ CORE-05 preserves HTTP error status and presents a safe Auth action (11.1009ms)
+✔ CORE-05 passes AbortSignal to a pending read and consumes no successful result after cancellation (1.6486ms)
+✔ CORE-02 waits for a confirmed response after the first write reached the server but lost its reply (3.1372ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 603.592

@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T00:20:57.648Z",
-  "baseHeadSha": "445a58b940545e3f069f9af01f52c4fee8c937c2",
+  "lockedAt": "2026-12-08T00:28:35.036Z",
+  "baseHeadSha": "0f59d27df3fe6cf0f2914e584b7da94f9816c346",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -21,7 +21,7 @@
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "ba7cc69488b27f791f6887ff93e89aa9c0f1416eb2bfaea19ded6659d17d8e4e",
     "apps/web/tests/e2e/live-v4-e01.spec.js": "09ffe2972ef514e597062d9ee38254baee7a717d4edbf4c1e089839701665da4",
-    "apps/web/tests/e2e/live-v4-e02.spec.js": "598e208223f687952b80caf55faf076956002d6ce773a0cf62b7127df828e8ed",
+    "apps/web/tests/e2e/live-v4-e02.spec.js": "430509a8f6ee0b13fec37b34a5f14fe179882d607141fc31365842426af88920",
     "apps/web/tests/e2e/live-v4-security-a11y.spec.js": "250d0bce1f286bcd091b3ede97750075090b88d21e6d92c65200bbc86a8b45a6",
     "apps/web/tests/v4/cc-web-resilience.test.js": "84e1d67e13d96f3d5b33d6045b49e76934743177029010732c4cc28b692049f1",
     "apps/web/tests/v4/flow-defer.test.js": "5df5eef2765a87145ec633a02e566cd9da8aea697d8c4665593335f94eb5b81b",
@@ -39,7 +39,7 @@
     "apps/web/tests/v4/s1-primary.api.test.js": "a02e1c62bf27c74d8a918772b5f9333a976544bdc27ee685733b039d73d87634",
     "apps/web/tests/v4/s1-session.api.test.js": "d86fc834bf589cba2be0d391f3e3c02c3b99b4857ed3ae98d7cf1a6477fc8068",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
-    "apps/web/tests/v4/s1-view-model.test.js": "4198c82a7548d8c5ad2f8eed4418a3cf97d5f67be375691861b0fde753ecb884",
+    "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "8e0fa263ecce0435445c629349f83d40e04132c4a650458f5475241127b73ec1",
     "docs/planning/v4/sdd-gates/s0-contract-gate.test.mjs": "dc2e9865c30535742614cb6130cf672e5aed9e066b958a5367b6178656ab12ce",
     "docs/planning/v4/sdd-gates/s0-readiness-proxy.test.mjs": "edee564d23f665232a6cb398dd4327c7fc3b2987562beee2046c46b58b55979c",

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { apiClient, clearApiSession } from '../../src/api/client.js';
+import { apiClient, clearApiSession, setSessionCsrf } from '../../src/api/client.js';
 import { apiPage } from '../../src/api/page.js';
 import { financialMoney } from '../../src/api/payments.js';
 import { tutorMoney, tutorTransactionLabel } from '../../src/api/tutor.js';
@@ -83,4 +83,33 @@ test('CORE-05 passes AbortSignal to a pending read and consumes no successful re
   const request = apiClient('/api/notifications', { signal: controller.signal, refresh: false });
   controller.abort();
   assert.equal((await request).ok, false);
+});
+
+test('CORE-02 waits for a confirmed response after the first write reached the server but lost its reply', async () => {
+  setSessionCsrf('synthetic-session-nonce');
+  const receipt = { state: 'updated', id: 'dd635002-d240-430c-b077-7dcda29086c4' };
+  const operation = { operationId: '80152680-9ac8-433a-9c0e-c90550291db6', kind: 'email', value: 'secondary@example.test' };
+  const recorded = new Map();
+  const requests = [];
+  globalThis.fetch = async (path, options) => {
+    assert.equal(path, '/api/auth/contacts');
+    assert.equal(options.method, 'POST');
+    const sent = JSON.parse(options.body);
+    requests.push(sent);
+    if (!recorded.has(sent.operationId)) {
+      recorded.set(sent.operationId, receipt);
+      throw new Error('Synthetic response lost after commit');
+    }
+    return response(recorded.get(sent.operationId));
+  };
+  const submit = () => apiClient('/api/auth/contacts', { method: 'POST', body: operation });
+  const unknown = await submit();
+  assert.deepEqual({ ok: unknown.ok, status: unknown.status, code: unknown.code },
+    { ok: false, status: 0, code: 'NETWORK_ERROR' });
+  assert.equal(requests.length, 1);
+  const confirmed = await submit();
+  assert.equal(confirmed.ok, true);
+  assert.deepEqual(confirmed.data, receipt);
+  assert.deepEqual(requests, [operation, operation]);
+  assert.equal(recorded.size, 1);
 });

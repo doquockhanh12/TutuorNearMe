@@ -403,3 +403,70 @@ test('TE-E02-04 revokes UID sessions after password change and keeps logout-all 
     expect(chatCalls).toEqual([]);
   } finally { for (const context of contexts) await context.close(); }
 });
+
+test('AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and requires reauthentication after lifting', async ({ browser }, testInfo) => {
+  await freshLoginWindow();
+  const contexts = [];
+  try {
+    const db = live.profile.operator;
+    const owner = await seedRoles(db);
+    const resource = await seedRoleResources(db, owner, await seedRoles(db));
+    const learnerTab = await (await desktop(browser, contexts)).newPage();
+    const tutorTab = await (await desktop(browser, contexts)).newPage();
+    const learner = await signIn(learnerTab, owner.username, 'learner');
+    const former = await signIn(tutorTab, owner.username, 'tutor');
+    const accepting = randomUUID(), posting = randomUUID();
+    await db.query(`INSERT INTO public.account_restrictions(id,user_id,restriction_type,reason,starts_at,ends_at)
+      VALUES ($1,$2,'cannot_accept_classes','Kỷ luật từ fixture S1',now()-interval '1 hour',now()+interval '1 hour'),
+        ($3,$2,'cannot_post_classes','Kỷ luật từ fixture S1',now()-interval '1 hour',now()+interval '1 hour')`,
+    [accepting, owner.tutor, posting]);
+    await db.query(`INSERT INTO tnm_private.class_termination_discipline_refs(
+      account_id,account_role,anchor_request_id,window_opened_at,window_ends_at,request_ids,accepting_id,posting_id)
+      VALUES($1,'tutor',$2,now()-interval '1 hour',now()+interval '1 hour',ARRAY[$2::uuid],$3,$4)`,
+    [owner.tutor, resource.tutor.requestId, accepting, posting]);
+    expect((await tutorTab.request.get('/api/auth/me', { headers: pinned(former.context) })).status()).toBe(401);
+    expect((await whoAmI(learnerTab)).context).toEqual(learner.context);
+    await verifyRoleResources(learnerTab, learner.context, resource.learner);
+
+    const limited = await (await desktop(browser, contexts)).newPage();
+    await limited.goto('/login');
+    await limited.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *').fill(owner.username);
+    await limited.getByLabel('Mật khẩu *', { exact: true }).fill(password);
+    await limited.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+    await limited.getByTestId('role-card-tutor').click();
+    const [selected] = await Promise.all([
+      limited.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/account/select'),
+      limited.getByTestId('role-select-submit').click(),
+    ]);
+    expect(selected.status()).toBe(200);
+    expect(await selected.json()).toMatchObject({ accessScope: 'limited', user: { id: owner.tutor } });
+    const scope = await whoAmI(limited);
+    expect(scope).toMatchObject({ accessScope: 'limited', user: { id: owner.tutor } });
+    const read = async path => limited.request.get(path, { headers: pinned(scope.context) });
+    const restrictions = await read('/api/auth/restrictions');
+    expect(restrictions.status()).toBe(200);
+    const history = await restrictions.json();
+    expect(history.restrictions.map(row => row.id)).toEqual(expect.arrayContaining([accepting, posting]));
+    expect((await read('/api/wallet/me')).status()).toBe(200);
+    for (const path of ['/api/auth/realtime', '/api/notifications', '/api/tutors/me/profile', '/api/requests']) {
+      const denied = await read(path);
+      expect(denied.status()).toBe(403);
+      expect((await denied.json()).code).toBe('AUTH_LIMITED_SCOPE');
+    }
+    const switchAttempt = await post(limited, '/api/auth/account/switch',
+      { accountId: owner.learner, operationId: randomUUID(), password }, scope.context);
+    expect(switchAttempt.status()).toBe(403);
+    await db.query('UPDATE public.account_restrictions SET lifted_at=clock_timestamp() WHERE id=ANY($1::uuid[])', [[accepting, posting]]);
+    expect((await read('/api/auth/me')).status()).toBe(401);
+    expect((await tutorTab.request.get('/api/auth/me', { headers: pinned(former.context) })).status()).toBe(401);
+    const recoveredTab = await (await desktop(browser, contexts)).newPage();
+    const recovered = await signIn(recoveredTab, owner.username, 'tutor');
+    expect(recovered.accessScope).toBe('business');
+    expect(recovered.context.context).not.toBe(scope.context.context);
+    await verifyRoleResources(learnerTab, learner.context, resource.learner);
+    await verifyRoleResources(recoveredTab, recovered.context, resource.tutor);
+    await testInfo.attach('discipline-scope', { contentType: 'application/json', body: JSON.stringify({
+      formerSession: 401, limited: scope.accessScope, disabledRealtime: 403, learner: learner.accessScope, recovered: recovered.accessScope,
+    }) });
+  } finally { for (const context of contexts) await context.close(); }
+});

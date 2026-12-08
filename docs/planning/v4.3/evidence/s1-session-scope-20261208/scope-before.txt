@@ -1,0 +1,7 @@
+  x  1 tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and requires reauthentication after lifting (35.6s)
+  1) tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and requires reauthentication after lifting
+    Expected: 200
+    Received: 401
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e02.spec.js:438:19
+  1 failed
+    tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and requires reauthentication after lifting
