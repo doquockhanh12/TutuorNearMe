@@ -1,0 +1,35 @@
+(node:5000) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ T-API-004 desktop cancellation validates scope and safely retries after losing the response (62837.759ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74427.7162
+
+✖ failing tests:
+
+test at tests\v4\s2-post.live.test.mjs:233:1
+✖ T-API-004 desktop cancellation validates scope and safely retries after losing the response (62837.759ms)
+  Error: expect(received).toEqual(expected) // deep equality
+
+  - Expected  - 3
+  + Received  + 3
+
+    Object {
+  -   "body": 400,
+  -   "query": 400,
+  -   "status": "open",
+  +   "body": 200,
+  +   "query": 200,
+  +   "status": "cancelled",
+    }
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toEqual (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-post.live.test.mjs:247:93) {
+    matcherResult: { actual: { query: 200, body: 200, status: 'cancelled' }, expected: { query: 400, body: 400, status: 'open' }, message: 'expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   "body": 400,\n-   "query": 400,\n-   "status": "open",\n+   "body": 200,\n+   "query": 200,\n+   "status": "cancelled",\n  }', name: 'toEqual', pass: false }
+  }

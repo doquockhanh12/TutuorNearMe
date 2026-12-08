@@ -252,8 +252,7 @@ test('T-API-004 desktop cancellation validates scope and safely retries after lo
   await expect(cancel).toBeVisible();
   let firstCount = 0;
   const responseLost = async route => {
-    if (route.request().method() !== 'DELETE') return route.fallback();
-    await page.unroute('**' + path, responseLost);
+    if (route.request().method() !== 'DELETE' || firstCount) return route.fallback();
     firstCount++;
     const committed = await route.fetch();
     expect(committed.status()).toBe(200);
