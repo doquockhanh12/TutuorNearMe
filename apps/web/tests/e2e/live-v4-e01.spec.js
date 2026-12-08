@@ -265,6 +265,17 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       expect(await active.json()).toMatchObject({ accessScope: 'business', user: { id: account.accountId, role } });
       expect((await profile.operator.query('SELECT method,enabled FROM tnm_private.account_login_grants WHERE account_id=$1',
         [account.accountId])).rows).toEqual([{ method: 'phone_password', enabled: true }]);
+      await test.step('TF-SIGNUP-04 reads the activated account in desktop security settings', async () => {
+        const configured = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/methods' && reply.ok());
+        await page.goto('/account/security');
+        await expect(page.getByRole('heading', { name: /Bảo mật/ }).last()).toBeVisible();
+        await expect(page.getByTestId('account-identity-status')).toContainText('Đã xác minh danh tính');
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        const saved = await configured;
+        expect(saved.request().headers()['x-account-id']).toBe(account.accountId);
+        expect((await saved.json()).methods.filter(row => row.enabled).map(row => row.method)).toEqual(['phone_password']);
+        await page.goto(home);
+      });
       await test.step('TE-E01-04 T-API-083-WEB-LIVE TF-IDENTITY-03 reads the same stored identity status in two tabs', () =>
         verifyReadOnlyIdentity(context, page, role));
       expect(requests.filter(({ path }) => path.startsWith('/api/identity/verification/')).every(({ path, method }) =>

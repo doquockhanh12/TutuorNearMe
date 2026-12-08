@@ -154,6 +154,31 @@ it('freezes legal participants and retires only pending requests on role, profil
         throw revert;
       })).rejects.toBe(revert);
     }
+    const v2 = randomUUID();
+    const afterPublication = randomUUID();
+    const restorePolicies = new Error('Restore policy fixture after checking V2');
+    await expect(db.transaction(async tx => {
+      await tx.query(`INSERT INTO tnm_private.role_policy_documents VALUES
+        ($1,'learner','terms_and_policy','Learner V2',clock_timestamp(),repeat('5',64))`, [v2]);
+      await tx.query('SELECT tnm_private.assert_request_tuition_reserved($1)', [accepted]);
+      const snapshot = await tx.query('SELECT participants FROM tnm_private.class_participant_legal_snapshots WHERE request_id=$1', [accepted]);
+      expect(snapshot.rows).toEqual(original.filter(row => row.request_id === accepted).map(({ participants }) => ({ participants })));
+      await tx.exec('SAVEPOINT new_obligation');
+      await expect(tx.query(`INSERT INTO public.tutoring_requests(id,learner_id,tutor_id,source_type)
+        VALUES($1,$2,$3,'renewal')`, [afterPublication,learner,profile])).rejects.toMatchObject({code:'TF010'});
+      await tx.exec('ROLLBACK TO SAVEPOINT new_obligation');
+      await tx.query(`INSERT INTO tnm_private.role_policy_acceptances VALUES
+        ($1,$2,$3,$4,'learner',clock_timestamp())`, [randomUUID(),v2,learner,learnerUid]);
+      await tx.query(`INSERT INTO public.tutoring_requests(id,learner_id,tutor_id,source_type)
+        VALUES($1,$2,$3,'renewal')`, [afterPublication,learner,profile]);
+      const newSnapshot = await tx.query('SELECT participants FROM tnm_private.class_participant_legal_snapshots WHERE request_id=$1', [afterPublication]);
+      expect(newSnapshot.rows).toEqual([expect.objectContaining({ participants: expect.objectContaining({
+        learner: expect.objectContaining({ roleDocuments: expect.arrayContaining([
+          expect.objectContaining({ documentId: v2, version: 'Learner V2', contentHash: '5'.repeat(64), acceptanceId: expect.any(String) }),
+        ]) }),
+      }) })]);
+      throw restorePolicies;
+    })).rejects.toBe(restorePolicies);
     await db.query("UPDATE tnm_private.tutor_occupations SET occupation_name='New occupation',revision=2");
     await expect(reserve(direct)).rejects.toMatchObject({code:'TF010'});
     await expect(bindGuard(post)).rejects.toMatchObject({code:'TF010'});

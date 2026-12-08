@@ -48,3 +48,38 @@ test('TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no i
     assert.deepEqual(pageErrors, []);
   } finally { await context.close(); }
 });
+
+test('CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage', async () => {
+  const { page, context, requests } = await scenario(browser, { role: 'learner' });
+  const fixture = { user: { id: 'demo-learner', role: 'learner', fullName: 'Tên tài khoản DEMO tổng hợp' }, accounts: [] };
+  const domain = { wallets: { 'demo-learner': { availableBalance: 875312345, escrowBalance: 0, ledger: [] } } };
+  await context.addInitScript(({ fixture, domain }) => {
+    if (!localStorage.getItem('tutornearme.demo-auth.v1')) {
+      localStorage.setItem('tutornearme.demo-auth.v1', JSON.stringify(fixture));
+      localStorage.setItem('tnm.demo.domain.v1', JSON.stringify(domain));
+    }
+  }, { fixture, domain });
+  let available = false;
+  await context.route('**/api/wallet/me', route => route.fulfill(available
+    ? { json: { data: [{ currency: 'VND', balance_minor: '0' }], held_balance_minor: '0', pending_balance_minor: '0' } }
+    : { status: 503, json: { code: 'SERVICE_UNAVAILABLE', message: 'Không tải được ví lúc này.' } }));
+  try {
+    await page.goto('/learner/wallet');
+    await expect(page.getByText('Không tải được dữ liệu API.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ví của tôi' })).toHaveCount(0);
+    await expect(page.getByText(fixture.user.fullName, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/875[.,]312[.,]345/)).toHaveCount(0);
+    available = true;
+    await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Ví của tôi' })).toBeVisible();
+    await expect(page.locator('.wallet-card--available .wallet-card-amount')).toHaveText('0 đ');
+    await expect(page.locator('.wallet-card--available').getByRole('button', { name: 'Nạp tiền', exact: true })).toBeDisabled();
+    const stores = await page.evaluate(() => ({
+      auth: JSON.parse(localStorage.getItem('tutornearme.demo-auth.v1')),
+      domain: JSON.parse(localStorage.getItem('tnm.demo.domain.v1')),
+      sessionDemoAuth: sessionStorage.getItem('tutornearme.demo-auth.v1'),
+    }));
+    assert.deepEqual(stores, { auth: fixture, domain, sessionDemoAuth: null });
+    assert.equal(requests.some(({ method, path }) => method === 'POST' && path.startsWith('/api/wallet')), false);
+  } finally { await context.close(); }
+});

@@ -1,0 +1,4 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-48 requires an application session and forbids raw managed Auth access to private data 939ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 29 skipped (30)
+   Duration  65.30s (transform 2.63s, setup 0ms, import 12.85s, tests 51.18s, environment 1ms)

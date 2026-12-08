@@ -1,0 +1,4 @@
+ ✓ src/classes/class-participant-legal-snapshots.migration.spec.ts > freezes legal participants and retires only pending requests on role, profile, or catalogue revision changes 8743ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  10.09s (transform 152ms, setup 0ms, import 376ms, tests 8.75s, environment 1ms)

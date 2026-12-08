@@ -218,6 +218,25 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     });
   };
 
+  it('AV-48 requires an application session and forbids raw managed Auth access to private data', async () => {
+    const owner = await uidFixture();
+    const learner = await actor('learner', owner);
+    const response = await request(app.getHttpServer()).get('/api/auth/me')
+      .set('Authorization', 'Bearer synthetic-managed-auth-identity-only').expect(401);
+    expect(response.body.code).toBe('AUTH_SESSION_INVALID');
+    expect(response.headers['set-cookie'] ?? []).toEqual([]);
+    await request(app.getHttpServer()).get('/api/auth/me').set(await cookieSession(learner)).expect(200);
+
+    const resources = ['public.users', 'public.notifications', 'public.tutoring_requests',
+      'public.financial_accounts', 'public.app_session_bindings', 'tnm_private.account_session_contexts'];
+    const result = await db.query(`SELECT resource,
+      has_table_privilege('authenticated', resource, 'SELECT') AS client_read,
+      has_table_privilege('authenticated', resource, 'INSERT, UPDATE, DELETE') AS client_write,
+      (SELECT c.relrowsecurity FROM pg_class c WHERE c.oid=resource::regclass) AS rls
+      FROM unnest($1::text[]) resource`, [resources]);
+    expect(result.rows).toEqual(resources.map(resource => ({ resource, client_read: false, client_write: false, rls: true })));
+  }, 20_000);
+
   it('T-API-064-CONTRACT T-API-064-AUTH-RBAC issues an anonymous nonce without opening an App Session', async () => {
     const http = request(app.getHttpServer());
     const { email } = await uidFixture();
