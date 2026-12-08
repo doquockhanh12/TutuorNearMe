@@ -1,0 +1,19 @@
+{
+  "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "8b51c56040884f63f4b87edf445b733c6b023ade7c67202cc168fc1242a164b1"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "1c7c38dfd64803a29538aaee90e49eeee9e181df364ba968bacaaa6943fe0a4c"
+    }
+  },
+  "apiSource": "1662a69f53756925ea4e3a4fbc65f5eb50f1fc4f",
+  "webSource": "1662a69f53756925ea4e3a4fbc65f5eb50f1fc4f",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

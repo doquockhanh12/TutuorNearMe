@@ -1,0 +1,25 @@
+{
+  "runId": "s2-tutor-profile-1662a69-20261208",
+  "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+  "status": "PASS",
+  "tests": {
+    "T-API-135-CONTRACT": "PASS",
+    "T-API-135-AUTH-RBAC": "PASS",
+    "T-API-135-WEB-LIVE": "PASS",
+    "T-API-167-MUTATION": "PASS",
+    "T-API-167-AUTH-CSRF": "PASS",
+    "T-API-167-DTO-400": "PASS",
+    "T-API-167-SCOPE-OWN": "PASS",
+    "T-API-167-RACE-STATE": "PASS",
+    "T-API-167-WEB-SYNC": "PASS",
+    "TUT-01": "PASS",
+    "TUT-02": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-tutor-profile-20261208/profile-supplement.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-profile-20261208/roles.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/web-s0-s1.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/openapi.txt"
+  ]
+}

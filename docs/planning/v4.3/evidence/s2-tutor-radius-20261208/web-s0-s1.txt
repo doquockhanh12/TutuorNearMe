@@ -1,0 +1,46 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (20.7937ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.425ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.149ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.3176ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (2.0256ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (18.6344ms)
+✔ S1 Website has only the read-only identity API in its source (715.2762ms)
+✔ T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 T-API-082-WEB-0CALL T-API-084-WEB-0CALL T-API-085-WEB-0CALL T-API-234-WEB-0CALL T-API-235-WEB-0CALL T-API-236-WEB-0CALL T-API-237-WEB-0CALL T-API-238-WEB-0CALL T-API-239-WEB-0CALL T-API-240-WEB-0CALL T-API-241-WEB-0CALL T-API-242-WEB-0CALL T-API-243-WEB-0CALL T-API-304-WEB-0CALL T-API-305-WEB-0CALL use account status read-only after reload (3747.5926ms)
+✔ TF-IDENTITY-04 shows the same read-only review outcome after reloading the role profile, wallet and security pages (9537.8251ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (957.6834ms)
+✔ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (2573.3835ms)
+✔ TF-SESSION-04 keeps Super Admin out of Learner and Tutor navigation and data (2169.9343ms)
+✔ T-API-064-WEB-LIVE stops login on nonce outage, shows request ID and retries through the role selector (2336.155ms)
+✔ T-API-063/067/068-WEB-LIVE display server-backed account data or the correlated source error (7349.0905ms)
+✔ T-API-066-WEB-LIVE restores the role chooser and displays a correlated service error on reload (2183.7025ms)
+✔ T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context (2258.442ms)
+✔ T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals (3107.8077ms)
+(node:16444) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-135-CONTRACT AUTH-RBAC and T-API-167 mutation, CSRF, DTO, ownership and concurrent partial updates (18575.8033ms)
+✔ T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 without demo values (1308.5987ms)
+✔ T-API-167-WEB-SYNC desktop saves only the changed canonical field, reports validation and reloads the saved value (2124.8602ms)
+✔ TUT-01 desktop occupation shows the canonical Other branch and acknowledges only a persisted owner PATCH (2291.6011ms)
+✔ TUT-01 desktop fixed occupation branches send catalog UUIDs and an incomplete branch stays in the form (5046.1933ms)
+✔ TUT-02 radius API writes positive integer meters within the owner scope and preserves other fields (231.0277ms)
+✔ TUT-02 radius desktop uses kilometers and saves only edited profile fields through the API (3463.7304ms)
+✔ BASE-01 — current Website routes and V4.3 requirements have owners and testcase references (2.8567ms)
+✔ BASE-03 — every Web Core operation has a contract case and a boundary case (0.8494ms)
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (17.0641ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (34.1604ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (27.0947ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (8.4284ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (74.229ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (12.6108ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (1.4272ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (2.6855ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (35.4241ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (1.0828ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75081.808

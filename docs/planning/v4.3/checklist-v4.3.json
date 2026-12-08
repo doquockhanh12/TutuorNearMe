@@ -7386,8 +7386,15 @@
             "T-API-135-AUTH-RBAC",
             "T-API-135-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-136",
@@ -7665,8 +7672,15 @@
             "T-API-167-RACE-STATE",
             "T-API-167-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-168",
@@ -9610,8 +9624,15 @@
           "tests": [
             "TUT-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-02",
@@ -9621,8 +9642,15 @@
           "tests": [
             "TUT-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-03",
