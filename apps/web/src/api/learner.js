@@ -1,4 +1,5 @@
 import { apiClient } from './client.js';
+import { contextError, contextSnapshot, snapshotCurrent } from './session-context.js';
 import { apiPage, currentWeek } from './page.js';
 import { weeklyScheduleError } from '../features/scheduling/weeklySchedule.js';
 import { financialError } from './payments.js';
@@ -202,6 +203,35 @@ export function classPayload(input, state) {
     format: toApiFormat(input.format), ...(addressId && toApiFormat(input.format) === 'in_person' ? { addressId } : {}), schedule: input.schedule, skillLevelIds: isTalent ? input.skillLevelIds || [] : [] };
 }
 
+async function pendingClassPost(accountId, { operationId, ...payload }) {
+  const fallback = { operationId, acknowledge() {} };
+  try {
+    // The key fingerprints the normalized request without keeping the form data in storage.
+    const bytes = new TextEncoder().encode(JSON.stringify([accountId, payload]));
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const key = 'tnm.class-post.' + Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    const read = () => JSON.parse(localStorage.getItem(key));
+    const claim = () => {
+      const previous = read();
+      const now = Date.now();
+      if (previous?.expiresAt > now && /^[a-f0-9-]{36}$/i.test(previous.operationId)) return previous.operationId;
+      localStorage.setItem(key, JSON.stringify({ operationId, expiresAt: now + 24 * 60 * 60 * 1000 }));
+      return operationId;
+    };
+    const claimed = navigator.locks ? await navigator.locks.request(key, claim) : claim();
+    return {
+      operationId: claimed,
+      acknowledge() {
+        try {
+          if (read()?.operationId === claimed) localStorage.removeItem(key);
+        } catch { /* An acknowledged post still succeeded. */ }
+      },
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 export function createLearnerActions({ user, getState, refresh }) {
   const operations = new Map();
   const mutate = async (path, body, method = 'POST') => {
@@ -217,7 +247,16 @@ export function createLearnerActions({ user, getState, refresh }) {
     return result.ok ? result : { ...result, error: financialError(result) };
   };
   return {
-    postClass: guarded(async input => { const result = await mutate('/classes', classPayload(input, getState())); return result.error ? result : { ...result, postId: result.id }; }),
+    postClass: guarded(async input => {
+      const snapshot = contextSnapshot();
+      const body = classPayload(input, getState());
+      const pending = await pendingClassPost(user.id, body);
+      if (!snapshotCurrent(snapshot)) return contextError();
+      const result = await mutate('/classes', { ...body, operationId: pending.operationId });
+      if (!result.ok) return result;
+      if (result.id) pending.acknowledge();
+      return { ...result, postId: result.id };
+    }),
     createRequest: guarded(async input => {
       const state = getState();
       if (!input.offeringId) throw new Error('Chọn một lớp do gia sư công bố.');
