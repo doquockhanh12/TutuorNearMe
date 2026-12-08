@@ -1,0 +1,39 @@
+✔ loads participant appeals and eligible issues from the API with no demo fallback (48.7683ms)
+✔ reports API failures rather than substituting local appeals (1.5321ms)
+✔ submits only link metadata and uses the authenticated API mutation path (3.2118ms)
+✔ Appeals history resolves account/profile IDs and lists both sent reports and warnings without inventing data (16.5392ms)
+✔ Appeals require target ownership, substantive content, evidence and truth declaration at the domain boundary (6.8001ms)
+✔ Appeals share one persisted entity across user/admin, preserve state, reject duplicate pending submissions and require review reasons (19.2479ms)
+✔ Appeals also accept a real local image evidence payload, reject oversized/unsupported data and retain warning history (7.9582ms)
+✔ UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections (5.8215ms)
+✔ DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses (15.2244ms)
+✔ DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity (7.8503ms)
+✔ DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles (14.7873ms)
+✔ DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync (7.2363ms)
+✔ DF-05 shared statusMetadata helpers return consistent labels and clean titles (0.8754ms)
+✔ Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent (31.1401ms)
+✔ Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105 (12.8409ms)
+✔ LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp (1.7672ms)
+✔ DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed (17.854ms)
+✔ LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions (16.3335ms)
+✔ Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly (14.0509ms)
+✔ PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs (0.9895ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (18.2785ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (1.1417ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.4595ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (2.0234ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (3.0784ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (33.315ms)
+✔ CC-SEC-01 tutor biography survives a reread as plain text (3717.1423ms)
+✔ CC-SEC-01 class title is plain text on the owner list and class detail (2450.7319ms)
+✔ CC-SEC-01 homework feedback remains plain text beside the actual score (2726.212ms)
+✔ CC-SEC-01 appeal history and the reflected form value keep all characters literal (1631.1137ms)
+✔ CC-SEC-01 Admin moderation views preserve the stored class title and appeal content (2748.4694ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14904.4753

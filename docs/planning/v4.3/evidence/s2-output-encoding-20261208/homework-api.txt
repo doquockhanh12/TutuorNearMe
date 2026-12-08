@@ -1,0 +1,28 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-post-contract-candidate/apps/api
+
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > returns a read-only exact candidate for historical revision one after authorization and rejects replacement metadata 92ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > queues only the exact pending material in the block transaction even without a subsequent discard 41ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > enforces the upload lease after a block and preserves an already downloaded homework revision 81ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > persists an attested non-infection rejection without adding an infection block or changing a READY file 65ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > blocks a pending replacement key without treating the current homework file as its cleanup target 42ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > keeps approval off by default and fences homework and material RPCs for an approved workflow 42ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > commits the first valid Tutor lock even if Storage later cannot prove the current version 37ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > binds the actual Storage id and version at material READY and rechecks it on authorized download 103ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > requires the marked backend transaction for byte operations on an enrolled lesson only 36ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > retains historic grades with no invented download time and gates all legacy ungraded submissions 34ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > permits only one in-flight winner per chain, requires each grade including zero, and allows three resubmissions 139ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > preserves an active version after a losing replacement and denies reactivation after delete 122ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > uses Storage boundaries and keeps resubmissions independent of the expired first deadline 3605ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > keeps an ambiguous prior write pending across cutoff until Storage proves timely or late 3584ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > reopens initial submission after deleting before its original deadline, without reviving old contenders 46ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > retains the active first file when the replacement is late and lets cleanup claim only its new key 35ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > cleans an independently rejected resubmission without revoking the existing graded submission 41ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > signals overdue cleanup work until Storage absence is acknowledged 6ms
+ ✓ src/lessons/homework-submission-lifecycle.migration.spec.ts > HW-01–HW-07 sequential homework migration > fences ready assignments and only returns active business-participant homework metadata 34ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  11:03:38
+   Duration  12.32s (transform 97ms, setup 0ms, import 321ms, tests 11.25s, environment 0ms)
