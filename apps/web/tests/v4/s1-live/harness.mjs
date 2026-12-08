@@ -52,7 +52,7 @@ function proxy(req, res, upstream, path) {
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
-export async function startLiveBackend(startProfile, binaryPath, providerFixture, identityFixture) {
+export async function startLiveBackend(startProfile, binaryPath, providerFixture, identityFixture, { controlScheduling = false } = {}) {
   assert.ok(fs.existsSync(join(web, 'index.html')), 'Build the Website in API mode before running the live spec');
   const scratchRoot = join(root, 'tmp', 's1-live-backend');
   fs.mkdirSync(scratchRoot, { recursive: true });
@@ -145,6 +145,16 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.listen(0, local);
     backend = await app.getUrl();
+    if (controlScheduling) {
+      const { SchedulingService } = await load('scheduling/scheduling.service');
+      const { ClassesService } = await load('classes/classes.service');
+      const worker = app.get(SchedulingService);
+      const classes = app.get(ClassesService);
+      return { origin, profile, stop, scheduling: {
+        pause: () => worker.onModuleDestroy(),
+        resume: () => classes.onModuleInit(),
+      } };
+    }
     return { origin, profile, stop };
   } catch (error) {
     process.chdir(oldDir);
