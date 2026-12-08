@@ -1,0 +1,31 @@
+✔ DF-01 desktop recruiting cards and details show no assigned Tutor or Lessons (39858.3062ms)
+✖ LRN-27 and LRN-40 desktop funded class cards agree with the class detail after reload (5444.1515ms)
+✔ LRN-28 LRN-40 TUT-13 official schedules open all four funded lessons in server order (4795.7718ms)
+✖ LRN-29 desktop Learner can follow a timetable event to the same Lesson and reopen its link (6385.5806ms)
+✔ WEB-052 WEB-053 TUT-12 desktop Tutor list opens funded class detail after reload and excludes other Tutor (4336.208ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66567.9468
+✖ failing tests:
+test at apps\web\tests\v4\s2-desktop-classes.draft.mjs:131:1
+✖ LRN-27 and LRN-40 desktop funded class cards agree with the class detail after reload (5444.1515ms)
+  Error: expect(locator).toHaveAttribute(expected) failed
+  Locator: getByRole('article').filter({ has: getByRole('link', { name: 'Lớp tổng hợp đã ghép', exact: true }) }).getByRole('progressbar')
+  Expected: "4"
+  Timeout: 5000ms
+  Error: element(s) not found
+    - Expect "toHaveAttribute" getByRole('article').filter({ has: getByRole('link', { name: 'Lớp tổng hợp đã ghép', exact: true }) }).getByRole('progressbar') with timeout 5000ms
+    - waiting for getByRole('article').filter({ has: getByRole('link', { name: 'Lớp tổng hợp đã ghép', exact: true }) }).getByRole('progressbar')
+test at apps\web\tests\v4\s2-desktop-classes.draft.mjs:174:1
+✖ LRN-29 desktop Learner can follow a timetable event to the same Lesson and reopen its link (6385.5806ms)
+  Error: expect(locator).toHaveAttribute(expected) failed
+  Locator: getByRole('dialog').getByRole('link', { name: /Mở chi tiết lớp học/ })
+  Timeout: 5000ms
+  Error: element(s) not found
+    - Expect "toHaveAttribute" getByRole('dialog').getByRole('link', { name: /Mở chi tiết lớp học/ }) with timeout 5000ms
+    - waiting for getByRole('dialog').getByRole('link', { name: /Mở chi tiết lớp học/ })
