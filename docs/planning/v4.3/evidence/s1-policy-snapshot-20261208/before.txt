@@ -1,0 +1,4 @@
+   → Unexpected legal snapshot gate tnm_private.assert_request_tuition_reserved(uuid)
+error: Unexpected legal snapshot gate tnm_private.assert_request_tuition_reserved(uuid)
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 227 passed (228)
