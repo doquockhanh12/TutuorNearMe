@@ -1,0 +1,40 @@
+{
+  "runId": "s2-bookmarks-acceptance-bb80502-20261208",
+  "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+  "status": "PASS",
+  "tests": {
+    "T-API-010-MUTATION": "PASS",
+    "T-API-010-AUTH-CSRF": "PASS",
+    "T-API-010-DTO-400": "PASS",
+    "T-API-010-SCOPE-OWN": "PASS",
+    "T-API-010-RACE-STATE": "PASS",
+    "T-API-010-WEB-SYNC": "PASS",
+    "T-API-011-MUTATION": "PASS",
+    "T-API-011-AUTH-CSRF": "PASS",
+    "T-API-011-DTO-400": "PASS",
+    "T-API-011-SCOPE-OWN": "PASS",
+    "T-API-011-RACE-STATE": "PASS",
+    "T-API-011-WEB-SYNC": "PASS",
+    "T-API-300-MUTATION": "PASS",
+    "T-API-300-AUTH-CSRF": "PASS",
+    "T-API-300-DTO-400": "PASS",
+    "T-API-300-SCOPE-OWN": "PASS",
+    "T-API-300-RACE-STATE": "PASS",
+    "T-API-300-WEB-SYNC": "PASS",
+    "T-API-301-MUTATION": "PASS",
+    "T-API-301-AUTH-CSRF": "PASS",
+    "T-API-301-DTO-400": "PASS",
+    "T-API-301-SCOPE-OWN": "PASS",
+    "T-API-301-RACE-STATE": "PASS",
+    "T-API-301-WEB-SYNC": "PASS",
+    "T-API-145-CONTRACT": "PASS",
+    "T-API-145-AUTH-RBAC": "PASS",
+    "T-API-145-QUERY-EDGE": "PASS",
+    "T-API-145-WEB-LIVE": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-bookmarks-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-bookmarks-20261208/api-regression.txt",
+    "docs/planning/v4.3/evidence/s2-bookmarks-20261208/web-regression.txt"
+  ]
+}

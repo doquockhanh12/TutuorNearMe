@@ -1,0 +1,18 @@
+
+Running 2 tests using 1 worker
+
+(node:31932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31932) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e03.spec.js:109:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition (45.9s)
+     2.1 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-144 authenticated list and exact query boundaries (376ms)
+     2.2 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-300 and API-010 authenticate, validate and reject stale scope before writing (420ms)
+     2.3 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-300 and API-144 persist, paginate and isolate bookmarks (303ms)
+     2.4 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-010 keeps independent accounts isolated across a concurrent delete and replay (219ms)
+     2.5 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-145 authenticated list and exact query boundaries (177ms)
+     2.6 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-301 and API-011 authenticate, validate and reject stale scope before writing (366ms)
+     2.7 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-301 and API-145 persist, paginate and isolate bookmarks (316ms)
+     2.8 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics › API-011 keeps independent accounts isolated across a concurrent delete and replay (262ms)
+  ok 2 tests\e2e\live-v4-e03.spec.js:244:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics (29.4s)
+
+  2 passed (1.4m)

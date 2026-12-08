@@ -6734,8 +6734,15 @@
             "T-API-010-RACE-STATE",
             "T-API-010-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-bookmarks-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-bookmarks-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-011",
@@ -6750,8 +6757,15 @@
             "T-API-011-RACE-STATE",
             "T-API-011-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-bookmarks-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-bookmarks-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-071",
@@ -7391,8 +7405,15 @@
             "T-API-145-QUERY-EDGE",
             "T-API-145-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-bookmarks-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-bookmarks-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-157",
@@ -7902,8 +7923,15 @@
             "T-API-300-RACE-STATE",
             "T-API-300-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-bookmarks-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-bookmarks-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-301",
@@ -7918,8 +7946,15 @@
             "T-API-301-RACE-STATE",
             "T-API-301-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-bookmarks-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-bookmarks-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-PUBLIC",
@@ -7932,8 +7967,15 @@
             "TF-PUBLIC-03",
             "TF-PUBLIC-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-catalog-search-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-catalog-search-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-FIND",
@@ -8562,8 +8604,15 @@
           "tests": [
             "PUB-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+            "criteria": "docs/planning/v4.3/evidence/s2-catalog-search-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-catalog-search-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "PUB-05",

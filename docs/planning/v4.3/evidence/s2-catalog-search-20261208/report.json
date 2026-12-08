@@ -1,0 +1,18 @@
+{
+  "runId": "s2-public-acceptance-bb80502-20261208",
+  "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+  "status": "PASS",
+  "tests": {
+    "TF-PUBLIC-01": "PASS",
+    "TF-PUBLIC-02": "PASS",
+    "TF-PUBLIC-03": "PASS",
+    "TF-PUBLIC-04": "PASS",
+    "PUB-04": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-catalog-search-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-catalog-search-20261208/fast-navigation.txt",
+    "docs/planning/v4.3/evidence/s2-bookmarks-20261208/api-regression.txt",
+    "docs/planning/v4.3/evidence/s2-bookmarks-20261208/web-regression.txt"
+  ]
+}

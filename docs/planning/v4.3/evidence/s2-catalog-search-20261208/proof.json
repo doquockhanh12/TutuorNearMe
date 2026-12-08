@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-selection-2cdc5adf3376d18070a33070ea026b972b339919382c661ec756e5bd22391976",
+  "criteria": "docs/planning/v4.3/evidence/s2-catalog-search-20261208/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-catalog-search-20261208/report.json"
+  ]
+}
