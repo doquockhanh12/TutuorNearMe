@@ -1,0 +1,24 @@
+{
+  "runId": "s2-application-reads-acceptance-cb088c8-20261208",
+  "build": "s2-application-scope-117413845a8a70c521341e6a346849ade2004274a3c6bf97dc0e27e88fc79d9f",
+  "status": "PASS",
+  "tests": {
+    "T-API-077-CONTRACT": "PASS",
+    "T-API-077-AUTH-RBAC": "PASS",
+    "T-API-077-SCOPE-ID": "PASS",
+    "T-API-077-QUERY-EDGE": "PASS",
+    "T-API-077-WEB-LIVE": "PASS",
+    "T-API-128-CONTRACT": "PASS",
+    "T-API-128-AUTH-RBAC": "PASS",
+    "T-API-128-QUERY-EDGE": "PASS",
+    "T-API-128-WEB-LIVE": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-application-reads-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-application-reads-20261208/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-application-reads-20261208/e04.txt",
+    "docs/planning/v4.3/evidence/s2-application-reads-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-application-reads-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-application-reads-20261208/s0.txt"
+  ]
+}

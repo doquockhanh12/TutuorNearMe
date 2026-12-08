@@ -6913,8 +6913,15 @@
             "T-API-077-QUERY-EDGE",
             "T-API-077-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-scope-117413845a8a70c521341e6a346849ade2004274a3c6bf97dc0e27e88fc79d9f",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-reads-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-reads-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-086",
@@ -7193,8 +7200,15 @@
             "T-API-128-QUERY-EDGE",
             "T-API-128-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-application-scope-117413845a8a70c521341e6a346849ade2004274a3c6bf97dc0e27e88fc79d9f",
+            "criteria": "docs/planning/v4.3/evidence/s2-application-reads-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-application-reads-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-129",

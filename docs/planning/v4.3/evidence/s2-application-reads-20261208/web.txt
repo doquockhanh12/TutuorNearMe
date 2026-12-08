@@ -1,0 +1,22 @@
+✔ class fee accepts only bounded whole positive per-session amounts (2.3255ms)
+✔ creation operation stays stable for retries and changes with edited payload (0.7404ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (16.7702ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (2.5355ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (2.7305ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.8855ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.3842ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (38.7237ms)
+✔ offering money preserves decimal strings beyond Number precision (65.4996ms)
+✔ ledger labels never misidentify test funding as a payout (0.319ms)
+✔ TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings (1.7392ms)
+✔ calendar mapper preserves original slot interval without splitting (2.223ms)
+✔ uncertain mutation retries preserve operation id; successful operation releases it (9.8856ms)
+✔ calendar mapper keeps end-of-day and cross-midnight durations positive (0.5898ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 322.772

@@ -1,0 +1,16 @@
+(node:22164) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-077 and API-128 return the authorized application projection and validate pagination (135169.4974ms)
+✔ T-API-077-SCOPE-ID returns the same denial for an unrelated class and an unknown class (78.8981ms)
+✔ T-API-077-WEB-LIVE distinguishes a rejected source from an empty class and can retry in the same view (1707.1802ms)
+✔ T-API-077-WEB-LIVE retries the same class in the desktop application dialog (1791.5618ms)
+✔ T-API-128-WEB-LIVE keeps application errors distinct from an empty result (2090.8774ms)
+✔ T-API-128-WEB-LIVE restores the submitted filter in Tutor Classes without showing a false zero (3094.4522ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158038.2162

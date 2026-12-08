@@ -1,0 +1,19 @@
+{
+  "build": "s2-application-scope-117413845a8a70c521341e6a346849ade2004274a3c6bf97dc0e27e88fc79d9f",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "a3bb9065e0ff179d60bdcef12b9a012347268f67a599c889388cbeca8724f034"
+    },
+    "web": {
+      "count": 401,
+      "sha256": "48dbb5f8c6ce2c75079dc50152fa187dd336ecf0e236786a2350d3ae68ca29a5"
+    }
+  },
+  "apiSource": "cb088c863f8ebb9f76b2440702ecf3b710492cd7",
+  "webSource": "e6eccc7d837f84a792bf5bec6efd91bc60672f42",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}
