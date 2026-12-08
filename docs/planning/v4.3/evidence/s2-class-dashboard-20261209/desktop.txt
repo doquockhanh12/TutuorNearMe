@@ -1,0 +1,14 @@
+WEB-028 desktop PASS: DF-01 open class, four funded sessions, native class/Request/Lesson reads, scheduled status fixture and F5
+✔ WEB-028 Learner desktop opens every seeded class with same-origin reads, fixed geometry and reload (83362.5653ms)
+WEB-029 desktop PASS: role, native class and Lesson reads, F5 and matching class counts
+✔ WEB-029 Learner desktop restores the funded active class and counts after F5 (59653.3131ms)
+WEB-052 desktop PASS: owner scope, learner/guest boundary, all four Lessons and F5
+✔ WEB-052 Tutor desktop restores only the owned funded class after F5 and opens every session (5289.4889ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151934.1058

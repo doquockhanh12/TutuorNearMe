@@ -1,0 +1,16 @@
+{
+  "runId": "s2-class-dashboard-dce932e-20261209",
+  "build": "s2-class-dashboard-1e7125eb0da7db266b42538c936775f4e68adb3f0bc13082b03c8d8cd67d8018",
+  "status": "PASS",
+  "tests": {
+    "WEB-028": "PASS",
+    "WEB-029": "PASS",
+    "WEB-052": "PASS",
+    "LRN-29": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/web.txt",
+    "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/s0.txt"
+  ]
+}
