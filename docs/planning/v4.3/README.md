@@ -9,6 +9,7 @@ V4.3 là bộ nghiệm thu hiện hành cho S0–S6. V4.2 vẫn đối chiếu �
 - [Đính chính quyền đọc danh mục Website S2](public-catalog-errata.md)
 - [Đính chính bookmark Offering và API tương thích S2](bookmark-errata.md)
 - [Đính chính kiểm mã hóa đầu ra S2](output-encoding-errata.md)
+- [Đính chính địa chỉ học mặc định của Learner S2](learner-address-errata.md)
 
 SHA-256 của biên bản đính chính sau khi chuẩn hóa xuống dòng LF là `15b4780178f593e21095dfcbd46574c191c17c77d670d997d5ddf30b24fb0715`.
 
@@ -17,6 +18,8 @@ SHA-256 của biên bản quyền đọc danh mục Website sau khi chuẩn hóa
 SHA-256 của biên bản bookmark Offering sau khi chuẩn hóa xuống dòng LF là `6969584ac3d0f8d00c0e18d5303d39028a8fa156821301649e766625d977db12`.
 
 SHA-256 của biên bản kiểm mã hóa đầu ra sau khi chuẩn hóa xuống dòng LF là `10efad860173a995a298e628908a318d4b47d3373507232c838d17c7c481d84a`.
+
+SHA-256 của biên bản địa chỉ học mặc định sau khi chuẩn hóa xuống dòng LF là `aceb2492273b731887fe4cd0d65f12c78a9f4ea33ace3ed12594f9b2932a8c22`.
 
 Các mục có tiêu chí hoặc ca bắt buộc thay đổi cần bằng chứng V4.3. Kết quả cũ còn hiệu lực nếu tiêu chí giữ nguyên. Khi đóng lát, tất cả mục của lát phải có bằng chứng đồng nhất trên một bản dựng.
 
