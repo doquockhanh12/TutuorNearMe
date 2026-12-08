@@ -1,0 +1,46 @@
+
+Running 3 tests using 1 worker
+
+(node:28080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28080) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  x  1 tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding (6.4s)
+(node:35480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35480) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 2 tests\e2e\live-v4-e04.spec.js:152:1 › API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persists the report without a legacy caller (1.6s)
+  ok 3 tests\e2e\live-v4-e04.spec.js:191:1 › T-API-226-MUTATION T-API-226-AUTH-CSRF T-API-226-DTO-400 T-API-226-SCOPE-OWN T-API-226-RACE-STATE enforces the public revision and isolates report writes (673ms)
+
+
+  1) tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: /Ứng viên gia sư/ }).getByRole('status')
+    Expected substring: "Đơn ứng tuyển không còn hiệu lực. Vui lòng tải lại danh sách ứng viên."
+    Received string:    "Chưa xác nhận được kết quả. Vui lòng tải lại trước khi thử tiếp. Mã yêu cầu: 66634f26-6aaa-4681-9940-d33158e75f9c"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: /Ứng viên gia sư/ }).getByRole('status') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: /Ứng viên gia sư/ }).getByRole('status')
+        14 × locator resolved to <p role="status" class="learner-class-notice">Chưa xác nhận được kết quả. Vui lòng tải lại trướ…</p>
+           - unexpected value "Chưa xác nhận được kết quả. Vui lòng tải lại trước khi thử tiếp. Mã yêu cầu: 66634f26-6aaa-4681-9940-d33158e75f9c"
+
+
+      128 |   const rejected = await rejectSelection;
+      129 |   expect(rejected.status()).toBe(409);
+    > 130 |   await expect(comparison.getByRole('status')).toContainText('Đơn ứng tuyển không còn hiệu lực. Vui lòng tải lại danh sách ứng viên.');
+          |                                                ^
+      131 |   expect(await rejected.json()).toMatchObject({ code: 'CLASS_APPLICATION_NOT_SELECTABLE' });
+      132 |   const db = live.profile.operator;
+      133 |   expect((await db.query('SELECT status FROM public.class_applications WHERE id=$1', [applicationId])).rows).toEqual([{ status: 'withdrawn' }]);
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e04.spec.js:130:48
+
+    Error Context: ..\..\tmp\s2-live-backend\playwright\live-v4-e04-TE-E04-03-desk-354c3-ithout-selecting-or-funding\error-context.md
+
+    Error Context: ..\..\tmp\s2-live-backend\playwright\live-v4-e04-TE-E04-03-desk-354c3-ithout-selecting-or-funding\error-context.md
+
+  1 failed
+    tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding
+  2 passed (54.7s)
