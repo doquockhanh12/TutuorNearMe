@@ -1,0 +1,13 @@
+✔ CC-SEC-01 tutor biography survives a reread as plain text (4292.4534ms)
+✔ CC-SEC-01 class title is plain text on the owner list and class detail (2439.1337ms)
+✔ CC-SEC-01 homework feedback remains plain text beside the actual score (2973.7547ms)
+✔ CC-SEC-01 appeal history and the reflected form value keep all characters literal (1959.1376ms)
+✔ CC-SEC-01 Admin moderation views preserve the stored class title and appeal content (2638.2285ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15498.983

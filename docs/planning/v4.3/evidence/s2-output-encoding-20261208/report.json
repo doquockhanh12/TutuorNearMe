@@ -1,0 +1,12 @@
+{
+  "runId": "s2-output-encoding-acceptance-489da7a-20261208",
+  "build": "s2-post-b96864b708db2e3f3cb320082e996bd8a248ba32fa7a185fee4df24e1ad9a392",
+  "status": "PASS",
+  "tests": {
+    "CC-SEC-01": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-output-encoding-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-output-encoding-20261208/web.txt"
+  ]
+}
