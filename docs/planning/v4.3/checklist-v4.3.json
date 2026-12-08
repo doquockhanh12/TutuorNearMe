@@ -6725,8 +6725,15 @@
             "T-API-009-RACE-STATE",
             "T-API-009-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-3b3b8bf0ba4ad0dd5b275be585fc9e9c5756593e9c21fcea8ca858cc6cc19b55",
+            "criteria": "docs/planning/v4.3/evidence/s2-avatar-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-avatar-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-010",
@@ -7420,8 +7427,15 @@
             "T-API-141-AUTH-RBAC",
             "T-API-141-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-3b3b8bf0ba4ad0dd5b275be585fc9e9c5756593e9c21fcea8ca858cc6cc19b55",
+            "criteria": "docs/planning/v4.3/evidence/s2-avatar-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-avatar-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-142",
@@ -7433,8 +7447,15 @@
             "T-API-142-AUTH-RBAC",
             "T-API-142-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-3b3b8bf0ba4ad0dd5b275be585fc9e9c5756593e9c21fcea8ca858cc6cc19b55",
+            "criteria": "docs/planning/v4.3/evidence/s2-avatar-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-avatar-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-143",
@@ -8047,8 +8068,15 @@
             "T-API-295-RACE-STATE",
             "T-API-295-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-3b3b8bf0ba4ad0dd5b275be585fc9e9c5756593e9c21fcea8ca858cc6cc19b55",
+            "criteria": "docs/planning/v4.3/evidence/s2-avatar-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-avatar-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-296",
@@ -8063,8 +8091,15 @@
             "T-API-296-RACE-STATE",
             "T-API-296-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-3b3b8bf0ba4ad0dd5b275be585fc9e9c5756593e9c21fcea8ca858cc6cc19b55",
+            "criteria": "docs/planning/v4.3/evidence/s2-avatar-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-avatar-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-299",

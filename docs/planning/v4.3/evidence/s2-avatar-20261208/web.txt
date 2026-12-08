@@ -1,0 +1,33 @@
+9:48:18 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+9:48:20 PM [vite] (client) [optimizer] scanning dependencies...
+9:48:21 PM [vite] (client) [optimizer] bundling dependencies...
+✔ PDF.js renders one page on demand in an opaque, network-blocked sandbox without PDF scripting (7519.182ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (10.4483ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.8644ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.3276ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.6514ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (2.2163ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (33.574ms)
+9:48:18 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+9:48:20 PM [vite] (client) [optimizer] scanning dependencies...
+9:48:21 PM [vite] (client) [optimizer] bundling dependencies...
+✔ verified deletion confirms, retries the same operation and shows pending after refresh (6358.9939ms)
+✔ accepts only HTTPS private bucket URLs and matching upload token (2.2957ms)
+✔ upload sends raw bytes without credentials and reports progress (2.0474ms)
+✔ video upload supports MOV (video/quicktime) with distinct playback vs upload MIME allowlists (2.0006ms)
+✔ retry confirms uncertain upload before deciding whether to resend (0.8492ms)
+✔ video and avatar confirm helpers respect bucket-specific missing codes and transcoding states (0.4866ms)
+✔ preview accepts only the authenticated route for the selected document, video, and avatar (0.258ms)
+✔ content fetch uses session cookies and bounds bytes even without Content-Length (49.242ms)
+✔ publication toggles and video intent/confirm helpers hit exact REST endpoints (4.2994ms)
+✔ canceling an upload aborts the transport and prevents confirm after upload (0.9073ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (2717.1877ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (3053.8694ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8403.651

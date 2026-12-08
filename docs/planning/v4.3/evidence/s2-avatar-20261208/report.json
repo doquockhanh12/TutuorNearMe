@@ -1,0 +1,38 @@
+{
+  "runId": "s2-avatar-acceptance-71a94cb-20261208",
+  "build": "s2-avatar-3b3b8bf0ba4ad0dd5b275be585fc9e9c5756593e9c21fcea8ca858cc6cc19b55",
+  "status": "PASS",
+  "tests": {
+    "T-API-141-CONTRACT": "PASS",
+    "T-API-141-AUTH-RBAC": "PASS",
+    "T-API-141-WEB-LIVE": "PASS",
+    "T-API-142-CONTRACT": "PASS",
+    "T-API-142-AUTH-RBAC": "PASS",
+    "T-API-142-WEB-LIVE": "PASS",
+    "T-API-009-MUTATION": "PASS",
+    "T-API-009-AUTH-CSRF": "PASS",
+    "T-API-009-DTO-400": "PASS",
+    "T-API-009-SCOPE-OWN": "PASS",
+    "T-API-009-RACE-STATE": "PASS",
+    "T-API-009-WEB-SYNC": "PASS",
+    "T-API-295-MUTATION": "PASS",
+    "T-API-295-AUTH-CSRF": "PASS",
+    "T-API-295-DTO-400": "PASS",
+    "T-API-295-SCOPE-OWN": "PASS",
+    "T-API-295-RACE-STATE": "PASS",
+    "T-API-295-WEB-SYNC": "PASS",
+    "T-API-296-MUTATION": "PASS",
+    "T-API-296-AUTH-CSRF": "PASS",
+    "T-API-296-DTO-400": "PASS",
+    "T-API-296-SCOPE-OWN": "PASS",
+    "T-API-296-RACE-STATE": "PASS",
+    "T-API-296-WEB-SYNC": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-avatar-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-20261208/api.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-20261208/s0.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-20261208/e03.txt"
+  ]
+}

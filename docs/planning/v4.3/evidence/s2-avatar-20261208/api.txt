@@ -1,0 +1,103 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-application-mutations-candidate/apps/api
+
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not sign a URL when no avatar exists 6ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > any authenticated principal gets only public avatar metadata through authenticated delivery 25ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not return stale bytes when removal wins during download 7ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > rejects changed avatar bytes against persisted SHA-256 2ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > missing upload never reaches confirmation or changes the active pointer 2ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > cannot confirm image/webp as an avatar 2ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > cannot confirm application/pdf as an avatar 1ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > cannot confirm image/gif as an avatar 1ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > fully decodes actual png before changing the avatar 1250ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > fully decodes actual jpeg before changing the avatar 1264ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > rejects renamed non-image bytes without finalizing 1167ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not call Storage before an ownership rejection 1ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not finalize when Storage still has the object 2ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > uses executeRaw for void completion and keeps claims scoped to the owner 1ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects anonymous read and write 65ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > learner may view another avatar after authentication 12ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > tutor may view another avatar after authentication 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > admin may view another avatar after authentication 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > keeps Super Admin isolated from avatar access 6ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > lists caller documents as a paged public projection 48ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > creates an upload intent for the authenticated Tutor and returns only the upload capability 28ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects invalid UUID4 before invoking the upload adapter 9ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects unknown document type before invoking the upload adapter 7ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects unsupported MIME before invoking the upload adapter 9ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-CONTRACT T-API-122-AUTH-RBAC' verifies response projection, role and provider isolation 193ms
+[Nest] 33048  - 12/08/2026, 9:49:12 PM   ERROR [ApiError] {"requestId":"8e094686-8a06-494f-bb5f-7fcc748a6f61","statusCode":503,"code":"SERVICE_UNAVAILABLE","diagnostics":[{"code":"DOCUMENT_STORAGE_UNAVAILABLE"}]}
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > learner may create own upload intent without KYC bypass 13ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > tutor may create own upload intent without KYC bypass 8ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > admin cannot mutate avatars 10ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > super_admin cannot mutate avatars 8ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects application/pdf upload metadata 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects image/webp upload metadata 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects image/gif upload metadata 6ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects image/svg+xml upload metadata 6ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects image/heic upload metadata 6ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects invalid or client-owned fields {"sizeBytes":0} 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects invalid or client-owned fields {"sizeBytes":10485761} 4ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects invalid or client-owned fields {"operationId":"bad"} 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects invalid or client-owned fields {"ownerId":"22222222-2222-4222-8222-222222222222"} 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects invalid or client-owned fields {"status":"active"} 5ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > requires valid CSRF on cookie mutations 4ms
+ ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > forwards only the authenticated owner for confirmation and deletion 10ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects path-like filename before invoking the upload adapter 7ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects over 10 MiB before invoking the upload adapter 7ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects zero bytes before invoking the upload adapter 7ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects protected state field before invoking the upload adapter 6ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects caller identity field before invoking the upload adapter 6ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > confirms only a validated document command and accepts no caller state 9ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > returns a short-lived caller-scoped access capability 6ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > returns the DELETE operation state 'deletion_requested' without claiming early completion 6ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > returns the DELETE operation state 'purging' without claiming early completion 5ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > returns the DELETE operation state 'purging' without claiming early completion 5ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > returns the DELETE operation state 'deleted' without claiming early completion 5ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects caller-controlled delete state 5ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > does not turn an unpersisted delete intent failure into success 7ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects unauthenticated, cross-role, and restricted accounts before document operations 13ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > validates document IDs and rejects unknown access query parameters before service invocation 7ms
+ ✓ test/tutor-credentials-contract.spec.ts > Tutor credential HTTP contract (service adapter mocked) > rejects invalid pagination before listing 10ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-123-CONTRACT T-API-123-AUTH-RBAC' verifies response projection, role and provider isolation 78ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-126-CONTRACT T-API-126-AUTH-RBAC' verifies response projection, role and provider isolation 74ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-127-CONTRACT T-API-127-AUTH-RBAC' verifies response projection, role and provider isolation 61ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-130-CONTRACT T-API-130-AUTH-RBAC' verifies response projection, role and provider isolation 57ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-131-CONTRACT T-API-131-AUTH-RBAC' verifies response projection, role and provider isolation 33ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-132-CONTRACT T-API-132-AUTH-RBAC' verifies response projection, role and provider isolation 64ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-137-CONTRACT T-API-137-AUTH-RBAC' verifies response projection, role and provider isolation 54ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-138-CONTRACT T-API-138-AUTH-RBAC' verifies response projection, role and provider isolation 55ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-139-CONTRACT T-API-139-AUTH-RBAC' verifies response projection, role and provider isolation 54ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-140-CONTRACT T-API-140-AUTH-RBAC' verifies response projection, role and provider isolation 26ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-141-CONTRACT T-API-141-AUTH-RBAC' verifies response projection, role and provider isolation 39ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-142-CONTRACT T-API-142-AUTH-RBAC' verifies response projection, role and provider isolation 56ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-QUERY-EDGE' rejects invalid page input without reaching media services 39ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-126-QUERY-EDGE' rejects invalid page input without reaching media services 47ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-130-QUERY-EDGE' rejects invalid page input without reaching media services 58ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-137-QUERY-EDGE' rejects invalid page input without reaching media services 43ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-SCOPE-ID' preserves absent resource response and canonical actor scope 46ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-123-SCOPE-ID' preserves absent resource response and canonical actor scope 55ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-126-SCOPE-ID' preserves absent resource response and canonical actor scope 41ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-127-SCOPE-ID' preserves absent resource response and canonical actor scope 42ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-131-SCOPE-ID' preserves absent resource response and canonical actor scope 44ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-132-SCOPE-ID' preserves absent resource response and canonical actor scope 40ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-138-SCOPE-ID' preserves absent resource response and canonical actor scope 41ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-139-SCOPE-ID' preserves absent resource response and canonical actor scope 43ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-140-SCOPE-ID' preserves absent resource response and canonical actor scope 32ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-006-MUTATION T-API-006-AUTH-CSR…' forwards only validated, authenticated owner input 68ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-008-MUTATION T-API-008-AUTH-CSR…' forwards only validated, authenticated owner input 74ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-009-MUTATION T-API-009-AUTH-CSR…' forwards only validated, authenticated owner input 71ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-285-MUTATION T-API-285-AUTH-CSR…' forwards only validated, authenticated owner input 65ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-286-MUTATION T-API-286-AUTH-CSR…' forwards only validated, authenticated owner input 62ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-287-MUTATION T-API-287-AUTH-CSR…' forwards only validated, authenticated owner input 69ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-292-MUTATION T-API-292-AUTH-CSR…' forwards only validated, authenticated owner input 64ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-293-MUTATION T-API-293-AUTH-CSR…' forwards only validated, authenticated owner input 63ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-294-MUTATION T-API-294-AUTH-CSR…' forwards only validated, authenticated owner input 63ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-295-MUTATION T-API-295-AUTH-CSR…' forwards only validated, authenticated owner input 68ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-296-MUTATION T-API-296-AUTH-CSR…' forwards only validated, authenticated owner input 74ms
+
+ Test Files  4 passed (4)
+      Tests  93 passed (93)
+   Start at  21:49:05
+   Duration  8.06s (transform 6.50s, setup 0ms, import 18.21s, tests 6.53s, environment 0ms)
