@@ -1,0 +1,58 @@
+(node:28388) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-125-CONTRACT T-API-125-AUTH-RBAC T-API-125-SCOPE-ID T-API-125-QUERY-EDGE T-API-136-CONTRACT T-API-136-AUTH-RBAC T-API-136-QUERY-EDGE return approved, scoped reviews (25083.9367ms)
+✖ T-API-125-WEB-LIVE renders classroom ratings and can retry rather than showing empty after a read error (6138.1086ms)
+✖ T-API-136-WEB-LIVE reads the Tutor session’s approved reviews in the desktop profile preview (5318.8227ms)
+✔ T-API-125-AUTH-RBAC T-API-136-AUTH-RBAC deny expired access tokens (46.5807ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39703.7473
+
+✖ failing tests:
+
+test at tests\v4\s2-lesson-review-reads.draft.mjs:162:1
+✖ T-API-125-WEB-LIVE renders classroom ratings and can retry rather than showing empty after a read error (6138.1086ms)
+  Error: expect(locator).toHaveCount(expected) failed
+
+  Locator:  locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.')
+  Expected: 0
+  Received: 1
+  Timeout:  5000ms
+
+  Call log:
+    - Expect "toHaveCount" locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.') with timeout 5000ms
+    - waiting for locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.')
+      14 × locator resolved to 1 element
+         - unexpected value "1"
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toHaveCount (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-lesson-review-reads.draft.mjs:173:72) {
+    matcherResult: { actual: 1, expected: 0, message: `expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.')\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect "toHaveCount" locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.') with timeout 5000ms\n  - waiting for locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.')\n    14 × locator resolved to 1 element\n       - unexpected value "1"\n`, name: 'toHaveCount', pass: false, log: [ `  - Expect "toHaveCount" locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.') with timeout 5000ms`, "  - waiting for locator('#profile-reviews').getByText('Chưa có nhận xét trong trang này.')", '    14 × locator resolved to 1 element', '       - unexpected value "1"' ], timeout: 5000, ariaSnapshot: undefined }
+  }
+
+test at tests\v4\s2-lesson-review-reads.draft.mjs:179:1
+✖ T-API-136-WEB-LIVE reads the Tutor session’s approved reviews in the desktop profile preview (5318.8227ms)
+  Error: expect(locator).toContainText(expected) failed
+
+  Locator: getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert')
+  Expected substring: "s2-tutor-review-fixture"
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toContainText" getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert') with timeout 5000ms
+    - waiting for getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert')
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toContainText (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-lesson-review-reads.draft.mjs:187:44) {
+    matcherResult: { name: 'toContainText', expected: 's2-tutor-review-fixture', message: `expect(locator).toContainText(expected) failed\n\nLocator: getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert')\nExpected substring: "s2-tutor-review-fixture"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toContainText" getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert') with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert')\n`, pass: false, actual: undefined, log: [ `  - Expect "toContainText" getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert') with timeout 5000ms`, "  - waiting for getByRole('region', { name: 'Đánh giá & phản hồi' }).getByRole('alert')" ], timeout: 5000, ariaSnapshot: '- complementary "Điều hướng cổng gia sư":\n  - link "TutorNearMe Cổng Gia Sư":\n    - /url: /tutor/dashboard\n    - strong: TutorNearMe\n    - text: Cổng Gia Sư\n  - link "Tạo lớp dạy mới":\n    - /url: /tutor/post-class\n  - navigation "Điều hướng chính cổng gia sư":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Lớp dạy":\n      - /url: /tutor/classes\n    - link "Thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Ví thu nhập":\n      - /url: /tutor/wallet\n    - link "Xét thưởng":\n      - /url: /tutor/rewards\n    - link "Quỹ từ thiện":\n      - /url: /tutor/charity\n    - link "Hồ sơ & Xác minh":\n      - /url: /tutor/profile\n    - link "Kháng cáo":\n      - /url: /appeals\n    - link "Bảo mật tài khoản":\n      - /url: /account/security\n  - link "Gia sư nhận đánh giá từ lớp":\n    - /url: /tutor/profile\n    - img "Ảnh đại diện của Gia sư nhận đánh giá từ lớp"\n    - strong: Gia sư nhận đánh giá từ lớp\n    - text: Tài khoản Gia sư\n  - button "Đăng xuất"\n  - button "Thu gọn thanh bên" [expanded]\n- banner:\n  - text: Không gian gia sư\n  - link "Đăng tin mở lớp":\n    - /url: /tutor/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo"\n  - button "Tài khoản Gia sư nhận đánh giá từ lớp":\n    - img "Ảnh đại diện của Gia sư nhận đánh giá từ lớp"\n- main:\n  - navigation "Đường dẫn trang":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - text: Hồ sơ & lịch sử giảng dạy\n  - heading "Hồ sơ & lịch sử giảng dạy" [level=1]\n  - paragraph: Bản xem trước hồ sơ đã lưu · Không công khai thông tin riêng của người học\n  - navigation "Chế độ hồ sơ":\n    - link "Chỉnh sửa hồ sơ":\n      - /url: /tutor/profile\n    - link "Xem trước & lịch sử":\n      - /url: /tutor/profile?view=preview\n  - region "Gia sư nhận đánh giá từ lớp":\n    - text: Hồ sơ gia sư đã xác minh danh tính\n    - heading "Gia sư nhận đánh giá từ lớp" [level=2]\n    - paragraph: Chưa cập nhật môn dạy\n    - text: Chưa chọn cấp học Chưa có đánh giá\n  - region "Giới thiệu & phương pháp giảng dạy":\n    - heading "Giới thiệu & phương pháp giảng dạy" [level=2]\n    - paragraph: Chưa bổ sung phần giới thiệu. Bạn có thể cập nhật tại chế độ chỉnh sửa hồ sơ.\n    - heading "Bằng cấp & kinh nghiệm" [level=3]\n    - strong: Cơ sở học tập\n    - paragraph: Chưa bổ sung cơ sở học tập.\n    - text: Thông tin hồ sơ đã lưu\n    - strong: Kinh nghiệm giảng dạy\n    - paragraph: Chưa bổ sung kinh nghiệm.\n    - text: Thông tin tự khai trong hồ sơ\n    - region "Video giới thiệu bản thân":\n      - text: Chưa có video\n      - paragraph: Video giới thiệu phương pháp giảng dạy\n      - heading "Video giới thiệu bản thân" [level=3]\n      - paragraph: Chưa có video đã được duyệt nội dung và bật công khai. Bạn có thể tải và công khai video tại tab Chỉnh sửa hồ sơ.\n      - button "Xem video" [disabled]\n  - region "Môn dạy & cấp độ chuyên môn":\n    - heading "Môn dạy & cấp độ chuyên môn" [level=2]\n    - paragraph: Thông tin môn dạy và cấp học đã lưu trong hồ sơ.\n    - paragraph: Chưa bổ sung môn dạy.\n    - paragraph: Cấp học ở đây thuộc hồ sơ chung; mỗi gói môn dạy (offering) có danh sách cấp học và lịch riêng.\n  - region "Thành tích & chứng chỉ nổi bật":\n    - heading "Thành tích & chứng chỉ nổi bật" [level=2]\n    - paragraph: Chỉ hiển thị danh hiệu và chứng chỉ đã được đối chiếu từ backend.\n    - heading "Chưa có thành tích hoặc chứng chỉ đã đối chiếu" [level=3]\n    - paragraph: Không suy ra thành tích từ điểm đánh giá, số buổi học hoặc hình ảnh minh họa. Danh hiệu chỉ xuất hiện khi chu kỳ 4 tuần được xác nhận.\n  - region "Lịch sử giảng dạy":\n    - heading "Lịch sử giảng dạy" [level=2]\n    - paragraph: Các buổi học thuộc tài khoản hiện tại; ẩn tên, địa chỉ và ghi chú riêng của người học.\n    - text: 4 buổi\n    - article:\n      - strong: Toán nhận xét\n      - paragraph: Thứ 3, 29/12 · 17:00–17:45\n      - text: Đã lên lịch\n    - article:\n      - strong: Toán nhận xét\n      - paragraph: Thứ 3, 22/12 · 17:00–17:45\n      - text: Đã hoàn tất\n    - article:\n      - strong: Toán nhận xét\n      - paragraph: Thứ 3, 15/12 · 17:00–17:45\n      - text: Đã hoàn tất\n    - article:\n      - strong: Toán nhận xét\n      - paragraph: Thứ 3, 08/12 · 17:00–17:45\n      - text: Đã hoàn tất\n  - region "Đánh giá & phản hồi":\n    - heading "Đánh giá & phản hồi" [level=2]\n    - paragraph: Chỉ phản hồi công khai đã được duyệt trong dữ liệu demo.\n    - text: 0 phản hồi\n    - heading "Chưa có phản hồi công khai" [level=3]\n    - paragraph: Đánh giá riêng tư, chưa duyệt hoặc thuộc gia sư khác không hiển thị ở đây.\n  - complementary "Thông tin hồ sơ gia sư":\n    - heading "Thông tin chuyên môn" [level=2]\n    - strong: Môn dạy\n    - paragraph: Chưa cập nhật\n    - strong: Cấp học\n    - paragraph: Chưa cập nhật\n    - link "Chỉnh sửa hồ sơ":\n      - /url: /tutor/profile\n    - region "Danh hiệu gia sư":\n      - heading "Danh hiệu & Chu kỳ 4 tuần" [level=2]\n      - text: Đã xác thực\n      - paragraph:\n        - text: "Trạng thái danh tính:"\n        - strong: verified\n        - text: · Phí nền tảng áp dụng chung cho mọi gia sư (không phân hạng biểu phí).\n      - alert: Service temporarily unavailable\n    - heading "Thời khóa biểu dạy học" [level=2]\n    - paragraph: Lịch học gắn trực tiếp theo từng lớp trong chu kỳ 4 tuần khi hai bên xác nhận kết nối.\n    - paragraph: Lịch dạy được đồng bộ tự động theo từng lớp 4 tuần.\n    - link "Xem thời khóa biểu":\n      - /url: /tutor/timetable\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /tutor/dashboard\n  - paragraph: Nền tảng kết nối học viên và gia sư.\n  - navigation "Liên kết hỗ trợ gia sư":\n    - link "Trợ giúp & an toàn":\n      - /url: /help\n    - link "Hồ sơ gia sư":\n      - /url: /tutor/profile\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Thu nhập":\n      - /url: /tutor/wallet?tab=income\n  - text: © 2026 TutorNearMe · Nền tảng kết nối gia sư minh bạch' }
+  }
