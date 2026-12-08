@@ -669,6 +669,8 @@ export default function LearnerClassDetail() {
     !applications.length &&
     applicationsMeta?.page === 1 &&
     !applicationsMeta?.hasMore;
+  const classSubject = post && (post.grade ? post.subject + ' – ' + post.grade : post.subject);
+  const displayTitle = (apiMode && post?.title) || classSubject;
 
   return (
     <div className="public-page public-page--learner learner-flow learner-stitch learner-class-page">
@@ -711,10 +713,8 @@ export default function LearnerClassDetail() {
                     <Badge tone={lifecycleMeta.tone}>{lifecycleMeta.label}</Badge>
                     <span className="learner-class-id">Mã lớp: {post.id}</span>
                   </div>
-                  <h1>
-                    {post.subject}
-                    {post.grade ? ` – ${post.grade}` : ''}
-                  </h1>
+                  <h1>{displayTitle}</h1>
+                  {classSubject !== displayTitle && <span className="learner-owned-meta">{classSubject}</span>}
                   <p>
                     {tutor
                       ? `${tutor.name}${tutor.university ? ` · ${tutor.university}` : ''}`

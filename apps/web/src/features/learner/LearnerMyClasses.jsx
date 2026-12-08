@@ -465,9 +465,10 @@ export default function LearnerMyClasses() {
                   item.kind === 'direct_request' &&
                   (request?.status === 'accepted' || Boolean(request?.completed) || linkedLessons.length > 0);
 
+                const classSubject = post && (post.grade ? post.subject + ' – ' + post.grade : post.subject);
                 const displayTitle =
                   item.kind === 'class_post'
-                    ? `${post.subject}${post.grade ? ` – ${post.grade}` : ''}`
+                    ? (isApiMode() && post.title) || classSubject
                     : `${request.subject}${tutor?.name || request.tutorName ? ` · ${tutor?.name || request.tutorName}` : ''}`;
 
                 const primaryHref =
@@ -529,6 +530,9 @@ export default function LearnerMyClasses() {
                           <h2>
                             <Link to={primaryHref}>{displayTitle}</Link>
                           </h2>
+                          {item.kind === 'class_post' && classSubject !== displayTitle && (
+                            <p className="learner-owned-meta">{classSubject}</p>
+                          )}
                           <p>
                             {tutorName}
                             {tutor?.university ? ` · ${tutor.university}` : ''}
