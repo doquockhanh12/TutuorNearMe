@@ -51,6 +51,7 @@ import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import TutorRequestForm from './TutorRequestForm.jsx';
 import TutorPublishedMedia from './TutorPublishedMedia.jsx';
+import OfferingReport from './OfferingReport.jsx';
 import { learnerDemoPortraits } from './learnerDemoPortraits.js';
 import { canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
 
@@ -326,6 +327,7 @@ function ProfileContent({
   const [portraitFailed, setPortraitFailed] = useState(false);
   const [params] = useSearchParams();
   const [validationErrors, setValidationErrors] = useState({});
+  const [offeringUnavailable, setOfferingUnavailable] = useState('');
 
   const [selection, setSelection] = useState(() => ({
     subjects:
@@ -370,6 +372,17 @@ function ProfileContent({
   const subjectInvalid = Boolean(validationErrors.subjects || validationErrors.levels);
   const calendarInvalid = Boolean(validationErrors.proposals);
   const locationInvalid = Boolean(validationErrors.formats);
+
+  if (offeringUnavailable) {
+    return (
+      <section className="learner-empty">
+        <h1>{offeringUnavailable}</h1>
+        <Link className="button button--primary button--md" to="/learner/search">
+          Trở về tìm kiếm
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <>
@@ -477,6 +490,9 @@ function ProfileContent({
                     ? 'Lưu lớp học'
                     : 'Lưu hồ sơ'}
                 </button>
+                {isApiMode() && selectedOffering?.publicRevision && (
+                  <OfferingReport tutorId={tutorId} offering={selectedOffering} onUnavailable={setOfferingUnavailable} />
+                )}
               </div>
             </section>
           </ScrollReveal>

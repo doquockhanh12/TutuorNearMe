@@ -29,6 +29,7 @@ export const API_REGISTRY = [
   { feature: 'Cập nhật gói môn dạy', endpoint: '/api/tutors/me/offerings/{offeringId}', method: 'PATCH', status: 'LIVE_API', screen: '/tutor/profile', notes: 'Chỉ sửa nháp; giá creator-owned bất biến.' },
   { feature: 'Công bố gói môn dạy', endpoint: '/api/tutors/me/offerings/{offeringId}/publish', method: 'POST', status: 'LIVE_API', screen: '/tutor/profile', notes: 'Công bố Offering sau khi có lịch tuần hợp lệ.' },
   { feature: 'Lưu trữ gói môn dạy', endpoint: '/api/tutors/me/offerings/{offeringId}/archive', method: 'POST', status: 'LIVE_API', screen: '/tutor/profile', notes: 'Lưu trữ gói môn dạy; giữ nguyên lịch sử.' },
+  { feature: 'Báo cáo gói môn dạy đã công bố', endpoint: '/api/tutors/{tutorId}/offerings/{offeringId}/reports', method: 'POST', status: 'LIVE_API', screen: '/tutors/:id', notes: 'Gửi báo cáo theo đúng phiên bản đang công bố.' },
   { feature: 'Quản lý chứng chỉ gia sư', endpoint: '/api/tutors/me/documents', method: 'GET', status: 'LIVE_API', screen: '/tutor/profile', notes: 'Danh sách chứng chỉ cá nhân và trạng thái moderation/publication.' },
   { feature: 'Bật/tắt công bố chứng chỉ', endpoint: '/api/tutors/me/documents/{id}/publication', method: 'POST', status: 'LIVE_API', screen: '/tutor/profile', notes: 'Chỉ công bố sau khi Admin duyệt nội dung.' },
   { feature: 'Đọc chứng chỉ gia sư đã công bố', endpoint: '/api/tutors/{tutorId}/documents/{id}/content', method: 'GET', status: 'LIVE_API', screen: '/tutors/:id', notes: 'Trả bytes PNG/JPEG/PDF có kiểm tra hash và eKYC.' },

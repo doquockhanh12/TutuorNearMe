@@ -1,7 +1,15 @@
 import { learnerRead, formatName, displayMoneyNumber } from './learner.js';
+import { apiClient } from './client.js';
 
 export async function loadOfferingDetail(tutorId, offeringId) {
   return mapOfferingDetail(await learnerRead(`/tutors/${encodeURIComponent(tutorId)}/offerings/${encodeURIComponent(offeringId)}`));
+}
+
+export function reportOffering(tutorId, offeringId, body) {
+  return apiClient(`/api/tutors/${encodeURIComponent(tutorId)}/offerings/${encodeURIComponent(offeringId)}/reports`, {
+    method: 'POST',
+    body,
+  });
 }
 
 export function mapOfferingDetail(row) {
@@ -9,7 +17,7 @@ export function mapOfferingDetail(row) {
     subject: row.discipline.name, levels: row.educationLevels.map(level => level.name),
     formats: row.formats.map(formatName), sessionMinutes: row.sessionMinutes,
     feePerSessionMinor: row.feePerSessionMinor, currency: row.currency, schedule: row.schedule,
-    topics: row.topics, skillLevels: row.skillLevels, minAge: row.minAge, maxAge: row.maxAge };
+    topics: row.topics, skillLevels: row.skillLevels, minAge: row.minAge, maxAge: row.maxAge, publicRevision: row.publicRevision };
   const tutor = row.tutor;
   return { id: tutor.id, name: tutor.displayName, initials: tutor.displayName.split(' ').slice(-2).map(word => word[0]).join(''),
     publicSlug: tutor.publicSlug, intro: tutor.bio || '', university: tutor.university || '', major: tutor.major || '',

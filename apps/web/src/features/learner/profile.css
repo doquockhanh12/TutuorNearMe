@@ -727,6 +727,25 @@
   }
 }
 
+.profile-report-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+  color: var(--color-ink);
+}
+
+.profile-report-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.profile-report-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .profile-reviews article,
   .profile-review-card,
