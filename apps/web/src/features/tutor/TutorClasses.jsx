@@ -11,6 +11,7 @@ import {
 import Avatar from '../../components/Avatar.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
+import ApplicationListError from '../domain/ApplicationListError.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { formatFee } from '../../data/tutorClassSearch.js';
 import { timeLabel } from '../../data/tutorSchedule.js';
@@ -302,6 +303,8 @@ export default function TutorClasses() {
     tutorOfferings = [],
     deleteOffering,
     setListQuery,
+    applicationListError,
+    refresh,
   } = domain;
   const { user } = useDemoAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -592,7 +595,7 @@ export default function TutorClasses() {
               }}
             >
               {label}
-              <span>{count}</span>
+              {(!applicationListError || !['all', 'applied'].includes(value)) && <span>{count}</span>}
             </button>
           ))}
         </div>
@@ -724,12 +727,13 @@ export default function TutorClasses() {
             <div className="tutor-classes__section-heading">
               <h2 id="tutor-classes-applications-title">
                 Lớp đang ứng tuyển · Chờ phản hồi{' '}
-                <span>{applications.length}</span>
+                {!applicationListError && <span>{applications.length}</span>}
               </h2>
               <Link to="/tutor/find-students?tab=applications">
                 Xem các đơn ứng tuyển →
               </Link>
             </div>
+            {applicationListError && <ApplicationListError {...applicationListError} retry={() => refresh()} />}
             <StaggerGroup className={`tutor-classes__grid ${gridColsClass(applications.length)}`.trim()}>
               {applications.map((application) => {
                 const post = classPosts.find(
@@ -810,7 +814,7 @@ export default function TutorClasses() {
                   </StaggerItem>
                 );
               })}
-              {!applications.length && (
+              {!applicationListError && !applications.length && (
                 <div className="tutor-classes__empty">
                   <TNMIcon
                     name="empty_offerings"

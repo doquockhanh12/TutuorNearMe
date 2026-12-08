@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import useDemoDomain, { useLearnerRequests } from '../domain/DemoDomainContext.jsx';
+import ApplicationListError from '../domain/ApplicationListError.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { learnerPage, mapApplication } from '../../api/learner.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
@@ -91,6 +92,7 @@ export default function LearnerMyClasses() {
   const [scheduling, setScheduling] = useState(null);
   const [applicationCache, setApplicationCache] = useState({});
   const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [applicationLoadError, setApplicationLoadError] = useState(null);
   const [paymentConsent, setPaymentConsent] = useState(false);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const paymentInFlight = useRef(false);
@@ -101,11 +103,15 @@ export default function LearnerMyClasses() {
     : domainProposals;
 
   const loadApplications = async (post, force = false, page = 1) => {
-    if (selectedPost?.id !== post.id) setPaymentConsent(false);
+    if (selectedPost?.id !== post.id) {
+      setPaymentConsent(false);
+      setApplicationLoadError(null);
+    }
     setSelectedPost(post);
     if (!isApiMode() || (!force && applicationCache[post.id]?.meta?.page === page)) return;
     const revision = ++applicationRequest.current;
     setApplicationsLoading(true);
+    setApplicationLoadError(null);
     setActionNotice('');
     try {
       const result = await learnerPage(`/classes/${post.id}/applications`, { page, limit: 20 });
@@ -116,7 +122,14 @@ export default function LearnerMyClasses() {
         }));
       }
     } catch (error) {
-      if (revision === applicationRequest.current) setActionNotice(error.message);
+      if (revision === applicationRequest.current) {
+        setApplicationLoadError({ classId: post.id, page, message: error.message });
+        setApplicationCache(current => {
+          const cached = { ...current };
+          delete cached[post.id];
+          return cached;
+        });
+      }
     } finally {
       if (revision === applicationRequest.current) setApplicationsLoading(false);
     }
@@ -765,6 +778,12 @@ export default function LearnerMyClasses() {
             </p>
 
             {applicationsLoading && <p role="status">Đang tải hồ sơ ứng tuyển…</p>}
+            {applicationLoadError?.classId === selectedPost.id && (
+              <ApplicationListError
+                message={applicationLoadError.message}
+                retry={() => loadApplications(selectedPost, true, applicationLoadError.page)}
+              />
+            )}
 
             {!candidates.length && (!isApiMode() || Object.hasOwn(applicationCache, selectedPost.id)) && (
               <div className="learner-empty-inline" style={{ textAlign: 'center', padding: '24px 16px' }}>

@@ -15,6 +15,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
+import ApplicationListError from '../domain/ApplicationListError.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { feeBounds, formatFee } from '../../data/tutorClassSearch.js';
 import { canonicalCategoryPills } from '../../data/canonicalDemoData.js';
@@ -112,6 +113,7 @@ export default function TutorClassSearch() {
     refresh,
     listMeta = {},
     classListError,
+    applicationListError,
     loading,
   } = useTutorWorkspace();
   const apiMode = isApiMode();
@@ -1018,9 +1020,10 @@ export default function TutorClassSearch() {
             className="tutor-find__proposals"
           >
             <h2>
-              Quản lý hồ sơ ứng tuyển ({myProposals.length}
-              {apiMode ? ' trong trang hiện tại' : ''})
+              Quản lý hồ sơ ứng tuyển
+              {!applicationListError && ` (${myProposals.length}${apiMode ? ' trong trang hiện tại' : ''})`}
             </h2>
+            {applicationListError && <ApplicationListError {...applicationListError} retry={() => refresh()} />}
             <div className="tutor-find__proposals-grid">
               {myProposals.map((proposal) => {
                 const post = classPosts.find(
@@ -1130,7 +1133,7 @@ export default function TutorClassSearch() {
                 </Button>
               </nav>
             )}
-            {!myProposals.length && (
+            {!applicationListError && !myProposals.length && (
               <div className="tutor-find__empty">
                 <TNMIcon
                   name="no_applications"

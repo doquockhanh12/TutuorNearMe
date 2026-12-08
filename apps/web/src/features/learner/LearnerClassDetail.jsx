@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import ApplicationListError from '../domain/ApplicationListError.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { learnerPage, mapApplication } from '../../api/learner.js';
 import * as demoDomain from '../domain/demoDomain.js';
@@ -329,6 +330,7 @@ export default function LearnerClassDetail() {
   const [applicationsError, setApplicationsError] = useState('');
   const [applicationsPage, setApplicationsPage] = useState(1);
   const [applicationsMeta, setApplicationsMeta] = useState(null);
+  const [applicationsReload, setApplicationsReload] = useState(0);
 
   useEffect(() => {
     setApplicationsPage(1);
@@ -349,6 +351,7 @@ export default function LearnerClassDetail() {
     let active = true;
     setLiveApplications(null);
     setApplicationsError('');
+    setApplicationsMeta(null);
     learnerPage(`/classes/${post.id}/applications`, { page: applicationsPage, limit: 20 })
       .then((result) => {
         if (active) {
@@ -362,7 +365,7 @@ export default function LearnerClassDetail() {
     return () => {
       active = false;
     };
-  }, [apiMode, post?.id, post?.status, applicationsPage]);
+  }, [apiMode, post?.id, post?.status, applicationsPage, applicationsReload]);
 
   const applications = apiMode ? liveApplications || [] : proposals.filter((item) => item.classPostId === post?.id);
   const selected = applications.find((item) => item.id === post?.selectedProposalId);
@@ -1573,13 +1576,18 @@ export default function LearnerClassDetail() {
                   ) : (
                     <>
                       <h2>Ứng viên gia sư</h2>
-                      <p>
-                        {apiMode
-                          ? liveApplications === null
-                            ? applicationsError || 'Đang tải hồ sơ ứng tuyển…'
-                            : `${applications.length} hồ sơ ứng tuyển trong trang từ máy chủ.`
-                          : `${applications.length} hồ sơ ứng tuyển.`}
-                      </p>
+                      {applicationsError ? (
+                        <ApplicationListError
+                          message={applicationsError}
+                          retry={() => setApplicationsReload(current => current + 1)}
+                        />
+                      ) : (
+                        <p>
+                          {apiMode && liveApplications === null
+                            ? 'Đang tải hồ sơ ứng tuyển…'
+                            : `${applications.length} hồ sơ ứng tuyển${apiMode ? ' trong trang từ máy chủ' : ''}.`}
+                        </p>
+                      )}
                       {applications.length > 0 && (
                         <ul className="learner-candidate-mini-list">
                           {applications.map((app) => {

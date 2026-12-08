@@ -74,6 +74,7 @@ export async function loadTutorDomain(user, options = {}) {
   const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
   return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
     classListError: classResult.ok ? null : { message: classResult.error, requestId: classResult.requestId },
+    applicationListError: applicationResult.ok ? null : { message: applicationResult.error, requestId: applicationResult.requestId },
     tutorOfferings: (offeringsResult.ok ? offeringsResult.data : []).map(offeringView),
     availabilityMeta: { ...availabilityWindow, revision: slotsResult.data?.availability_revision },
     availability: (slotsResult.ok ? slotsResult.data.slots : []).filter(slot => slot.status === 'available').map(slot => calendarSlot(slot, tutorId)),
@@ -84,7 +85,7 @@ export async function loadTutorDomain(user, options = {}) {
       moderationStatus: profile.moderation_status, identityVerificationStatus: (user.identityStatus || user.kycStatus || user.identityVerificationStatus), verified: (user.identityStatus || user.kycStatus || user.identityVerificationStatus) === 'verified',
       formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
     settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
-    loadErrors: results.filter(result => result !== classResult && !result.ok).map(result => ({ status: result.status, error: result.error })) };
+    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && !result.ok).map(result => ({ status: result.status, error: result.error })) };
 }
 
 export function createTutorActions({ user, refresh, getState }) {
