@@ -1,0 +1,47 @@
+{
+  "runId": "s1-v43-e02-final-20261208",
+  "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "status": "PASS",
+  "cases": [
+    {
+      "title": "TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context",
+      "status": "PASS",
+      "durationMs": 8648,
+      "evidence": []
+    },
+    {
+      "title": "TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF",
+      "status": "PASS",
+      "durationMs": 4042,
+      "evidence": []
+    },
+    {
+      "title": "TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry",
+      "status": "PASS",
+      "durationMs": 40878,
+      "evidence": [
+        "notification-transport"
+      ]
+    },
+    {
+      "title": "T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL",
+      "status": "PASS",
+      "durationMs": 4294,
+      "evidence": []
+    },
+    {
+      "title": "TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role",
+      "status": "PASS",
+      "durationMs": 54872,
+      "evidence": []
+    },
+    {
+      "title": "AUTH-05 AV-15 AV-51 AV-53 AV-56 limits Tutor without removing support, then requires fresh sign-in after lifting",
+      "status": "PASS",
+      "durationMs": 58103,
+      "evidence": [
+        "discipline-scope"
+      ]
+    }
+  ]
+}

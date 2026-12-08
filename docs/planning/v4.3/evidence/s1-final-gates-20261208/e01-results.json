@@ -1,0 +1,39 @@
+{
+  "runId": "s1-v43-e01-final-20261208",
+  "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "status": "PASS",
+  "cases": [
+    {
+      "title": "TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies",
+      "status": "PASS",
+      "durationMs": 45173,
+      "evidence": [
+        "api-requests"
+      ]
+    },
+    {
+      "title": "TE-E01-01 DV-01 DV-02 tutor activates and enters business only with valid identity, profile and policies",
+      "status": "PASS",
+      "durationMs": 38513,
+      "evidence": [
+        "api-requests"
+      ]
+    },
+    {
+      "title": "TE-E01-03 AV-02 resumes email_password signup and activates only its first grant",
+      "status": "PASS",
+      "durationMs": 32936,
+      "evidence": [
+        "email-verification-route"
+      ]
+    },
+    {
+      "title": "TE-E01-03 AV-01 resumes google signup and activates only its first grant",
+      "status": "PASS",
+      "durationMs": 39206,
+      "evidence": [
+        "AV-24"
+      ]
+    }
+  ]
+}

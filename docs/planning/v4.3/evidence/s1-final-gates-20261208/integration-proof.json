@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+  ]
+}

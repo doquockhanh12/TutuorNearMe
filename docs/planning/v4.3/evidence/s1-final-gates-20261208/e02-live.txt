@@ -1,0 +1,6 @@
+  ok  5 tests\e2e\live-v4-e02.spec.js:154:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (8.6s)
+  ok  6 tests\e2e\live-v4-e02.spec.js:196:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (4.0s)
+  ok  7 tests\e2e\live-v4-e02.spec.js:240:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (40.9s)
+  ok  8 tests\e2e\live-v4-e02.spec.js:331:1 › T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL (4.3s)
+  ok  9 tests\e2e\live-v4-e02.spec.js:371:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (54.9s)
+  ok 10 tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 AV-53 AV-56 limits Tutor without removing support, then requires fresh sign-in after lifting (58.1s)

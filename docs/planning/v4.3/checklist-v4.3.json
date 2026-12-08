@@ -1100,8 +1100,15 @@
             "T-API-307-RACE-STATE",
             "T-API-307-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+            ]
+          }
         },
         {
           "id": "SDD-3",
@@ -1146,8 +1153,15 @@
             "CC-SEC-02",
             "CC-SEC-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+            ]
+          }
         },
         {
           "id": "C-03",
@@ -1704,8 +1718,15 @@
             "TE-E02-03",
             "TE-E02-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-final-gates-20261208/integration-report.json"
+            ]
+          }
         },
         {
           "id": "C-07",
