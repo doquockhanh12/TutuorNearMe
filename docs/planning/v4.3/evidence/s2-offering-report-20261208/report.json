@@ -1,0 +1,21 @@
+{
+  "runId": "s2-offering-report-acceptance-874d6b6-20261208",
+  "build": "s2-offering-report-6d6897cf262d2e3adadfe26741f2ddfc614b4f8c8ec998f96b2f57b8f74900c8",
+  "status": "PASS",
+  "tests": {
+    "T-API-284-MUTATION": "PASS",
+    "T-API-284-AUTH-CSRF": "PASS",
+    "T-API-284-DTO-400": "PASS",
+    "T-API-284-SCOPE-OWN": "PASS",
+    "T-API-284-RACE-STATE": "PASS",
+    "T-API-284-WEB-SYNC": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-offering-report-20261208/acceptance.txt",
+    "docs/planning/v4.3/evidence/s2-offering-report-20261208/e03.txt",
+    "docs/planning/v4.3/evidence/s2-offering-report-20261208/web.txt",
+    "docs/planning/v4.3/evidence/s2-offering-report-20261208/web-detail.txt",
+    "docs/planning/v4.3/evidence/s2-offering-report-20261208/s0.txt",
+    "docs/planning/v4.3/evidence/s2-offering-report-20261208/api.txt"
+  ]
+}

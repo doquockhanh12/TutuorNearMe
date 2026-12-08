@@ -1,0 +1,9 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-application-mutations-candidate/apps/api
+
+
+ Test Files  6 passed (6)
+      Tests  83 passed | 3 skipped (86)
+   Start at  15:11:20
+   Duration  6.49s (transform 3.77s, setup 0ms, import 19.30s, tests 1.36s, environment 1ms)

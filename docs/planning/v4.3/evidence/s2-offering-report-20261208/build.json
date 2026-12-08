@@ -1,0 +1,19 @@
+{
+  "build": "s2-offering-report-6d6897cf262d2e3adadfe26741f2ddfc614b4f8c8ec998f96b2f57b8f74900c8",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "385223e39b99302e7d12fe0dd53738696e6e736a264a58c83f7309b82172397d"
+    },
+    "web": {
+      "count": 401,
+      "sha256": "4a96a925d2204d16c8ead75f7ecca430af1a73d27189bf7a2b46e0d694c84d7e"
+    }
+  },
+  "apiSource": "9078fc22c3d0c0761608a9b7c613cf0b94a7afb0",
+  "webSource": "874d6b6a30903f1123329fd479682c7886b27426",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}
