@@ -1,0 +1,55 @@
+s2-public-p1-http-20261208
+Raw SHA-256 147547e03db5f1e4d3da2fb183d1b569912c6ea72533e8a9b8576d62c9987531
+ × test/v4/s2-public.v4.spec.ts > T-API-071-CONTRACT T-API-072-CONTRACT T-API-073-CONTRACT T-API-074-CONTRACT documents anonymous catalog reads and protected details 31ms
+ × test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-'071'-CONTRACT T-API-'071'-AUTH-RBAC projects public 'disciplines' without a session 174ms
+   → expected 200 "OK", got 401 "Unauthorized"
+ × test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-'072'-CONTRACT T-API-'072'-AUTH-RBAC projects public 'education-levels' without a session 86ms
+ × test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-'074'-CONTRACT T-API-'074'-AUTH-RBAC projects public 'skill-levels' without a session 56ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/tutors/33333333-3333-4333-8333-333333333333 54ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/tutors/33333333-3333-4333-8333-333333333333/offerings/22222222-2222-4222-8222-222222222222 71ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/classes/22222222-2222-4222-8222-222222222222 60ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/admin/catalog/schools 54ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/admin/catalog/education-content 83ms
+ × test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-073-CONTRACT T-API-073-AUTH-RBAC T-API-073-QUERY-EDGE pages and filters public selectable schools 55ms
+Error: expected 200 "OK", got 401 "Unauthorized"
+ Test Files  1 failed (1)
+      Tests  5 failed | 5 passed (10)
+
+s2-public-p1-desktop-20261208
+Raw SHA-256 ed49968b8b68b0c75a187900c57484b31c82873f9fc4bcf7af9e284939b35fc5
+✖ TF-PUBLIC-01 discovers the active catalog as a guest on /learner (6130.6386ms)
+✖ TF-PUBLIC-01 /learner search honors catalog intent after the matching business role is selected (5187.1818ms)
+✖ TF-PUBLIC-01 discovers the active catalog as a guest on /tutor (5439.2088ms)
+✖ TF-PUBLIC-01 /tutor search honors catalog intent after the matching business role is selected (5197.7953ms)
+✖ TF-PUBLIC-04 refreshes archived catalog entries and distinguishes empty data from an unavailable source (5436.8324ms)
+✔ TF-PUBLIC-03 PUB-08 the public desktop routes stay accessible across hard navigation and reload (12466.5651ms)
+✔ TF-PUBLIC-02 PUB-04 public navigation distinguishes 403, 404 and service failures (1397.1334ms)
+✔ PUB-03 charity introduction keeps the balance private in scope guest (1709.7835ms)
+✖ PUB-03 charity introduction keeps the balance private in scope onboarding (5663.6646ms)
+✖ PUB-03 charity introduction keeps the balance private in scope limited (5930.0257ms)
+✖ PUB-03 learner reads the posted VND value and handles unavailable balance separately (5364.1884ms)
+✖ PUB-03 tutor reads the posted VND value and handles unavailable balance separately (5458.7861ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 3
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66994.2008
+✖ failing tests:
+
+s2-public-p1-live-20261208
+Raw SHA-256 06481c475adf33df3ae8d6618320fadc056e9d99dd308f50f31fa57f390835d8
+✖ TF-PUBLIC-01 TF-PUBLIC-04 T-API-071-WEB-LIVE T-API-072-WEB-LIVE T-API-073-WEB-LIVE T-API-074-WEB-LIVE queries the real API and isolated PostgreSQL from both desktop landings (27571.8504ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28281.7745
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: Guest can filter the actual school catalog
+  401 !== 200
