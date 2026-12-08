@@ -1,0 +1,75 @@
+(node:26796) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-109 API-110 return the same pending request for both participants, validate queries and isolate the outsider (26387.4242ms)
+✔ API-274 writes one pending request and rejects caller-selected fees, invalid slots and repeat payload changes (273.7556ms)
+✔ API-275 returns preliminary consent and a deadline without reserving tuition or creating lessons (361.9768ms)
+✔ API-276 API-278 permit the related actors to end a pending request exactly once (313.5919ms)
+✖ T-API-275-WEB-SYNC sends preliminary consent to the mounted accept action (1258.5038ms)
+✖ TF-REQUEST-01 TF-REQUEST-04 keep payment unavailable until Tutor consent and preserve it after desktop reload (6829.837ms)
+✔ T-API-276-WEB-SYNC and T-API-278-WEB-SYNC show the server’s terminal decisions to both participants (2627.1291ms)
+✖ T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from missing data and recover in place (5225.955ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46911.4629
+
+✖ failing tests:
+
+test at tests\v4\s2-direct-requests.draft.mjs:214:1
+✖ T-API-275-WEB-SYNC sends preliminary consent to the mounted accept action (1258.5038ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+
+  Expected: "/api/requests/f73adf10-4443-4b1d-ba0d-d11022582b22/accept"
+  Received: "/api/requests/f73adf10-4443-4b1d-ba0d-d11022582b22/consent"
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-direct-requests.draft.mjs:222:44) {
+    matcherResult: { actual: '/api/requests/f73adf10-4443-4b1d-ba0d-d11022582b22/consent', expected: '/api/requests/f73adf10-4443-4b1d-ba0d-d11022582b22/accept', message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: "/api/requests/f73adf10-4443-4b1d-ba0d-d11022582b22/accept"\nReceived: "/api/requests/f73adf10-4443-4b1d-ba0d-d11022582b22/consent"', name: 'toBe', pass: false }
+  }
+
+test at tests\v4\s2-direct-requests.draft.mjs:228:1
+✖ TF-REQUEST-01 TF-REQUEST-04 keep payment unavailable until Tutor consent and preserve it after desktop reload (6829.837ms)
+  Error: expect(locator).toHaveCount(expected) failed
+
+  Locator:  getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true })
+  Expected: 0
+  Received: 1
+  Timeout:  5000ms
+
+  Call log:
+    - Expect "toHaveCount" getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true }) with timeout 5000ms
+    - waiting for getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true })
+      14 × locator resolved to 1 element
+         - unexpected value "1"
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toHaveCount (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-direct-requests.draft.mjs:244:21) {
+    matcherResult: { actual: 1, expected: 0, message: `expect(locator).toHaveCount(expected) failed\n\nLocator:  getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true })\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect "toHaveCount" getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true }) with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true })\n    14 × locator resolved to 1 element\n       - unexpected value "1"\n`, name: 'toHaveCount', pass: false, log: [ `  - Expect "toHaveCount" getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true }) with timeout 5000ms`, "  - waiting for getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true })", '    14 × locator resolved to 1 element', '       - unexpected value "1"' ], timeout: 5000, ariaSnapshot: undefined }
+  }
+
+test at tests\v4\s2-direct-requests.draft.mjs:292:1
+✖ T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from missing data and recover in place (5225.955ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' }) with timeout 5000ms
+    - waiting for getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' })
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-direct-requests.draft.mjs:306:71) {
+    matcherResult: { message: `expect(locator).toBeVisible() failed\n\nLocator: getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toBeVisible" getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' }) with timeout 5000ms\n  - waiting for getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' })\n`, pass: false, actual: undefined, name: 'toBeVisible', expected: 'visible', log: [ `  - Expect "toBeVisible" getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' }) with timeout 5000ms`, "  - waiting for getByRole('main').getByRole('alert').filter({ hasText: 's2-request-read-fixture' })" ], timeout: 5000, ariaSnapshot: '- complementary "Điều hướng cổng gia sư":\n  - link "TutorNearMe Cổng Gia Sư":\n    - /url: /tutor/dashboard\n    - strong: TutorNearMe\n    - text: Cổng Gia Sư\n  - link "Tạo lớp dạy mới":\n    - /url: /tutor/post-class\n  - navigation "Điều hướng chính cổng gia sư":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Lớp dạy":\n      - /url: /tutor/classes\n    - link "Thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Ví thu nhập":\n      - /url: /tutor/wallet\n    - link "Xét thưởng":\n      - /url: /tutor/rewards\n    - link "Quỹ từ thiện":\n      - /url: /tutor/charity\n    - link "Hồ sơ & Xác minh":\n      - /url: /tutor/profile\n    - link "Kháng cáo":\n      - /url: /appeals\n    - link "Bảo mật tài khoản":\n      - /url: /account/security\n  - link "Gia sư nhận yêu cầu trực tiếp":\n    - /url: /tutor/profile\n    - img "Ảnh đại diện của Gia sư nhận yêu cầu trực tiếp"\n    - strong: Gia sư nhận yêu cầu trực tiếp\n    - text: Tài khoản Gia sư\n  - button "Đăng xuất"\n  - button "Thu gọn thanh bên" [expanded]\n- banner:\n  - text: Không gian gia sư\n  - link "Đăng tin mở lớp":\n    - /url: /tutor/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo"\n  - button "Tài khoản Gia sư nhận yêu cầu trực tiếp":\n    - img "Ảnh đại diện của Gia sư nhận yêu cầu trực tiếp"\n- main:\n  - navigation "Đường dẫn trang":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - text: Hộp thư yêu cầu học\n  - heading "Hộp thư yêu cầu học" [level=1]\n  - paragraph: Theo dõi các yêu cầu học khóa 4 tuần, lịch học gắn trực tiếp theo lớp và phản hồi xác nhận\n  - button "Tất cả" [pressed]\n  - button "Chờ phản hồi"\n  - button "Đã nhận"\n  - button "Đã từ chối"\n  - textbox "Tìm yêu cầu học":\n    - /placeholder: Tìm kiếm môn, học sinh...\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/92c15fa4-0bde-4eb6-a880-060d55f44b9d\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:56.374Z • 180.000đ / buổi\n      - text: Chờ phản hồi\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/70854a3a-eac8-4f2a-9c5d-232b5e6176b3\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:55.064Z • 180.000đ / buổi\n      - text: Đã từ chối\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/cc18773d-e2a8-4e4d-9b36-9e5728dd1da5\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:53.750Z • 180.000đ / buổi\n      - text: Đã hủy\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/1e2bfc30-b623-48d4-bdbe-e8a3da192d6f\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:48.238Z • 180.000đ / buổi\n      - text: Chờ phản hồi\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/f73adf10-4443-4b1d-ba0d-d11022582b22\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:45.667Z • 180.000đ / buổi\n      - text: Chờ phản hồi\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/50e40243-168b-4d93-a03f-4c5ef0cc5f75\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:45.347Z • 180.000đ / buổi\n      - text: Đã từ chối\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/145ef91a-8c7c-473f-a995-da1baa28c7fa\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:45.020Z • 180.000đ / buổi\n      - text: Chờ phản hồi\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/024191c4-3105-444d-a147-d874412a1fa0\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:44.887Z • 180.000đ / buổi\n      - text: Chờ phản hồi\n  - link "Xem yêu cầu Đại số yêu cầu học của Học viên gửi yêu cầu trực tiếp":\n    - /url: /tutor/requests/f58be79a-51ed-411b-aa39-77d3805d6e66\n    - article:\n      - strong: Đại số yêu cầu học\n      - text: • Học viên gửi yêu cầu trực tiếp\n      - paragraph: Khóa 4 tuần theo đề xuất • 2026-12-08T14:55:44.264Z • 180.000đ / buổi\n      - text: Chờ phản hồi\n  - navigation "Phân trang yêu cầu học":\n    - button "Trang trước" [disabled]\n    - text: Trang 1\n    - button "Trang sau" [disabled]\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /tutor/dashboard\n  - paragraph: Nền tảng kết nối học viên và gia sư.\n  - navigation "Liên kết hỗ trợ gia sư":\n    - link "Trợ giúp & an toàn":\n      - /url: /help\n    - link "Hồ sơ gia sư":\n      - /url: /tutor/profile\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Thu nhập":\n      - /url: /tutor/wallet?tab=income\n  - text: © 2026 TutorNearMe · Nền tảng kết nối gia sư minh bạch' }
+  }

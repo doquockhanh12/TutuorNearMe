@@ -1,0 +1,313 @@
+import { randomUUID } from 'node:crypto';
+import { after, before, test } from 'node:test';
+import { expect } from '@playwright/test';
+import { browserFixture } from './s0-browser-fixture.js';
+import { startPortableAuthProfile } from './s1-live/gotrue-profile.mjs';
+import { startLiveBackend } from './s1-live/harness.mjs';
+import { seedAccount, seedPolicies, signIn } from './s2-live/marketplace-fixture.mjs';
+
+const nativeFetch = globalThis.fetch;
+const api = '/api/requests';
+const title = 'Luyện giải phương trình trực tuyến';
+const fee = '180000';
+const contexts = [];
+let live, browser, learner, other, tutor, offeringId, slotId;
+
+async function open(role, name, phone) {
+  const account = await seedAccount(live.profile.operator, role, name, phone);
+  const context = await browser.newContext({
+    baseURL: live.origin, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  contexts.push(context);
+  await context.route('**/*', route => new URL(route.request().url()).origin === live.origin ? route.continue() : route.abort());
+  const page = await context.newPage();
+  const headers = await signIn(page, account, role, role === 'tutor' ? '/tutor/requests' : '/requests');
+  await expect(page.getByRole('main')).toBeVisible();
+  return { ...account, page, headers };
+}
+
+const read = (actor, path) => actor.page.request.get(path, { headers: actor.headers });
+async function mutations(actor) {
+  const token = await read(actor, '/api/auth/csrf/session');
+  expect(token.status()).toBe(200);
+  const { csrfToken } = await token.json();
+  return (path, data) => actor.page.request.post(path, {
+    headers: { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': csrfToken }, data,
+  });
+}
+
+function direct(goal) {
+  return { operationId: randomUUID(), offeringId, scheduleSlotIds: [slotId], format: 'online', goal };
+}
+
+async function create(actor, goal) {
+  const post = await mutations(actor);
+  const response = await post(api, direct(goal));
+  expect(response.status(), response.ok() ? 'direct request created' : (await response.json()).code).toBe(201);
+  const value = await response.json();
+  expect(value).toMatchObject({ status: 'pending', feePerSessionMinor: fee, currency: 'VND' });
+  return value.id;
+}
+
+async function assertNotBooked(id) {
+  const db = live.profile.operator;
+  const { rows } = await db.query(`SELECT
+    (SELECT count(*)::int FROM public.lessons WHERE request_id=$1) AS lessons,
+    (SELECT count(*)::int FROM tnm_private.request_tuition_reservations WHERE request_id=$1) AS reservations,
+    (SELECT count(*)::int FROM public.ledger_transactions WHERE reference_id=$1) AS ledger`, [id]);
+  expect(rows).toEqual([{ lessons: 0, reservations: 0, ledger: 0 }]);
+}
+
+before(async () => {
+  globalThis.fetch = (input, options) => {
+    if (new URL(input instanceof Request ? input.url : input).hostname !== '127.0.0.1') throw new Error('Direct request fixture denied an outbound request');
+    return nativeFetch(input, options);
+  };
+  live = await startLiveBackend(startPortableAuthProfile);
+  browser = await browserFixture();
+  const db = live.profile.operator;
+  await seedPolicies(db);
+  learner = await open('learner', 'Học viên gửi yêu cầu trực tiếp', 447);
+  other = await open('learner', 'Học viên ngoài yêu cầu', 448);
+  tutor = await open('tutor', 'Gia sư nhận yêu cầu trực tiếp', 449);
+  await db.query('INSERT INTO tnm_private.wallet_sandbox_users(user_id) SELECT unnest($1::uuid[])', [[learner.id, other.id, tutor.id]]);
+  const { rows: [discipline] } = await db.query(
+    "INSERT INTO public.disciplines(name,slug,level_scheme) VALUES ('Đại số yêu cầu học','s2-direct-request','academic') RETURNING id",
+  );
+  const { rows: [level] } = await db.query("INSERT INTO public.education_levels(name,code) VALUES ('Cấp học yêu cầu','S2_DIRECT') RETURNING id");
+  offeringId = randomUUID();
+  slotId = randomUUID();
+  await db.query('BEGIN');
+  try {
+    await db.query(`INSERT INTO public.tutor_offerings(id,tutor_id,discipline_id,title,description,session_minutes,status)
+      VALUES($1,$2,$3,$4,'Nội dung tổng hợp của yêu cầu học trực tiếp.',45,'active')`, [offeringId, tutor.tutorId, discipline.id, title]);
+    await db.query('INSERT INTO public.class_listing_prices(tutor_offering_id,fee_per_session_minor) VALUES ($1,180000)', [offeringId]);
+    await db.query('INSERT INTO public.tutor_offering_education_levels(offering_id,education_level_id) VALUES ($1,$2)', [offeringId, level.id]);
+    await db.query("INSERT INTO public.tutor_offering_formats(offering_id,format) VALUES ($1,'online')", [offeringId]);
+    await db.query(`INSERT INTO tnm_private.offering_schedule_proposals(id,offering_id,weekday,starts_local,timezone,revision)
+      VALUES ($1,$2,3,'18:00','Asia/Ho_Chi_Minh',1)`, [slotId, offeringId]);
+    await db.query('COMMIT');
+  } catch (error) {
+    await db.query('ROLLBACK');
+    throw error;
+  }
+}, { timeout: 110_000 });
+
+after(async () => {
+  try { await Promise.all(contexts.map(context => context.close())); }
+  finally {
+    try { await browser?.close(); }
+    finally {
+      try { await live?.stop(); }
+      finally { globalThis.fetch = nativeFetch; }
+    }
+  }
+});
+
+test('API-109 API-110 return the same pending request for both participants, validate queries and isolate the outsider', { timeout: 35_000 }, async () => {
+  const goal = 'Ôn lại bài toán tổng hợp trong danh sách yêu cầu.';
+  const id = await create(learner, goal);
+  const path = api + '/' + id;
+  for (const target of [api, path]) expect((await nativeFetch(new URL(target, live.origin))).status).toBe(401);
+  const filter = new URLSearchParams({ q: goal, page: '1', limit: '1', sort: 'updated_at', order: 'asc', status: 'pending', completion: 'incomplete' });
+  for (const actor of [learner, tutor]) {
+    const response = await read(actor, api + '?' + filter);
+    expect(response.status()).toBe(200);
+    expect(response.headers()).toMatchObject({ 'cache-control': 'private, no-store', 'content-type': expect.stringMatching(/^application\/json/) });
+    const result = await response.json();
+    expect(result).toMatchObject({ data: [{ id, goal, offering_id: offeringId, source_type: 'direct', currency: 'VND', fee_per_session_minor: fee,
+      status: 'pending', funding: { fundingStatus: 'unfunded', consentStatus: 'awaiting_tutor' } }], meta: { page: 1, limit: 1, hasMore: false } });
+    const detail = await read(actor, path);
+    expect(detail.status()).toBe(200);
+    expect(await detail.json()).toEqual(result.data[0]);
+    expect(JSON.stringify(result.data[0])).not.toMatch(/address_id|address_line|phone_e164|meeting_url|email|auth_user_id/);
+  }
+  expect((await read(other, path)).status()).toBe(404);
+  expect((await read(other, api + '/' + randomUUID())).status()).toBe(404);
+  expect((await (await read(other, api + '?' + filter)).json()).data).toEqual([]);
+  for (const invalid of ['page=0', 'limit=51', 'sort=arbitrary', 'order=newest', 'completion=all', 'status=deleted',
+    'from=2026-02-31T00:00:00Z', 'from=2026-12-08T00:00:00Z&to=2026-12-07T00:00:00Z', 'learnerId=' + other.id]) {
+    expect((await read(learner, api + '?' + invalid)).status()).toBe(400);
+  }
+  expect((await read(learner, path + '?status=accepted')).status()).toBe(400);
+  await assertNotBooked(id);
+});
+
+test('API-274 writes one pending request and rejects caller-selected fees, invalid slots and repeat payload changes', { timeout: 35_000 }, async () => {
+  const payload = direct('Thực hành một số phép biến đổi tương đương.');
+  expect((await nativeFetch(new URL(api, live.origin), { method: 'POST' })).status).toBe(401);
+  expect((await learner.page.request.post(api, { headers: { ...learner.headers, Origin: live.origin }, data: payload })).status()).toBe(403);
+  expect((await (await mutations(tutor))(api, payload)).status()).toBe(403);
+  const post = await mutations(learner);
+  for (const change of [{ operationId: 'invalid' }, { feePerSessionMinor: '1' }, { learnerId: other.id },
+    { scheduleSlotIds: [] }, { scheduleSlotIds: [slotId, slotId] }, { format: 'unknown' }]) {
+    const response = await post(api, { ...payload, ...change });
+    expect(response.status(), (await response.json()).code).toBe(400);
+  }
+  const reports = await Promise.all([post(api, payload), post(api, payload)]);
+  expect(reports.map(response => response.status())).toEqual([201, 201]);
+  const [original, replay] = await Promise.all(reports.map(response => response.json()));
+  expect(replay).toEqual(original);
+  const conflict = await post(api, { ...payload, goal: 'Nội dung khác của cùng thao tác.' });
+  expect(conflict.status()).toBe(409);
+  const { rows } = await live.profile.operator.query(
+    'SELECT id,status,goal FROM public.tutoring_requests WHERE learner_id=$1 AND goal=$2', [learner.id, payload.goal],
+  );
+  expect(rows).toEqual([{ id: original.id, status: 'pending', goal: payload.goal }]);
+  await assertNotBooked(original.id);
+});
+
+test('API-275 returns preliminary consent and a deadline without reserving tuition or creating lessons', { timeout: 35_000 }, async () => {
+  const id = await create(learner, 'Yêu cầu đối chiếu chấp thuận sơ bộ từ máy chủ.');
+  const path = api + '/' + id + '/accept';
+  const payload = { operationId: randomUUID() };
+  expect((await nativeFetch(new URL(path, live.origin), { method: 'POST' })).status).toBe(401);
+  expect((await tutor.page.request.post(path, { headers: { ...tutor.headers, Origin: live.origin }, data: payload })).status()).toBe(403);
+  expect((await (await mutations(learner))(path, payload)).status()).toBe(403);
+  const tutorPost = await mutations(tutor);
+  for (const invalid of [{}, { operationId: 'invalid' }, { ...payload, paymentConsent: true }]) {
+    expect((await tutorPost(path, invalid)).status()).toBe(400);
+  }
+  expect((await tutorPost(api + '/' + randomUUID() + '/accept', payload)).status()).toBe(404);
+  const results = await Promise.all([tutorPost(path, payload), tutorPost(path, payload)]);
+  expect(results.map(result => result.status())).toEqual([200, 200]);
+  const receipt = await results[0].json();
+  expect(await results[1].json()).toEqual(receipt);
+  expect(receipt).toMatchObject({ id, status: 'pending', consentStatus: 'approved' });
+  expect(Date.parse(receipt.fundingDeadline)).toBeGreaterThan(Date.parse(receipt.fundingRequestedAt));
+  expect(Date.parse(receipt.fundingDeadline) - Date.parse(receipt.fundingRequestedAt)).toBeLessThanOrEqual(86_400_000);
+  const db = live.profile.operator;
+  expect((await db.query('SELECT count(*)::int AS count FROM tnm_private.direct_request_consents WHERE request_id=$1', [id])).rows)
+    .toEqual([{ count: 1 }]);
+  await assertNotBooked(id);
+});
+
+test('API-276 API-278 permit the related actors to end a pending request exactly once', { timeout: 40_000 }, async () => {
+  const id = await create(learner, 'Yêu cầu tổng hợp dùng cho hai phản hồi cùng lúc.');
+  const cancel = api + '/' + id + '/cancel';
+  const reject = api + '/' + id + '/reject';
+  const outsider = await mutations(other);
+  expect((await outsider(cancel, {})).status()).toBe(404);
+  for (const [actor, path] of [[learner, cancel], [tutor, reject]]) {
+    expect((await nativeFetch(new URL(path, live.origin), { method: 'POST' })).status).toBe(401);
+    expect((await actor.page.request.post(path, { headers: { ...actor.headers, Origin: live.origin }, data: {} })).status()).toBe(403);
+  }
+  const learnerPost = await mutations(learner);
+  const tutorPost = await mutations(tutor);
+  expect((await learnerPost(reject, {})).status()).toBe(403);
+  expect((await tutorPost(cancel, {})).status()).toBe(403);
+  expect((await learnerPost(cancel, { status: 'accepted' })).status()).toBe(400);
+  expect((await tutorPost(reject, { status: 'accepted' })).status()).toBe(400);
+  expect((await tutorPost(api + '/' + randomUUID() + '/reject', {})).status()).toBe(404);
+  const candidates = await Promise.all([learnerPost(cancel, {}), tutorPost(reject, {})]);
+  expect(candidates.map(result => result.status()).sort()).toEqual([200, 409]);
+  const winner = candidates.findIndex(result => result.ok());
+  const state = winner === 0 ? 'cancelled' : 'rejected';
+  expect(await candidates[winner].json()).toMatchObject({ id, status: state });
+  const replay = winner === 0 ? await learnerPost(cancel, {}) : await tutorPost(reject, {});
+  expect(replay.status()).toBe(200);
+  expect(await replay.json()).toMatchObject({ id, status: state });
+  expect(await (await read(learner, api + '/' + id)).json()).toMatchObject({ id, status: state });
+  await assertNotBooked(id);
+});
+
+test('T-API-275-WEB-SYNC sends preliminary consent to the mounted accept action', { timeout: 30_000 }, async () => {
+  const id = await create(learner, 'Yêu cầu kiểm nút chấp thuận của gia sư.');
+  const { page } = tutor;
+  await page.goto('/tutor/requests/' + id);
+  const posted = page.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).pathname.startsWith(api + '/' + id + '/'));
+  await page.getByRole('button', { name: 'Chấp thuận điều kiện', exact: true }).click();
+  const response = await posted;
+  expect(new URL(response.url()).pathname).toBe(api + '/' + id + '/accept');
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toEqual({ operationId: expect.any(String) });
+  expect(await response.json()).toMatchObject({ id, status: 'pending', consentStatus: 'approved' });
+});
+
+test('TF-REQUEST-01 TF-REQUEST-04 keep payment unavailable until Tutor consent and preserve it after desktop reload', { timeout: 55_000 }, async () => {
+  const { page } = learner;
+  const goal = 'Mong muốn luyện phương trình này trong bốn tuần.';
+  await page.goto('/requests/new?' + new URLSearchParams({ tutor: tutor.tutorId, offering: offeringId }));
+  await page.locator('#profile-calendar').getByRole('checkbox', { name: /18:00/ }).check();
+  await page.getByLabel(/Mong muốn học tập/).fill(goal);
+  const submitting = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === api);
+  await page.getByRole('button', { name: 'Gửi yêu cầu học', exact: true }).click();
+  const submitted = await submitting;
+  expect(submitted.status()).toBe(201);
+  expect(submitted.request().postDataJSON()).toEqual({ ...direct(goal), operationId: expect.any(String) });
+  const { id } = await submitted.json();
+  await expect(page).toHaveURL(url => url.pathname === '/requests/' + id);
+  const funding = page.getByRole('region', { name: 'Học phí yêu cầu học' });
+  await expect(funding).toBeVisible();
+  const pay = funding.getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true });
+  await expect(pay).toHaveCount(0);
+  await expect(funding).toContainText(/chờ gia sư/i);
+  await assertNotBooked(id);
+
+  const tutorPage = tutor.page;
+  await tutorPage.goto('/tutor/requests/' + id);
+  const approve = tutorPage.getByRole('button', { name: 'Chấp thuận điều kiện', exact: true });
+  const consenting = tutorPage.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).pathname === api + '/' + id + '/accept');
+  await approve.click();
+  const consented = await consenting;
+  expect(consented.status()).toBe(200);
+  const { status, consentStatus, fundingDeadline } = await consented.json();
+  expect({ status, consentStatus }).toEqual({ status: 'pending', consentStatus: 'approved' });
+  expect(Date.parse(fundingDeadline)).toBeGreaterThan(Date.now());
+  await expect(tutorPage.getByText('Đã chấp thuận điều kiện · Chờ giữ học phí')).toBeVisible();
+  await tutorPage.reload();
+  await expect(tutorPage.getByText('Đã chấp thuận điều kiện · Chờ giữ học phí')).toBeVisible();
+  await expect(approve).toHaveCount(0);
+  await page.reload();
+  await expect(pay).toBeDisabled();
+  const learnerRequest = await (await read(learner, api + '/' + id)).json();
+  expect(learnerRequest).toMatchObject({ status: 'pending', funding: { fundingStatus: 'unfunded', consentStatus: 'approved', fundingDeadline } });
+  await assertNotBooked(id);
+});
+
+test('T-API-276-WEB-SYNC and T-API-278-WEB-SYNC show the server’s terminal decisions to both participants', { timeout: 55_000 }, async () => {
+  for (const [actor, action, label, state] of [
+    [learner, 'cancel', 'Hủy yêu cầu', 'cancelled'],
+    [tutor, 'reject', 'Từ chối', 'rejected'],
+  ]) {
+    const id = await create(learner, 'Yêu cầu kiểm phản hồi trên hai tài khoản ' + action);
+    const { page } = actor;
+    const ownPath = (actor === tutor ? '/tutor' : '') + '/requests/' + id;
+    await page.goto(ownPath);
+    const next = page.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname === api + '/' + id + '/' + action);
+    const button = page.getByRole('button', { name: label, exact: true });
+    await button.click();
+    expect((await next).status()).toBe(200);
+    await expect(button).toHaveCount(0);
+    for (const participant of [learner, tutor]) {
+      expect(await (await read(participant, api + '/' + id)).json()).toMatchObject({ id, status: state });
+    }
+    await assertNotBooked(id);
+  }
+});
+
+test('T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from missing data and recover in place', { timeout: 45_000 }, async () => {
+  const id = await create(learner, 'Yêu cầu dùng để kiểm lỗi đọc và thử lại.');
+  for (const [actor, pagePath, apiPath, missing] of [
+    [tutor, '/tutor/requests', api, /Không có yêu cầu học nào/],
+    [tutor, '/tutor/requests/' + id, api + '/' + id, /Không tìm thấy yêu cầu/],
+    [learner, '/requests/'+ id, api + '/' + id, /Không tìm thấy yêu cầu/],
+  ]) {
+    const { page } = actor;
+    const marker = 's2-request-read-fixture';
+    await page.route(url => url.pathname === apiPath, route => route.fulfill({
+      status: 500, headers: { 'x-request-id': marker }, json: { message: 'Không tải được yêu cầu.' },
+    }), { times: 1 });
+    await page.goto(pagePath);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('alert').filter({ hasText: marker })).toBeVisible();
+    await expect(main.getByText(missing)).toHaveCount(0);
+    const retried = page.waitForResponse(response => new URL(response.url()).pathname === apiPath && response.status() === 200);
+    await main.getByRole('button', { name: 'Thử lại', exact: true }).click();
+    await retried;
+    await expect(main.getByRole('alert').filter({ hasText: marker })).toHaveCount(0);
+  }
+});
