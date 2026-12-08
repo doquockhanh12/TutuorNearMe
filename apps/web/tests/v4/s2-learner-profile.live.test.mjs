@@ -332,8 +332,9 @@ test('TF-LEARNER-04 opens an exact direct request and sends the same server-owne
   const address = expected.user_addresses.find(row => row.id === expected.default_address_id);
   await page.goto('/requests/new?' + new URLSearchParams({ tutor: offering.tutorId, offering: offering.id }));
   await expect(page).toHaveURL(url => url.pathname === '/tutors/' + offering.tutorId && url.searchParams.get('offering') === offering.id, { timeout: 5_000 });
-  await expect(page.getByText(offeringTitle, { exact: true }).first()).toBeVisible();
-  await expect(page.locator('#profile-request').getByText(address.address_line, { exact: true })).toBeVisible({ timeout: 4_000 });
+  const requestForm = page.locator('#profile-request');
+  await expect(requestForm.getByText(offeringTitle, { exact: true })).toBeVisible();
+  await expect(requestForm.getByText(address.address_line, { exact: true })).toBeVisible({ timeout: 4_000 });
   await page.locator('#profile-calendar').getByRole('checkbox', { name: /18:00/ }).check();
   await page.getByLabel(/Mong muốn học tập/).fill('Luyện đại số tại địa chỉ vừa cập nhật trong hồ sơ.');
   const sent = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/requests');

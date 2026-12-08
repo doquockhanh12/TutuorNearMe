@@ -11,7 +11,7 @@ const api = '/api/requests';
 const title = 'Luyện giải phương trình trực tuyến';
 const fee = '180000';
 const contexts = [];
-let live, browser, learner, other, tutor, offeringId, slotId;
+let live, browser, learner, other, tutor, otherTutor, offeringId, slotId;
 
 async function open(role, name, phone) {
   const account = await seedAccount(live.profile.operator, role, name, phone);
@@ -31,8 +31,8 @@ async function mutations(actor) {
   const token = await read(actor, '/api/auth/csrf/session');
   expect(token.status()).toBe(200);
   const { csrfToken } = await token.json();
-  return (path, data) => actor.page.request.post(path, {
-    headers: { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': csrfToken }, data,
+  return (path, data, extraHeaders = {}) => actor.page.request.post(path, {
+    headers: { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': csrfToken, ...extraHeaders }, data,
   });
 }
 
@@ -70,7 +70,8 @@ before(async () => {
   learner = await open('learner', 'Học viên gửi yêu cầu trực tiếp', 447);
   other = await open('learner', 'Học viên ngoài yêu cầu', 448);
   tutor = await open('tutor', 'Gia sư nhận yêu cầu trực tiếp', 449);
-  await db.query('INSERT INTO tnm_private.wallet_sandbox_users(user_id) SELECT unnest($1::uuid[])', [[learner.id, other.id, tutor.id]]);
+  otherTutor = await open('tutor', 'Gia sư ngoài yêu cầu', 450);
+  await db.query('INSERT INTO tnm_private.wallet_sandbox_users(user_id) SELECT unnest($1::uuid[])', [[learner.id, other.id, tutor.id, otherTutor.id]]);
   const { rows: [discipline] } = await db.query(
     "INSERT INTO public.disciplines(name,slug,level_scheme) VALUES ('Đại số yêu cầu học','s2-direct-request','academic') RETURNING id",
   );
@@ -123,6 +124,7 @@ test('API-109 API-110 return the same pending request for both participants, val
     expect(JSON.stringify(result.data[0])).not.toMatch(/address_id|address_line|phone_e164|meeting_url|email|auth_user_id/);
   }
   expect((await read(other, path)).status()).toBe(404);
+  expect((await read(otherTutor, path)).status()).toBe(404);
   expect((await read(other, api + '/' + randomUUID())).status()).toBe(404);
   expect((await (await read(other, api + '?' + filter)).json()).data).toEqual([]);
   for (const invalid of ['page=0', 'limit=51', 'sort=arbitrary', 'order=newest', 'completion=all', 'status=deleted',
@@ -138,7 +140,11 @@ test('API-274 writes one pending request and rejects caller-selected fees, inval
   expect((await nativeFetch(new URL(api, live.origin), { method: 'POST' })).status).toBe(401);
   expect((await learner.page.request.post(api, { headers: { ...learner.headers, Origin: live.origin }, data: payload })).status()).toBe(403);
   expect((await (await mutations(tutor))(api, payload)).status()).toBe(403);
+  const foreignContext = await (await mutations(learner))(api, payload, other.headers);
+  expect(foreignContext.status()).toBe(409);
+  expect(await foreignContext.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
   const post = await mutations(learner);
+  expect((await post(api, { ...payload, offeringId: randomUUID() })).status()).toBe(404);
   for (const change of [{ operationId: 'invalid' }, { feePerSessionMinor: '1' }, { learnerId: other.id },
     { scheduleSlotIds: [] }, { scheduleSlotIds: [slotId, slotId] }, { format: 'unknown' }]) {
     const response = await post(api, { ...payload, ...change });
@@ -164,6 +170,7 @@ test('API-275 returns preliminary consent and a deadline without reserving tuiti
   expect((await nativeFetch(new URL(path, live.origin), { method: 'POST' })).status).toBe(401);
   expect((await tutor.page.request.post(path, { headers: { ...tutor.headers, Origin: live.origin }, data: payload })).status()).toBe(403);
   expect((await (await mutations(learner))(path, payload)).status()).toBe(403);
+  expect((await (await mutations(otherTutor))(path, payload)).status()).toBe(404);
   const tutorPost = await mutations(tutor);
   for (const invalid of [{}, { operationId: 'invalid' }, { ...payload, paymentConsent: true }]) {
     expect((await tutorPost(path, invalid)).status()).toBe(400);
@@ -188,6 +195,7 @@ test('API-276 API-278 permit the related actors to end a pending request exactly
   const reject = api + '/' + id + '/reject';
   const outsider = await mutations(other);
   expect((await outsider(cancel, {})).status()).toBe(404);
+  expect((await (await mutations(otherTutor))(reject, {})).status()).toBe(404);
   for (const [actor, path] of [[learner, cancel], [tutor, reject]]) {
     expect((await nativeFetch(new URL(path, live.origin), { method: 'POST' })).status).toBe(401);
     expect((await actor.page.request.post(path, { headers: { ...actor.headers, Origin: live.origin }, data: {} })).status()).toBe(403);
@@ -293,18 +301,22 @@ test('T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from m
   const id = await create(learner, 'Yêu cầu dùng để kiểm lỗi đọc và thử lại.');
   for (const [actor, pagePath, apiPath, missing] of [
     [tutor, '/tutor/requests', api, /Không có yêu cầu học nào/],
+    [learner, '/requests', api, /Chưa có lớp hoặc yêu cầu trong nhóm này/],
     [tutor, '/tutor/requests/' + id, api + '/' + id, /Không tìm thấy yêu cầu/],
     [learner, '/requests/'+ id, api + '/' + id, /Không tìm thấy yêu cầu/],
   ]) {
     const { page } = actor;
     const marker = 's2-request-read-fixture';
-    await page.route(url => url.pathname === apiPath, route => route.fulfill({
+    const requestPath = url => url.pathname === apiPath;
+    const failedRead = route => route.fulfill({
       status: 500, headers: { 'x-request-id': marker }, json: { message: 'Không tải được yêu cầu.' },
-    }), { times: 1 });
+    });
+    await page.route(requestPath, failedRead);
     await page.goto(pagePath);
     const main = page.getByRole('main');
-    await expect(main.getByRole('alert').filter({ hasText: marker })).toBeVisible();
+    await expect(main.getByRole('alert').filter({ hasText: marker }), pagePath).toBeVisible();
     await expect(main.getByText(missing)).toHaveCount(0);
+    await page.unroute(requestPath, failedRead);
     const retried = page.waitForResponse(response => new URL(response.url()).pathname === apiPath && response.status() === 200);
     await main.getByRole('button', { name: 'Thử lại', exact: true }).click();
     await retried;
