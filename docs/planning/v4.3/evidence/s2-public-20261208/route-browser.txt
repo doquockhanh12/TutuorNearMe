@@ -1,0 +1,10 @@
+WEB-002 PASS / F5 Tìm đúng gia sư.Học đúng cách.Tiến bộ rõ ràng.
+WEB-026 PASS /learner F5 Tìm đúng gia sư, đúng khu vực,đúng lịch rảnh.
+WEB-049 PASS /tutor F5 Biến kiến thức của bạn thành những buổi học có giá trị.
+WEB-025 PASS /help F5 Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng
+WEB-022 PASS /error/403 F5 Bạn chưa có quyền truy cập khu vực này
+WEB-023 PASS /error/500 F5 500
+WEB-024 PASS /error/505 F5 Hệ thống đang bảo trì & nâng cấp
+WEB-001 PASS /s2-route-not-found F5 Có vẻ như bạn đã đi lạc
+PUB-01 PASS registration, learner search and Back on desktop
+PUB-08 PASS public routes and alias; route inventory verified separately

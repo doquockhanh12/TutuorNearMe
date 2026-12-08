@@ -1,0 +1,14 @@
+{
+  "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+  "commit": "8e9ca533d6d16acbc529a809df760b484b5e51ae",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "da27a5e8db00339935a9a32f628d7af3097ad311a5b56d56b8a9cd7b341ef573"
+    },
+    "web": {
+      "count": 399,
+      "sha256": "5ef993b68f91b9cbfe10e9b4ad3f425e3c666f95d560a1f59ec15d1114e8cd03"
+    }
+  }
+}

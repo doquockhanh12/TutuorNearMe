@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+  "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-public-20261208/http-report.json",
+    "docs/planning/v4.3/evidence/s2-public-20261208/live-report.json"
+  ]
+}

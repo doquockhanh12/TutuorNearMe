@@ -1,0 +1,60 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-public-release-8e9ca53/apps/api
+
+ ✓ src/tutor-rewards/charity-fund.spec.ts > Authenticated charity-fund balance in an isolated Ledger > rejects guest, stale context and limited sessions before querying the balance 52ms
+ ✓ src/tutor-rewards/charity-fund.spec.ts > Authenticated charity-fund balance in an isolated Ledger > returns the exact net posted VND balance to a business session without other account data 25ms
+ ✓ src/tutor-rewards/charity-fund.spec.ts > Authenticated charity-fund balance in an isolated Ledger > returns a true zero for an empty staging Ledger and 503 if the read fails 9ms
+ ✓ src/tutor-rewards/charity-fund.spec.ts > Authenticated charity-fund balance in an isolated Ledger > never reads the sandbox bucket outside the staging project 3ms
+ ✓ test/v4/s2-public.v4.spec.ts > T-API-071-CONTRACT T-API-072-CONTRACT T-API-073-CONTRACT T-API-074-CONTRACT documents anonymous catalog reads and protected details 28ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-'071'-CONTRACT T-API-'071'-AUTH-RBAC projects public 'disciplines' without a session 230ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-'072'-CONTRACT T-API-'072'-AUTH-RBAC projects public 'education-levels' without a session 89ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-'074'-CONTRACT T-API-'074'-AUTH-RBAC projects public 'skill-levels' without a session 83ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/tutors/33333333-3333-4333-8333-333333333333 80ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/tutors/33333333-3333-4333-8333-333333333333/offerings/22222222-2222-4222-8222-222222222222 58ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/classes/22222222-2222-4222-8222-222222222222 59ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/admin/catalog/schools 82ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > TF-PUBLIC-02 retains 401 for guest or expired session on /api/admin/catalog/education-content 70ms
+ ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-073-CONTRACT T-API-073-AUTH-RBAC T-API-073-QUERY-EDGE pages and filters public selectable schools 101ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > allows unverified learner cards with no detail or private fields 44ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > allows pending learner cards with no detail or private fields 10ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > allows rejected learner cards with no detail or private fields 9ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > allows verified learner cards with no detail or private fields 6ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > blocks unverified detail and availability including query bypass attempts 18ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > blocks pending detail and availability including query bypass attempts 16ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > blocks rejected detail and availability including query bypass attempts 15ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > blocks VERIFIED detail and availability including query bypass attempts 13ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > blocks unknown detail and availability including query bypass attempts 11ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > returns verified detail allowlist and keeps retired availability private 11ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > requires authenticated learner and active session 21ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with moderation=pending from every endpoint 19ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with moderation=rejected from every endpoint 21ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with role=learner from every endpoint 12ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with status=suspended from every endpoint 11ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with identity=unverified from every endpoint 12ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with identity=pending from every endpoint 12ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > hides tutor with identity=rejected from every endpoint 10ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter limit=51 5ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter page=0 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter page=10001 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter limit=1.5 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter order=random 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter subjectId=bad 5ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter disciplineId=bad 5ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter educationLevelId=bad 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter format=hybrid 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter q=a&q=b 9ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 4ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter areaId=44444444-4444-4444-8444-444444444444 5ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter include=private 5ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects invalid or unapproved filter userId=22222222-2222-4222-8222-222222222222 3ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > uses stable bounded pagination and ANDed public filters 6ms
+ ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > rejects verified detail query injection and invalid UUIDs 10ms
+ ✓ src/catalog/catalog.service.spec.ts > active catalog reads > getDisciplines resolves equal sort positions deterministically 8ms
+ ✓ src/catalog/catalog.service.spec.ts > active catalog reads > getEducationLevels resolves equal sort positions deterministically 1ms
+ ✓ src/catalog/catalog.service.spec.ts > active catalog reads > getSkillLevels resolves equal sort positions deterministically 1ms
+
+ Test Files  4 passed (4)
+      Tests  51 passed (51)
+   Start at  08:55:25
+   Duration  18.69s (transform 2.91s, setup 0ms, import 13.59s, tests 3.85s, environment 1ms)

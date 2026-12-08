@@ -6763,8 +6763,16 @@
             "T-API-071-AUTH-RBAC",
             "T-API-071-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s2-public-20261208/live-report.json"
+            ]
+          }
         },
         {
           "id": "API-072",
@@ -6776,8 +6784,16 @@
             "T-API-072-AUTH-RBAC",
             "T-API-072-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s2-public-20261208/live-report.json"
+            ]
+          }
         },
         {
           "id": "API-073",
@@ -6790,8 +6806,16 @@
             "T-API-073-QUERY-EDGE",
             "T-API-073-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s2-public-20261208/live-report.json"
+            ]
+          }
         },
         {
           "id": "API-074",
@@ -6803,8 +6827,16 @@
             "T-API-074-AUTH-RBAC",
             "T-API-074-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s2-public-20261208/live-report.json"
+            ]
+          }
         },
         {
           "id": "API-075",
@@ -7974,8 +8006,15 @@
           "tests": [
             "WEB-001"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-002",
@@ -7985,8 +8024,15 @@
           "tests": [
             "WEB-002"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-022",
@@ -7996,8 +8042,15 @@
           "tests": [
             "WEB-022"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-023",
@@ -8007,8 +8060,15 @@
           "tests": [
             "WEB-023"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-024",
@@ -8018,8 +8078,15 @@
           "tests": [
             "WEB-024"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-025",
@@ -8029,8 +8096,15 @@
           "tests": [
             "WEB-025"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-026",
@@ -8040,8 +8114,15 @@
           "tests": [
             "WEB-026"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-028",
@@ -8172,8 +8253,15 @@
           "tests": [
             "WEB-049"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-050",
@@ -8326,8 +8414,15 @@
           "tests": [
             "PUB-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "PUB-02",
@@ -8348,8 +8443,15 @@
           "tests": [
             "PUB-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/desktop-report.json"
+            ]
+          }
         },
         {
           "id": "PUB-04",
@@ -8403,8 +8505,15 @@
           "tests": [
             "PUB-08"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+            ]
+          }
         },
         {
           "id": "LRN-01",

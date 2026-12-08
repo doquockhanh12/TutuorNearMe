@@ -1,0 +1,18 @@
+{
+  "runId": "s2-public-routes-8e9ca53-20261208",
+  "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+  "status": "PASS",
+  "tests": {
+    "WEB-002": "PASS",
+    "WEB-026": "PASS",
+    "WEB-049": "PASS",
+    "WEB-025": "PASS",
+    "WEB-022": "PASS",
+    "WEB-023": "PASS",
+    "WEB-024": "PASS",
+    "WEB-001": "PASS",
+    "PUB-01": "PASS",
+    "PUB-08": "PASS"
+  },
+  "log": "docs/planning/v4.3/evidence/s2-public-20261208/route-browser.txt"
+}

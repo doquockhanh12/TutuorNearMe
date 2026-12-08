@@ -1,0 +1,12 @@
+{
+  "runId": "s2-public-live-8e9ca53-20261208",
+  "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+  "status": "PASS",
+  "tests": {
+    "T-API-071-WEB-LIVE": "PASS",
+    "T-API-072-WEB-LIVE": "PASS",
+    "T-API-073-WEB-LIVE": "PASS",
+    "T-API-074-WEB-LIVE": "PASS"
+  },
+  "log": "docs/planning/v4.3/evidence/s2-public-20261208/live.txt"
+}

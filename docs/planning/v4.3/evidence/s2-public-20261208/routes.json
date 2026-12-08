@@ -1,0 +1,35 @@
+{
+  "title": "TutorNearMe — route preservation gate",
+  "baselineFile": "D:\\TutuorNearMe\\docs\\design\\WEB_REDESIGN_ROUTE_BASELINE.json",
+  "checkedAt": "2026-12-08T01:55:25.301Z",
+  "baselineRouteCount": 55,
+  "currentRouteCount": 70,
+  "missingRoutes": [],
+  "addedRoutes": [
+    "/admin/policies",
+    "/auth/create-role",
+    "/auth/select-role",
+    "/charity",
+    "/error/403",
+    "/error/500",
+    "/error/505",
+    "/learner/charity",
+    "/learner/map",
+    "/learner/profile",
+    "/policies",
+    "/register/start",
+    "/tutor/charity",
+    "/tutor/map",
+    "/tutor/rewards"
+  ],
+  "staticRouteParity": true,
+  "warning": "Static JSX route presence is NOT proof of enabled functionality, API correctness, navigation or RBAC. Use the E2E suites described in FEATURE_PRESERVATION.md. If routing architecture changes, update this checker without dropping preserved URLs.",
+  "currentReferenceFiles": {
+    "apps/web/src/features/scheduling/WeeklyTimeline.jsx": true,
+    "apps/web/src/features/scheduling/timelineGeometry.js": true,
+    "apps/web/src/features/scheduling/weeklySchedule.js": true,
+    "apps/web/src/features/learner/LearnerPostClass.jsx": true,
+    "apps/web/src/features/tutor/TutorPostClass.jsx": true,
+    "apps/web/src/design-system/iconRegistry.js": true
+  }
+}

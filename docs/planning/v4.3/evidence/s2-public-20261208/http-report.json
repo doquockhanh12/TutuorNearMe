@@ -1,0 +1,17 @@
+{
+  "runId": "s2-public-http-8e9ca53-20261208",
+  "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
+  "status": "PASS",
+  "tests": {
+    "T-API-071-CONTRACT": "PASS",
+    "T-API-071-AUTH-RBAC": "PASS",
+    "T-API-072-CONTRACT": "PASS",
+    "T-API-072-AUTH-RBAC": "PASS",
+    "T-API-073-CONTRACT": "PASS",
+    "T-API-073-AUTH-RBAC": "PASS",
+    "T-API-074-CONTRACT": "PASS",
+    "T-API-074-AUTH-RBAC": "PASS",
+    "T-API-073-QUERY-EDGE": "PASS"
+  },
+  "log": "docs/planning/v4.3/evidence/s2-public-20261208/http.txt"
+}
