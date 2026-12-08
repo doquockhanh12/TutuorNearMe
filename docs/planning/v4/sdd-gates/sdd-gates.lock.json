@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T01:07:41.841Z",
-  "baseHeadSha": "e510759f10ae4599c58791f46e4ac4c16932c989",
+  "lockedAt": "2026-12-08T01:16:16.942Z",
+  "baseHeadSha": "b6d142957a5db8d27be4a72a166f1bf13b4cd121",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -20,7 +20,7 @@
     "apps/api/test/v4/s1-method.v4.spec.ts": "e21eb868b7521a77e6954d9f778a29ba1fa8b5daa2c48bcd0add9766cceaeab0",
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "247afe172e36c26bfb8aebd44b6b6a71b8d235bad5bf733e83ca72f9a3ca4ff8",
-    "apps/web/tests/e2e/live-v4-e01.spec.js": "66554bb0215aca3674a42d232b21c26220898c27d3fdcd77f173e8086c67e333",
+    "apps/web/tests/e2e/live-v4-e01.spec.js": "ba6d5a234a2b9563d23801a960f4ff7ef418f71595a825ceaf1c65ef0b3d7449",
     "apps/web/tests/e2e/live-v4-e02.spec.js": "8afb879ccf99815120b08f6092e6f5bbc0b881e360181d2b972115fc4398d8ac",
     "apps/web/tests/e2e/live-v4-security-a11y.spec.js": "250d0bce1f286bcd091b3ede97750075090b88d21e6d92c65200bbc86a8b45a6",
     "apps/web/tests/v4/cc-web-resilience.test.js": "01f7411760209a8a9b4d64537908123b56daea443342794df9e9a3047b45767f",

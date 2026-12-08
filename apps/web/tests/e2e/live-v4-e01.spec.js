@@ -134,10 +134,8 @@ async function setDeclaration(db, role, accountId, present) {
     (SELECT id FROM public.tutor_profiles WHERE user_id=$1)`, [accountId]);
 }
 
-async function verifyNoticePersistence(page, db, role, accountId) {
-  const stream = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/realtime');
-  await page.goto(`/${role}/dashboard`);
-  expect((await stream).status()).toBe(200);
+async function verifyNoticePersistence(page, db, accountId, stream) {
+  expect(stream.status()).toBe(200);
   const bell = page.getByRole('button', { name: 'Thông báo', exact: true }).filter({ visible: true });
   const badge = bell.locator('.u408-notif-badge');
   await expect(badge).toHaveCount(0);
@@ -258,13 +256,18 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       await expect(page).toHaveURL(url => url.pathname === '/auth/select-role');
       expect((await page.request.get('/api/auth/me')).status()).toBe(401);
       await page.getByTestId(`role-card-${role}`).click();
-      await page.getByTestId('role-select-submit').click();
+      const [stream] = await Promise.all([
+        page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/realtime'),
+        page.getByTestId('role-select-submit').click(),
+      ]);
       await expect(page).toHaveURL(url => url.pathname === home);
       const active = await page.request.get('/api/auth/me');
       expect(active.status()).toBe(200);
       expect(await active.json()).toMatchObject({ accessScope: 'business', user: { id: account.accountId, role } });
       expect((await profile.operator.query('SELECT method,enabled FROM tnm_private.account_login_grants WHERE account_id=$1',
         [account.accountId])).rows).toEqual([{ method: 'phone_password', enabled: true }]);
+      await test.step('T-API-162-WEB-SYNC reads a database notification received over desktop SSE', () =>
+        verifyNoticePersistence(page, profile.operator, account.accountId, stream));
       await test.step('TF-SIGNUP-04 reads the activated account in desktop security settings', async () => {
         const configured = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/methods' && reply.ok());
         await page.goto('/account/security');
@@ -274,14 +277,11 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
         const saved = await configured;
         expect(saved.request().headers()['x-account-id']).toBe(account.accountId);
         expect((await saved.json()).methods.filter(row => row.enabled).map(row => row.method)).toEqual(['phone_password']);
-        await page.goto(home);
       });
       await test.step('TE-E01-04 T-API-083-WEB-LIVE TF-IDENTITY-03 reads the same stored identity status in two tabs', () =>
         verifyReadOnlyIdentity(context, page, role));
       expect(requests.filter(({ path }) => path.startsWith('/api/identity/verification/')).every(({ path, method }) =>
         path === '/api/identity/verification/status' && method === 'GET')).toBe(true);
-      await test.step('T-API-162-WEB-SYNC reads a database notification received over desktop SSE', () =>
-        verifyNoticePersistence(page, profile.operator, role, account.accountId));
     } finally {
       try {
         await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });

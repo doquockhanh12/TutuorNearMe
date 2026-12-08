@@ -1,0 +1,7 @@
+  x  1 tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies (1.0m)
+  1) tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies › T-API-162-WEB-SYNC reads a database notification received over desktop SSE
+    Expected: 200
+    Received: 429
+    Error Context: ..\..\tmp\s1-v43-e01-learner-final-artifacts\live-v4-e01-TE-E01-01-DV-0-c9c1f-entity-profile-and-policies\error-context.md
+  1 failed
+    tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies
