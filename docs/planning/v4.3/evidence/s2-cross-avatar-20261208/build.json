@@ -1,0 +1,20 @@
+{
+  "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "8b51c56040884f63f4b87edf445b733c6b023ade7c67202cc168fc1242a164b1"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "c714cc11ad37cb83b97e56331f4e16d6aa9ec4ec5b8b66868339b1db7da6d5dc"
+    }
+  },
+  "apiSource": "1662a69f53756925ea4e3a4fbc65f5eb50f1fc4f",
+  "webSource": "3bb6e3f8ac1dedc775ed6c0e975a42b8fefe2e46",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}
