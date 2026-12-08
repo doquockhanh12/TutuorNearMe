@@ -52,6 +52,7 @@ import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import TutorRequestForm from './TutorRequestForm.jsx';
 import TutorPublishedMedia from './TutorPublishedMedia.jsx';
+import useTutorAvatar from './useTutorAvatar.js';
 import OfferingReport from './OfferingReport.jsx';
 import { learnerDemoPortraits } from './learnerDemoPortraits.js';
 import { canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
@@ -256,6 +257,13 @@ function ProfileContent({
       : incomingTutor;
   const reviews = propReviews || domain.reviews || [];
   const apiMode = isApiMode();
+  const avatar = useTutorAvatar({
+    enabled: apiMode,
+    tutorId,
+    profileId: incomingTutor.tutorId || incomingTutor.id,
+    accountId: incomingTutor.accountId,
+    fromOffering: Boolean(offeringId),
+  });
   const liveReviews = useLessonReviewPage(apiMode ? `/api/tutors/${encodeURIComponent(tutorId)}/reviews` : null, { manual: true });
 
   const visibleReviews = useMemo(() => {
@@ -360,7 +368,14 @@ function ProfileContent({
           {/* Identity Header */}
           <ScrollReveal variant="fade-up" delay={0.04}>
             <section className="profile-identity">
-              {tutor.image && !portraitFailed ? (
+              {apiMode && avatar.url ? (
+                <img
+                  className="profile-portrait"
+                  src={avatar.url}
+                  alt={`Ảnh đại diện của ${tutor.name}`}
+                  onError={avatar.onImageError}
+                />
+              ) : !apiMode && tutor.image && !portraitFailed ? (
                 <img
                   className="profile-portrait"
                   src={learnerDemoPortraits[tutor.id] || tutor.image}
@@ -408,6 +423,17 @@ function ProfileContent({
                   </span>
                 ) : (
                   <span className="profile-rating">Chưa có đánh giá</span>
+                )}
+                {avatar.failed && (
+                  <div>
+                    <p role="status">
+                      Không tải được ảnh đại diện.
+                      {avatar.requestId && <> Mã yêu cầu {avatar.requestId}.</>}
+                    </p>
+                    <button className="button button--secondary button--sm" type="button" onClick={avatar.retry}>
+                      Thử lại ảnh đại diện
+                    </button>
+                  </div>
                 )}
               </div>
 
