@@ -3,7 +3,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const id = (value: number) => `30000000-0000-4000-8000-${value.toString().padStart(12, '0')}`;
-const migration = (file: string) => readFileSync(new URL(`../../../../supabase/migrations/${file}.sql`, import.meta.url), 'utf8');
+const migration = (file: string) => readFileSync(new URL(`../../../../supabase/migrations/${file}.sql`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 describe('early teaching appeals and class HOLD', () => {
   let db: PGlite;

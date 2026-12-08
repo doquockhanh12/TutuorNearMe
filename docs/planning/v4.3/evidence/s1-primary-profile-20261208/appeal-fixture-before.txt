@@ -1,0 +1,2 @@
+tmp/s1-v43-credential-appeals-current.txt:84:error: Unexpected canonical appeal response contract
+tmp/s1-v43-appeal-lifting-current.txt:57:      Tests  2 failed | 22 passed (24)

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-const migration = (name: string) => readFileSync(new URL(`../../../../supabase/migrations/${name}.sql`, import.meta.url),'utf8');
+const migration = (name: string) => readFileSync(new URL(`../../../../supabase/migrations/${name}.sql`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const actors = { learner: randomUUID(), tutor: randomUUID(), tutorProfile: randomUUID() };
 const fixture = `
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;

@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T00:46:06.378Z",
-  "baseHeadSha": "51195094ef8661f8fb1567715024b79ba62e6db2",
+  "lockedAt": "2026-12-08T00:51:49.636Z",
+  "baseHeadSha": "e584c2e86719366866027d066242d4d004bba4bb",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -36,7 +36,7 @@
     "apps/web/tests/v4/s1-live/playwright.config.mjs": "eddb946a9a41051820ef7de948122dd749f36c204466cd95e644cfa1d79267b6",
     "apps/web/tests/v4/s1-method.api.test.js": "67aafb33a3afc68889e1e9f3e363a0f3b3b544786f880b9fe96712d116507867",
     "apps/web/tests/v4/s1-policy.api.test.js": "7ea11e00444c7da1fbbfe344c7fecbb51a9f1ed1c9350c121207a4a1647ac942",
-    "apps/web/tests/v4/s1-primary.api.test.js": "a02e1c62bf27c74d8a918772b5f9333a976544bdc27ee685733b039d73d87634",
+    "apps/web/tests/v4/s1-primary.api.test.js": "c4e4a301b51b998ba05de56ddccc3f11e1a8a356ce8ed78530e23466dac8ab92",
     "apps/web/tests/v4/s1-session.api.test.js": "d86fc834bf589cba2be0d391f3e3c02c3b99b4857ed3ae98d7cf1a6477fc8068",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",

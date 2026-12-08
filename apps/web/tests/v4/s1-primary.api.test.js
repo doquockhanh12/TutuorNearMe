@@ -5,7 +5,7 @@ import { assertNoChat, browserFixture, scenario } from './s0-browser-fixture.js'
 
 const operationId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value', async () => {
+test('T-API-208/209/210-WEB-SYNC TF-METHOD-04 shows the verified primary phone in security and profile', async () => {
   const browser = await browserFixture();
   try {
     const { context, page, requests } = await scenario(browser, { role: 'learner' });
@@ -24,6 +24,10 @@ test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phon
       methodsReads++;
       return route.fulfill({ json: model });
     });
+    await context.route('**/api/users/me/profile', route => route.fulfill({ json: {
+      id: '10000000-0000-4000-8000-000000000001', role: 'learner', status: 'active',
+      display_name: 'Học viên kiểm thử', phone_e164: primary.phone, phone_verified_at: '2026-12-08T00:00:00.000Z',
+    } }));
     await context.route('**/api/auth/flows/' + flowId, route => route.fulfill({ json: flow }));
     await context.route('**/api/auth/primary/*', route => {
       const request = route.request();
@@ -49,7 +53,10 @@ test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phon
       return route.fulfill({ json: { state: 'primary_updated' } });
     });
     try {
-      await page.goto('/account/security');
+      await page.goto('/learner/profile');
+      await expect(page.getByText(before, { exact: true }).first()).toBeVisible();
+      const securityLink = () => page.locator('a[href="/account/security"]:visible').first();
+      await securityLink().click();
       const form = page.locator('.auth-security-panel').filter({
         has: page.getByRole('heading', { name: 'Thay đổi thông tin đăng nhập chính' }),
       });
@@ -62,7 +69,7 @@ test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phon
       await expect(page.getByText('Cần xác nhận tại Gia sư.')).toBeVisible();
       const pendingState = await page.getByText('waiting_role_consents', { exact: true }).count();
       await page.getByRole('link', { name: 'Phiên thay đổi đang chờ' }).click();
-      await page.reload();
+      await expect(page).toHaveURL(url => url.searchParams.get('consent') === flowId);
       await expect(page.getByText('Cần xác nhận tại Gia sư.')).toBeVisible();
       await page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác').fill(currentPassword);
       await page.getByRole('button', { name: 'Tôi xác nhận cho vai trò hiện tại' }).click();
@@ -76,6 +83,12 @@ test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phon
         confirmedPrimary: await page.getByText(after, { exact: true }).count(),
       }), { message: 'Localized consent and updated primary contact without reload' })
         .toEqual({ internalStateLabels: 0, oldPrimary: 0, confirmedPrimary: 1 });
+
+      await page.evaluate(() => history.go(-2));
+      await expect(page).toHaveURL(/\/learner\/profile$/);
+      await expect(page.getByText(after, { exact: true }).first(), 'Profile uses the newly verified primary without a page reload').toBeVisible();
+      await expect(page.getByText(before, { exact: true })).toHaveCount(0);
+      await securityLink().click();
       await page.reload();
       await expect(page.getByText(after, { exact: true })).toBeVisible();
       assert.deepEqual(sent, ['start', 'consent', 'verify']);

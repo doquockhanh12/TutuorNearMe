@@ -1,0 +1,16 @@
+✖ T-API-208/209/210-WEB-SYNC TF-METHOD-04 shows the verified primary phone in security and profile (12345.1028ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13664.4973
+✖ failing tests:
+✖ T-API-208/209/210-WEB-SYNC TF-METHOD-04 shows the verified primary phone in security and profile (12345.1028ms)
+  Error: Profile uses the newly verified primary without a page reload
+  Locator: getByText('+12025550122', { exact: true }).first()
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
