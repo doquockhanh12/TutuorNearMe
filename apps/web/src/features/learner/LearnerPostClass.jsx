@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import ComplianceBlockBanner from '../../components/ComplianceBlockBanner.jsx';
+import ApiSchoolSelect from '../../components/ApiSchoolSelect.jsx';
 import SchoolTreeSelect from '../../components/SchoolTreeSelect.jsx';
 import {
   GENERAL_SCHOOL_GROUPS,
@@ -51,6 +52,13 @@ const FORMAT_ICONS = {
   offline: Home,
   online: Laptop,
 };
+const STUDENT_SCHOOL_GROUPS = {
+  PRIMARY: ['PRIMARY'],
+  MIDDLE: ['LOWER_SECONDARY'],
+  HIGH: ['UPPER_SECONDARY'],
+  UNIVERSITY: ['UNIVERSITY', 'COLLEGE'],
+};
+const schoolGroupFor = (level, levels) => levels.find(item => item.id === level?.parent_id)?.code;
 
 const feeLabel = (amount) => Number(amount || 0).toLocaleString('vi-VN');
 
@@ -94,12 +102,19 @@ export default function LearnerPostClass() {
   const navigate = useNavigate();
   const { user } = useDemoAuth();
   const { subjects = [], educationLevels = [], skillLevels = [], learnerProfile, postClass } = useDemoDomain();
+  const apiMode = isApiMode();
 
-  const savedStudentProfile = user?.studentProfile || learnerProfile?.studentProfile || null;
+  const savedStudentProfile = apiMode ? learnerProfile?.studentProfile : user?.studentProfile || learnerProfile?.studentProfile;
   const [studentFullName, setStudentFullName] = useState(savedStudentProfile?.fullName || '');
   const [studentSchoolId, setStudentSchoolId] = useState(savedStudentProfile?.schoolId || '');
   const [studentOtherInstitution, setStudentOtherInstitution] = useState(savedStudentProfile?.otherInstitution || '');
   const [guardianConsent, setGuardianConsent] = useState(false);
+  const [studentIsMinor, setStudentIsMinor] = useState(false);
+  const [studentEnrolled, setStudentEnrolled] = useState(false);
+  const [studentLevelId, setStudentLevelId] = useState('');
+  const [apiSchool, setApiSchool] = useState(null);
+  const studentFieldsEdited = useRef(false);
+  const usedSavedProfile = useRef(false);
 
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState(canonicalPostClassCatalog.academicSubjects[0] || 'Toán học');
@@ -156,7 +171,7 @@ export default function LearnerPostClass() {
       seen.add(item.name);
     });
 
-    if (isApiMode()) return { academic, talent };
+    if (apiMode) return { academic, talent };
 
     canonicalPostClassCatalog.academicSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.replace(' học', ''))) {
@@ -173,27 +188,64 @@ export default function LearnerPostClass() {
     });
 
     return { academic, talent };
-  }, [activeSubjects]);
+  }, [activeSubjects, apiMode]);
 
   const isTalent = isTalentSubject(subject, subjects);
-  const gradeOptions = isApiMode()
+  const gradeOptions = apiMode
     ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name)
     : isTalent
       ? canonicalPostClassCatalog.talentLevels
       : canonicalPostClassCatalog.academicGrades;
+  const actualLevel = apiMode ? educationLevels.find(level => level.is_selectable !== false
+    && (isTalent ? level.id === studentLevelId : level.name === grade)) : null;
+  const schoolGroup = schoolGroupFor(actualLevel, educationLevels);
+  const apiSchoolGroups = STUDENT_SCHOOL_GROUPS[schoolGroup];
+  const requiresK12School = apiMode
+    ? ['PRIMARY', 'MIDDLE', 'HIGH'].includes(schoolGroup)
+    : !isTalent && isK12GeneralStudentGrade(grade);
+  const enrolledStudent = requiresK12School || (studentEnrolled && Boolean(apiSchoolGroups));
+  const registrantName = apiMode ? learnerProfile?.registrantName || 'Chủ tài khoản' : user?.fullName || 'Nguyễn Minh Anh';
   const primaryGuard = useMemo(
     () =>
       evaluatePrimaryCurriculumGuard({
         subjectName: subject,
-        grades: [grade],
+        grades: [actualLevel?.name || grade],
         subjectsCatalog: subjects,
       }),
-    [subject, grade, subjects],
+    [subject, actualLevel?.name, grade, subjects],
   );
-  const requiresK12School = !isTalent && isK12GeneralStudentGrade(grade);
   const selectedStudentSchool = useMemo(() => findSchoolById(studentSchoolId), [studentSchoolId]);
 
+  const applySavedStudent = useCallback((preset) => {
+    setStudentFullName(preset.fullName || '');
+    setStudentIsMinor(preset.ageCategory === 'minor');
+    const level = educationLevels.find(item => item.is_selectable !== false && item.id === preset.educationLevelId);
+    setStudentLevelId(level?.id || '');
+    if (level && !isTalent) setGrade(level.name);
+    const group = schoolGroupFor(level, educationLevels);
+    const enrolled = preset.schoolAttendance === 'enrolled' && Boolean(STUDENT_SCHOOL_GROUPS[group]);
+    setStudentEnrolled(enrolled);
+    setApiSchool(enrolled && preset.schoolId && preset.schoolStatus === 'active'
+      ? { id: preset.schoolId, name: preset.schoolName }
+      : null);
+    setGuardianConsent(false);
+  }, [educationLevels, isTalent]);
+
+  useEffect(() => {
+    if (!apiMode || !savedStudentProfile || !educationLevels.length || studentFieldsEdited.current || usedSavedProfile.current) return;
+    usedSavedProfile.current = true;
+    applySavedStudent(savedStudentProfile);
+  }, [apiMode, savedStudentProfile, educationLevels, applySavedStudent]);
+
   const handleAutoFillStudent = () => {
+    if (apiMode) {
+      if (savedStudentProfile) {
+        studentFieldsEdited.current = true;
+        applySavedStudent(savedStudentProfile);
+        setError('');
+      }
+      return;
+    }
     const preset = savedStudentProfile || {
       fullName: 'Bé Minh An',
       grade: 'Lớp 8',
@@ -213,10 +265,30 @@ export default function LearnerPostClass() {
     if (isApiMode() && gradeOptions.length && !gradeOptions.includes(grade)) setGrade(gradeOptions[0]);
   }, [grade, gradeOptions.join('|')]);
 
+  const changeStudentLevel = (next) => {
+    studentFieldsEdited.current = true;
+    if (schoolGroupFor(next, educationLevels) !== schoolGroup) {
+      setStudentEnrolled(false);
+      setApiSchool(null);
+    }
+    setGuardianConsent(false);
+  };
+
+  const handleGradeChange = (next) => {
+    if (apiMode && !isTalent) {
+      changeStudentLevel(educationLevels.find(level => level.is_selectable !== false && level.name === next));
+    }
+    setGrade(next);
+  };
 
   const handleSubjectChange = (newSubject) => {
     setSubject(newSubject);
     const talentSelected = isTalentSubject(newSubject, subjects);
+    if (apiMode) {
+      if (talentSelected && !isTalent) setStudentLevelId(actualLevel?.id || '');
+      if (!talentSelected && isTalent && actualLevel) setGrade(actualLevel.name);
+      return;
+    }
     if (talentSelected && !canonicalPostClassCatalog.talentLevels.includes(grade)) {
       setGrade(canonicalPostClassCatalog.talentLevels[0]);
     } else if (!talentSelected && !canonicalPostClassCatalog.academicGrades.includes(grade)) {
@@ -318,7 +390,7 @@ export default function LearnerPostClass() {
 
   const review = (event) => {
     event.preventDefault();
-    if (isApiMode() && trialLessonRequested) {
+    if (apiMode && trialLessonRequested) {
       setError('Học thử chưa được API hỗ trợ. Bỏ chọn trước khi đăng lớp.');
       return;
     }
@@ -330,8 +402,8 @@ export default function LearnerPostClass() {
       setError('Vui lòng nhập họ tên học viên thực tế (hoặc bấm "Điền từ hồ sơ học viên").');
       return;
     }
-    if (requiresK12School && !studentSchoolId) {
-      setError('Vui lòng chọn trường học viên đang theo học từ cây danh mục chuẩn (bắt buộc với học sinh Lớp 1–12 để kiểm tra xung đột cùng trường).');
+    if (apiMode ? enrolledStudent && !apiSchool?.id : requiresK12School && !studentSchoolId) {
+      setError('Vui lòng chọn trường học viên đang theo học từ danh mục trường.');
       return;
     }
     if (!guardianConsent) {
@@ -401,12 +473,25 @@ export default function LearnerPostClass() {
       allowNegotiation: false,
       learningGoal: learningGoal.trim(),
       trialLessonRequested,
-      studentFullName: studentFullName.trim(),
-      studentSchoolId: requiresK12School ? studentSchoolId : null,
-      studentSchoolName: requiresK12School
-        ? selectedStudentSchool?.schoolName || ''
-        : studentOtherInstitution.trim() || '',
-      guardianConsentConfirmed: guardianConsent,
+      ...(apiMode ? {
+        studentDeclaration: {
+          fullName: studentFullName.trim(),
+          ageCategory: studentIsMinor ? 'minor' : 'adult',
+          schoolAttendance: enrolledStudent ? 'enrolled' : 'not_enrolled',
+          ...(actualLevel ? { educationLevelId: actualLevel.id } : {}),
+          ...(enrolledStudent && apiSchool?.id ? { schoolId: apiSchool.id } : {}),
+          authorizedToEnroll: guardianConsent,
+          voluntaryParticipation: guardianConsent,
+          ...(studentIsMinor ? { guardianConsent } : {}),
+        },
+      } : {
+        studentFullName: studentFullName.trim(),
+        studentSchoolId: requiresK12School ? studentSchoolId : null,
+        studentSchoolName: requiresK12School
+          ? selectedStudentSchool?.schoolName || ''
+          : studentOtherInstitution.trim() || '',
+        guardianConsentConfirmed: guardianConsent,
+      }),
     };
 
     operation.current = classOperation(operation.current, payload);
@@ -502,7 +587,7 @@ export default function LearnerPostClass() {
                   <select
                     id="class-grade"
                     value={grade}
-                    onChange={(event) => setGrade(event.target.value)}
+                    onChange={(event) => handleGradeChange(event.target.value)}
                     required
                   >
                     {gradeOptions.map(item => <option key={item} value={item}>{item}</option>)}
@@ -526,7 +611,9 @@ export default function LearnerPostClass() {
 
               {primaryGuard.blocked && (
                 <div style={{ marginTop: 14 }}>
-                  <ComplianceBlockBanner code="PRIMARY_CURRICULUM_NOT_ALLOWED" tone="danger" />
+                  {apiMode
+                    ? <p className="learner-post-hint">{COMPLIANCE_BLOCK_MESSAGES.PRIMARY_CURRICULUM_NOT_ALLOWED.message}</p>
+                    : <ComplianceBlockBanner code="PRIMARY_CURRICULUM_NOT_ALLOWED" tone="danger" />}
                 </div>
               )}
 
@@ -535,13 +622,14 @@ export default function LearnerPostClass() {
                 <div className="learner-registrant-strip">
                   <div>
                     <span className="learner-registrant-strip__label">Người đăng ký</span>
-                    <strong className="learner-registrant-strip__name">{user?.fullName || 'Nguyễn Minh Anh'}</strong>
+                    <strong className="learner-registrant-strip__name">{registrantName}</strong>
                   </div>
                   <button
                     type="button"
                     className="lgc-btn lgc-btn--secondary"
                     onClick={handleAutoFillStudent}
                     data-testid="autofill-student-profile-btn"
+                    disabled={apiMode && !savedStudentProfile}
                   >
                     <UserCheck size={15} aria-hidden="true" />
                     <span>Điền từ hồ sơ học viên</span>
@@ -557,14 +645,71 @@ export default function LearnerPostClass() {
                     type="text"
                     className="lgc-occ__input"
                     value={studentFullName}
-                    onChange={(e) => setStudentFullName(e.target.value)}
+                    onChange={(event) => {
+                      studentFieldsEdited.current = true;
+                      setStudentFullName(event.target.value);
+                      if (apiMode) setGuardianConsent(false);
+                    }}
                     placeholder="VD: Nguyễn Minh An"
-                    maxLength={120}
+                    minLength={apiMode ? 2 : undefined}
+                    maxLength={apiMode ? 150 : 120}
                     required
                   />
                 </div>
 
-                {requiresK12School ? (
+                {apiMode ? <>
+                  {isTalent && (
+                    <div className="lgc-occ__field">
+                      <label htmlFor="learner-actual-level">Lớp hoặc bậc học thực tế</label>
+                      <select id="learner-actual-level" value={studentLevelId} onChange={(event) => {
+                        const id = event.target.value;
+                        changeStudentLevel(educationLevels.find(level => level.id === id));
+                        setStudentLevelId(id);
+                      }}>
+                        <option value="">Không áp dụng</option>
+                        {educationLevels.filter(level => level.is_selectable !== false).map(level => (
+                          <option key={level.id} value={level.id}>{level.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <label className="lgc-modal__checkbox-row">
+                    <input type="checkbox" checked={studentIsMinor} onChange={(event) => {
+                      studentFieldsEdited.current = true;
+                      setStudentIsMinor(event.target.checked);
+                      setGuardianConsent(false);
+                    }} />
+                    <span>Học viên chưa đủ 18 tuổi</span>
+                  </label>
+                  {apiSchoolGroups && !requiresK12School && (
+                    <label className="lgc-modal__checkbox-row">
+                      <input type="checkbox" checked={studentEnrolled} onChange={(event) => {
+                        studentFieldsEdited.current = true;
+                        setStudentEnrolled(event.target.checked);
+                        if (!event.target.checked) setApiSchool(null);
+                        setGuardianConsent(false);
+                      }} />
+                      <span>Học viên đang theo học tại trường hoặc cơ sở giáo dục</span>
+                    </label>
+                  )}
+                  {enrolledStudent && apiSchoolGroups && (
+                    <ApiSchoolSelect
+                      key={schoolGroup}
+                      groups={apiSchoolGroups}
+                      value={apiSchool?.id || ''}
+                      selectedName={apiSchool?.name}
+                      selectionLabel="Chọn trường học viên đang theo học"
+                      onChange={id => {
+                        studentFieldsEdited.current = true;
+                        if (!id) setApiSchool(null);
+                        setGuardianConsent(false);
+                      }}
+                      onSelect={school => {
+                        if (school) setApiSchool({ id: school.schoolId, name: school.schoolName });
+                      }}
+                    />
+                  )}
+                </> : requiresK12School ? (
                   <div className="lgc-occ__field">
                     <label>
                       Trường học viên đang theo học
@@ -598,11 +743,15 @@ export default function LearnerPostClass() {
                   <input
                     type="checkbox"
                     checked={guardianConsent}
-                    onChange={(e) => setGuardianConsent(e.target.checked)}
+                    onChange={(event) => {
+                      studentFieldsEdited.current = true;
+                      setGuardianConsent(event.target.checked);
+                    }}
                     data-testid="learner-guardian-consent-checkbox"
                   />
                   <span>
                     Tôi xác nhận đăng ký cho bản thân hoặc học viên mà tôi có quyền đại diện hợp pháp, bảo đảm sự tự nguyện học tập và quyền riêng tư của học viên.
+                    {apiMode && studentIsMinor && ' Tôi xác nhận cha mẹ hoặc người giám hộ đã đồng ý cho học viên tham gia.'}
                   </span>
                 </label>
               </div>
@@ -1035,9 +1184,7 @@ export default function LearnerPostClass() {
               <TNMIcon name="learner_class_post" size={48} animated />
               <div>
                 <h2 id="learner-post-confirm-title" style={{ margin: '0 0 4px' }}>Kiểm tra thông tin trước khi đăng tin</h2>
-                <p style={{ margin: 0 }}>
-                  Thông tin dưới đây sẽ được lưu vào tin tìm gia sư của bạn.
-                </p>
+                <p style={{ margin: 0 }}>Kiểm tra thông tin lớp và khai báo học viên trước khi xác nhận.</p>
               </div>
             </div>
             <dl>
@@ -1051,6 +1198,22 @@ export default function LearnerPostClass() {
                   {subject} · {grade}
                 </dd>
               </div>
+              {apiMode && <>
+                <div>
+                  <dt>Người đăng ký</dt>
+                  <dd>{registrantName}</dd>
+                </div>
+                <div>
+                  <dt>Học viên</dt>
+                  <dd>{studentFullName.trim()}{actualLevel && ` · ${actualLevel.name}`}</dd>
+                </div>
+                {enrolledStudent && apiSchool?.name && (
+                  <div>
+                    <dt>Trường học viên</dt>
+                    <dd>{apiSchool.name}</dd>
+                  </div>
+                )}
+              </>}
               <div>
                 <dt>Hình thức</dt>
                 <dd>{format === 'online' ? 'Trực tuyến' : 'Tại nhà (Trực tiếp)'}</dd>

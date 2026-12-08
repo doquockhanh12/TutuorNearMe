@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
+import { LearnerStudentProfileDto } from '../learners/dto/update-learner-profile.dto.js';
 import { WeeklyScheduleDto } from './dto/weekly-schedule.dto.js';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsDefined, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsDefined, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 
 export class CreateOfferingDto {
   @ValidateIf((_object, value) => value !== undefined) @ValidateNested() @Type(() => WeeklyScheduleDto)
@@ -23,6 +24,9 @@ export class CreateOfferingDto {
 export class CreateClassDto {
   @IsDefined() @ValidateNested() @Type(() => WeeklyScheduleDto)
   schedule!: WeeklyScheduleDto;
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsObject() @ValidateNested() @Type(() => LearnerStudentProfileDto)
+  studentDeclaration?: LearnerStudentProfileDto;
   @IsUUID('4') operationId!: string;
   @IsUUID('all') disciplineId!: string;
   @IsString() @MinLength(2) @MaxLength(180) @Matches(/\S/u) title!: string;

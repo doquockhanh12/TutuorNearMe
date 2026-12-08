@@ -99,12 +99,16 @@ export class ClassesReadService {
       const row = await tx.class_posts.findFirst({ where: { ...this.scope(user), id }, select: participantSelection(user) });
       if (!row) throw new NotFoundException('Class not found');
       const result = this.present(row, user);
-      const [proposal] = await tx.$queryRaw<Array<{ schedule: unknown; publicRevision: string }>>`
+      const [proposal] = await tx.$queryRaw<Array<{ schedule: unknown; publicRevision: string;
+        ownerDeclaration?: { studentDeclaration: unknown; registrantName: string } | null }>>`
         SELECT tnm_private.class_post_schedule_public(c.id) AS schedule,
-          c.public_content_revision::text AS "publicRevision"
+          c.public_content_revision::text AS "publicRevision",
+          CASE WHEN ${user.role === 'learner'}::boolean
+            THEN tnm_private.class_post_student_declaration_for_owner(${user.userId}::uuid,c.id)
+            ELSE NULL END AS "ownerDeclaration"
         FROM public.class_posts c WHERE c.id=${id}::uuid`;
       if (!proposal) throw new NotFoundException('Class not found');
-      return { ...result, schedule: proposal.schedule ?? null, publicRevision: proposal.publicRevision, availabilityWarnings: [] };
+      return { ...result, ...proposal.ownerDeclaration, schedule: proposal.schedule ?? null, publicRevision: proposal.publicRevision, availabilityWarnings: [] };
     }, { isolationLevel: 'RepeatableRead' });
   }
 

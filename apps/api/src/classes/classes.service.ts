@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { isUUID } from 'class-validator';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, type OnModuleInit, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -502,7 +502,25 @@ export class ClassesService implements OnModuleInit {
       await this.discipline(tx, input.disciplineId);
       await this.offeringLevels(tx, input.disciplineId, input.educationLevelIds ?? [], input.skillLevelIds ?? [], true);
       const address = await this.address(tx, userId, input.format, input.addressId);
+      let postId: string | undefined;
+      if (input.studentDeclaration) {
+        const listedLevel = input.educationLevelIds?.[0];
+        if (listedLevel && listedLevel !== input.studentDeclaration.educationLevelId) {
+          throw new BadRequestException({ code: 'CLASS_STUDENT_LEVEL_MISMATCH', message: 'The student level must match the class level' });
+        }
+        postId = randomUUID();
+        try {
+          await tx.$executeRaw`SELECT tnm_private.prepare_class_post_student_declaration(
+            ${userId}::uuid,${postId}::uuid,${JSON.stringify(input.studentDeclaration)}::jsonb)`;
+        } catch (error) {
+          const code = databaseErrorCode(error);
+          if (code === '22023') throw new BadRequestException({ code: 'CLASS_STUDENT_DECLARATION_INVALID', message: 'Check the student declaration and current school' });
+          if (code === '42501') throw new ForbiddenException({ code: 'CLASS_STUDENT_DECLARATION_DENIED', message: 'A verified Learner account is required' });
+          throw error;
+        }
+      }
       const row = await tx.class_posts.create({ data: {
+        ...(postId ? { id: postId } : {}),
         learner_id: userId, discipline_id: input.disciplineId, title: input.title, learning_goal: input.learningGoal,
         format: input.format, address_id: address?.id, session_minutes: input.sessionMinutes,
         budget_mode: 'fixed', budget_min_minor: fee, budget_max_minor: fee, allow_negotiation: false,

@@ -61288,6 +61288,14 @@
           "addressId": {
             "type": "string",
             "format": "uuid"
+          },
+          "studentDeclaration": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnerStudentProfileDto"
+              }
+            ],
+            "description": "Actual student declaration for this post. Website supplies it. Older clients may use the saved account declaration."
           }
         },
         "required": [
@@ -64867,6 +64875,11 @@
             ],
             "additionalProperties": false,
             "nullable": true
+          },
+          "registrantName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Verified legal name of the active Learner account."
           }
         },
         "required": [
@@ -66709,6 +66722,18 @@
           "publicRevision": {
             "type": "string",
             "pattern": "^[0-9]{1,20}$"
+          },
+          "studentDeclaration": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnerStudentProfileDto"
+              }
+            ],
+            "description": "Private declaration returned only to the Learner who owns this Class Post."
+          },
+          "registrantName": {
+            "type": "string",
+            "description": "Verified legal name returned only to the Learner who owns this Class Post."
           }
         },
         "required": [

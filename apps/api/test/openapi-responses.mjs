@@ -362,6 +362,7 @@ const learnerStudentProfile=object({fullName:string,ageCategory:{type:'string',e
   authorizedToEnroll:boolean,voluntaryParticipation:boolean,guardianConsent:nullable(boolean),revision:integer});
 schemas.LearnerProfile.properties.studentProfile=nullable(learnerStudentProfile);
 schemas.LearnerProfile.required.push('studentProfile');
+schemas.LearnerProfile.properties.registrantName={...nullable(string),description:'Verified legal name of the active Learner account.'};
 const policyKind={type:'string',enum:['terms_and_policy','role_commitment']};
 const contentHash={type:'string',pattern:'^[a-f0-9]{64}$'};
 schemas.CurrentRolePolicies=object({role:{type:'string',enum:['learner','tutor']},hasAllRequiredDocuments:boolean,
@@ -407,7 +408,10 @@ schemas.VerifiedLegalTermination=object({requestId:uuid,decisionId:uuid,verified
   effect:{type:'string',enum:['applied','already_ended','recorded_only']}});
 const classPostModerationRevision={...string,pattern:'^[0-9]{1,20}$'};
 const listingModerationState=nullable({type:'string',enum:['pending','approved','rejected']});
-schemas.Class=object({...classListing.properties,publicRevision:classPostModerationRevision});
+schemas.Class=object({...classListing.properties,publicRevision:classPostModerationRevision,
+  studentDeclaration:{allOf:[{$ref:'#/components/schemas/LearnerStudentProfileDto'}],description:'Private declaration returned only to the Learner who owns this Class Post.'},
+  registrantName:{...string,description:'Verified legal name returned only to the Learner who owns this Class Post.'},
+},[...Object.keys(classListing.properties),'publicRevision']);
 schemas.OfferingDetail=object({...offeringDetail.properties,publicRevision:classPostModerationRevision});
 schemas.CreatedOffering=object({...priced.properties,moderation_status:listingModerationState});
 schemas.Offering.properties.moderation_status=listingModerationState;
@@ -747,6 +751,11 @@ for(const item of [review,schemas.CreatedReview,schemas.AdminReviews.properties.
 export function addResponseContracts(document) {
   Object.assign(document.components.schemas,schemas);
   const missingContracts=new Set();
+  const classInput=document.components.schemas.CreateClassDto?.properties;
+  if(classInput?.studentDeclaration?.$ref)classInput.studentDeclaration={
+    allOf:[classInput.studentDeclaration],
+    description:'Actual student declaration for this post. Website supplies it. Older clients may use the saved account declaration.',
+  };
   const legacyCategory=document.components.schemas.TutorDocumentUploadIntentDto?.properties?.documentType;
   if(legacyCategory)Object.assign(legacyCategory,{deprecated:true,default:'certificate',description:'Compatibility input only. All accepted legacy categories are stored and returned as certificate (Chứng chỉ tutor). Omit this field in new clients.'});
   document.components.schemas.StartIdentityDto=object({operationId:uuid,restart:boolean},['operationId']);

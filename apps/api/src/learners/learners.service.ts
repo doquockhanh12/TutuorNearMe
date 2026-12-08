@@ -38,6 +38,8 @@ export class LearnersService {
       select: {
         id: true,
         display_name: true,
+        legal_name: true,
+        identity_verification_status: true,
         email: true,
         phone_e164: true,
         role: true,
@@ -65,7 +67,8 @@ export class LearnersService {
         SELECT tnm_private.learner_student_profile_for_owner(${userId}::uuid) AS profile`;
       return row?.profile ?? null;
     }) : null;
-    return { ...user, studentProfile };
+    const { legal_name, identity_verification_status, ...profile } = user;
+    return { ...profile, registrantName: identity_verification_status === 'verified' ? legal_name : null, studentProfile };
   }
 
   async updateOwnProfile(userId: string, input: UpdateLearnerProfileDto) {

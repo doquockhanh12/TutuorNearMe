@@ -200,7 +200,9 @@ export function classPayload(input, state) {
   if (toApiFormat(input.format) === 'in_person' && !addressId) throw new Error('Lưu địa chỉ trong hồ sơ trước khi đăng lớp trực tiếp.');
   return { operationId: input.operationId, disciplineId: discipline.id, educationLevelIds: isTalent ? [] : [level.id], title: input.title || `${input.subject} – ${input.grade}`,
     learningGoal: input.learningGoal, feePerSessionMinor: String(input.budgetAmount), sessionMinutes: minutes,
-    format: toApiFormat(input.format), ...(addressId && toApiFormat(input.format) === 'in_person' ? { addressId } : {}), schedule: input.schedule, skillLevelIds: isTalent ? input.skillLevelIds || [] : [] };
+    format: toApiFormat(input.format), ...(addressId && toApiFormat(input.format) === 'in_person' ? { addressId } : {}),
+    schedule: input.schedule, skillLevelIds: isTalent ? input.skillLevelIds || [] : [],
+    ...(input.studentDeclaration ? { studentDeclaration: input.studentDeclaration } : {}) };
 }
 
 async function pendingClassPost(accountId, { operationId, ...payload }) {
