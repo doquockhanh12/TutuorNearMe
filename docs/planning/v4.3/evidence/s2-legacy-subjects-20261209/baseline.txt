@@ -1,0 +1,12 @@
+(node:29028) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-007 API-291 compatibility mutations preserve ownership, validation and one durable effect (27289.7917ms)
+✔ API-007 API-291 Website calls Offering only when creating and editing a teaching package (3685.9803ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35357.3568

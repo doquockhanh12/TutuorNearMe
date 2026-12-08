@@ -424,3 +424,121 @@ test('T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offerin
   await expect(page.getByRole('alert').filter({ hasText: 's2-offering-detail-500' })).toHaveCount(0);
   assert.deepEqual(owner.errors, []);
 });
+
+test('API-007 API-291 compatibility mutations preserve ownership, validation and one durable effect', { timeout: 180000 }, async () => {
+  const db = live.profile.operator;
+  const otherTutor = await seedAccount(db, 'tutor', 'Gia sư kiểm phạm vi môn cũ', 466);
+  const [owner, outsider, wrongRole] = await Promise.all([
+    openAccount(tutor, 'tutor'), openAccount(otherTutor, 'tutor'), openAccount(learner, 'learner'),
+  ]);
+  await Promise.all([owner, outsider, wrongRole].map(actor => actor.page.goto('about:blank')));
+  const base = subjectPath.slice(0, -1);
+  const own = `${base}/${ownedSubject}`;
+  const add = { subjectId: unrelatedSubject };
+  const headersFor = async actor => {
+    const csrf = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
+    expect(csrf.status()).toBe(200);
+    return { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': (await csrf.json()).csrfToken };
+  };
+  const learnerHeaders = await headersFor(wrongRole);
+  const write = (actor, headers, method, path, data) => actor.page.request.fetch(path, { method, data, headers });
+  const linked = () => db.query(`SELECT tutor_id,subject_id FROM public.tutor_subjects
+    WHERE tutor_id=ANY($1::uuid[]) ORDER BY tutor_id,subject_id`, [[tutor.tutorId, otherTutor.tutorId]]).then(result => result.rows);
+  const before = await linked();
+  const snapshot = await legacySnapshot();
+
+  for (const [method, path, data] of [['POST', base, add], ['DELETE', own, undefined]]) {
+    expect((await nativeFetch(new URL(path, live.origin), { method })).status).toBe(401);
+    expect((await write(owner, { ...owner.headers, Origin: live.origin }, method, path, data)).status()).toBe(403);
+    expect((await write(wrongRole, learnerHeaders, method, path, data)).status()).toBe(403);
+  }
+  for (const input of [{}, { subjectId: 'bad-id' }, { ...add, tutorId: tutor.tutorId }]) {
+    const denied = await write(owner, await headersFor(owner), 'POST', base, input);
+    const error = await denied.json();
+    expect(denied.status(), JSON.stringify({ code: error.code, message: error.message })).toBe(400);
+    expect(error).toMatchObject({
+      statusCode: 400, code: expect.any(String), message: expect.arrayContaining([expect.any(String)]), requestId: expect.any(String),
+    });
+  }
+  const owned = await headersFor(owner);
+  const unknown = await write(owner, owned, 'POST', base, { subjectId: randomUUID() });
+  expect(unknown.status()).toBe(400);
+  expect(await unknown.json()).toMatchObject({ code: 'SUBJECT_NOT_AVAILABLE' });
+  const invalid = await write(owner, owned, 'DELETE', `${base}/bad-id`);
+  expect(invalid.status()).toBe(400);
+  expect(await invalid.json()).toMatchObject({ statusCode: 400, code: expect.any(String), message: expect.any(String), requestId: expect.any(String) });
+  const foreign = await headersFor(outsider);
+  const deniedDelete = await write(outsider, foreign, 'DELETE', own);
+  expect(deniedDelete.status(), deniedDelete.ok() ? 'unexpected deletion' : (await deniedDelete.json()).message).toBe(404);
+  expect(await deniedDelete.json()).toMatchObject({ code: 'TUTOR_SUBJECT_NOT_FOUND' });
+  expect(await linked()).toEqual(before);
+
+  const creations = await Promise.all([write(owner, owned, 'POST', base, add), write(owner, owned, 'POST', base, add)]);
+  expect(creations.map(result => result.status()).sort()).toEqual([201, 409]);
+  const created = creations.find(result => result.status() === 201);
+  expect(created.headers()['cache-control']).toBe('private, no-store');
+  expect(await created.json()).toEqual({ subjectId: unrelatedSubject, subjectName: 'Môn cũ khác', createdAt: expect.any(String) });
+  expect(await creations.find(result => result.status() === 409).json()).toMatchObject({ code: 'TUTOR_SUBJECT_ALREADY_EXISTS' });
+  expect(await linked()).toEqual(expect.arrayContaining([...before, { tutor_id: tutor.tutorId, subject_id: unrelatedSubject }]));
+  expect(await linked()).toHaveLength(2);
+  expect((await write(outsider, foreign, 'POST', base, add)).status()).toBe(201);
+
+  const removalPath = `${base}/${unrelatedSubject}`;
+  const removals = await Promise.all([write(owner, owned, 'DELETE', removalPath), write(owner, owned, 'DELETE', removalPath)]);
+  expect(removals.map(result => result.status()).sort()).toEqual([204, 404]);
+  const removed = removals.find(result => result.status() === 204);
+  expect(removed.headers()['cache-control']).toBe('private, no-store');
+  expect(await removed.text()).toBe('');
+  expect(await removals.find(result => result.status() === 404).json()).toMatchObject({ code: 'TUTOR_SUBJECT_NOT_FOUND' });
+  expect(await linked()).toEqual(expect.arrayContaining([...before, { tutor_id: otherTutor.tutorId, subject_id: unrelatedSubject }]));
+  expect(await linked()).toHaveLength(2);
+  expect(await legacySnapshot()).toEqual(snapshot);
+  for (const [method, path, data] of [['POST', base, add], ['DELETE', own, undefined]]) {
+    const mismatched = await write(outsider, { ...foreign, ...owner.headers }, method, path, data);
+    expect(mismatched.status()).toBe(409);
+    expect(await mismatched.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
+  }
+});
+
+test('API-007 API-291 Website calls Offering only when creating and editing a teaching package', { timeout: 90000 }, async () => {
+  const actor = await openAccount(tutor, 'tutor');
+  const { page } = actor;
+  const title = 'Gói đại số kiểm tương thích môn cũ';
+  const nextTitle = 'Gói đại số đã sửa qua Offering';
+  const before = await legacySnapshot();
+  await page.goto('/tutor/profile');
+  await page.getByRole('button', { name: 'Thêm gói môn dạy mới' }).click();
+  const create = page.getByRole('dialog', { name: 'Thêm gói môn dạy mới' });
+  await create.getByLabel('Tên gói môn dạy *').fill(title);
+  await create.getByRole('combobox', { name: 'Môn học *', exact: true }).selectOption(disciplineId);
+  await create.getByRole('checkbox', { name: levelName, exact: true }).check();
+  await create.getByLabel('Thời lượng mỗi buổi (phút) *').fill('45');
+  await create.getByLabel('Học phí mỗi buổi (VNĐ) *').fill('180000');
+  const responseFor = (method, path) => page.waitForResponse(response => response.request().method() === method
+    && new URL(response.url()).pathname === path);
+  const creating = responseFor('POST', offerings);
+  await create.getByRole('button', { name: 'Tạo gói môn dạy', exact: true }).click();
+  const created = await creating;
+  expect(created.status()).toBe(201);
+  expect(created.request().postDataJSON()).toMatchObject({ disciplineId, title, status: 'draft', feePerSessionMinor: '180000' });
+  const { id } = await created.json();
+  const path = `${offerings}/${id}`;
+  const card = page.locator('.tutor-offering-card').filter({ hasText: title });
+  await card.getByRole('button', { name: 'Chỉnh sửa gói môn dạy' }).click();
+  const edit = page.getByRole('dialog', { name: 'Chỉnh sửa gói môn dạy' });
+  await edit.getByLabel('Tên gói môn dạy *').fill(nextTitle);
+  const saving = responseFor('PATCH', path);
+  await edit.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  const updated = await saving;
+  expect(updated.status()).toBe(200);
+  expect(updated.request().postDataJSON()).toMatchObject({ title: nextTitle });
+  await page.reload();
+  await expect(page.locator('.tutor-offering-card').filter({ hasText: nextTitle })).toContainText('Bản nháp');
+  const latest = await page.request.get(path, { headers: actor.headers });
+  expect(latest.status()).toBe(200);
+  expect(await latest.json()).toMatchObject({ id, title: nextTitle, status: 'draft' });
+  const base = subjectPath.slice(0, -1);
+  expect(actor.calls.filter(call => call.path === base || call.path.startsWith(subjectPath))).toEqual([]);
+  expect(actor.errors).toEqual([]);
+  expect(await legacySnapshot()).toEqual(before);
+});
