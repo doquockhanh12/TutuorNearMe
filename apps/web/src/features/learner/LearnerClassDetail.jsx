@@ -40,6 +40,7 @@ import {
 } from '../domain/statusMetadata.js';
 import LessonHomework from '../domain/LessonHomework.jsx';
 import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
+import ClassRenewalPanel from '../classes/ClassRenewalPanel.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Avatar from '../../components/Avatar.jsx';
@@ -740,6 +741,10 @@ export default function LearnerClassDetail() {
                 </Link>
               </div>
             </ScrollReveal>
+
+            {apiMode && post.requestId && (post.status === 'matched' || post.status === 'closed') && linked.length > 0 && (
+              <ClassRenewalPanel key={post.requestId} requestId={post.requestId} role="learner" />
+            )}
 
             {notice && (
               <p role="status" className="learner-class-notice">

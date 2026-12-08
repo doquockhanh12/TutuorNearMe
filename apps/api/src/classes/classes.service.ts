@@ -548,7 +548,16 @@ export class ClassesService implements OnModuleInit {
   async createRenewalProposal(actor: AuthPrincipal, originalId: string, input: CreateRenewalProposalDto) {
     return this.transaction(async tx => {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
-      const terms={format:input.format,feePerSessionMinor:input.feePerSessionMinor,...(input.addressId?{addressId:input.addressId}:{}),sessions:input.sessions};
+      let addressId = input.addressId;
+      if (actor.role === 'tutor' && input.format === 'in_person' && !addressId) {
+        const original = await tx.tutoring_requests.findFirst({
+          where: { id: originalId, status: 'accepted', tutor_profiles: { is: { user_id: actor.userId } } },
+          select: { address_id: true },
+        });
+        addressId = original?.address_id ?? undefined;
+      }
+      const terms = { format: input.format, feePerSessionMinor: input.feePerSessionMinor,
+        ...(addressId ? { addressId } : {}), sessions: input.sessions };
       const [row]=await tx.$queryRaw<Array<{data:unknown}>>`
         SELECT tnm_private.create_renewal_proposal(${actor.userId}::uuid,${actor.sessionId}::uuid,${originalId}::uuid,${input.operationId}::uuid,${JSON.stringify(terms)}::jsonb) AS data`;
       if (!row?.data) throw new ServiceUnavailableException('Renewal proposal unavailable');

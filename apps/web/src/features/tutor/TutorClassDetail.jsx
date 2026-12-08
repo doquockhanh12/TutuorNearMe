@@ -41,6 +41,7 @@ import { resolveEffectiveLessonStatus } from '../domain/demoDomain.js';
 import { selectSessionReviews } from '../domain/learning.js';
 import SosHoldButton from './SosHoldButton.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
+import ClassRenewalPanel from '../classes/ClassRenewalPanel.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   ScrollReveal,
@@ -781,6 +782,10 @@ export default function TutorClassDetail() {
         <Link className="tutor-class-detail__back" to="/tutor/classes">
           ← Quản lý lớp dạy
         </Link>
+
+        {apiMode && first.requestId && (
+          <ClassRenewalPanel key={first.requestId} requestId={first.requestId} role="tutor" previousHome={!isOnline} />
+        )}
 
         {isCourseReadOnly && (
           <div className="tutor-course-archive-banner" role="status">

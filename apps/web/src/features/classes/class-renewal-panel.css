@@ -1,0 +1,29 @@
+.class-renewal-panel {
+  margin-block: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border-default-color, #e2e8f0);
+  border-radius: 1rem;
+  background: var(--surface-card, var(--surface-container-low, #fff));
+}
+
+.class-renewal-panel :is(h2, h3) { margin: 0 0 .65rem; }
+.class-renewal-panel :is(p, dl, details) { margin: .65rem 0; }
+.class-renewal-panel__list { display: grid; gap: .5rem; padding-inline-start: 1.25rem; }
+.class-renewal-panel__detail { border-block-start: 1px solid var(--border-default-color, #e2e8f0); padding-block-start: .8rem; }
+.class-renewal-panel__detail dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .8rem; }
+.class-renewal-panel__detail dd { margin: 0; font-weight: 600; }
+.class-renewal-panel__form { margin-block: .75rem; }
+.class-renewal-panel__form fieldset { display: grid; gap: .65rem; justify-items: start; padding: 0; border: 0; }
+.class-renewal-panel__form legend { font-weight: 650; margin-block-end: .5rem; }
+.class-renewal-panel__form label { display: grid; gap: .25rem; }
+.class-renewal-panel__form :is(input, select) {
+  border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: .4rem;
+  background: var(--surface-card, var(--surface-bright, #fff));
+  color: inherit;
+  font: inherit;
+  padding: .4rem .55rem;
+}
+.class-renewal-panel__actions, .class-renewal-panel__slot { display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end; }
+.class-renewal-panel__actions, .class-renewal-panel__check { margin-block: .65rem; }
+.class-renewal-panel__check { display: flex; gap: .45rem; align-items: baseline; }
