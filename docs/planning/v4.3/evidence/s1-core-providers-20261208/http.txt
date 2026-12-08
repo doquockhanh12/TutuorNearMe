@@ -1,0 +1,59 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-48 requires an application session and forbids raw managed Auth access to private data 742ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-064-CONTRACT T-API-064-AUTH-RBAC issues an anonymous nonce without opening an App Session 116ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-063/065/067 CONTRACT and AUTH-RBAC enforce pinned session reads and revoke one SID 639ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account 5016ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session 970ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-202 validates logout-all and leaves the other UID role signed in 1019ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-205 rotates the UID password once and revokes both roles without touching another UID 7384ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-213 refreshes a session once and pins every replay to its original role 894ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow 2439ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow 5411ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-196 AV-55 creates one onboarding account and prevents a business role switch into it 6144ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context 4309ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay 1955ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-AUTH-RBAC requires a session before listing methods and contact details 12ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-069-CONTRACT returns warning and restriction history for only the selected account 415ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 1914ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary 7737ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-41 changes the UID primary email while preserving an unconsenting sibling role through its alternate grant 3994ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003-RACE-STATE retains the only enabled login method for each active role 425ms
+[Nest] 29500  - 12/08/2026, 8:10:35 AM   ERROR [AvatarsService] Avatar cleanup requires retry
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003/203 AV-51 revokes the selected grant session without changing the UID credential 14062ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-198-DTO-400 rejects incomplete, oversized or unknown email verification inputs 148ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change 11875ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-217/218/219/220 keeps new signup browser-bound and provisions one pending role after email and phone proof 3240ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 2726ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 1756ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AUTH-08 refuses expired Google proofs and callbacks from a different browser before checking the provider 62ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 213ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-43 resets a Google-only UID via verified primary email without enabling password login 1451ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels 1934ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants 2355ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-02' at Vietnam birthday: 'learner' 'email_password' 2247ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-03' at Vietnam birthday: 'tutor' 'phone_password' 1816ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-01' at Vietnam birthday: 'tutor' 'google' 1841ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-03 one day before 18 in Vietnam' 1595ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-01 / DV-02 no verified eKYC record…' 1623ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Tutor occupation absent' 1574ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Current commitment absent' 1503ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE accepts only one concurrent activation and one audit record 1529ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > AV-09 validates the four Tutor occupation branches before activation 11663ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > AV-10 keeps one identity owner when two signup UIDs submit the same synthetic identity 1853ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > CORE-07 requires an audited human review of a real PDF before the Tutor can publish it 7348ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-AUTH-CSRF and T-API-204-DTO-400 require session, CSRF and body without extra fields 1447ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another learner account during activation 2913ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another tutor account during activation 2909ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-214-UNMOUNTED has no mounted legacy registration handler 754ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-215-UNMOUNTED has no mounted legacy registration handler 680ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-303-UNMOUNTED has no mounted legacy registration handler 654ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-070-CONTRACT returns effective policy documents and receipt state for the current role and account 2477ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 7430ms
+
+ Test Files  2 passed (2)
+      Tests  49 passed (49)
+   Start at  08:08:46
+   Duration  235.13s (transform 2.22s, setup 0ms, import 15.73s, tests 218.25s, environment 1ms)

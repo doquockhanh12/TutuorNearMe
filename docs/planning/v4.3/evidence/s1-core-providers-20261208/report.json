@@ -1,0 +1,22 @@
+{
+  "runId": "s1-v43-core-and-provider-20261208",
+  "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "status": "PASS",
+  "tests": {
+    "TF-METHOD-01": "PASS",
+    "TF-METHOD-02": "PASS",
+    "TF-METHOD-03": "PASS",
+    "TF-METHOD-04": "PASS",
+    "TF-SIGNUP-01": "PASS",
+    "TF-SIGNUP-02": "PASS",
+    "TF-SIGNUP-03": "PASS",
+    "TF-SIGNUP-04": "PASS",
+    "TF-IDENTITY-01": "PASS",
+    "TF-IDENTITY-02": "PASS",
+    "TF-IDENTITY-03": "PASS",
+    "TF-IDENTITY-04": "PASS",
+    "CORE-07": "PASS",
+    "AUTH-05": "PASS",
+    "AV-54": "PASS"
+  }
+}

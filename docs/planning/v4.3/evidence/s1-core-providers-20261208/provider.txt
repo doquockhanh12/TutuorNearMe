@@ -1,0 +1,140 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > links google on a phone-only UID through a fresh exact phone proof without requiring a primary email 31ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > links facebook on a phone-only UID through a fresh exact phone proof without requiring a primary email 7ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > replays a phone-link start receipt without sending duplicate SMS 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects wrong_uid phone-link proof and retires the temporary upstream session 14ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects wrong_phone phone-link proof and retires the temporary upstream session 11ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects unconfirmed phone-link proof and retires the temporary upstream session 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects revoked_source phone-link proof and retires the temporary upstream session 4ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > does not consume phone OTP after the source account session was already revoked 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > cleans a phone bridge when OAuth cannot start and keeps a cleanup failure fail-closed with the original cause 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > resumes verified email onboarding with a fresh proof and never reuses the expired flow or adopts an existing account 803ms
+[Nest] 30516  - 12/08/2026, 8:02:55 AM    WARN [AuthFlowService] Object(1) {
+  code: 'AUTH_RECOVERY_DELIVERY_UNCONFIRMED'
+}
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > a flow UUID alone has no authority to read or consume recovery 6ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > wrong nonce cannot read or mutate a flow even with a valid provider token 4ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > recovery keeps the same response shape for unknown and eligible targets and queues delivery asynchronously 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > a dummy recovery flow never becomes a credential or a business session 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > ignores obsolete untrusted redirect setting https://attacker.test/reset and uses a fixed same-origin callback 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > ignores obsolete untrusted redirect setting javascript:alert(1) and uses a fixed same-origin callback 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > ignores obsolete untrusted redirect setting http://user:password@localhost:5173/reset and uses a fixed same-origin callback 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > ignores obsolete untrusted redirect setting http://localhost:5173/reset?token=leak and uses a fixed same-origin callback 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > native recovery uses only the configured application callback, not a client URL 4ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > recovery dispatch does not retry an uncertain delivery automatically 10ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > updates only the flow-fixed role after authoritative proof and confirmed temporary cleanup 856ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > supports the verified recovery access token without using it for business authentication 729ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects a provider proof for another UID and still cleans up its temporary session 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > does not accept an unconfirmed primary email as recovery authority 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > does not modify a role password when temporary session cleanup is unconfirmed 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > retains the primary proof failure when cleanup also fails 4ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > does not revive an inactive or changed-revision account when the final database boundary rejects it 743ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rolls back a password change if the receipt cannot be stored, without guessing success 803ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > a committed reset retry returns its receipt without reusing the consumed recovery token 852ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects changed password on a committed reset instead of returning a false success 834ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > rejects changed operation on a committed reset instead of returning a false success 802ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > replaying a provider-start operation returns its original authorization URL without replacing PKCE 4ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > never retries a verification whose result is uncertain 3ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > keeps plaintext identity proof, contact data and passwords out of stored flow rows 2ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > Facebook signup is rejected before creating a provider request or flow 2ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > a verified Google identity without a role is onboarding, not an active business account 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > an existing UID with no matching OAuth grant cannot obtain or create another role through login 5ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > cannot complete a new account before verified primary phone even after choosing a role 6ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > requires provider-confirmed signup email and cleans its temporary session without provisioning 752ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > does not turn signup email verification into authority over an existing role account 768ms
+ ✓ src/auth/auth-flow.service.spec.ts > Auth V5 durable flows (provider/DB adapters mocked, not Cloud E2E) > new sibling provisioning revalidates its original account session before committing 3ms
+ ✓ src/auth/otp/sms-hook.http.spec.ts > signed Supabase SMS hook HTTP boundary (no live SMS) > refuses an unsigned public hook without reaching delivery 142ms
+ ✓ src/auth/otp/sms-hook.http.spec.ts > signed Supabase SMS hook HTTP boundary (no live SMS) > acknowledges a signed hook with a secret-free response 36ms
+ ✓ src/auth/otp/sms-hook.http.spec.ts > signed Supabase SMS hook HTTP boundary (no live SMS) > rejects an altered body even when parsed JSON would be semantically identical 15ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > records accepted separately from delivered and stores no OTP, phone or raw provider reference 24ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > acknowledges a committed accepted receipt without sending twice 5ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > acknowledges a committed delivered receipt without sending twice 2ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > does not resend an ambiguous or terminal processing receipt 10ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > does not resend an ambiguous or terminal unknown receipt 5ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > does not resend an ambiguous or terminal failed receipt 4ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > does not call the provider if the durable registry is unavailable 4ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > maps durable registry rejection 'TA429' without leaking the payload 4ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > maps durable registry rejection 'TA409' without leaking the payload 3ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > does not retry after a timeout and marks the attempt unknown 12ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > never embeds an unsafe provider exception as a response or cause 3ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > does not report success if receipt finalization fails after the provider accepted 2ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > rejects missing verification and malformed payload before accessing a registry or provider 3ms
+ ✓ src/auth/otp/otp-delivery.service.spec.ts > OTP delivery adapter and durable dispatch orchestration > bounds concurrent adapter work without queueing an unbounded SMS backlog 3ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > binds exact Account ID/context and live grant revisions from application-session verification 21ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects absent/partial/malformed context before database authentication (0) 5ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects absent/partial/malformed context before database authentication (1) 2ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects absent/partial/malformed context before database authentication (2) 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects absent/partial/malformed context before database authentication (3) 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > permits only /auth/me bootstrap to omit both context headers 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > does not mistake a child route of /auth/me for bootstrap 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > removes forged request principals before public processing 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > a public provider route requires business authentication when intent is link 2ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects malformed Authorization (0) 2ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects malformed Authorization (1) 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects malformed Authorization (2) 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects malformed Authorization (3) 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > rejects any mixed Cookie/Bearer credentials 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > does not fall back to raw Supabase identity sessions after application-token rejection 6ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > preserves Super Admin route isolation 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped GET /api/auth/restrictions under the correct controller and role 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped GET /api/auth/csrf/session under the correct controller and role 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped GET /api/wallet/me under the correct controller and role 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped GET /api/appeals/issues?requestId=11111111-1111-4111-8111-111111111111 under the correct controller and role 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped POST /api/appeals/11111111-1111-4111-8111-111111111111/responses under the correct controller and role 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped POST /api/payout-requests under the correct controller and role 0ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits a scoped POST /api/payout-requests/11111111-1111-4111-8111-111111111111/cancel under the correct controller and role 2ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for POST /api/auth/account/switch 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for POST /api/auth/logout-all 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for GET /api/wallet/me/earnings 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for POST /api/payments/intents 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for POST /api/payout-requests 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for POST /api/payout-requests/11111111-1111-4111-8111-111111111111/cancel 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for GET /api/auth/realtime 2ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for POST /api/lessons/11111111-1111-4111-8111-111111111111/evidence/upload-intent 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for GET /api/appeals 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for GET /api/appeals/../lessons 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies unmatched limited access for GET /api/appeals 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding GET /api/auth/me for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding GET /api/auth/role-policies for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding POST /api/auth/role-policies/acceptances for the correct role and controller 2ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding POST /api/auth/onboarding/activate for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding PATCH /api/learners/me/profile for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding GET /api/tutors/me/profile for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding GET /api/catalog/schools for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > admits onboarding POST /api/identity/verification/document/start for the correct role and controller 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding POST /api/auth/account/switch outside its role permissions 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding POST /api/auth/accounts outside its role permissions 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding PATCH /api/learners/me/profile outside its role permissions 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding GET /api/auth/role-policies outside its role permissions 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding POST /api/identity/verification/document/../start outside its role permissions 1ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding GET /api/wallet/me outside its role permissions 0ms
+ ✓ src/auth/supabase-auth.guard.spec.ts > Auth V5 canonical business guard > denies onboarding GET /api/auth/realtime outside its role permissions 0ms
+ ✓ src/auth/auth-realtime.controller.spec.ts > account notification stream > denies onboarding and discipline-limited sessions before opening a DB transaction 19ms
+ ✓ src/auth/auth-realtime.controller.spec.ts > account notification stream > emits only own notification invalidation and closes when the pinned session is revoked 31ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > verifies exact signed bytes, id and timestamp 15ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > supports explicit signing-key rotation and multiple v1 signatures 7ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects altered id 4ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects altered timestamp 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects altered body 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects altered signature 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects altered key 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects stale/future timestamps beyond tolerance 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects stale/future timestamps beyond tolerance 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects unsafe message IDs 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects unsafe message IDs 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects unsafe message IDs 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > does not accept reserialized JSON or oversize bodies 3ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects malformed or insufficient signing key configuration 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects malformed or insufficient signing key configuration 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects malformed or insufficient signing key configuration 1ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects malformed or insufficient signing key configuration 0ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects malformed or insufficient signing key configuration 0ms
+ ✓ src/auth/otp/sms-hook-signature.spec.ts > Supabase Standard Webhooks SMS signature boundary > rejects malformed signatures and header arrays without revealing signed data 4ms
+
+ Test Files  6 passed (6)
+      Tests  128 passed (128)
+   Start at  08:02:49
+   Duration  40.45s (transform 1.55s, setup 0ms, import 25.75s, tests 9.15s, environment 2ms)

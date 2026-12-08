@@ -1812,8 +1812,15 @@
             "TF-IDENTITY-03",
             "TF-IDENTITY-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "C-14",
@@ -3215,8 +3222,15 @@
             "TF-METHOD-03",
             "TF-METHOD-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-POLICY",
@@ -3763,8 +3777,15 @@
           "tests": [
             "CORE-07"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "DV-30",
@@ -3865,8 +3886,15 @@
           "tests": [
             "AUTH-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-06",
@@ -5032,8 +5060,15 @@
           "tests": [
             "AV-54"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "cf028b4-web-d555348989b64214-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-core-providers-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-core-providers-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AV-55",

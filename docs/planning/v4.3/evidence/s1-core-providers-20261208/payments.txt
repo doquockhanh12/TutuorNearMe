@@ -1,0 +1,23 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > blocks the designated Staging binding before making a provider call 21ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > requires the SDK-verified GET response and pins merchant origin 144ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > reconciles a lost checkout response using the original order code 9ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > uses 'https://test.invalid/learner/wallet' for 'learner' and preserves the fixed deadline and link identity 19ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > uses 'https://test.invalid/tutor/wallet' for 'tutor' and preserves the fixed deadline and link identity 11ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > uses 'https://test.invalid/learner/wallet' for 'tutor' and preserves the fixed deadline and link identity 7ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > validates the Tutor return URL when preparing a Tutor checkout 2ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > authenticates callbacks and rejects altered evidence 5ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > requires exact paid totals, no remaining amount, and distinct bank references 2ms
+ ✓ src/payments/payos-provider.spec.ts > payOS boundary with isolated provider responses > requires payout bank success and preserves UNKNOWN after missing or mismatched readback 12ms
+ ✓ src/payments/sandbox-provider-dispatch.spec.ts > local sandbox provider dispatch scheduling > claims at most ten aged operations and lets a later operation progress while previous leases wait 5351ms
+ ✓ src/payments/sandbox-provider-dispatch.spec.ts > local sandbox provider dispatch scheduling > continues to deliver the next claimed operation after an uncertain result 27ms
+ ✓ src/payments/sandbox-provider.spec.ts > Staging sandbox trust boundary > cannot activate on production or mismatched Auth/database project 4ms
+ ✓ src/payments/sandbox-provider.spec.ts > Staging sandbox trust boundary > verifies exact bytes and timestamp; rejects replay outside the signature window 3ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  08:07:05
+   Duration  18.95s (transform 1.24s, setup 0ms, import 10.96s, tests 5.63s, environment 1ms)
