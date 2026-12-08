@@ -1,0 +1,17 @@
+✔ API-286/293 publication guards, same-role ownership, state and retries persist one effect (44303.1284ms)
+✖ API-286/293 TUT-16 LRN-08 Tutor desktop retries publishing and Learner loses access after withdrawal (8107.417ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59652.9196
+✖ failing tests:
+✖ API-286/293 TUT-16 LRN-08 Tutor desktop retries publishing and Learner loses access after withdrawal (8107.417ms)
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByRole('alert').filter({ hasText: 's2-credential-publication' })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found

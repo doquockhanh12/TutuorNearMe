@@ -1,0 +1,49 @@
+✖ LRN-28 uses all lesson pages for the same class totals in list and detail (55.9728ms)
+✖ LRN-28 mismatched server page stops rather than claiming a complete class (3.3932ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.2384
+
+✖ failing tests:
+
+test at tests\v4\s2-class-lesson-pagination.test.mjs:38:1
+✖ LRN-28 uses all lesson pages for the same class totals in list and detail (55.9728ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      1,
+      2,
+      1,
+  -   2
+    ]
+
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/tmp/s2-classes-agent/integrated/apps/web/tests/v4/s2-class-lesson-pagination.test.mjs:42:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 2, 1 ],
+    expected: [ 1, 2, 1, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v4\s2-class-lesson-pagination.test.mjs:47:1
+✖ LRN-28 mismatched server page stops rather than claiming a complete class (3.3932ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///D:/TutuorNearMe/tmp/s2-classes-agent/integrated/apps/web/tests/v4/s2-class-lesson-pagination.test.mjs:49:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 502, code: 'INVALID_RESPONSE' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

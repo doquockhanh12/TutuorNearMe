@@ -156,3 +156,111 @@ test('API-130/137 Tutor desktop distinguishes a list error from an empty list an
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: /^.*s2-tutor-/ })).toHaveCount(0);
 });
+
+async function writer(actor) {
+  const response = await read(actor, '/api/auth/csrf/session');
+  expect(response.status()).toBe(200);
+  const { csrfToken } = await response.json();
+  const headers = { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': csrfToken };
+  return (path, data) => actor.page.request.post(path, { headers, data });
+}
+
+test('API-286/293 publication guards, same-role ownership, state and retries persist one effect', { timeout: 45000 }, async () => {
+  const db = live.profile.operator;
+  const post = await writer(owner);
+  const otherPost = await writer(guestTutor);
+  const learnerPost = await writer(learner);
+  for (const [base, id] of [[documents, documentId], [videos, videoId]]) {
+    const path = `${base}/${id}/publication`;
+    const state = async () => (await db.query('SELECT published FROM tnm_private.tutor_media_reviews WHERE asset_id=$1', [id])).rows[0].published;
+    const valid = { operationId: randomUUID(), published: true };
+    expect((await nativeFetch(new URL(path, live.origin), { method: 'POST' })).status).toBe(401);
+    expect((await owner.page.request.post(path, { headers: { ...owner.headers, Origin: live.origin }, data: valid })).status()).toBe(403);
+    expect((await learnerPost(path, valid)).status()).toBe(403);
+    expect((await otherPost(path, valid)).status()).toBe(404);
+    for (const bad of [{ operationId: 'invalid' }, { published: 'true' }, { ownerId: randomUUID() }]) {
+      const response = await post(path, { ...valid, ...bad });
+      expect(response.status(), `${base} ${Object.keys(bad)} ${(await response.json()).code}`).toBe(400);
+    }
+    expect(await state()).toBe(false);
+    await db.query("UPDATE tnm_private.tutor_media_reviews SET content_status='pending_review' WHERE asset_id=$1", [id]);
+    try {
+      expect((await post(path, valid)).status()).toBe(409);
+      await owner.page.reload();
+      const card = owner.page.getByRole('listitem').filter({ hasText: id === documentId ? fileName : title });
+      await expect(card.getByText('Đang ẩn', { exact: true })).toBeVisible();
+      await expect(card.getByRole('button', { name: 'Công khai', exact: true })).toHaveCount(0);
+    } finally {
+      await db.query("UPDATE tnm_private.tutor_media_reviews SET content_status='approved' WHERE asset_id=$1", [id]);
+    }
+    expect(await state()).toBe(false);
+    const race = (await Promise.all([post(path, valid), post(path, valid)])).map(response => response.status());
+    expect(race).toContain(200);
+    expect(race.every(status => status === 200 || status === 409)).toBe(true);
+    const replay = await post(path, valid);
+    expect(replay.status()).toBe(200);
+    expect(await replay.json()).toMatchObject({ id, published: true });
+    expect((await post(path, { ...valid, published: false })).status()).toBe(409);
+    expect(await state()).toBe(true);
+    expect((await db.query('SELECT count(*)::int AS count FROM tnm_private.tutor_media_operations WHERE operation_id=$1', [valid.operationId])).rows[0].count).toBe(1);
+    expect((await post(path, { operationId: randomUUID(), published: false })).status()).toBe(200);
+    expect(await state()).toBe(false);
+  }
+});
+
+test('API-286/293 TUT-16 LRN-08 Tutor desktop retries publishing and Learner loses access after withdrawal', { timeout: 45000 }, async () => {
+  const ownerId = owner.headers['X-Account-Id'];
+  const { rows: [{ id: tutorId }] } = await live.profile.operator.query('SELECT id FROM public.tutor_profiles WHERE user_id=$1', [ownerId]);
+  const publicProfile = `/tutors/${tutorId}`;
+  const publicApi = `/api/tutors/${tutorId}`;
+  const teacher = owner.page;
+  const student = learner.page;
+  await teacher.reload();
+  await student.goto(publicProfile);
+  await expect(student.getByText('Chưa có chứng chỉ đã công bố.', { exact: true })).toBeVisible();
+  await expect(student.getByText('Chưa có video giới thiệu.', { exact: true })).toBeVisible();
+  const slots = [[documents, documentId, fileName, 's2-credential-publication'], [videos, videoId, title, 's2-video-publication']];
+  for (const [base, id, text, requestId] of slots) {
+    const path = `${base}/${id}/publication`;
+    const card = teacher.getByRole('listitem').filter({ hasText: text });
+    const publish = card.getByRole('button', { name: 'Công khai', exact: true });
+    const attempts = [];
+    const watch = request => {
+      if (request.method() === 'POST' && new URL(request.url()).pathname === path) attempts.push(request.postDataJSON());
+    };
+    teacher.on('request', watch);
+    try {
+      await teacher.route(`**${path}`, route => route.fulfill({ status: 503, json: { requestId } }), { times: 1 });
+      await publish.click();
+      await expect(teacher.getByRole('alert').filter({ hasText: requestId })).toBeVisible();
+      await expect(card.getByText('Đang ẩn', { exact: true })).toBeVisible();
+      const success = teacher.waitForResponse(response => pathOf(response) === path && response.status() === 200);
+      await publish.click();
+      await success;
+      expect(attempts).toHaveLength(2);
+      expect(attempts[0]).toEqual(attempts[1]);
+      expect(attempts[1]).toMatchObject({ published: true, operationId: expect.any(String) });
+      await expect(card.getByText('Đang công khai', { exact: true })).toBeVisible();
+    } finally { teacher.off('request', watch); }
+  }
+  await teacher.reload();
+  await student.reload();
+  await expect(student.getByText('Đơn vị tổng hợp', { exact: true })).toBeVisible();
+  await expect(student.getByText('Nội dung đã duyệt', { exact: true })).toBeVisible();
+  await expect(student.getByText('Chưa xác minh tính xác thực', { exact: true })).toBeVisible();
+  await expect(student.getByText(title, { exact: true })).toBeVisible();
+  const publishedDocument = `${publicApi}/documents/${documentId}/content`;
+  const publishedVideo = `${publicApi}/videos/${videoId}/access`;
+  expect((await read(learner, publishedDocument)).status()).toBe(200);
+  expect((await read(learner, publishedVideo, { Range: 'bytes=0-' })).status()).toBe(206);
+  for (const [base, id, text] of slots) {
+    const withdrawal = teacher.waitForResponse(response => pathOf(response) === `${base}/${id}/publication` && response.status() === 200);
+    await teacher.getByRole('listitem').filter({ hasText: text }).getByRole('button', { name: 'Ẩn khỏi hồ sơ', exact: true }).click();
+    await withdrawal;
+  }
+  await student.reload();
+  await expect(student.getByText('Chưa có chứng chỉ đã công bố.', { exact: true })).toBeVisible();
+  await expect(student.getByText('Chưa có video giới thiệu.', { exact: true })).toBeVisible();
+  expect((await read(learner, publishedDocument)).status()).toBe(404);
+  expect((await read(learner, publishedVideo, { Range: 'bytes=0-' })).status()).toBe(404);
+});

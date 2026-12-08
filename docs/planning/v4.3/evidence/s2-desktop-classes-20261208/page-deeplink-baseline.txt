@@ -1,0 +1,14 @@
+✖ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (6440.5809ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7436.0091
+✖ failing tests:
+✖ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (6440.5809ms)
+  Error: expect(locator).toContainText(expected) failed
+  Locator: locator('.session-scrubber-badge')
+  Timeout: 5000ms
