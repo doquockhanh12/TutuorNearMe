@@ -1,0 +1,20 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > denies applicant list for foreign learner class without querying its candidates 531ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > scopes learner application query through own class and returns exact money without identity/contact evidence 6ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > Tutor receives only own applications even when requesting another class path 4ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > own matched class read exposes only the accepted request id and keeps participant scoping 7ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > returns saved weekly proposals on detail and batches list reads with an actor-bound transaction 5ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > foreign detail remains 404 and never leaks a relationship id 4ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > open classes and relationship ownership mismatches return a null request id 6ms
+ ✓ src/classes/classes-read.service.spec.ts > owned class application/offering reads (unit boundary adapter) > own offerings include archived listings and exact price, legacy missing price stays null 4ms
+ ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies the admin role 63ms
+ ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies the super_admin role 16ms
+ ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies an expired session before reading any rows 15ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  11:39:51
+   Duration  10.75s (transform 3.80s, setup 0ms, import 13.37s, tests 853ms, environment 0ms)

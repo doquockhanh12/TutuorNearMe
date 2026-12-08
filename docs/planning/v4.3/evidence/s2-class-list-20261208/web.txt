@@ -1,0 +1,40 @@
+✔ DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses (37.0698ms)
+✔ DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity (20.1626ms)
+✔ DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles (31.4603ms)
+✔ DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync (17.4989ms)
+✔ DF-05 shared statusMetadata helpers return consistent labels and clean titles (3.0044ms)
+✔ Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent (66.309ms)
+✔ Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105 (34.4992ms)
+✔ LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp (4.8607ms)
+✔ DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed (42.0113ms)
+✔ LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions (35.175ms)
+✔ Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly (35.439ms)
+✔ PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs (3.2652ms)
+▶ Learner API adapters
+  ✔ uses offering-owned fees, duration, discipline and levels rather than tutor profile price (6.1945ms)
+  ✔ keeps the full shared availability slot id and boundaries (4.3948ms)
+  ✔ preserves elapsed duration for a slot crossing midnight (0.7178ms)
+  ✔ keeps immutable lesson fee and exposes no private tutor notes (0.8596ms)
+  ✔ preserves decimal strings that cannot be safely represented as JS numbers (3.0462ms)
+  ✔ class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals (67.511ms)
+  ✔ initial learner load does not fan out per-class applications or duplicate shared wallet reads (123.7025ms)
+  ✔ loads search catalogs without requesting tutors until a submitted query is provided (8.7947ms)
+  ✔ propagates tutor search API errors instead of falling back to demo profiles (6.1881ms)
+  ✔ lazy application mutations refuse a class outside the current account state (2.9791ms)
+  ✔ does not invent a slot id or send a request without a real offering (1.387ms)
+✔ Learner API adapters (232.0803ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (30.2508ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (2.1681ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.8063ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (1.5926ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (5.8949ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (76.6723ms)
+✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (8497.4766ms)
+ℹ tests 30
+ℹ suites 1
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11042.5661

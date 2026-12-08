@@ -6870,8 +6870,15 @@
             "T-API-075-QUERY-EDGE",
             "T-API-075-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-list-e2932d2bcf403643c5a67d9b1f4c945e6886016f32418248a2181149d8cc4a51",
+            "criteria": "docs/planning/v4.3/evidence/s2-class-list-20261208/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-class-list-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "API-076",
