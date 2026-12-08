@@ -238,6 +238,84 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     await expect(activationState(pending.id)).resolves.toEqual({ active: true, grants: ['email_password'], receipts: 2, audit: 1 });
   });
 
+  it('AV-09 validates the four Tutor occupation branches before activation', async () => {
+    const schools = await admin.query<{ id: string; school_name: string }>(`INSERT INTO tnm_private.school_catalog
+      (school_name,school_levels,school_type,administrative_area,source_ref) VALUES
+      ('Synthetic university',ARRAY['UNIVERSITY'],'PUBLIC','Synthetic region','https://example.invalid/university'),
+      ('Synthetic primary school',ARRAY['PRIMARY'],'PUBLIC','Synthetic region','https://example.invalid/primary')
+      RETURNING id, school_name`);
+    const [university, primary] = schools.rows;
+    for (const { kind, details, valid, invalid } of [
+      { kind: 'student', details: { major: 'Education' }, valid: university, invalid: primary },
+      { kind: 'university_lecturer', details: { expertise: 'Education' }, valid: university, invalid: primary },
+      { kind: 'school_teacher', details: { assignedSubjects: ['Mathematics'] }, valid: primary, invalid: university },
+      { kind: 'other', details: { occupationName: 'Design', workplaceName: '  At home  ' }, valid: null, invalid: university },
+    ]) {
+      const actor = await seedPending({ role: 'tutor', method: 'email_password', declaration: false });
+      const csrf = await csrfFor(actor);
+      const { rows: [{ id: profileId }] } = await admin.query('SELECT id FROM public.tutor_profiles WHERE user_id=$1', [actor.id]);
+      const patch = (data: Record<string, unknown>) => backend(async client => {
+        await client.query(`SELECT set_config('tnm.actor_user_id',$1,true)`, [actor.id]);
+        await client.query(`SELECT tnm_private.tutor_occupation_patch($1,$2,$3)`, [actor.id, profileId, JSON.stringify(data)]);
+      });
+      await patch({ kind: 'other', occupationName: 'Draft occupation' });
+      if (valid) {
+        await patch({ kind, ...details });
+        await activate(actor, csrf).expect(409);
+        await expect(patch({ schoolName: valid.school_name })).rejects.toMatchObject({ code: '22023' });
+        await expect(patch({ schoolId: invalid.id })).rejects.toMatchObject({ code: '22023' });
+        await patch({ schoolId: valid.id });
+      } else {
+        await expect(patch({ kind, schoolId: invalid.id })).rejects.toMatchObject({ code: '22023' });
+        await activate(actor, csrf).expect(409);
+        for (const workplaceName of [null, '', '  ']) {
+          await patch({ kind, occupationName: details.occupationName, workplaceName });
+          await activate(actor, csrf).expect(409);
+        }
+        await patch({ kind, occupationName: 'Design', workplaceName: 'A university' });
+        await patch({ kind, ...details });
+      }
+      await expect(patch({ legalName: 'Unverified change' })).rejects.toMatchObject({ code: '22023' });
+      const { rows } = await admin.query(`SELECT o.kind,o.school_id,o.school_name,o.workplace_name,u.legal_name,u.identity_verification_status
+        FROM tnm_private.tutor_occupations o JOIN public.tutor_profiles t ON t.id=o.tutor_id
+        JOIN public.users u ON u.id=t.user_id WHERE o.tutor_id=$1`, [profileId]);
+      expect(rows).toEqual([{ kind, school_id: valid?.id ?? null, school_name: valid?.school_name ?? null,
+        workplace_name: valid ? null : 'At home', legal_name: 'S1 Synthetic Adult', identity_verification_status: 'verified' }]);
+      await activate(actor, csrf).expect(200);
+      await expect(activationState(actor.id)).resolves.toEqual({ active: true, grants: ['email_password'], receipts: 2, audit: 1 });
+    }
+  }, 40_000);
+
+  it('AV-10 keeps one identity owner when two signup UIDs submit the same synthetic identity', async () => {
+    const [first, second] = await Promise.all([
+      seedPending({ role: 'learner', method: 'phone_password', document: false }),
+      seedPending({ role: 'learner', method: 'phone_password', document: false }),
+    ]);
+    const shared = randomBytes(32);
+    const submit = async (actor: Pending) => {
+      const connection = await cluster.connect(database);
+      try {
+        await connection.query(`INSERT INTO public.user_identity_documents
+          (user_id,document_type,storage_key,document_number_ciphertext,document_number_hash,encryption_key_version,
+           extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
+          VALUES ($1,'identity_card','synthetic/s1-duplicate',$2,$3,1,'S1 Synthetic Adult',$4,'image/png',1,$5,'verified','provider',now())`,
+        [actor.id, Buffer.from('synthetic-fixture'), shared, birthday, digest('s1-duplicate-evidence')]);
+        return actor.id;
+      } finally { await connection.end(); }
+    };
+    const outcomes = await Promise.allSettled([submit(first), submit(second)]);
+    const owners = outcomes.flatMap(outcome => outcome.status === 'fulfilled' ? [outcome.value] : []);
+    const rejections = outcomes.flatMap(outcome => outcome.status === 'rejected' ? [outcome.reason] : []);
+    expect(owners).toHaveLength(1);
+    expect(rejections).toEqual([expect.objectContaining({ message: expect.stringMatching(/fingerprint is already registered/i) })]);
+    const { rows } = await admin.query('SELECT user_id FROM public.user_identity_fingerprints WHERE document_number_hash=$1', [shared]);
+    expect(rows).toEqual([{ user_id: owners[0] }]);
+    const conflict = owners[0] === first.id ? second : first;
+    await activate(conflict, await csrfFor(conflict)).expect(409);
+    await expect(activationState(conflict.id)).resolves.toEqual({ active: false, grants: [], receipts: 2, audit: 0 });
+    await expect(submit(conflict)).rejects.toThrow(/fingerprint is already registered/i);
+  }, 30_000);
+
   it('T-API-204-AUTH-CSRF and T-API-204-DTO-400 require session, CSRF and body without extra fields', async () => {
     const pending = await seedPending({ role: 'learner', method: 'email_password' });
     await request(app.getHttpServer()).post(activation).send({}).expect(401);

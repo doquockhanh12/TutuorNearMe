@@ -1,0 +1,4 @@
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > AV-09 validates the four Tutor occupation branches before activation 7741ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > AV-10 keeps one identity owner when two signup UIDs submit the same synthetic identity 1033ms
+      Tests  2 passed | 16 skipped (18)
+   Duration  64.26s (transform 2.88s, setup 0ms, import 14.00s, tests 49.36s, environment 1ms)
