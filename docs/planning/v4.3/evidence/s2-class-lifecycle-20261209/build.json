@@ -1,0 +1,20 @@
+{
+  "build": "s2-class-lifecycle-8e215249aad7850895c5e8699c84b703f1f467404948ee45ecf9cce42855cdb8",
+  "artifacts": {
+    "api": {
+      "sha256": "ae1bcc02bf44769d448e531aeae810fdf20372eea1c5b70fbea520e1c7dea689",
+      "count": 1170
+    },
+    "web": {
+      "count": 403,
+      "sha256": "2445e87d932c29bda74d4d0ca767d1bf53432a00ae1128fba5c18b364fbfc2f8"
+    }
+  },
+  "apiSource": "1cba2a0eb61f02d0854354525774b604fc0607c1",
+  "webSource": "701a67c2b910d064a4f84f37d64bf863bf72e928",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

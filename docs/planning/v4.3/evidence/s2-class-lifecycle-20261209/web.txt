@@ -1,0 +1,38 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (11.2293ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.8641ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.303ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.4ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.6515ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (31.054ms)
+✔ timetable without profile data remains usable and retains next week when paginating (31.7216ms)
+✔ tutor marketplace loads catalogs without classes until an explicit query is submitted (3.0484ms)
+✔ tutor create route loads actual catalogs and the signed-in Tutor profile (2.3594ms)
+✔ tutor acceptance retries preserve operation ID and return queued receipt without claiming a match (2.7678ms)
+WEB-031 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-031 API-mode desktop renders exact role-scoped data and restores after F5 (3971.117ms)
+WEB-033 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-033 API-mode desktop renders exact role-scoped data and restores after F5 (2754.8327ms)
+WEB-054 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-054 API-mode desktop renders exact role-scoped data and restores after F5 (2906.2959ms)
+WEB-055 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-055 API-mode desktop renders exact role-scoped data and restores after F5 (3360.7223ms)
+WEB-056 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-056 API-mode desktop renders exact role-scoped data and restores after F5 (3282.0201ms)
+WEB-058 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-058 API-mode desktop renders exact role-scoped data and restores after F5 (4577.8144ms)
+WEB-059 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-059 API-mode desktop renders exact role-scoped data and restores after F5 (3505.0671ms)
+WEB-060 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-060 API-mode desktop renders exact role-scoped data and restores after F5 (3759.9035ms)
+WEB-045 desktop fixture PASS: API mode deferred screen exposes no trip information
+✔ WEB-045 /safety/trip remains an API-mode deferred screen across desktop roles without lesson data (3017.7629ms)
+WEB-061 desktop fixture PASS: registration alias, F5 and Tutor signup continuation
+✔ WEB-061 Tutor registration alias keeps the role and desktop return target through direct visit and reload (1143.3925ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33614.3476

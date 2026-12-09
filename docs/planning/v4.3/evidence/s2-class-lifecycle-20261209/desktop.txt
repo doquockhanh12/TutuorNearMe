@@ -1,0 +1,11 @@
+✔ LRN-17 LRN-18 TUT-09 desktop class terms stay fixed through a stale edit and BIND (28729.2137ms)
+✔ TUT-09 desktop withdrawal keeps the same application receipt in the list and class detail after F5 (2937.0114ms)
+✔ LRN-18 a cancelled class moves out of recruitment and stays closed after reload (5092.625ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39903.8306

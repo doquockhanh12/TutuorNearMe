@@ -9549,8 +9549,15 @@
           "tests": [
             "LRN-17"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-lifecycle-8e215249aad7850895c5e8699c84b703f1f467404948ee45ecf9cce42855cdb8",
+            "criteria": "docs/planning/v4.3/evidence/s2-class-lifecycle-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-class-lifecycle-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-18",
@@ -9560,8 +9567,15 @@
           "tests": [
             "LRN-18"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-lifecycle-8e215249aad7850895c5e8699c84b703f1f467404948ee45ecf9cce42855cdb8",
+            "criteria": "docs/planning/v4.3/evidence/s2-class-lifecycle-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-class-lifecycle-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-19",
@@ -9978,8 +9992,15 @@
           "tests": [
             "TUT-09"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-lifecycle-8e215249aad7850895c5e8699c84b703f1f467404948ee45ecf9cce42855cdb8",
+            "criteria": "docs/planning/v4.3/evidence/s2-class-lifecycle-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-class-lifecycle-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-10",
