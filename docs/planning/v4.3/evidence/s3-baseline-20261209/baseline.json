@@ -83,6 +83,31 @@
       "status": "PASS",
       "log": "e05-parity.txt",
       "fixture": "Pinned desktop Website, actual API and isolated DB; historical outcome seeded for projection assertions"
+    },
+    {
+      "cases": [
+        "TE-E05-01 independent Learner confirmation and HOLD"
+      ],
+      "status": "PASS",
+      "log": "completion-held.txt",
+      "fixture": "Native API and isolated PostgreSQL ledger with a fixed temporary confirmation clock"
+    },
+    {
+      "cases": [
+        "API-160 native owner writing online room link"
+      ],
+      "status": "FAIL",
+      "log": "meeting-native.txt",
+      "observed": "Tutor owns the lesson in DB, but the write returned 404 instead of 200",
+      "fixture": "S3 Website candidate with room edit and unchanged S2 API source"
+    },
+    {
+      "cases": [
+        "CC-429-04 HTTP limits"
+      ],
+      "status": "PASS",
+      "log": "attendance-throttle.txt",
+      "fixture": "Real Nest controller, guards and throttler with capture/replay state fixture"
     }
   ]
 }

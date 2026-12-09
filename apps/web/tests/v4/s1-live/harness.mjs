@@ -143,11 +143,14 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
     const module = await builder.compile();
     if (lessonWorkflowFixture) {
       const { CompletionService } = await load('lessons/completion.service');
-      const completion = module.get(CompletionService);
-      assert.equal(completion.payments.enabled, false, 'Lesson fixture requires disabled payment provider');
-      const payments = Object.create(completion.payments);
-      payments.assertEnabled = () => {};
-      completion.payments = payments;
+      const services = module.get(CompletionService, { each: true });
+      assert.ok(services.length, 'Lesson fixture requires a completion service');
+      for (const completion of services) {
+        assert.equal(completion.payments.enabled, false, 'Lesson fixture requires disabled payment provider');
+        const payments = Object.create(completion.payments);
+        payments.assertEnabled = () => {};
+        completion.payments = payments;
+      }
     }
     app = module.createNestApplication({ rawBody: true, logger: false });
     app.getHttpAdapter().getInstance().set('trust proxy', trustedProxyConfig(config));

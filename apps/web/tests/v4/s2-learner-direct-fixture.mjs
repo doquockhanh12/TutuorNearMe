@@ -18,11 +18,7 @@ const cancelName = 'Hủy yêu cầu';
 const contexts = [];
 const launchedOfferings = [];
 let live, browser, db, learner, tutor;
-let lessonWorkflowFixture = false;
-
-function enableLessonWorkflowFixture() {
-  lessonWorkflowFixture = true;
-}
+const lessonWorkflowFixture = process.env.TNM_S3_LESSON_WORKFLOW_FIXTURE === '1';
 
 const pathFor = (id, action) => `${base}/${id}${action ? `/${action}` : ''}`;
 const detailFor = id => `/requests/${id}`;
@@ -177,7 +173,7 @@ after(async () => {
 });
 
 export {
-  available, approve, booking, cancelName, confirmName, create, db, deposit, detailFor, enableLessonWorkflowFixture, expectBound,
+  available, approve, booking, cancelName, confirmName, create, db, deposit, detailFor, expectBound,
   fundingName, hold, launchedOfferings, learner, live, openDetail, pathFor, post, refund, requestData,
   reserve, responseFor, total, tutor,
 };
