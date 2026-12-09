@@ -7,6 +7,7 @@ import TNMIcon from '../../design-system/TNMIcon.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import AttendanceCapture from './AttendanceCapture.jsx';
 import LessonAdjudicationPanel from './LessonAdjudicationPanel.jsx';
+import LessonRatingPanel from './LessonRatingPanel.jsx';
 
 const labels = {
   scheduled: 'Chờ Tutor nộp minh chứng',
@@ -23,7 +24,9 @@ const attendanceStatusLabel = {
   rejected: 'Không hợp lệ',
 };
 
-export default function LessonCompletionPanel({ lessonId, role = 'learner', adminDisputeId }) {
+const answered = value => value === 'yes' || value === 'no';
+
+export default function LessonCompletionPanel({ lessonId, role = 'learner', adminDisputeId, enableRating = false }) {
   const { refresh } = useDemoDomain();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -33,11 +36,37 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   const [assessment, setAssessment] = useState('');
   const [rating, setRating] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const [punctual, setPunctual] = useState('');
+  const [fullDuration, setFullDuration] = useState('');
+  const [disputeReason, setDisputeReason] = useState('');
   const [images, setImages] = useState({});
   const operation = useRef(null);
   const inFlight = useRef(false);
   const uploadState = useRef(null);
   const base = `/api/lessons/${encodeURIComponent(lessonId)}`;
+  const [now, setNow] = useState(() => Date.now());
+  const completionWindow = data?.completionWindow;
+  const opensAt = Date.parse(completionWindow?.opensAt);
+  const completionDeadline = Date.parse(completionWindow?.deadlineAt);
+  const classCloseout = Date.parse(data?.financialWindow?.classTeachingEndedAt);
+  const disputeDeadline = Date.parse(data?.financialWindow?.disputeDeadline);
+
+  useEffect(() => {
+    const future = [opensAt, completionDeadline, classCloseout, disputeDeadline].filter(time => time > now);
+    if (!future.length) return undefined;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(2147483647, Math.max(1, Math.min(...future) - Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [opensAt, completionDeadline, classCloseout, disputeDeadline, now]);
+
+  useEffect(() => {
+    setAssessment('');
+    setRating('');
+    setConfirmed(false);
+    setPunctual('');
+    setFullDuration('');
+    setDisputeReason('');
+    operation.current = null;
+  }, [lessonId]);
 
   useEffect(() => {
     let current = true;
@@ -135,8 +164,31 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   };
 
   const readyCompletionEvidence = (data?.evidence || []).filter(e => e.status === 'ready' && e.purpose === 'completion');
-  const disputeDeadlineMs = data?.financialWindow?.disputeDeadline ? Date.parse(data.financialWindow.disputeDeadline) : null;
-  const disputeWindowClosed = Number.isFinite(disputeDeadlineMs) && Date.now() >= disputeDeadlineMs;
+  const disputeWindowClosed = Number.isFinite(disputeDeadline) && now >= disputeDeadline;
+  const teachingOpen = Boolean(completionWindow) && now >= opensAt && now < completionDeadline;
+  const outcome = data?.teachingOutcome?.outcome;
+  const canConfirm = role === 'learner' && (completionWindow
+    ? teachingOpen && data?.escrow?.status === 'held' && !outcome && ['scheduled', 'awaiting_learner_confirmation'].includes(data.status)
+    : data?.status === 'awaiting_learner_confirmation');
+  const canDispute = role === 'learner' && data?.escrow?.status === 'held' && !data?.canonicalAppeal && !disputeWindowClosed && (completionWindow
+    ? teachingOpen || (Number.isFinite(classCloseout) && now >= classCloseout && Number.isFinite(disputeDeadline))
+    : data.status === 'completion_confirmed');
+  const attendanceRequired = Boolean(completionWindow && data?.teachingOutcome?.attendanceQuestionsRequired);
+  const attendanceAnswered = !attendanceRequired || (answered(punctual) && answered(fullDuration));
+  const displayedAssessment = (outcome ? data.teachingOutcome : data?.assessment);
+  const ratingVisible = enableRating && role === 'learner' && (data?.lessonRating === undefined
+    ? outcome === 'completed' || data?.status === 'completion_confirmed'
+    : Boolean(data.lessonRating?.canWrite || data.lessonRating?.review));
+
+  const submitTeachingReview = decision => {
+    const fields = { decision, assessment: assessment.trim(), ...(rating && decision !== 'decline' ? { rating: Number(rating) } : {}) };
+    if (completionWindow) fields.expectedRevision = completionWindow.revision;
+    if (decision === 'approve' && attendanceRequired) {
+      fields.tutorOnTime = punctual === 'yes';
+      fields.tutorTaughtFullDuration = fullDuration === 'yes';
+    }
+    return mutate('completion-review', fields);
+  };
 
   return (
     <>
@@ -150,7 +202,8 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
           <p role="status">{error ? 'Chưa tải được trạng thái. Bạn có thể bấm tải lại bên dưới.' : 'Đang tải trạng thái xác nhận…'}</p>
         ) : (
           <>
-            <p role="status">{labels[data.status] || data.status}</p>
+            <p role="status">{outcome === 'completed' ? 'Đã xác nhận hoàn thành' : outcome === 'not_completed'
+              ? 'Đã ghi nhận chưa hoàn thành' : labels[data.status] || data.status}</p>
 
             {data.attendance?.format === 'in_person' && (
               <>
@@ -262,10 +315,10 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
               </form>
             )}
 
-            {role === 'learner' && data.status === 'awaiting_learner_confirmation' && (
+            {canConfirm && (
               <form onSubmit={e => {
                 e.preventDefault();
-                if (confirmed) mutate('completion-review', { decision: 'approve', assessment, ...(rating ? { rating: Number(rating) } : {}) });
+                if (confirmed && attendanceAnswered && assessment.trim().length >= 10) submitTeachingReview('approve');
               }}>
                 <label>
                   Đánh giá việc hoàn thành
@@ -282,24 +335,38 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                 </label>
                 <label>
                   <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
-                  Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.
+                  {completionWindow ? 'Tôi xác nhận buổi học đã hoàn thành.' : 'Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.'}
                 </label>
-                <Button type="submit" disabled={busy || !confirmed || assessment.trim().length < 10}>
+                {attendanceRequired && [
+                  ['Gia sư có đi dạy đúng giờ không?', 'punctual', punctual, setPunctual],
+                  ['Gia sư có dạy đủ thời lượng buổi học không?', 'full-duration', fullDuration, setFullDuration],
+                ].map(([question, name, value, setValue]) => (
+                  <fieldset key={name}>
+                    <legend>{question}</legend>
+                    {[['yes', 'Có'], ['no', 'Không']].map(([answer, label]) => (
+                      <label key={answer}>
+                        <input type="radio" name={`${lessonId}-${name}`} value={answer} checked={value === answer} onChange={() => setValue(answer)} />
+                        {label}
+                      </label>
+                    ))}
+                  </fieldset>
+                ))}
+                <Button type="submit" disabled={busy || !confirmed || !attendanceAnswered || assessment.trim().length < 10}>
                   Xác nhận hoàn thành
                 </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy || assessment.trim().length < 10}
-                  onClick={() => mutate('completion-review', { decision: 'dispute', assessment, ...(rating ? { rating: Number(rating) } : {}) })}
-                >
-                  Phản đối · Khóa escrow
+                <Button type="button" variant="secondary" disabled={busy || assessment.trim().length < 10}
+                  onClick={() => submitTeachingReview(completionWindow ? 'decline' : 'dispute')}>
+                  {completionWindow ? 'Xác nhận chưa hoàn thành' : 'Phản đối · Khóa escrow'}
                 </Button>
               </form>
             )}
 
-            {data.assessment && (
-              <p>Đánh giá hoàn thành: {data.assessment.assessment}{data.assessment.rating ? ` · ${data.assessment.rating} / 10` : ''}</p>
+            {displayedAssessment?.assessment && (
+              <p>Đánh giá hoàn thành: {displayedAssessment.assessment}{displayedAssessment.rating ? ` · ${displayedAssessment.rating} / 10` : ''}</p>
+            )}
+
+            {ratingVisible && (
+              <LessonRatingPanel key={lessonId} lessonId={lessonId} initialReview={data.lessonRating?.review} closed={data.lessonRating?.canWrite === false} />
             )}
 
             {data.financialWindow && (
@@ -318,17 +385,23 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
               </label>
             )}
 
-            {role === 'learner' && data.status === 'completion_confirmed' && data.escrow?.status === 'held' && (
-              <form onSubmit={e => { e.preventDefault(); mutate('disputes', { reason: assessment }); }}>
+            {canDispute && (
+              <form onSubmit={e => {
+                e.preventDefault();
+                if (disputeReason.trim().length < 10) return;
+                mutate('disputes', { reason: disputeReason.trim(), ...(completionWindow ? { expectedRevision: completionWindow.revision } : {}) });
+              }}>
                 <label>
                   Lý do tranh chấp trong thời hạn 24 giờ
-                  <textarea required minLength={10} maxLength={2000} value={assessment} onChange={e => setAssessment(e.target.value)} />
+                  <textarea required minLength={10} maxLength={2000} value={disputeReason} onChange={e => setDisputeReason(e.target.value)} />
                 </label>
-                <Button type="submit" disabled={busy || assessment.trim().length < 10}>
+                <Button type="submit" disabled={busy || disputeReason.trim().length < 10}>
                   Mở tranh chấp · Khóa escrow
                 </Button>
               </form>
             )}
+
+            {data.canonicalAppeal?.status === 'queued' && <p role="status">Đã gửi kháng cáo, đang chờ xem xét.</p>}
 
             {data.dispute?.decision && (
               <p>

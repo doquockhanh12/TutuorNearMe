@@ -293,6 +293,8 @@ const createdAppealEvidence=object({kind:string,url:{type:'string',format:'uri'}
 const appealResponse=object({id:uuid,accountId:uuid,content:string,createdAt:date,evidence:array(appealEvidence)});
 const appeal=object({id:uuid,issueId:uuid,issueCode:string,issueCategory:string,accountId:uuid,reason:string,content:string,
   status:string,reviewNote:nullable(string),reviewedAt:nullable(date),createdAt:date,evidence:array(appealEvidence),responses:array(appealResponse)});
+const lessonRating=nullable(object({canWrite:boolean,review:nullable(object({id:uuid,rating:{...rating,type:'integer'},
+  comment:nullable(string),moderationStatus:string}))}));
 Object.assign(schemas,{
  TutorEarnings:object({...tutorEarnings.properties,...page(object({id:uuid,lesson_id:uuid,amount_minor:decimal,created_at:date,lesson_starts_at:date,subject:nullable(string),confirmation_status:string})).properties}),
  LessonWorkflow:object({lessonId:uuid,status:nullable(string),evidenceId:nullable(uuid),evidenceStatus:nullable(string),disputeId:nullable(uuid)},['lessonId']),
@@ -304,7 +306,8 @@ Object.assign(schemas,{
  LessonCompletion:object({lessonId:uuid,status:string,report:nullable(string),submittedAt:nullable(date),evidence:array(completionEvidence),assessment:nullable(assessment),
   dispute:nullable(object({id:uuid,status:string,reason:string,created_at:date,decision:nullable(decision)})),escrow:nullable(object({id:uuid,status:string,amount_minor:decimal})),
   financialWindow:nullable(object({classTeachingEndedAt:nullable(date),disputeDeadline:nullable(date),settlementPolicy:{type:'string',enum:['class_end_plus_24_hours']}})),
-  attendance:nullable(attendanceSummary)}),
+  attendance:nullable(attendanceSummary),lessonRating},
+  ['lessonId','status','report','submittedAt','evidence','assessment','dispute','escrow','financialWindow','attendance']),
  SignedLessonEvidence:object({id:uuid,url:string,expiresIn:integer}),LessonDisputes:page(dispute),
  LessonNoShowEvidenceIntent:object({lessonId:uuid,evidenceId:uuid,objectPath:string,status:string}),
  LessonNoShowSummary:object({lessonId:uuid,decisions:array(object({...adjudicationRecord.properties,evidenceIds:nullable(array(uuid))})),appeals:array(appealRecord)}),

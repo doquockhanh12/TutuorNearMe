@@ -109,6 +109,38 @@ const API_APPEAL_TONES = {
 };
 const emptyAttendance = { ok: true, targets: [] };
 
+function LessonAppealForm({ issues, lessonId, initialReason, onSubmit }) {
+  const eligible = issues.filter(issue => issue.lessonId === lessonId && Number.isSafeInteger(issue.expectedRevision)
+    && ['teaching_outcome', 'absence', 'attendance', 'termination', 'learning_material', 'financial_calculation'].includes(issue.issueKind || issue.category));
+  const [selected, setSelected] = useState('0');
+  const [content, setContent] = useState(initialReason);
+  const [truthful, setTruthful] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async event => {
+    event.preventDefault();
+    const issue = eligible[Number(selected)];
+    if (!issue || content.trim().length < 20 || !truthful) { setError('Chọn sự cố, nhập ít nhất 20 ký tự và xác nhận nội dung trung thực.'); return; }
+    setBusy(true);
+    const result = await onSubmit({ issueId: issue.id, reason: 'other', content: content.trim(), truthful: true,
+      kind: issue.issueKind || issue.category, expectedRevision: issue.expectedRevision,
+      subjectRole: issue.subjectRole, sourceId: issue.sourceId });
+    setBusy(false);
+    setError(result.error || '');
+  };
+  return <form className="appeal-form" onSubmit={submit}>
+    <h2>Gửi kháng cáo buổi học</h2>
+    <p data-testid="appeal-target-context">Buổi học: {lessonId}</p>
+    {eligible.length ? <label>Sự cố đủ điều kiện<select value={selected} onChange={event => setSelected(event.target.value)}>
+      {eligible.map((issue, index) => <option key={`${issue.id}-${index}`} value={index}>{issue.title}</option>)}
+    </select></label> : <p>Chưa có sự cố đủ điều kiện để kháng cáo cho buổi học này.</p>}
+    <label>Nội dung giải trình<textarea maxLength={10000} value={content} onChange={event => setContent(event.target.value)} /></label>
+    <label><input type="checkbox" checked={truthful} onChange={event => setTruthful(event.target.checked)} /> Tôi xác nhận nội dung trung thực</label>
+    {error && <p role="alert">{error}</p>}
+    <button type="submit" disabled={!eligible.length || busy}>Gửi kháng cáo</button>
+  </form>;
+}
+
 function isPendingAppealStatus(status) {
   return ['pending', 'in_review', 'under_review'].includes(status);
 }
@@ -124,6 +156,7 @@ export default function UserAppealsPage() {
   const paramTargetId = (searchParams.get('targetId') || '').trim();
   const paramTitle = (searchParams.get('title') || '').trim();
   const paramReason = (searchParams.get('reason') || '').trim();
+  const scopedLessonId = paramTargetType === 'lesson' ? paramTargetId : '';
   const [feedback, setFeedback] = useState('');
   const [responseId, setResponseId] = useState(null);
   const [filterTab, setFilterTab] = useState('all');
@@ -163,7 +196,7 @@ export default function UserAppealsPage() {
   const refreshApi = useCallback(async () => {
     setApiState((current) => ({ ...current, loading: true, error: '' }));
     const [appealsResult, targetsResult] = await Promise.all([
-      loadAppeals(),
+      loadAppeals(scopedLessonId),
       attendanceAvailable ? loadAttendanceAppealTargets() : emptyAttendance,
     ]);
     setApiState((current) => ({
@@ -175,13 +208,13 @@ export default function UserAppealsPage() {
       attendanceError: targetsResult.ok ? '' : (targetsResult.error || ''),
     }));
     return appealsResult;
-  }, [attendanceAvailable]);
+  }, [attendanceAvailable, scopedLessonId]);
 
   useEffect(() => {
     if (!apiMode || !user || !['learner', 'tutor'].includes(user.role)) return undefined;
     let active = true;
     setApiState((current) => ({ ...current, loading: true, error: '' }));
-    Promise.all([loadAppeals(), attendanceAvailable ? loadAttendanceAppealTargets() : emptyAttendance])
+    Promise.all([loadAppeals(scopedLessonId), attendanceAvailable ? loadAttendanceAppealTargets() : emptyAttendance])
       .then(([appealsResult, targetsResult]) => {
         if (!active) return;
         setApiState((current) => ({
@@ -199,7 +232,7 @@ export default function UserAppealsPage() {
     return () => {
       active = false;
     };
-  }, [apiMode, user?.id, user?.role, attendanceAvailable]);
+  }, [apiMode, user?.id, user?.role, attendanceAvailable, scopedLessonId]);
 
   const attendanceTargets = attendanceAvailable ? apiState.attendanceTargets : emptyAttendance.targets;
   useEffect(() => {
@@ -414,7 +447,19 @@ export default function UserAppealsPage() {
                   </div>
                 )}
 
-                {(!apiMode || !attendanceAvailable || appealKindTab === 'issue') ? (
+                {apiMode && scopedLessonId ? <LessonAppealForm key={scopedLessonId} issues={issues} lessonId={scopedLessonId} initialReason={paramReason}
+                  onSubmit={async values => {
+                    const issue = apiState.issues.find(item => item.id === values.issueId && item.lessonId === scopedLessonId
+                      && item.expectedRevision === values.expectedRevision && (item.issueKind || item.category) === values.kind);
+                    if (!issue) return { error: 'Sự cố không còn đủ điều kiện.' };
+                    const operationId = resolveOpId(issueOpRef, JSON.stringify(values));
+                    const result = await createAppealApi({ ...values, operationId });
+                    resetOpOnSettled(issueOpRef, result);
+                    if (!result.ok) return { error: result.error };
+                    setFeedback('Đã gửi kháng cáo.');
+                    await refreshApi();
+                    return {};
+                  }} /> : (!apiMode || !attendanceAvailable || appealKindTab === 'issue') ? (
                   <AppealForm
                     issues={issues}
                     allowFiles={!apiMode}
@@ -460,9 +505,16 @@ export default function UserAppealsPage() {
                         values.reason,
                         values.content,
                       ]);
+                      const selectedIssue = scopedLessonId && apiState.issues.find(issue => issue.id === values.issueId && issue.lessonId === scopedLessonId);
+                      if (scopedLessonId && (!selectedIssue || !Number.isSafeInteger(selectedIssue.expectedRevision))) {
+                        return { error: 'Chọn sự cố đủ điều kiện của buổi học này.' };
+                      }
                       const operationId = resolveOpId(issueOpRef, opKey);
                       const result = await createAppealApi({
                         ...values,
+                        ...(selectedIssue ? { kind: selectedIssue.issueKind || selectedIssue.category,
+                          expectedRevision: selectedIssue.expectedRevision, subjectRole: selectedIssue.subjectRole,
+                          sourceId: selectedIssue.sourceId } : {}),
                         ...(targetType ? { targetType } : {}),
                         ...(targetId ? { targetId } : {}),
                         ...(targetTitle ? { targetTitle } : {}),

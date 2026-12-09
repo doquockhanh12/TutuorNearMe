@@ -74439,6 +74439,49 @@
             ],
             "additionalProperties": false,
             "nullable": true
+          },
+          "lessonRating": {
+            "type": "object",
+            "properties": {
+              "canWrite": {
+                "type": "boolean"
+              },
+              "review": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "comment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "moderationStatus": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "rating",
+                  "comment",
+                  "moderationStatus"
+                ],
+                "additionalProperties": false,
+                "nullable": true
+              }
+            },
+            "required": [
+              "canWrite",
+              "review"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [

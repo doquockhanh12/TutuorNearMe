@@ -21,10 +21,10 @@ async function request(path, options) {
   return result.ok ? { ok: true, data: result.data } : { ok: false, status: result.status, code: result.code, requestId: result.requestId, error: result.error || 'Không tải được dữ liệu kháng cáo.' };
 }
 
-export async function loadAppeals() {
+export async function loadAppeals(lessonId) {
   const [appealResult, issueResult] = await Promise.all([
     request('/appeals?limit=50'),
-    request('/appeals/issues?limit=50'),
+    request(`/appeals/issues?limit=50${lessonId ? `&lessonId=${encodeURIComponent(lessonId)}` : ''}`),
   ]);
   if (!appealResult.ok || !issueResult.ok) return { ok: false, error: appealResult.error || issueResult.error };
   if (!Array.isArray(appealResult.data?.data) || !Array.isArray(issueResult.data?.data)) {
@@ -33,7 +33,7 @@ export async function loadAppeals() {
   return {
     ok: true,
     appeals: appealResult.data.data.map(appealView),
-    issues: issueResult.data.data.map(issue => ({ ...issue, title: `${issue.code} · ${issue.category}` })),
+    issues: issueResult.data.data.map(issue => ({ ...issue, title: issue.code ? `${issue.code} · ${issue.category}` : 'Sự cố buổi học' })),
     meta: appealResult.data.meta,
   };
 }
@@ -51,6 +51,9 @@ export function createAppeal(input) {
       reason: input.reason,
       content: input.content,
       truthful: input.truthful,
+      ...(input.kind ? { kind: input.kind, expectedRevision: input.expectedRevision,
+        ...(input.subjectRole ? { subjectRole: input.subjectRole } : {}),
+        ...(input.sourceId ? { sourceId: input.sourceId } : {}), evidenceIds: [] } : {}),
       evidence: (input.evidence || []).filter(item => item.kind === 'link').map(({ url, description }) => ({ url, description })),
     },
   });

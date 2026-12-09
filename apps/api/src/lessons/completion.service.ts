@@ -205,8 +205,10 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
    const [teachingOutcome]=completionWindow?.data ? await tx.$queryRaw<Array<{data:object|null}>>`
     SELECT tnm_private.lesson_teaching_confirmation_state(${actor.userId}::uuid,${id}::uuid) AS data` : [];
    const canonicalAppeal=completionWindow?.data ? await this.canonicalAppeal(tx,actor,null,id) : null;
+   const [lessonRating]=actor.role==='learner' ? await tx.$queryRaw<Array<{data:{canWrite:boolean;review:object|null}|null}>>`
+    SELECT tnm_private.learner_lesson_rating_state(${actor.userId}::uuid,${id}::uuid) AS data` : [];
    const [attendance]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_attendance_summary(${actor.userId}::uuid,${id}::uuid) AS data`;
-   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,canonicalAppeal,escrow:escrow??null,financialWindow:window?.data??null,completionWindow:completionWindow?.data??null,teachingOutcome:teachingOutcome?.data??null,attendance:attendance?.data??null};
+   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,canonicalAppeal,escrow:escrow??null,financialWindow:window?.data??null,completionWindow:completionWindow?.data??null,teachingOutcome:teachingOutcome?.data??null,attendance:attendance?.data??null,...(actor.role==='learner'?{lessonRating:lessonRating?.data??null}:{})};
   }));
  }
  private async evidence(actor:AuthPrincipal,id:string,evidenceId:string){

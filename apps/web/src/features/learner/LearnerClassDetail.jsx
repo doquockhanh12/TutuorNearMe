@@ -40,6 +40,7 @@ import {
 } from '../domain/statusMetadata.js';
 import LessonHomework from '../domain/LessonHomework.jsx';
 import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
+import LessonAbsenceNoticePanel from './LessonAbsenceNoticePanel.jsx';
 import ClassRenewalPanel from '../classes/ClassRenewalPanel.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
@@ -1004,7 +1005,8 @@ export default function LearnerClassDetail() {
                             </Link>
                           </div>
                         )}
-                        <LessonCompletionPanel key={`completion-${currentSession.id}`} lessonId={currentSession.id} role="learner" />
+                        <LessonCompletionPanel key={`completion-${currentSession.id}`} lessonId={currentSession.id} role="learner" enableRating />
+                        <LessonAbsenceNoticePanel key={`absence-${currentSession.id}`} lessonId={currentSession.id} endsAt={currentSession.rawLesson.endsAt} />
                         <LessonHomework key={`homework-${currentSession.id}`} lessonId={currentSession.id} role="learner" />
                       </section>
                     ) : currentSession?.isLocked ? (
