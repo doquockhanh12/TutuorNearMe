@@ -1,0 +1,14 @@
+✔ LRN-26 desktop search uses the scoped live page and separates a source outage from empty results (2323.6332ms)
+✖ LRN-26 desktop API profile request and empty account pages stay independent of local Demo data (7065.6799ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10108.583
+✖ LRN-26 desktop API profile request and empty account pages stay independent of local Demo data (7065.6799ms)
+  Locator: locator('#profile-request')
+  Expected pattern: not /DEMO|chưa gửi tới API/i
+  Received string: "Học phí cố định của lớp180.000đ / buổi 45 phút / buổiGửi yêu cầu họcOffering chỉ có ở API kiểm thửGửi yêu cầu chưa trừ tiền. Bạn có thể giữ học phí trong chi tiết yêu cầu sau khi gia sư chấp thuận.Môn học *Toán kiểm dữ liệu nguồnCấp độ *Chọn cấp độ trong hồ sơKhung giờ mong muốn *Chọn khung giờ mong muốn trong hồ sơHình thức học *Trực tuyếnMong muốn học tập *Chọn ít nhất một môn, cấp độ, khung giờ, hình thức và nhập mục tiêu.Gửi yêu cầu họcYêu cầu DEMO được lưu trong trình duyệt, chưa gửi tới API. Gửi yêu cầu thật cần xác minh danh tính bởi máy chủ; lịch đề xuất chưa phải lịch đã xác nhận."

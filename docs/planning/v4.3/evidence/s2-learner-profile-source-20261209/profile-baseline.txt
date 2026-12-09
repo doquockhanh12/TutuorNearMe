@@ -1,0 +1,10 @@
+LRN-09 desktop verified editable display name/type, read-only contact fields, and separate verified registrant and student records after F5
+✔ LRN-09 desktop persists the display name and parent type and preserves verified registrant and separately declared student (20315.4222ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20801.7411

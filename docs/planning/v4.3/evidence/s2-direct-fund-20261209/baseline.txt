@@ -1,0 +1,2 @@
+✔ LRN-24 holds exact tuition once after short balance and an interrupted desktop reply (28422.0819ms)
+✔ LRN-25 cancels only pending desktop requests and reconciles a held reservation once (15127.5087ms)

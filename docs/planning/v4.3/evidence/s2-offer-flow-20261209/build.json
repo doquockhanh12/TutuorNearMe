@@ -1,0 +1,20 @@
+{
+  "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "cdae6cc97e9828819e3e9a3584c98c3629e26d68924f28b14d3f9b9d6741454e"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "83f9cb9d71d2ec052aca25476835c47de1676cf37f9839db58eab40891a9fd5b"
+    }
+  },
+  "apiSource": "1d2ebf88f834c3da5204afeb224f045321e26013",
+  "webSource": "23bc7cf72e8ca8cd733d527e226dc574d7699f4a",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}
