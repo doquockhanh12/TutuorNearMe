@@ -169,6 +169,19 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
       return { origin, profile, stop, scheduling: {
         pause: () => worker.onModuleDestroy(),
         resume: () => classes.onModuleInit(),
+        step: async (afterBindingWrites) => {
+          assert.equal(worker.stopped, true, 'Pause the isolated worker before stepping');
+          worker.stopped = false;
+          try {
+            return await worker.drainOne({
+              prepare: batch => classes.prepareBatch(batch),
+              commit: async (tx, batch, solution, token) => {
+                await classes.commitBatch(tx, batch, solution, token);
+                await afterBindingWrites?.();
+              },
+            });
+          } finally { worker.stopped = true; }
+        },
       } };
     }
     return { origin, profile, stop };
