@@ -1,0 +1,17 @@
+[1/3] tests\e2e\live-v4-e04-post-flow.draft.spec.js:173:1 › TF-POST-02 first report survives Tutor reload before a second eligible reporter hides the post
+tests\e2e\live-v4-e04-post-flow.draft.spec.js:173:1 › TF-POST-02 first report survives Tutor reload before a second eligible reporter hides the post
+[2/3] tests\e2e\live-v4-e04-post-flow.draft.spec.js:215:1 › TF-POST-03 an Admin approval wins against an owner PATCH held in flight
+  1) tests\e2e\live-v4-e04-post-flow.draft.spec.js:215:1 › TF-POST-03 an Admin approval wins against an owner PATCH held in flight
+    Expected: 409
+    Received: 200
+[3/3] tests\e2e\live-v4-e04-post-flow.draft.spec.js:271:1 › TF-POST-04 desktop reconciles published and pending class counts and badges and surfaces a source outage
+tests\e2e\live-v4-e04-post-flow.draft.spec.js:271:1 › TF-POST-04 desktop reconciles published and pending class counts and badges and surfaces a source outage
+  2) tests\e2e\live-v4-e04-post-flow.draft.spec.js:271:1 › TF-POST-04 desktop reconciles published and pending class counts and badges and surfaces a source outage
+    Received string:  "Đang tìm gia sưTin tìm gia sư180.000 đ / buổidEĐối chiếu lớp đại số tổng hợpToán ứng dụng E04 – Cấp học E04 tổng hợpChưa chốt gia sưTrực tuyến16:00:00 15/12/2026 · 16:00:00 22/12/2026 · 16:00:00 29/12/2026 · 16:00:00 5/1/2027Củng cố phương pháp giải phương trình và luyện bài tập đại số phù hợp với cấp học.Xem hồ sơ ứng tuyểnXem chi tiết lớp "
+    Received string:  "dEĐang tìm gia sưMã lớp: 67d8efc2-3cd9-479b-ab8b-a7e9ca041b91Đối chiếu lớp đại số tổng hợpToán ứng dụng E04 – Cấp học E04 tổng hợpChưa chốt gia sưTrực tuyến"
+    Received string:  "Đang tìm gia sưTin tìm gia sư180.000 đ / buổidEĐối chiếu lớp đại số tổng hợpToán ứng dụng E04 – Cấp học E04 tổng hợpChưa chốt gia sưTrực tuyến16:00:00 15/12/2026 · 16:00:00 22/12/2026 · 16:00:00 29/12/2026 · 16:00:00 5/1/2027Củng cố phương pháp giải phương trình và luyện bài tập đại số phù hợp với cấp học.Xem hồ sơ ứng tuyểnXem chi tiết lớp "
+    Received string:  "dEĐang tìm gia sưMã lớp: 12f84fd2-d06f-436c-8313-1925ed02c132Đối chiếu lớp đại số tổng hợpToán ứng dụng E04 – Cấp học E04 tổng hợpChưa chốt gia sưTrực tuyến"
+  2 failed
+    tests\e2e\live-v4-e04-post-flow.draft.spec.js:215:1 › TF-POST-03 an Admin approval wins against an owner PATCH held in flight
+    tests\e2e\live-v4-e04-post-flow.draft.spec.js:271:1 › TF-POST-04 desktop reconciles published and pending class counts and badges and surfaces a source outage
+  1 passed (1.7m)

@@ -1,0 +1,9 @@
+✔ WEB-032 desktop restores the API Learner post form after F5 and denies guest and wrong role (4404.4916ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5372.8099
