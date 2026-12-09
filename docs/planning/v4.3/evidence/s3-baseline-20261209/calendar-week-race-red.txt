@@ -1,0 +1,38 @@
+✖ TF-CAL-03 tutor cancels a superseded week read and renders each boundary lesson once (9513.3802ms)
+✖ TF-CAL-03 learner cancels a superseded week read and renders each boundary lesson once (9128.3585ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19303.8366
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-calendar-week-race.test.mjs:24:3
+✖ TF-CAL-03 tutor cancels a superseded week read and renders each boundary lesson once (9513.3802ms)
+  Error: expect(received).toMatch(expected)
+
+  Expected pattern: /ERR_ABORTED/i
+  Received string:  "The old week request was still pending"
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toMatch (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-calendar-week-race.test.mjs:62:97) {
+    matcherResult: { message: 'expect(received).toMatch(expected)\n\nExpected pattern: /ERR_ABORTED/i\nReceived string:  "The old week request was still pending"', pass: false, name: 'toMatch' }
+  }
+
+test at apps\web\tests\v4\s3-calendar-week-race.test.mjs:24:3
+✖ TF-CAL-03 learner cancels a superseded week read and renders each boundary lesson once (9128.3585ms)
+  Error: expect(received).toMatch(expected)
+
+  Expected pattern: /ERR_ABORTED/i
+  Received string:  "The old week request was still pending"
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toMatch (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-calendar-week-race.test.mjs:62:97) {
+    matcherResult: { message: 'expect(received).toMatch(expected)\n\nExpected pattern: /ERR_ABORTED/i\nReceived string:  "The old week request was still pending"', pass: false, name: 'toMatch' }
+  }
