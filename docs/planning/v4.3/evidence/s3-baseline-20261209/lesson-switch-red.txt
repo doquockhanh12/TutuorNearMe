@@ -1,0 +1,28 @@
+✖ LES-26 a late note save for the first lesson cannot change the second lesson revision (8691.4528ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9453.9735
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-lesson-switch.test.mjs:5:1
+✖ LES-26 a late note save for the first lesson cannot change the second lesson revision (8691.4528ms)
+  Error: expect(received).toMatchObject(expected)
+
+  - Expected  - 1
+  + Received  + 1
+
+    Object {
+  -   "expectedRevision": "12",
+  +   "expectedRevision": "8",
+      "id": "79000000-0000-4000-8000-000000000042",
+      "privateNote": "Bản nháp riêng cho buổi thứ hai.",
+    }
+
+  Call Log:
+  - Timeout 5000ms exceeded while waiting on the predicate
