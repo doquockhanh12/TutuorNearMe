@@ -162,16 +162,28 @@ test('T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIV
 
 test('T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile', { timeout: 35_000 }, async () => {
   const { page } = tutor;
-  await page.route('**' + own, route => route.fulfill({
-    status: 500, headers: { 'x-request-id': 's2-avatar-metadata-fixture' }, json: { message: 'Không đọc được ảnh đại diện.' },
-  }), { times: 1 });
-  await page.goto('/tutor/profile');
+  const pattern = '**' + own;
+  let failedReads = 0;
+  const failMetadata = route => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    failedReads += 1;
+    return route.fulfill({ status: 500, headers: { 'x-request-id': 's2-avatar-metadata-fixture' }, json: { message: 'Không đọc được ảnh đại diện.' } });
+  };
+  // Header and profile can read the same resource during navigation.
+  await page.route(pattern, failMetadata);
   const main = page.getByRole('main');
-  await expect(main.getByRole('alert').filter({ hasText: 's2-avatar-metadata-fixture' })).toBeVisible();
+  const error = main.getByRole('alert').filter({ hasText: 's2-avatar-metadata-fixture' });
+  try {
+    await page.goto('/tutor/profile');
+    await expect(error).toBeVisible();
+    expect(failedReads).toBeGreaterThan(0);
+  } finally {
+    await page.unroute(pattern, failMetadata);
+  }
   const retried = page.waitForResponse(response => new URL(response.url()).pathname === own && response.request().method() === 'GET');
   await main.getByRole('button', { name: 'Thử lại ảnh đại diện', exact: true }).click();
   expect((await retried).status()).toBe(200);
-  await expect(main.getByRole('alert').filter({ hasText: 's2-avatar-metadata-fixture' })).toHaveCount(0);
+  await expect(error).toHaveCount(0);
 });
 
 test('T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer', { timeout: 120_000 }, async () => {

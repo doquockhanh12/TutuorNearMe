@@ -1,0 +1,10 @@
+✖ API-296 API-295 API-009 enforce valid upload, ownership, validation and one active avatar (44872.2412ms)
+✖ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (6499.8043ms)
+✔ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (1327.9394ms)
+✔ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (450.2535ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+ℹ skipped 0
+  Expected: 200
+  Received: 422

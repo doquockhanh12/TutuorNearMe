@@ -1,0 +1,7 @@
+✖ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (40645.1862ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ skipped 0
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByRole('main').getByRole('alert').filter({ hasText: 's2-avatar-metadata-fixture' })
