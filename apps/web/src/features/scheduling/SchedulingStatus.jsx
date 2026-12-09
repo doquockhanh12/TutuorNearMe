@@ -1,39 +1,44 @@
 import { useEffect, useState } from 'react';
-import { apiClient } from '../../api/client.js';
+import { fetchRequestScheduling } from '../../api/requests.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { schedulingMessage, schedulingPending } from './schedulingStatus.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { RefreshCw } from 'lucide-react';
 
-export default function SchedulingStatus({ receipt: initialReceipt }) {
+function schedulingError(result) {
+  return `Chưa tải được kết quả ghép lớp.${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`;
+}
+
+export default function SchedulingStatus({ receipt: initialReceipt, requestId = initialReceipt?.requestId }) {
   const { refresh } = useDemoDomain();
   const [receipt, setReceipt] = useState(initialReceipt);
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
-  const isPending = schedulingPending(receipt);
+  const isPending = !receipt || schedulingPending(receipt);
 
   const check = async () => {
     setChecking(true);
-    const result = await apiClient(`/api/requests/${encodeURIComponent(receipt.requestId)}/scheduling`);
+    const result = await fetchRequestScheduling(requestId);
     setChecking(false);
-    if (!result.ok) { setError(result.error || 'Chưa tải được kết quả ghép lớp.'); return; }
+    if (!result.ok) { setError(schedulingError(result)); return; }
     setError(''); setReceipt(result.data);
     if (!schedulingPending(result.data)) await refresh();
   };
 
   useEffect(() => {
-    let active = true, timer, attempts = 0;
+    const controller = new AbortController();
+    let timer, attempts = 0;
     const poll = async () => {
-      const result = await apiClient(`/api/requests/${encodeURIComponent(initialReceipt.requestId)}/scheduling`);
-      if (!active) return;
-      if (!result.ok) { setError(result.error || 'Chưa tải được kết quả ghép lớp.'); return; }
+      const result = await fetchRequestScheduling(requestId, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!result.ok) { setError(schedulingError(result)); return; }
       setError(''); setReceipt(result.data);
       if (!schedulingPending(result.data)) { await refresh(); return; }
       if (++attempts < 12) timer = setTimeout(poll, 5000);
     };
-    if (schedulingPending(initialReceipt)) timer = setTimeout(poll, 5000);
-    return () => { active = false; clearTimeout(timer); };
-  }, [initialReceipt.requestId, initialReceipt.batchId, refresh]);
+    if (!initialReceipt || schedulingPending(initialReceipt)) timer = setTimeout(poll, initialReceipt ? 5000 : 0);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [requestId, initialReceipt?.batchId, refresh]);
 
   return (
     <div
@@ -61,7 +66,7 @@ export default function SchedulingStatus({ receipt: initialReceipt }) {
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ margin: 0, fontWeight: 700, fontSize: '0.925rem', color: 'var(--text-primary, #1e293b)', lineHeight: 1.4 }}>
-          {schedulingMessage(receipt)}
+          {receipt ? schedulingMessage(receipt) : 'Đang tải trạng thái ghép lớp…'}
         </p>
         {error && (
           <p style={{ margin: '4px 0 0', color: 'var(--status-danger, #b91c1c)', fontSize: '0.85rem' }}>

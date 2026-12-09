@@ -190,6 +190,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     if (result.ok) {
       state.requests = (isList ? result.data : [result.data]).map(mapRequest);
       if (isList) state.listMeta.requests = result.meta;
+      else if (result.data.status === 'accepted') state.lessons = await learnerClassLessons(result.data.id);
     }
   }
   if (path === '/learner/schedule') {

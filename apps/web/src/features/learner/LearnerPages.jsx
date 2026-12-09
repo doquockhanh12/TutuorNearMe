@@ -156,6 +156,7 @@ export function RequestDetail() {
   const linkedPost = classPosts.find(
     (post) => post.requestId === request.id && (!user?.id || post.learnerId === user.id)
   );
+  const classId = linkedPost?.id || (isApiMode() && request.status === 'accepted' && linkedLessons.length > 0 ? request.id : null);
   const lifecycleMeta = linkedPost ? resolveClassLifecycleMeta(linkedPost, request, linkedLessons) : null;
   const statusLabel = lifecycleMeta ? lifecycleMeta.label : requestLabel(request);
   const statusTone = lifecycleMeta ? lifecycleMeta.tone : requestTone(request);
@@ -332,8 +333,8 @@ export function RequestDetail() {
                       </div>
                       <Link
                         to={
-                          linkedPost
-                            ? `/learner/classes/${encodeURIComponent(linkedPost.id)}?lesson=${encodeURIComponent(lesson.id)}`
+                          classId
+                            ? `/learner/classes/${encodeURIComponent(classId)}?lesson=${encodeURIComponent(lesson.id)}`
                             : '/learner/schedule'
                         }
                         aria-label="Xem buổi học"
@@ -427,8 +428,8 @@ export function RequestDetail() {
             <h2>Liên kết lớp &amp; lịch học</h2>
             <p>Xem toàn bộ lớp học, tài liệu, bài tập và thời khóa biểu của bạn trong không gian học viên.</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {linkedPost && (
-                <Link to={`/learner/classes/${encodeURIComponent(linkedPost.id)}`}>
+              {classId && (
+                <Link to={`/learner/classes/${encodeURIComponent(classId)}`}>
                   Mở chi tiết lớp học <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               )}

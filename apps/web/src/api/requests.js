@@ -3,7 +3,7 @@ import { tutorPages } from './tutor.js';
 
 export const fetchTutorRequests = (params = {}) => tutorPages('/api/requests', params);
 export const fetchRequestDetail = id => apiClient(`/api/requests/${encodeURIComponent(id)}`);
-export const fetchRequestScheduling = id => apiClient(`/api/requests/${encodeURIComponent(id)}/scheduling`);
+export const fetchRequestScheduling = (id, signal) => apiClient(`/api/requests/${encodeURIComponent(id)}/scheduling`, { signal });
 export const createDirectRequest = (input = {}) => apiClient('/api/requests', {
   method: 'POST',
   body: { operationId: input.operationId || crypto.randomUUID(), ...input },

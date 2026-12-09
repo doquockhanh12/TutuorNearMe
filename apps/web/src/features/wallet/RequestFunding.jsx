@@ -4,6 +4,7 @@ import { financialMoney, fundingLabel } from '../../api/payments.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
 import { Clock } from 'lucide-react';
 
 const fundingDetails = {
@@ -72,6 +73,7 @@ export default function RequestFunding({ request }) {
       )}
 
       {awaitingTutor && <p>Đang chờ gia sư chấp thuận điều kiện. Bạn có thể giữ học phí sau khi gia sư đồng ý.</p>}
+      {pendingDirect && funding?.fundingStatus === 'reserved' && <SchedulingStatus requestId={request.id} />}
 
       {funding?.fundingDeadline && (
         <p style={{ margin: '4px 0 12px', fontSize: '0.85rem', color: 'var(--text-muted, #5e6d8a)', display: 'flex', alignItems: 'center', gap: '5px' }}>
