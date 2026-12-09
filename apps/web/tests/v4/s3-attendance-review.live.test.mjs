@@ -129,25 +129,47 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
         await tab.click();
         const open=page.getByRole('button',{name:'Mở hồ sơ',exact:true});
         await expect(open).toHaveCount(1);
+        await page.route(`**${casePath}`,route=>route.fulfill({status:500,headers:{'X-Request-Id':'ATT-CASE-FAIL'},json:{statusCode:500,code:'INTERNAL_ERROR',message:'Không tải được hồ sơ điểm danh.',requestId:'ATT-CASE-FAIL'}}),{times:1});
         await open.click();
         const panel=page.getByRole('region',{name:'Điểm danh, vắng mặt và phản hồi'});
         await expect(panel).toBeVisible();
+        await expect(panel.getByRole('alert')).toContainText('ATT-CASE-FAIL');
+        await expect(panel.getByText('GPS minh chứng')).toHaveCount(0);
+        await panel.getByRole('button',{name:'Tải lại hồ sơ xem xét'}).click();
         await expect(panel.getByLabel('Hồ sơ cần xem xét')).toHaveValue(events[0].id);
+        await page.route(url=>url.pathname===evidencePath,route=>route.fulfill({status:500,headers:{'X-Request-Id':'ATT-EVIDENCE-FAIL'},json:{statusCode:500,code:'INTERNAL_ERROR',message:'Không tải được minh chứng điểm danh.',requestId:'ATT-EVIDENCE-FAIL'}}),{times:1});
+        await panel.getByRole('button',{name:'Xem ảnh đóng dấu (mặc định)'}).click();
+        await expect(panel.getByRole('alert')).toContainText('ATT-EVIDENCE-FAIL');
+        await expect(panel.getByRole('img',{name:'Minh chứng điểm danh có đóng dấu watermark'})).toHaveCount(0);
         const evidence=page.waitForResponse(response=>new URL(response.url()).pathname===evidencePath && response.status()===200);
         await panel.getByRole('button',{name:'Xem ảnh đóng dấu (mặc định)'}).click(); await evidence;
         await panel.getByLabel('Kết quả xem xét').selectOption('verified');
         await panel.getByLabel('Lý do quyết định').fill(decision.reason);
+        let race;
+        await page.route(`**${adminPath}`,async route=>{
+          race=await Promise.all([route.fetch(),route.fetch()]);
+          await route.fulfill({response:race[0]});
+        },{times:1});
         const sent=page.waitForResponse(response=>new URL(response.url()).pathname===adminPath && response.request().method()==='POST');
         await panel.getByRole('button',{name:'Ghi nhận quyết định xem xét'}).click();
         const submitted=await sent; expect(submitted.status()).toBe(200);
+        expect(race.map(response=>response.status())).toEqual([200,200]);
+        expect(await race[0].json()).toEqual(await race[1].json());
         decision=submitted.request().postDataJSON();
       }
       const noCsrf=await page.request.post(adminPath,{headers:{...admin.headers,Origin:direct.live.origin},data:decision}); expect(noCsrf.status()).toBe(403);
       await post(admin,adminPath,{...decision,operationId:randomUUID(),decision:'other'},400);
       await post(admin,adminPath,{...decision,operationId:randomUUID(),extra:true},400);
+      for (const invalid of [{ reason: undefined }, { reason: 'ngắn' }, { reason: 'x'.repeat(2001) },
+        { evidenceId: 'invalid' }, { expectedRevision: '0' }]) {
+        const rejected = await post(admin, adminPath, { ...decision, ...invalid, operationId: randomUUID() }, 400);
+        expect(rejected).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
+      }
       expect((await page.request.get(casePath+'?extra=1',{headers:admin.headers})).status()).toBe(400);
+      expect((await page.request.get(`/api/admin/lessons/${randomUUID()}/attendance`,{headers:admin.headers})).status()).toBe(404);
       expect((await page.request.get(evidencePath+'?variant=invalid',{headers:admin.headers})).status()).toBe(400);
       expect((await page.request.get(casePath+'/'+randomUUID()+'/evidence',{headers:admin.headers})).status()).toBe(404);
+      expect((await page.request.get(`/api/admin/lessons/${lessons[1].id}/attendance/${events[0].id}/evidence`, { headers: admin.headers })).status()).toBe(404);
       for(const variant of ['original','watermark']) {
         const signed=await page.request.get(evidencePath+'?variant='+variant,{headers:admin.headers});
         expect(signed.status()).toBe(200); expect(signed.headers()['cache-control']).toBe('private, no-store');
@@ -158,6 +180,7 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
       }
       const decided=await post(admin,adminPath,decision,200);
       expect(await post(admin,adminPath,decision,200)).toEqual(decided);
+      await post(admin, adminPath, { ...decision, operationId: randomUUID() }, 409);
       const decisions=await db.query('SELECT revision,decision,admin_user_id,evidence_id FROM tnm_private.lesson_attendance_decisions WHERE event_id=$1',[events[0].id]);
       expect(decisions.rows).toEqual([{revision:1,decision:'verified',admin_user_id:adminId,evidence_id:intent.evidenceId}]);
       const read=await page.request.get(`/api/admin/lessons/${lessons[0].id}/attendance`,{headers:admin.headers});
@@ -165,7 +188,12 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
       const record=await read.json(); expect(record.events).toEqual(expect.arrayContaining([expect.objectContaining({id:events[0].id})]));
       const afterQueue=await page.request.get(queuePath+'?page=1&limit=20',{headers:admin.headers});
       queueChecks.afterStatus=afterQueue.status(); queueChecks.afterBody=await afterQueue.json();
-      if (queueChecks.tab) { await tab.click(); await expect(page.getByRole('button',{name:'Mở hồ sơ',exact:true})).toHaveCount(0); }
+      if (queueChecks.tab) {
+        await page.reload();
+        await tab.click();
+        await expect(page.getByText('Không có điểm danh đang chờ xem xét.', { exact: true })).toBeVisible();
+        await expect(page.getByRole('button',{name:'Mở hồ sơ',exact:true})).toHaveCount(0);
+      }
       expect(await booking(request)).toEqual(ledgerBefore);
       console.log('ATTENDANCE_QUEUE_BASELINE',JSON.stringify(queueChecks));
       expect(queueChecks).toMatchObject({guest:401,learner:403,tutor:403,adminStatus:200,invalidPage:400,pagePath:'/admin/finance',tab:true,afterStatus:200});

@@ -71,6 +71,7 @@ test('API-094..097 native HOME read scope, bytes, versions, pagination and deskt
     expect((await guest.request.get(`${base}/${assignment.id}/download`)).status()).toBe(401);
     const dl = await learner.page.request.get(`${base}/${assignment.id}/download`, { headers: learner.headers });
     expect(dl.status()).toBe(200); expect(await dl.body()).toEqual(file('Đề bài').buffer);
+    expect(dl.headers()['content-type']).toContain('application/octet-stream');
     expect(dl.headers()['cache-control']).toBe('private, no-store');
     expect(dl.headers()['content-disposition']).toMatch(/attachment/i);
     expect(dl.headers()['x-content-type-options']).toBe('nosniff');
@@ -89,6 +90,7 @@ test('API-094..097 native HOME read scope, bytes, versions, pagination and deskt
       if (actor === learner) {
         const download = await actor.page.request.get(`${subs}/${submission.id}/download`,{headers:actor.headers});
         expect(download.status()).toBe(200); expect(await download.body()).toEqual(file('Lần một').buffer);
+        expect(download.headers()['content-type']).toContain('application/octet-stream');
         expect(download.headers()['cache-control']).toBe('private, no-store');
         expect(download.headers()['content-disposition']).toMatch(/attachment/i);
       }
@@ -102,7 +104,14 @@ test('API-094..097 native HOME read scope, bytes, versions, pagination and deskt
     expect(await firstPage.json()).toMatchObject({page:1,limit:1,hasMore:false,items:[{id:submission.id}]});
     const secondPage=await tutor.page.request.get(`${subs}?page=2&limit=1`,{headers:tutor.headers});
     expect(await secondPage.json()).toMatchObject({page:2,limit:1,hasMore:false,items:[]});
-    expect((await tutor.page.request.get(`${subs}?page=0`,{headers:tutor.headers})).status()).toBe(400);
+    const boundary = await tutor.page.request.get(`${subs}?page=10000&limit=50`, { headers: tutor.headers });
+    expect(boundary.status()).toBe(200);
+    expect(await boundary.json()).toMatchObject({ page: 10000, limit: 50, hasMore: false, items: [] });
+    for (const query of ['page=0', 'page=10001', 'limit=0', 'limit=51', 'page=1.5', 'unknown=1']) {
+      const result = await tutor.page.request.get(`${subs}?${query}`, { headers: tutor.headers });
+      expect(result.status(), query).toBe(400);
+      expect(await result.json()).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
+    }
     await learner.page.goto(`/learner/classes/${id}?lesson=${lessons[0].id}`);
     await expect(learner.page.getByText('home.txt',{exact:true})).toBeVisible();
     await expect(learner.page.getByText('work.txt',{exact:false})).toBeVisible();

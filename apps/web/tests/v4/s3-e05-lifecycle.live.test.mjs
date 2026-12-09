@@ -23,10 +23,19 @@ test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { time
     await db.query("UPDATE tnm_private.lesson_completion_windows SET opens_at=opens_at-interval '14 days' WHERE lesson_id=$1", [first.id]);
     await db.query('COMMIT');
   } catch (error) { await db.query('ROLLBACK'); throw error; }
-  const oldFetch = globalThis.fetch, objects = new Map();
+  const oldFetch = globalThis.fetch, objects = new Map(), materials = new Map();
   globalThis.fetch = async (input, options = {}) => {
     const url = new URL(input instanceof Request ? input.url : input);
     if (url.hostname !== '127.0.0.1') throw new Error('Blocked outbound request');
+    if(url.pathname==='/storage/v1/bucket/lesson-materials-private') return Response.json({id:'lesson-materials-private',public:false});
+    const materialPrefix='/storage/v1/object/lesson-materials-private/';
+    if(url.pathname.startsWith(materialPrefix)) {
+      const key=decodeURIComponent(url.pathname.slice(materialPrefix.length));
+      if(options.method==='POST') { if(materials.has(key))return new Response(null,{status:409}); const bytes=Buffer.from(options.body);
+        await db.query('INSERT INTO storage.objects(bucket_id,name,metadata,version) VALUES($1,$2,$3,$4)', ['lesson-materials-private',key,JSON.stringify({size:bytes.length}),randomUUID()]);
+        materials.set(key,bytes);return new Response(null,{status:200}); }
+      const bytes=materials.get(key);return bytes?new Response(bytes):new Response(null,{status:404});
+    }
     if(url.pathname==='/storage/v1/bucket/lesson-evidence-private') return Response.json({id:'lesson-evidence-private',public:false});
     const prefix = '/storage/v1/object/lesson-evidence-private/';
     if (!url.pathname.startsWith(prefix)) return oldFetch(input, options);
@@ -59,10 +68,32 @@ test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { time
     } finally {await db.query(sql);}
     const events=await db.query('SELECT event_type,verification_result FROM tnm_private.lesson_attendance_events WHERE lesson_id=$1 ORDER BY event_type',[first.id]);
     expect(events.rows).toEqual([{event_type:'check_in',verification_result:'verified'},{event_type:'check_out',verification_result:'verified'}]);
+    const materialBase=`${path}/materials`;
+    const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
+    async function upload(actor,method,url,fields,status) {
+      const csrf=await actor.page.request.get('/api/auth/csrf/session',{headers:actor.headers});
+      const response=await actor.page.request.fetch(url,{method,headers:{...actor.headers,Origin:direct.live.origin,'X-CSRF-Token':(await csrf.json()).csrfToken},multipart:fields});
+      const data=await response.json();expect(response.status(),JSON.stringify(data)).toBe(status);return data;
+    }
+    const assignment=await upload(tutor,'POST',materialBase,{operationId:randomUUID(),kind:'homework',originalName:'de-bai.txt',submissionDeadlineAt:new Date(Date.now()+86400000).toISOString(),file:file('de-bai.txt','Đề bài tổng hợp')},201);
+    const subs=`${materialBase}/${assignment.id}/submissions`;
+    const work=await upload(learner,'POST',subs,{operationId:randomUUID(),originalName:'bai-lam.txt',file:file('bai-lam.txt','Bản đầu')},201);
+    const replacement=await upload(learner,'PATCH',`${subs}/${work.id}`,{operationId:randomUUID(),expectedRevision:'1',originalName:'bai-lam.txt',file:file('bai-lam.txt','Bản sửa')},200);
+    expect(replacement).toMatchObject({id:work.id,contentRevision:2});
+    const download=await tutor.page.request.get(`${subs}/${work.id}/download`,{headers:tutor.headers});
+    expect(download.status()).toBe(200);expect(await download.body()).toEqual(Buffer.from('Bản sửa'));
+    const grade=await post(tutor,`${subs}/${work.id}/grade`,{operationId:randomUUID(),expectedRevision:0,score:8,feedback:'Hoàn thành các bước giải.'},200);
+    expect(grade.score).toBe(8);
+    const stored=await db.query('SELECT content_revision,tutor_download_revision,tutor_download_requested_at FROM public.homework_submissions WHERE id=$1',[work.id]);
+    expect(stored.rows).toEqual([{content_revision:2,tutor_download_revision:2,tutor_download_requested_at:expect.any(Date)}]);
     const page = tutor.page;
     await page.goto(`/tutor/classes/${first.id}`);
     const panel = page.getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' });
     await expect(panel).toBeVisible();
+    await expect(page.getByText('de-bai.txt',{exact:true})).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('8/10',{exact:true})).toBeVisible();
+    await expect(page.getByText('bai-lam.txt',{exact:false})).toBeVisible();
     const image = await sharp({ create: { width: 128, height: 64, channels: 3, background: '#789abc' } }).png().toBuffer();
     const ready = responseFor(page, 'POST', `${path}/evidence/upload-intent`);
     await panel.getByLabel('Ảnh minh chứng cuối buổi').setInputFiles({ name: 'evidence.png', mimeType: 'image/png', buffer: image });
@@ -82,6 +113,9 @@ test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { time
     await student.goto(`/learner/classes/${id}?lesson=${first.id}`);
     const review = student.getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' });
     await expect(review).toContainText(report);
+    await expect(student.getByText('8/10',{exact:true})).toBeVisible();
+    await student.reload();
+    await expect(student.getByText('8/10',{exact:true})).toBeVisible();
     await review.getByLabel('Đánh giá việc hoàn thành').fill('Buổi học đầy đủ và có bài tập phù hợp.');
     await review.getByRole('checkbox').check();
     await review.getByLabel('Điểm chất lượng (không bắt buộc)').selectOption('9');

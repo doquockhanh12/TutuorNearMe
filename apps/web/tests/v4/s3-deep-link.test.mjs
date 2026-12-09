@@ -14,16 +14,23 @@ test('LES-03 Tutor timetable deep link and switching retain lesson-scoped data',
   const browser=await browserFixture();
   const {context,page}=await scenario(browser,{role:'tutor'},{width:1440});
   const reads=[];
+  const later = { ...lessons[2], id: '74000000-0000-4000-8000-000000000104', learning_title_snapshot: 'Buổi ôn tập trang sau',
+    starts_at: '2026-12-11T10:00:00.000Z', ends_at: '2026-12-11T10:45:00.000Z' };
+  const allLessons = [...lessons, later];
   try {
     await page.clock.setFixedTime(new Date('2026-12-08T10:00:00Z'));
     await page.route('**/api/lessons?*',route=>{
       const url=new URL(route.request().url());
-      reads.push({path:url.pathname,relationshipId:url.searchParams.get('relationshipId')});
-      return route.fulfill({json:{data:lessons,meta:{page:1,limit:50,hasMore:false}}});
+      const relationshipId = url.searchParams.get('relationshipId');
+      const pageNumber = Number(url.searchParams.get('page') ?? 1);
+      reads.push({ path: url.pathname, relationshipId, page: pageNumber });
+      const nextPage = relationshipId === requestId && pageNumber === 2;
+      return route.fulfill({json:{data:nextPage ? [later] : lessons,
+        meta:{page:pageNumber,limit:3,hasMore:relationshipId === requestId && !nextPage}}});
     });
     await page.route(/\/api\/lessons\/[^/?]+(?:\/[^?]*)?(?:\?.*)?$/,async route=>{
       const url=new URL(route.request().url()), parts=url.pathname.split('/');
-      const id=parts[3], index=lessonIds.indexOf(id);
+      const id=parts[3], index=allLessons.findIndex(row => row.id === id);
       if(index<0) return route.fallback();
       reads.push({path:url.pathname,lessonId:id});
       if(parts[4]==='notes') return route.fulfill({json:{lessonId:id,privateNote:`Ghi chú riêng ${index+1}`,revision:String(index+1)}});
@@ -33,7 +40,7 @@ test('LES-03 Tutor timetable deep link and switching retain lesson-scoped data',
       }
       if(parts[4]==='materials') return route.fulfill({json:{items:[],page:1,limit:20,hasNext:false}});
       if(parts[4]==='completion') return route.fulfill({json:{lessonId:id,status:'scheduled',evidence:[],completionWindow:null,teachingOutcome:{outcome:'completed',assessment:`Nhận xét hoàn thành ${index+1}`,rating:index+6},attendance:null}});
-      if(parts.length===4) return route.fulfill({json:lessons[index]});
+      if(parts.length===4) return route.fulfill({json:allLessons[index]});
       return route.fallback();
     });
     await page.goto('/tutor/timetable');
@@ -60,8 +67,16 @@ test('LES-03 Tutor timetable deep link and switching retain lesson-scoped data',
     await verify(1);
     await page.reload();
     await verify(1);
+    const pages=page.getByRole('navigation',{name:'Danh sách buổi học'});
+    await pages.getByRole('button',{name:'Trang sau'}).click();
+    await expect(pages).toContainText('Trang 2');
+    await expect(page.getByPlaceholder('Ghi chú kế hoạch bài dạy, nội dung cần củng cố buổi sau...')).toHaveValue('Ghi chú riêng 4');
+    await expect(page.getByText('Bài tập riêng 4.pdf',{exact:true})).toBeVisible();
+    await expect(page.getByText('Nhận xét hoàn thành 4',{exact:false})).toBeVisible();
+    await expect(page.getByText('Bài tập riêng 2.pdf',{exact:true})).toHaveCount(0);
+    assert.ok(reads.some(x=>x.relationshipId===requestId && x.page===2));
     assert.ok(reads.some(x=>x.relationshipId===lessonIds[1]));
-    for(const id of lessonIds.slice(1)) for(const suffix of ['notes','materials','completion']) assert.ok(reads.some(x=>x.path===`/api/lessons/${id}/${suffix}`));
+    for(const id of [...lessonIds.slice(1),later.id]) for(const suffix of ['notes','materials','completion']) assert.ok(reads.some(x=>x.path===`/api/lessons/${id}/${suffix}`));
   } finally {await context.close();await browser.close();}
 });
 
@@ -77,7 +92,10 @@ test('LES-03 Learner timetable opens lesson two and preserves homework/completio
     await page.route(`**/api/requests/${requestId}`,route=>route.fulfill({json:{id:requestId,learner_id:learnerId,tutor_id:tutorId,status:'accepted',fee_per_session_minor:'180000',disciplines:{name:'Toán gần nhau'}}}));
     await page.route('**/api/lessons?*',route=>{
       const url=new URL(route.request().url()); reads.push({path:url.pathname,query:url.search});
-      return route.fulfill({json:{data:lessons,meta:{page:1,limit:50,hasMore:false}}});
+      const requestScoped = url.searchParams.get('requestId') === requestId;
+      const pageNumber = Number(url.searchParams.get('page') ?? 1);
+      const data = !requestScoped ? lessons : pageNumber === 1 ? lessons.slice(0, 2) : lessons.slice(2);
+      return route.fulfill({json:{data,meta:{page:pageNumber,limit:2,hasMore:requestScoped && pageNumber===1}}});
     });
     await page.route(/\/api\/lessons\/[^/?]+(?:\/[^?]*)?(?:\?.*)?$/,async route=>{
       const parts=new URL(route.request().url()).pathname.split('/'), id=parts[3], index=lessonIds.indexOf(id);
@@ -113,6 +131,7 @@ test('LES-03 Learner timetable opens lesson two and preserves homework/completio
     await page.getByRole('button',{name:'Buổi 2',exact:true}).click(); await verify(1);
     await page.reload(); await verify(1);
     assert.ok(reads.some(x=>x.query?.includes('requestId='+requestId)));
+    assert.ok(reads.some(x=>x.query?.includes('requestId='+requestId) && new URLSearchParams(x.query).get('page')==='2'));
     for(const id of lessonIds.slice(1)) for(const suffix of ['materials','completion']) assert.ok(reads.some(x=>x.path===`/api/lessons/${id}/${suffix}`));
   } finally {await context.close();await browser.close();}
 });

@@ -1,0 +1,12 @@
+✔ LES-03 Tutor timetable deep link and switching retain lesson-scoped data (4637.665ms)
+✔ LES-03 Learner timetable opens lesson two and preserves homework/completion across switching and reload (4342.0828ms)
+✔ LES-26 learner aborts both reads for the previous lesson and recovers each panel independently (2440.9393ms)
+✔ LES-26 tutor aborts both reads for the previous lesson and recovers each panel independently (2662.6592ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9585.7445

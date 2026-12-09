@@ -1,0 +1,16 @@
+(node:20408) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ATTENDANCE_QUEUE_BASELINE {"guest":401,"learner":403,"tutor":403,"adminStatus":200,"adminBody":{"data":[{"lessonId":"462d8f3c-7afb-4ac3-88bd-66282b180e3f","eventId":"bdecf36c-f61b-4b03-bc63-444ce2850a41","eventType":"check_in","recordedAt":"2026-12-09T14:08:25.782Z","title":"Đại số kiểm tra yêu cầu"}],"meta":{"page":1,"limit":20,"hasMore":false}},"invalidPage":400,"pagePath":"/admin/finance","tab":true,"afterStatus":200,"afterBody":{"data":[],"meta":{"page":1,"limit":20,"hasMore":false}}}
+✔ TF-ATT three failed GPS attempts and Admin decision (38159.4016ms)
+(node:9644) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+HOME_WEB_FAILURES [{"path":"/api/lessons/70d3953f-4b5f-45b0-9540-2ba9f3dc4b45/materials/1d632ba2-5f53-41f2-a7a8-7f99efa154a0/download","reference":"HOME-095-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-095-REQUEST"},{"path":"/api/lessons/70d3953f-4b5f-45b0-9540-2ba9f3dc4b45/materials/1d632ba2-5f53-41f2-a7a8-7f99efa154a0/submissions/17e46fb7-c128-4e0a-8410-675ed87f8a97/download","reference":"HOME-097-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-097-REQUEST"},{"path":"/api/lessons/70d3953f-4b5f-45b0-9540-2ba9f3dc4b45/materials/1d632ba2-5f53-41f2-a7a8-7f99efa154a0/submissions","reference":"HOME-096-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-096-REQUEST Tải lại"},{"path":"/api/lessons/70d3953f-4b5f-45b0-9540-2ba9f3dc4b45/materials","reference":"HOME-094-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-094-REQUEST Tải lại"}]
+✔ API-094..097 native HOME read scope, bytes, versions, pagination and desktop CTA (27183.6305ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71267.2734
