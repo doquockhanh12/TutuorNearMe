@@ -1,0 +1,9 @@
+{
+  "source": "396131f1ede09302085905df1240fac8fe6f13d0",
+  "variant": "DEMO",
+  "artifact": {
+    "count": 403,
+    "sha256": "b06f413f1bc129dba17a7cd55ae61d160367e1620886c3f207ed9a3971447393"
+  },
+  "pairedApiBuild": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9"
+}

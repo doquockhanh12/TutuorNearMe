@@ -1,0 +1,13 @@
+✔ Tutor search forwards server filters as catalog UUID CSV without client-page data (5.2571ms)
+✔ Tutor default query omits unsupported rating, availability, location and all sentinels (2.8184ms)
+✔ Class search forwards exact fees, IDs, sort and canonical format to server (0.8799ms)
+✔ Filter query replacement defaults back to page one and preserves decimal strings (0.793ms)
+✔ Query mapping does not mutate catalog or selections used by explicit DEMO filtering (1.0356ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 284.1583

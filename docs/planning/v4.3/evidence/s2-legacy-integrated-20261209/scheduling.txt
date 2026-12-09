@@ -1,0 +1,85 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-final-integrated/apps/api
+
+ ✓ src/scheduling/scheduling-contract.migration.spec.ts > scheduling contract SQL on isolated embedded PostgreSQL > rejects partial and delayed weekly sets while accepting the nearest four-week set 127ms
+ ✓ src/scheduling/scheduling-contract.migration.spec.ts > scheduling contract SQL on isolated embedded PostgreSQL > reads hidden learner commitments only through the claimed lease without widening table RLS 115ms
+ ✓ src/scheduling/scheduling-contract.migration.spec.ts > scheduling contract SQL on isolated embedded PostgreSQL > bounds authoritative commitments to all four weeks plus one Tutor neighbor on each side 105ms
+ ✓ src/scheduling/scheduling-contract.migration.spec.ts > scheduling contract SQL on isolated embedded PostgreSQL > rejects unrelated offering times and all new global-pool source references 37ms
+ ✓ src/scheduling/scheduling-contract.migration.spec.ts > scheduling contract SQL on isolated embedded PostgreSQL > requires a claimed actor-bound lease and exact immutable request interval for confirmation 75ms
+ ✓ src/scheduling/scheduling.spec.ts > four-week recurrence > uses nearest future local weekly occurrence and returns exactly four weeks per slot 62ms
+ ✓ src/scheduling/scheduling.spec.ts > four-week recurrence > preserves local time across DST rather than adding 168 UTC hours 4ms
+ ✓ src/scheduling/scheduling.spec.ts > four-week recurrence > fails closed on nonexistent or ambiguous local recurrence (2026-03-01T00:00:00Z) 1ms
+ ✓ src/scheduling/scheduling.spec.ts > four-week recurrence > fails closed on nonexistent or ambiguous local recurrence (2026-10-25T00:00:00Z) 1ms
+ ✓ src/scheduling/scheduling.spec.ts > four-week recurrence > rejects duplicate/overlapping weekly templates and invalid timezone 2ms
+ ✓ src/scheduling/scheduling.spec.ts > fixed tutor microbatches > keeps five same-window arrivals together without extending the close 1ms
+ ✓ src/scheduling/scheduling.spec.ts > fixed tutor microbatches > uses the half-open 999/1000 millisecond boundary 0ms
+ ✓ src/scheduling/scheduling.spec.ts > fixed tutor microbatches > waits for close and enforces FCFS across batches 2ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > accepts a single feasible request 4ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > optimizes five simultaneous candidates as one set with deterministic ties 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > proves a medium batch optimum across six independent conflict groups 42ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > maximizes exact net income instead of accepted request count or gross fee 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > checks conflicts against tutor and learner commitments in the fourth week 3ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > uses trusted directional travel and checks exact end+travel boundary 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > checks the fourth week travel transition before selecting a full class 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > fails closed for missing routes or unknown physical locations 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > requires a 15-minute Tutor gap for online to online without routing 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > requires a 15-minute Tutor gap for home to online without routing 0ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > requires a 15-minute Tutor gap for online to home without routing 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > routes consecutive home lessons using actual directional travel, without a blanket 15-minute gap 0ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > does not route across an intervening online lesson 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > preserves unrelated existing travel edges when inserting a feasible lesson 0ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > still fails closed for an unknown before insertion route 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > still fails closed for an unknown after insertion route 0ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > evaluates consecutive travel without assuming a metric matrix 0ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > retries a technical interruption before a complete feasible plan has been found 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > retains the verified incumbent if the time or node budget expires before proving optimality 3ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > keeps a feasible class with zero expected income at a 100% platform fee 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > does not mutate immutable snapshots 1ms
+ ✓ src/scheduling/scheduling.spec.ts > exact bounded batch scheduling > allows a learner zero gap on either side but rejects real overlaps without routing the learner 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > uses directional routes and the actual end of each departing lesson 5ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > keeps different departure instants separate while reusing routes during solver retries 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > checks the inserted lesson against both its preceding and following commitment 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > compares 59 raw seconds against an exact one-minute gap 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > compares 60 raw seconds against an exact one-minute gap 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > compares 61 raw seconds against an exact one-minute gap 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > adds configured seconds exactly once and exposes a provider-free oracle for the later transaction 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not round a 59.999-second gap up to a provider 60-second route 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > fails closed without validated transport/buffer configuration {} 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > fails closed without validated transport/buffer configuration {"SCHEDULING_TRANSPORT_MODE":"airplane"} 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > fails closed without validated transport/buffer configuration {"SCHEDULING_TRANSPORT_MODE":"car","SCHEDULING_TRAVEL_BUFFER_SECONDS":"-1"} 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > fails closed without validated transport/buffer configuration {"SCHEDULING_TRANSPORT_MODE":"car","SCHEDULING_TRAVEL_BUFFER_SECONDS":"0.5"} 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > fails closed without validated transport/buffer configuration {"SCHEDULING_TRANSPORT_MODE":"car","SCHEDULING_TRAVEL_BUFFER_SECONDS":"9007199254740991"} 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > rejects missing origin coordinates before calling HERE 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > rejects null origin coordinates before calling HERE 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > rejects invalid origin coordinates before calling HERE 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > rejects stale origin coordinates before calling HERE 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > rejects invalid_timestamp origin coordinates before calling HERE 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > never substitutes zero for an invalid required destination or an unavailable provider cell 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > returns no proof when the provider throws or is not configured 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not cache invalid provider seconds -1 as a valid route 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not cache invalid provider seconds 0.5 as a valid route 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not cache invalid provider seconds NaN as a valid route 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not cache invalid provider seconds Infinity as a valid route 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not cache invalid provider seconds 9007199254740992 as a valid route 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > rejects a seconds-plus-buffer sum that overflows safe integer precision 0ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > bounds preparation to sixteen provider calls without returning an unproved incumbent 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > sends only the adjacent physical destination, even with unrelated venues and an intervening online lesson 1ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > fails closed after the overall deadline even if a provider eventually returns a route 2ms
+ ✓ src/scheduling/scheduling-routing.service.spec.ts > Scheduling routing preparation with exact solver and synthetic HERE adapter > does not require transport/provider configuration when there is no physical transition to prove 0ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > binds the actor before SQL admission and returns its persisted receipt 7ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > prepares outside transactions and finalizes confirmation/result together under lease 4ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > does not open a booking transaction for missing trusted travel data 3ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > rejects snapshot membership changes before any booking transaction 1ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > retries snapshot/lease failure without publishing a completed result 3ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > recovers durable work with a new service instance rather than in-memory membership 2ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > bounds preparation time and records retry without holding a transaction 6ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > has no worker without a registered processor and prevents overlapping local drains 1ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > reduces idle claim round trips over a measured fake minute with a two-second ceiling 8ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > wakes a locally admitted batch at its persisted close time while GET status remains read-only 3ms
+ ✓ src/scheduling/scheduling.service.spec.ts > durable microbatch worker boundary > waits for an active preparation on shutdown and retries without confirming or restarting polling 2ms
+
+ Test Files  4 passed (4)
+      Tests  76 passed (76)
+   Start at  18:05:27
+   Duration  10.33s (transform 562ms, setup 0ms, import 3.10s, tests 5.08s, environment 1ms)

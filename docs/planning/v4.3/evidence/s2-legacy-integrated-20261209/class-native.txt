@@ -1,0 +1,12 @@
+✔ LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts (3655.5791ms)
+(node:31172) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-27 native owner reads a closed class and its bound Lesson history (42522.6299ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48016.7773

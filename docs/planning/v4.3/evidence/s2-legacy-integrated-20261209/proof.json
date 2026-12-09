@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+  "criteria": "docs/planning/v4.3/evidence/s2-legacy-integrated-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-legacy-integrated-20261209/report.json"
+  ]
+}
