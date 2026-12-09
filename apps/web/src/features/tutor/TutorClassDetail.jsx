@@ -155,6 +155,13 @@ function MeetingUrlEditor({ lesson, save }) {
   </div>;
 }
 
+function noteFailure(result, fallback) {
+  const message = result?.status === 409
+    ? 'Ghi chú đã được cập nhật ở phiên khác. Nội dung đang soạn vẫn được giữ.'
+    : result?.status === 403 ? 'Tài khoản hiện chưa có quyền truy cập ghi chú.' : fallback;
+  return result?.requestId ? `${message} Mã yêu cầu: ${result.requestId}` : message;
+}
+
 export default function TutorClassDetail() {
   const { id } = useParams();
   const apiMode = isApiMode();
@@ -367,8 +374,8 @@ export default function TutorClassDetail() {
       if (res?.ok && res.data) {
         setApiNote(res.data.privateNote || '');
         setApiNoteRevision(res.data.revision ?? null);
-      } else if (res?.error) {
-        setErrorMessage(res.error);
+      } else {
+        setErrorMessage(noteFailure(res, 'Không tải được ghi chú từ máy chủ.'));
       }
     }).catch((err) => {
       if (active) {
@@ -387,7 +394,7 @@ export default function TutorClassDetail() {
     const result = await saveLessonNotes(currentLesson.id, apiNote, apiNoteRevision);
     setApiNoteBusy(false);
     if (!result?.ok) {
-      setErrorMessage(result?.error || 'Không lưu được ghi chú lên máy chủ.');
+      setErrorMessage(noteFailure(result, 'Không lưu được ghi chú lên máy chủ.'));
       return;
     }
     if (result.data?.revision !== undefined) {

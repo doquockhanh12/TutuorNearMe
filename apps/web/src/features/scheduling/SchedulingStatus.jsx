@@ -14,31 +14,32 @@ export default function SchedulingStatus({ receipt: initialReceipt, requestId = 
   const [receipt, setReceipt] = useState(initialReceipt);
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
+  const [recheck, setRecheck] = useState(0);
   const isPending = !receipt || schedulingPending(receipt);
 
-  const check = async () => {
+  const check = () => {
     setChecking(true);
-    const result = await fetchRequestScheduling(requestId);
-    setChecking(false);
-    if (!result.ok) { setError(schedulingError(result)); return; }
-    setError(''); setReceipt(result.data);
-    if (!schedulingPending(result.data)) await refresh();
+    setRecheck(count => count + 1);
   };
 
+  const initialStatus = initialReceipt?.status;
   useEffect(() => {
     const controller = new AbortController();
     let timer, attempts = 0;
     const poll = async () => {
       const result = await fetchRequestScheduling(requestId, controller.signal);
       if (controller.signal.aborted) return;
+      setChecking(false);
       if (!result.ok) { setError(schedulingError(result)); return; }
       setError(''); setReceipt(result.data);
       if (!schedulingPending(result.data)) { await refresh(); return; }
       if (++attempts < 12) timer = setTimeout(poll, 5000);
     };
-    if (!initialReceipt || schedulingPending(initialReceipt)) timer = setTimeout(poll, initialReceipt ? 5000 : 0);
+    if (recheck || !initialStatus || ['queued', 'processing'].includes(initialStatus)) {
+      timer = setTimeout(poll, recheck || !initialStatus ? 0 : 5000);
+    }
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [requestId, initialReceipt?.batchId, refresh]);
+  }, [requestId, initialReceipt?.batchId, initialStatus, recheck, refresh]);
 
   return (
     <div
