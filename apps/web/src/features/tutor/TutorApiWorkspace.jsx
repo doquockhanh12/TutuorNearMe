@@ -16,6 +16,7 @@ export async function loadTutorDomain(user, options = {}) {
   const dashboard = path === '/tutor/dashboard', profilePage = path === '/tutor/profile';
   const timeline = path === '/tutor/timetable', classes = path.startsWith('/tutor/classes');
   const classTab = queries.view?.tab || 'all';
+  const classList = path === '/tutor/classes' && classTab !== 'created';
   const marketplace = path === '/tutor/find-students';
   const requestWorkspace = path === '/tutor/requests' || path.startsWith('/tutor/requests/');
   const postClass = path === '/tutor/post-class';
@@ -33,16 +34,17 @@ export async function loadTutorDomain(user, options = {}) {
     : dashboard ? { from: new Date().toISOString(), order: 'asc', limit: 5, summary: 'income' } : {};
   const results = await Promise.all([
     profilePage || dashboard || postClass ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
-    /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classes && ['all','requests'].includes(classTab) ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
-    timeline || classes && !['requests','applied','created'].includes(classTab) || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
+    /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classList ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
+    timeline || classList || classes && path !== '/tutor/classes' || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
     marketplace && !applicationTab && classSearch ? tutorPages('/api/classes', classSearch) : blank,
-    applicationTab || classes && ['all','applied'].includes(classTab) ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
+    applicationTab || classList ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
     { ok: true, data: { slots: [] } },
     marketplace || profilePage || postClass ? apiClient('/api/catalog/disciplines') : blank,
     marketplace || profilePage || postClass ? apiClient('/api/catalog/education-levels') : blank,
     profilePage || postClass ? apiClient('/api/catalog/skill-levels') : blank,
+    classList && ['teaching', 'history'].includes(classTab) ? tutorPages('/api/lessons', { page: 1 }) : blank,
   ]);
-  const [profileResult, requestResult, lessonResult, classResult, applicationResult, offeringsResult, slotsResult, disciplinesResult, levelsResult, skillLevelsResult] = results;
+  const [profileResult, requestResult, lessonResult, classResult, applicationResult, offeringsResult, slotsResult, disciplinesResult, levelsResult, skillLevelsResult, classSummaryResult] = results;
   const profile = profileResult.ok ? profileResult.data : null;
   const tutorId = profile?.id || user.tutorId;
   const subjects = disciplinesResult.ok ? disciplinesResult.data : [];
@@ -54,13 +56,16 @@ export async function loadTutorDomain(user, options = {}) {
     feePerSessionMinor: row.fee_per_session_minor, received: row.created_at,
     proposals: (row.request_schedule_slots || []).map(slot => calendarSlot(slot, row.tutor_id)),
     note: row.goal || '', notes: row.goal || '', goal: row.goal || '', duration: row.request_schedule_slots?.[0] ? Math.round((new Date(row.request_schedule_slots[0].ends_at)-new Date(row.request_schedule_slots[0].starts_at))/60000) : null }));
-  const lessons = (lessonResult.ok ? lessonResult.data : []).map(row => ({ ...row, ...calendarSlot(row, row.tutor_id),
+  const mapLesson = row => ({ ...row, ...calendarSlot(row, row.tutor_id),
     requestId: row.request_id, learnerId: row.learner_id, learner: row.users?.display_name || 'Người học',
     subject: row.learning_title_snapshot || row.subjects?.name || row.disciplines?.name || 'Buổi học',
     sessionFee: feeNumber(row.fee_per_session_minor), feePerSessionMinor: row.fee_per_session_minor,
     status: row.status === 'scheduled' ? 'confirmed' : row.status, format: formatLabel(row.format),
     place: row.format === 'online' ? 'Online' : typeof row.address_snapshot === 'string' ? row.address_snapshot : '',
-    meetingUrl: row.meeting_url, notes: '', notesRevision: null }));
+    meetingUrl: row.meeting_url, notes: '', notesRevision: null });
+  const lessons = (lessonResult.ok ? lessonResult.data : []).map(mapLesson);
+  const classSummaryLessons = classList && ['teaching', 'history'].includes(classTab)
+    ? (classSummaryResult.ok ? classSummaryResult.data.map(mapLesson) : null) : lessons;
   const rawClasses = [...(classResult.ok ? classResult.data : []), ...(applicationResult.ok ? applicationResult.data.flatMap(row=>row.classPost ? [row.classPost] : []) : [])];
   const classPosts = rawClasses.map(row => ({ ...row, subject: row.disciplines?.name || subject(row.discipline_id),
     grade: (row.class_post_education_levels || []).map(level => level.education_levels.name).join(', '),
@@ -75,7 +80,7 @@ export async function loadTutorDomain(user, options = {}) {
     proposedFee: feeNumber(row.proposed_fee_minor), submittedAt: row.submitted_at,
     status: row.status === 'submitted' ? 'pending' : row.status }));
   const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
-  return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
+  return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, classSummaryLessons, listMeta: meta, incomeSummary: lessonResult.summary,
     tutorProfileLoadError: profileResult.ok ? null : { status: profileResult.status, requestId: profileResult.requestId },
     requestLoadError: requestResult.ok ? null : { status: requestResult.status, requestId: requestResult.requestId },
     classListError: classResult.ok ? null : { message: classResult.error, requestId: classResult.requestId },
@@ -90,7 +95,7 @@ export async function loadTutorDomain(user, options = {}) {
       moderationStatus: profile.moderation_status, identityVerificationStatus: (user.identityStatus || user.kycStatus || user.identityVerificationStatus), verified: (user.identityStatus || user.kycStatus || user.identityVerificationStatus) === 'verified',
       formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
     settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
-    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && (!(profilePage || postClass) || result !== profileResult) &&
+    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && result !== classSummaryResult && (!(profilePage || postClass) || result !== profileResult) &&
       (!requestWorkspace || result !== requestResult) && !result.ok).map(result => ({ status: result.status, error: result.error })) };
 }
 

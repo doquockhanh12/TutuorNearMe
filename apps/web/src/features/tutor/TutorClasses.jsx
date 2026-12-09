@@ -485,6 +485,16 @@ export default function TutorClasses() {
     0,
   );
   const historyDoneCount = history.reduce((sum, item) => sum + item.doneCount, 0);
+  const summaryGroups = isApiMode() && Array.isArray(domain.classSummaryLessons)
+    ? groupTutorLessons(domain.classSummaryLessons) : null;
+  const summaryCurrent = summaryGroups?.filter(group => group.lessons.some(activeLesson));
+  const summaryHistory = summaryGroups?.filter(group => !group.lessons.some(activeLesson) && group.lessons.every(endedLesson));
+  const currentCount = isApiMode() && tab === 'history' ? summaryCurrent?.length : current.length;
+  const historyCount = isApiMode() && tab === 'teaching' ? summaryHistory?.length : history.length;
+  const displayedActiveLessons = isApiMode() && tab === 'history'
+    ? summaryCurrent?.reduce((sum, group) => sum + group.lessons.filter(activeLesson).length, 0) : activeLessonsCount;
+  const displayedHistoryDone = isApiMode() && tab === 'teaching'
+    ? summaryHistory?.reduce((sum, group) => sum + group.lessons.filter(lesson => resolveEffectiveLessonStatus(lesson) === 'completed').length, 0) : historyDoneCount;
 
   return (
     <TutorShell
@@ -504,7 +514,7 @@ export default function TutorClasses() {
                 Lịch học 4 tuần gắn trực tiếp với từng lớp khi kết nối hai bên
                 và tự kết thúc khi học đủ số buổi.
                 {isApiMode() &&
-                  ' Các số lượng và tiến độ bên dưới phản ánh các buổi đã tải trong trang hiện tại.'}
+                  ' Các số lượng phản ánh trang đang xem; số lượng ở tab khác phản ánh trang đầu của danh sách tổng hợp.'}
               </p>
             </div>
           </div>
@@ -525,8 +535,8 @@ export default function TutorClasses() {
             </div>
             <div>
               <span className="tutor-classes__kpi-label">Đang giảng dạy</span>
-              <strong>{current.length} lớp</strong>
-              <small>{activeLessonsCount} buổi đang theo lịch</small>
+              <strong>{currentCount ?? '—'} lớp</strong>
+              <small>{displayedActiveLessons ?? '—'} buổi đang theo lịch</small>
             </div>
           </article>
 
@@ -564,8 +574,8 @@ export default function TutorClasses() {
               <span className="tutor-classes__kpi-label">
                 Hoàn tất khóa 4 tuần
               </span>
-              <strong>{history.length} lớp</strong>
-              <small>{historyDoneCount} buổi thuộc các lớp đã kết thúc</small>
+              <strong>{historyCount ?? '—'} lớp</strong>
+              <small>{displayedHistoryDone ?? '—'} buổi thuộc các lớp đã kết thúc</small>
             </div>
           </article>
         </section>
@@ -576,11 +586,11 @@ export default function TutorClasses() {
           aria-label="Trạng thái lớp dạy"
         >
           {[
-            ['all', 'Tất cả', current.length + history.length + pending.length + applications.length],
+            ['all', 'Tất cả', currentCount == null || historyCount == null ? null : currentCount + historyCount + pending.length + applications.length],
             ['requests', 'Yêu cầu chờ xác nhận', pending.length],
             ['applied', 'Đã ứng tuyển - Chờ phản hồi', applications.length],
-            ['teaching', 'Đang giảng dạy', current.length],
-            ['history', 'Lịch sử lớp học', history.length],
+            ['teaching', 'Đang giảng dạy', currentCount],
+            ['history', 'Lịch sử lớp học', historyCount],
             ['created', 'Lớp tôi mở', createdOfferings.length],
           ].map(([value, label, count]) => (
             <button
@@ -595,7 +605,7 @@ export default function TutorClasses() {
               }}
             >
               {label}
-              {(!applicationListError || !['all', 'applied'].includes(value)) && <span>{count}</span>}
+              {count != null && (!applicationListError || !['all', 'applied'].includes(value)) && <span>{count}</span>}
             </button>
           ))}
         </div>
