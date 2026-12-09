@@ -1,0 +1,89 @@
+Running 1 test using 1 worker
+
+
+
+(node:32284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/1] tests\e2e\s2-offer-flow.draft.js:70:1 › TF-OFFER-03 TF-OFFER-04 archive wins a stale desktop request and preserves the funded class across both profiles and search
+tests\e2e\s2-offer-flow.draft.js:70:1 › TF-OFFER-03 TF-OFFER-04 archive wins a stale desktop request and preserves the funded class across both profiles and search
+
+(node:32284) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  1) tests\e2e\s2-offer-flow.draft.js:70:1 › TF-OFFER-03 TF-OFFER-04 archive wins a stale desktop request and preserves the funded class across both profiles and search
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.learner-class-detail-identity')
+    Expected substring: "Gia sư kiểm lưu trữ Offering"
+    Received string:    "cOSắp khai giảngMã lớp: e3736bc8-0d9e-4f22-abd9-d4ae253cb00aĐại số đối chiếu OfferingChưa chốt gia sưTrực tuyến"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "soft toContainText" locator('.learner-class-detail-identity') with timeout 5000ms
+      - waiting for locator('.learner-class-detail-identity')
+        9 × locator resolved to <div class="learner-class-detail-identity">…</div>
+          - unexpected value "cOSắp khai giảngMã lớp: e3736bc8-0d9e-4f22-abd9-d4ae253cb00aĐại số đối chiếu OfferingChưa chốt gia sưTrực tuyến"
+
+
+      157 |       expect(stored.reservations).toEqual([{ status: 'bound' }]);
+      158 |       await classPage.goto(`/learner/classes/${request.id}`);
+    > 159 |       await expect.soft(classPage.locator('.learner-class-detail-identity')).toContainText(tutorName);
+          |                                                                              ^
+      160 |       await expect(classPage.locator('.session-milestone-node')).toHaveCount(4);
+      161 |       return stored;
+      162 |     });
+        at D:\TutuorNearMe\apps\web\tests\e2e\s2-offer-flow.draft.js:159:78
+        at D:\TutuorNearMe\apps\web\tests\e2e\s2-offer-flow.draft.js:144:22
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#profile-request').getByRole('alert')
+    Expected pattern: /không còn|không tìm thấy|đã lưu trữ/i
+    Received string:  "Published tutor class not found"
+    Timeout: 3000ms
+
+    Call log:
+      - Expect "soft toContainText" locator('#profile-request').getByRole('alert') with timeout 3000ms
+      - waiting for locator('#profile-request').getByRole('alert')
+        10 × locator resolved to <small role="alert" class="schedule-error">Published tutor class not found</small>
+           - unexpected value "Published tutor class not found"
+
+
+      193 |         expect(await rejected.json()).toMatchObject({ statusCode: rejected.status(), message: expect.any(String) });
+      194 |         await expect(learnerPage).toHaveURL(entryUrl);
+    > 195 |         await expect.soft(form.getByRole('alert')).toContainText(/không còn|không tìm thấy|đã lưu trữ/i, { timeout: 3000 });
+          |                                                    ^
+      196 |       } finally {
+      197 |         release();
+      198 |         await learnerPage.unroute(`**${requestsPath}`, hold);
+        at D:\TutuorNearMe\apps\web\tests\e2e\s2-offer-flow.draft.js:195:52
+        at D:\TutuorNearMe\apps\web\tests\e2e\s2-offer-flow.draft.js:164:5
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.learner-class-detail-identity')
+    Expected substring: "Gia sư kiểm lưu trữ Offering"
+    Received string:    "cOSắp khai giảngMã lớp: e3736bc8-0d9e-4f22-abd9-d4ae253cb00aĐại số đối chiếu OfferingChưa chốt gia sưTrực tuyến"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "soft toContainText" locator('.learner-class-detail-identity') with timeout 5000ms
+      - waiting for locator('.learner-class-detail-identity')
+        9 × locator resolved to <div class="learner-class-detail-identity">…</div>
+          - unexpected value "cOSắp khai giảngMã lớp: e3736bc8-0d9e-4f22-abd9-d4ae253cb00aĐại số đối chiếu OfferingChưa chốt gia sưTrực tuyến"
+
+
+      220 |       await expect(available.locator(`option[value="${sibling.id}"]`)).toHaveCount(1);
+      221 |       await classPage.reload();
+    > 222 |       await expect.soft(classPage.locator('.learner-class-detail-identity')).toContainText(tutorName);
+          |                                                                              ^
+      223 |       await expect(classPage.locator('.session-milestone-node')).toHaveCount(4);
+      224 |       expect(await classSnapshot(db, oldClass.request.id)).toEqual(oldClass);
+      225 |     });
+        at D:\TutuorNearMe\apps\web\tests\e2e\s2-offer-flow.draft.js:222:78
+        at D:\TutuorNearMe\apps\web\tests\e2e\s2-offer-flow.draft.js:204:5
+
+    Error Context: ..\..\tmp\s2-combined\offer-flow-baseline-identity-results\s2-offer-flow.draft.js-TF--1d4db-ss-both-profiles-and-search\error-context.md
+
+
+  1 failed
+    tests\e2e\s2-offer-flow.draft.js:70:1 › TF-OFFER-03 TF-OFFER-04 archive wins a stale desktop request and preserves the funded class across both profiles and search
