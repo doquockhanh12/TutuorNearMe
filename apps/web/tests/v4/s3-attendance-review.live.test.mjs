@@ -124,7 +124,7 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
       await page.goto('/admin/finance');
       queueChecks.pagePath=new URL(page.url()).pathname;
       const tab=page.getByRole('tab',{name:'Điểm danh chờ xem xét',exact:true});
-      queueChecks.tab=await tab.isVisible();
+      queueChecks.tab=await tab.waitFor({state:'visible',timeout:8000}).then(()=>true,()=>false);
       if (queueChecks.tab) {
         await tab.click();
         const open=page.getByRole('button',{name:'Mở hồ sơ',exact:true});

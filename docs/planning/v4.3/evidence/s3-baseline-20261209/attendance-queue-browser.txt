@@ -1,0 +1,12 @@
+(node:36484) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ATTENDANCE_QUEUE_BASELINE {"guest":401,"learner":403,"tutor":403,"adminStatus":200,"adminBody":{"data":[{"lessonId":"598e070f-5be2-4fea-ad06-5c7476b1cb29","eventId":"fb77681f-f1cd-40f1-b170-ba6f557c5668","eventType":"check_in","recordedAt":"2026-12-09T13:59:17.516Z","title":"Đại số kiểm tra yêu cầu"}],"meta":{"page":1,"limit":20,"hasMore":false}},"invalidPage":400,"pagePath":"/admin/finance","tab":true,"afterStatus":200,"afterBody":{"data":[],"meta":{"page":1,"limit":20,"hasMore":false}}}
+✔ TF-ATT three failed GPS attempts and Admin decision (37992.2364ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41262.1788
