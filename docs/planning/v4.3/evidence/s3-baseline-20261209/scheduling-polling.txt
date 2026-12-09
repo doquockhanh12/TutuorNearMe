@@ -1,0 +1,45 @@
+
+Running 1 test using 1 worker
+
+(node:35032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35032) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  x  1 tests\e2e\live-v4-e03.spec.js:205:1 › TE-E03-01 desktop discovers an Offering, records consent, then binds the exact funded schedule (27.7s)
+
+
+  1) tests\e2e\live-v4-e03.spec.js:205:1 › TE-E03-01 desktop discovers an Offering, records consent, then binds the exact funded schedule
+
+    Error: page.waitForResponse: Target page, context or browser has been closed
+
+      172 |
+      173 | function responseAt(page, url, method = 'POST') {
+    > 174 |   return page.waitForResponse(response => new URL(response.url()).pathname === url && response.request().method() === method);
+          |               ^
+      175 | }
+      176 |
+      177 | async function sendRequest({ send, learner, offering }, goal) {
+        at responseAt (D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:174:15)
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:245:21
+        at withBooking (D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:166:5)
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:206:3
+
+    TimeoutError: locator.click: Timeout 4000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Kiểm tra kết quả ghép lớp' })
+
+
+      244 |       expect((await db.query('SELECT count(*)::int AS count FROM tnm_private.scheduling_candidates WHERE request_id=$1', [id])).rows).toEqual([{ count: 1 }]);
+      245 |       const check = responseAt(page, schedulingPath, 'GET');
+    > 246 |       await page.getByRole('button', { name: 'Kiểm tra kết quả ghép lớp' }).click({ timeout: 4000 });
+          |                                                                             ^
+      247 |       expect(await (await check).json()).toMatchObject({ requestId: id, status: 'queued' });
+      248 |       await expect(page.getByRole('link', { name: 'Mở chi tiết lớp học', exact: true })).toHaveCount(0);
+      249 |     } finally { await live.scheduling.resume(); }
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:246:77
+        at withBooking (D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:166:5)
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:206:3
+
+    Error Context: ..\..\tmp\s3-integrated\scheduling-red-trace\live-v4-e03-TE-E03-01-desk-05317-s-the-exact-funded-schedule\error-context.md
+
+  1 failed
+    tests\e2e\live-v4-e03.spec.js:205:1 › TE-E03-01 desktop discovers an Offering, records consent, then binds the exact funded schedule

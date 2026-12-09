@@ -1,0 +1,30 @@
+ ✓ src/lessons/attendance-session.spec.ts > Attendance V5 request-session transaction boundary (isolated DB adapter) > does not mutate attendance when logout, credential change or grant revocation invalidated the in-flight request 14ms
+ ✓ src/lessons/completion-read.spec.ts > participant completion attendance read (transaction mocks) > returns server-derived attendance metadata without private coordinates 9ms
+ ✓ src/lessons/completion-read.spec.ts > participant completion attendance read (transaction mocks) > does not read evidence or attendance for another participant 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/participant-reads.spec.ts > Batch B lessons read security > applies status/date filters and stable sorting with a lookahead row
+AssertionError: expected [ { …(15) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ test/participant-reads.spec.ts:98:53
+     96|     const status = resource === 'requests' ? 'accepted' : 'completed';
+     97|     const r = await get(`${route}?page=2&limit=2&sort=${sort}&order=as…
+     98|     expect(r.status).toBe(200); expect(r.body.data).toHaveLength(2);
+       |                                                     ^
+     99|     expect(r.body.meta).toEqual({ page: 2, limit: 2, hasMore: true });
+    100|     expect(model().findMany).toHaveBeenCalledWith(expect.objectContain…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 25 passed (26)
+      Tests  1 failed | 519 passed (520)
+   Start at  18:58:29
+   Duration  103.82s (transform 5.15s, setup 0ms, import 44.09s, tests 47.08s, environment 7ms)

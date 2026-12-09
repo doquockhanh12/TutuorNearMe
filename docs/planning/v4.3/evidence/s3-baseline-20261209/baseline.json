@@ -126,6 +126,24 @@
       "log": "attendance-group.txt",
       "observed": "End lesson has no verified check-in visible despite an event at the group start",
       "fixture": "S3 desktop candidate before group integration, synthetic HTTP fixture"
+    },
+    {
+      "cases": [
+        "TE-E03-01 and TF-MATCH-04 polling after funding"
+      ],
+      "status": "FAIL",
+      "log": "scheduling-polling.txt",
+      "observed": "The learner request does not render a scheduling receipt control after reserving tuition",
+      "fixture": "958c46e API and Website, signed isolated sessions and actual held ledger"
+    },
+    {
+      "cases": [
+        "Lesson participant read regression fixture"
+      ],
+      "status": "FAIL",
+      "log": "participant-reads-fixture.txt",
+      "observed": "Old Prisma mock expected pagination filters on metadata lookup whereas SQL now provides the ordered status page",
+      "fixture": "958c46e API source with prior HTTP mock"
     }
   ]
 }

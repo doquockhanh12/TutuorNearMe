@@ -221,12 +221,16 @@ test('TE-E03-01 desktop discovers an Offering, records consent, then binds the e
     const { id } = await initial.json();
     await expect(page).toHaveURL(url => url.pathname === `/requests/${id}`);
     await expect(page.getByRole('button', { name: deadlineName })).toHaveCount(0);
+    const pendingTutorRead = await tutor.page.request.get(requestPath(id), { headers: tutor.headers });
+    expect(pendingTutorRead.status()).toBe(200);
+    expect(await pendingTutorRead.text()).not.toContain(privateAddress);
     await tutor.page.goto(`/tutor/requests/${id}`);
     const consent = responseAt(tutor.page, `${requestPath(id)}/accept`);
     await tutor.page.getByRole('button', { name: 'Chấp thuận điều kiện', exact: true }).click();
     expect(await (await consent).json()).toMatchObject({ id, status: 'pending', consentStatus: 'approved' });
     expect(await bookingState(db, id)).toEqual({ reservations: [], lessons: [], ledger: [] });
     await live.scheduling.pause();
+    const schedulingPath = `${requestPath(id)}/scheduling`;
     try {
       await page.reload();
       const funding = page.getByRole('region', { name: 'Học phí yêu cầu học' });
@@ -237,8 +241,15 @@ test('TE-E03-01 desktop discovers an Offering, records consent, then binds the e
       expect(response.status()).toBe(200);
       expect(await response.json()).toMatchObject({ requestId: id, fundingStatus: 'reserved', scheduling: { status: 'queued', batchId: expect.any(String) } });
       expect(await bookingState(db, id)).toMatchObject({ reservations: [{ status: 'reserved', amount: '720000', session_count: 4 }], lessons: [] });
+      expect((await db.query('SELECT count(*)::int AS count FROM tnm_private.scheduling_candidates WHERE request_id=$1', [id])).rows).toEqual([{ count: 1 }]);
+      const check = responseAt(page, schedulingPath, 'GET');
+      await page.getByRole('button', { name: 'Kiểm tra kết quả ghép lớp' }).click({ timeout: 4000 });
+      expect(await (await check).json()).toMatchObject({ requestId: id, status: 'queued' });
+      await expect(page.getByRole('link', { name: 'Mở chi tiết lớp học', exact: true })).toHaveCount(0);
     } finally { await live.scheduling.resume(); }
     await waitBound(fixture, id);
+    await expect(page.getByText('Lịch học đã được xác nhận. Bạn có thể xem chi tiết buổi học trong lớp học hoặc thời khóa biểu.')).toBeVisible({ timeout: 12000 });
+    await expect(page.getByRole('link', { name: 'Mở chi tiết lớp học', exact: true })).toHaveAttribute('href', `/learner/classes/${id}`);
     await expect(page.getByRole('link', { name: /Mở thời khóa biểu/ })).toHaveAttribute('href', '/learner/schedule');
   });
 });
