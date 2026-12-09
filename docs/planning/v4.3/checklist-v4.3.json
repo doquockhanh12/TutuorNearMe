@@ -9774,15 +9774,8 @@
           "tests": [
             "LRN-26"
           ],
-          "done": true,
-          "evidence": {
-            "accepted": true,
-            "build": "s2-learner-source-7a795d66d5cd463f1dd2fa3d26eef204da6bd99396342248ef5598d084789f7e",
-            "criteria": "docs/planning/v4.3/evidence/s2-learner-profile-source-20261209/phase3.md",
-            "reports": [
-              "docs/planning/v4.3/evidence/s2-learner-profile-source-20261209/report.json"
-            ]
-          }
+          "done": false,
+          "evidence": null
         },
         {
           "id": "LRN-27",

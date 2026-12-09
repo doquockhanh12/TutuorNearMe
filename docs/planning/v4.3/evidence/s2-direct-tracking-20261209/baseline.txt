@@ -1,0 +1,28 @@
+✖ LRN-23 desktop closed requests include all terminal outcomes and completed classes without active rows (3012.3876ms)
+✖ LRN-23 desktop projects the distinct expired terminal state in list and detail after reload (4978.3266ms)
+✖ LRN-23 desktop projects the distinct conflict terminal state in list and detail after reload (5026.3907ms)
+✖ LRN-23 desktop displays the exact Offering in the card and detail and retains its original schedule (4789.1835ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18433.9245
+✖ LRN-23 desktop closed requests include all terminal outcomes and completed classes without active rows (3012.3876ms)
+✖ LRN-23 desktop projects the distinct expired terminal state in list and detail after reload (4978.3266ms)
+  Error: expect(locator).toContainText(expected) failed
+  Locator: getByRole('article').filter({ hasText: 'Mục tiêu tổng hợp riêng của yêu cầu expired.' })
+  Expected substring: "Hết hạn"
+  Received string:    "Không rõ trạng tháiYêu cầu trực tiếp180.000 đ / buổiycToán luyện tập tổng hợp · Gia sư tổng hợp đối chiếu yêu cầuGia sư tổng hợp đối chiếu yêu cầuTrực tuyến2026-12-14 19:00 · 2026-12-21 19:00 · 2026-12-28 19:00 · 2027-01-04 19:00Mục tiêu tổng hợp riêng của yêu cầu expired.Xem chi tiết yêu cầu "
+✖ LRN-23 desktop projects the distinct conflict terminal state in list and detail after reload (5026.3907ms)
+  Error: expect(locator).toContainText(expected) failed
+  Locator: getByRole('article').filter({ hasText: 'Mục tiêu tổng hợp riêng của yêu cầu conflict.' })
+  Expected substring: "Không xếp được lịch"
+  Received string:    "Không rõ trạng tháiYêu cầu trực tiếp180.000 đ / buổiycToán luyện tập tổng hợp · Gia sư tổng hợp đối chiếu yêu cầuGia sư tổng hợp đối chiếu yêu cầuTrực tuyến2026-12-14 19:00 · 2026-12-21 19:00 · 2026-12-28 19:00 · 2027-01-04 19:00Mục tiêu tổng hợp riêng của yêu cầu conflict.Xem chi tiết yêu cầu "
+✖ LRN-23 desktop displays the exact Offering in the card and detail and retains its original schedule (4789.1835ms)
+  Error: expect(locator).toContainText(expected) failed
+  Locator: getByRole('article').filter({ hasText: 'Mục tiêu tổng hợp riêng của yêu cầu waiting.' })
+  Expected substring: "Gói căn thức đang chờ"
+  Received string:    "Chờ phản hồiYêu cầu trực tiếp180.000 đ / buổiycToán luyện tập tổng hợp · Gia sư tổng hợp đối chiếu yêu cầuGia sư tổng hợp đối chiếu yêu cầuTrực tuyến2026-12-14 19:00 · 2026-12-21 19:00 · 2026-12-28 19:00 · 2027-01-04 19:00Mục tiêu tổng hợp riêng của yêu cầu waiting.Xem chi tiết yêu cầu "

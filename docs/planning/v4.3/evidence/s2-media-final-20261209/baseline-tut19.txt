@@ -1,0 +1,14 @@
+Run s2-video-final-baseline-r4-1d2ebf8-20261209
+Source apps/web/tests/v4/s2-video-final.draft.mjs
+Filter Desktop MOV upload
+Build API and Web 1d2ebf88f834c3da5204afeb224f045321e26013, Chromium 1440 x 900, isolated API mode
+
+✖ TUT-19 TF-MEDIA-01 TF-MEDIA-03 Desktop MOV upload, real transcode, blind review, Owner and Learner seek and withdrawal (32230.8136ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ skipped 0
+
+Error: Admin reads blind video through the same account-scoped session
+Expected: 206
+Received: 401

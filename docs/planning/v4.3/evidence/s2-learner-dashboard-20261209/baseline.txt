@@ -1,0 +1,22 @@
+✖ LRN-26 desktop dashboard displays API catalog recommendations and distinct empty and failed states (5961.3217ms)
+✖ LRN-37 desktop dashboard states the lesson and class counter scopes and uses the account wallet source (7621.6014ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14069.4886
+✖ LRN-26 desktop dashboard displays API catalog recommendations and distinct empty and failed states (5961.3217ms)
+  Error: expect(locator).toHaveText(expected) failed
+  Locator: getByRole('region', { name: 'Lớp học gợi ý' }).getByRole('heading', { level: 3 })
+  -   "Lớp được chọn từ danh mục API",
+  +   "Toán 9 Luyện Thi Vào 10 – Chuyên Đề Hàm Số & Hình Học",
+  +   "Vật Lý 10 Nền Tảng – Động Học & Các Định Luật Newton",
+  +   "IELTS Intensive 6.5+ – Chuyên Sâu Speaking & Writing",
+✖ LRN-37 desktop dashboard states the lesson and class counter scopes and uses the account wallet source (7621.6014ms)
+  Error: expect(locator).toContainText(expected) failed
+  Locator: getByRole('main').locator('.bento-kpi-strip').getByRole('link', { name: /Buổi hoàn tất/ })
+  Expected substring: "Buổi hoàn tất trong lớp đang hiển thị"
+  Received string:    "2Buổi hoàn tất (6 tháng)"
