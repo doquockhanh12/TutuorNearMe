@@ -11325,6 +11325,18 @@
             }
           },
           {
+            "name": "statusGroup",
+            "required": false,
+            "in": "query",
+            "description": "Completed requests and requests that ended before a schedule was confirmed.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "closed"
+              ]
+            }
+          },
+          {
             "name": "sort",
             "required": true,
             "in": "query",
@@ -68465,6 +68477,10 @@
                 },
                 "completed": {
                   "type": "boolean"
+                },
+                "offering_title": {
+                  "type": "string",
+                  "nullable": true
                 }
               },
               "required": [
@@ -68810,6 +68826,10 @@
           },
           "completed": {
             "type": "boolean"
+          },
+          "offering_title": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [

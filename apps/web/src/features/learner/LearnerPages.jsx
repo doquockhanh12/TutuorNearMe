@@ -25,6 +25,13 @@ import LearnerMyClasses from './LearnerMyClasses.jsx';
 import './learner.css';
 import './learner-classes.css';
 
+const terminalRequestNextStep = {
+  rejected: 'Gia sư đã từ chối yêu cầu.',
+  cancelled: 'Yêu cầu đã hủy.',
+  schedule_conflict: 'Hệ thống không xếp được lịch phù hợp với yêu cầu này.',
+  expired: 'Yêu cầu đã hết hạn.',
+};
+
 function LearnerShell({ children, title, intro, icon = 'direct_tutor_request', actions = null }) {
   return (
     <div className="public-page public-page--learner learner-flow learner-stitch learner-class-page">
@@ -263,6 +270,12 @@ export function RequestDetail() {
             <p style={{ marginTop: 0 }}>{request.goal}</p>
 
             <dl className="learner-class-info">
+              {request.offeringTitle && (
+                <div>
+                  <dt>Gói học</dt>
+                  <dd>{request.offeringTitle}</dd>
+                </div>
+              )}
               <div>
                 <dt>Thời gian</dt>
                 <dd>{request.schedule || 'Chưa có lịch'}</dd>
@@ -396,9 +409,7 @@ export function RequestDetail() {
                   ? 'Lịch học đã được xác nhận. Bạn có thể xem chi tiết buổi học trong lớp học hoặc thời khóa biểu.'
                   : request.completed
                     ? 'Buổi học đã hoàn tất. Bạn có thể để lại đánh giá.'
-                    : request.status === 'rejected'
-                      ? 'Gia sư đã từ chối yêu cầu.'
-                      : 'Yêu cầu đã hủy.'}
+                    : terminalRequestNextStep[request.status] || 'Xem trạng thái yêu cầu để biết bước tiếp theo.'}
             </p>
             {request.status === 'pending' && (!isApiMode() || request.sourceType === 'direct') && (
               <button

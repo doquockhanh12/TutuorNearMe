@@ -12,6 +12,7 @@ const requestSelect = {
   disciplines: { select: { name: true } },
   users: { select: { display_name: true } },
   tutor_profiles: { select: { users_tutor_profiles_user_idTousers: { select: { display_name: true } } } },
+  tutor_offerings: { select: { title: true } },
   request_schedule_slots: { select: { id: true, starts_at: true, ends_at: true, status: true },
     orderBy: [{ starts_at: 'asc' }, { id: 'asc' }] },
   request_subjects: { select: { subject_id: true, subjects: { select: { name: true } } } },
@@ -22,9 +23,9 @@ const requestSelect = {
 
 type SelectedRequest = Prisma.tutoring_requestsGetPayload<{ select: typeof requestSelect }>;
 function present(row: SelectedRequest) {
-  const { lessons_lessons_request_idTotutoring_requests: lessons, ...publicRow } = row;
+  const { lessons_lessons_request_idTotutoring_requests: lessons, tutor_offerings: offering, ...publicRow } = row;
   const completed = row.status === 'accepted' && Array.isArray(lessons) && lessons.length > 0 && lessons.every(lesson => lesson.status === 'completed');
-  return { ...publicRow, completed, fee_per_session_minor: row.fee_per_session_minor.toString() };
+  return { ...publicRow, offering_title: offering?.title ?? null, completed, fee_per_session_minor: row.fee_per_session_minor.toString() };
 }
 
 export function participantScope(user: AuthPrincipal): Prisma.tutoring_requestsWhereInput {
@@ -58,6 +59,9 @@ export class RequestsService {
         some: { status: { not: 'cancelled' } }, none: { status: { notIn: ['completed', 'cancelled'] } },
       },
     };
+    const closed: Prisma.tutoring_requestsWhereInput = { OR: [completed, {
+      status: { in: ['rejected', 'cancelled', 'schedule_conflict', 'expired'] },
+    }] };
     return this.prisma.$transaction(async tx=>{
     await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
     const rows = await tx.tutoring_requests.findMany({
@@ -70,6 +74,7 @@ export class RequestsService {
             { tutor_profiles: { users_tutor_profiles_user_idTousers: { display_name: { contains: q, mode: 'insensitive' as const } } } },
           ] }] : []),
           ...(query.completion === 'completed' ? [completed] : query.completion === 'incomplete' ? [{ NOT: completed }] : []),
+          ...(query.statusGroup === 'closed' ? [closed] : []),
         ],
       },
       select: requestSelect, orderBy: [{ [query.sort]: query.order }, { id: query.order }], ...pagination(query),

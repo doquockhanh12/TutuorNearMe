@@ -17,6 +17,11 @@ export class RequestsQueryDto extends PageQueryDto {
   @IsIn(['pending', 'accepted', 'rejected', 'cancelled', 'schedule_conflict', 'expired'])
   status?: string;
 
+  /** Completed requests and requests that ended before a schedule was confirmed. */
+  @IsOptional()
+  @IsIn(['closed'])
+  statusGroup?: 'closed';
+
   @IsIn(['created_at', 'updated_at'])
   sort: 'created_at' | 'updated_at' = 'created_at';
 }

@@ -50,7 +50,7 @@ const FILTER_TABS = [
 ];
 
 function getRequestGroup(request) {
-  if (request.completed || ['rejected', 'cancelled'].includes(request.status)) return 'closed';
+  if (request.completed || ['rejected', 'cancelled', 'schedule_conflict', 'expired'].includes(request.status)) return 'closed';
   if (request.status === 'accepted') return 'matched';
   return 'open';
 }
@@ -270,8 +270,8 @@ export default function LearnerMyClasses() {
       if (isRequestsRoute) {
         setListQuery?.('requests', {
           status: activeTab === 'matched' ? 'accepted' : activeTab === 'open' ? 'pending' : undefined,
-          completion:
-            activeTab === 'closed' ? 'completed' : activeTab === 'matched' ? 'incomplete' : undefined,
+          completion: activeTab === 'matched' ? 'incomplete' : undefined,
+          statusGroup: activeTab === 'closed' ? 'closed' : undefined,
           q: query || undefined,
           page: 1,
         });
@@ -493,7 +493,7 @@ export default function LearnerMyClasses() {
                 const displayTitle =
                   item.kind === 'class_post'
                     ? (isApiMode() && post.title) || classSubject
-                    : `${request.subject}${tutor?.name || request.tutorName ? ` · ${tutor?.name || request.tutorName}` : ''}`;
+                    : `${request.offeringTitle || request.subject}${tutor?.name || request.tutorName ? ` · ${tutor?.name || request.tutorName}` : ''}`;
 
                 const primaryHref =
                   item.kind === 'class_post' || isDirectClass
@@ -557,6 +557,9 @@ export default function LearnerMyClasses() {
                           </h2>
                           {item.kind === 'class_post' && classSubject !== displayTitle && (
                             <p className="learner-owned-meta">{classSubject}</p>
+                          )}
+                          {item.kind === 'direct_request' && request.offeringTitle && request.offeringTitle !== request.subject && (
+                            <p className="learner-owned-meta">{request.subject}</p>
                           )}
                           <p>
                             {tutorName}

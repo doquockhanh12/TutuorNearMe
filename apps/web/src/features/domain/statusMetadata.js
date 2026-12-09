@@ -3,6 +3,8 @@ export const requestStatusMetadata = {
   accepted: { learnerLabel: 'Đã xác nhận', tutorLabel: 'Đã nhận', tone: 'success' },
   rejected: { learnerLabel: 'Đã từ chối', tutorLabel: 'Đã từ chối', tone: 'danger' },
   cancelled: { learnerLabel: 'Đã hủy', tutorLabel: 'Đã hủy', tone: 'danger' },
+  schedule_conflict: { learnerLabel: 'Không xếp được lịch', tutorLabel: 'Không xếp được lịch', tone: 'danger' },
+  expired: { learnerLabel: 'Hết hạn', tutorLabel: 'Hết hạn', tone: 'danger' },
 };
 export function requestLabel(request, role = 'learner') {
   if (role === 'learner' && request.completed) return 'Hoàn tất';

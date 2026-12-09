@@ -51,6 +51,7 @@ export function mapTutor(row) {
 export function mapRequest(row) {
   const proposals = (row.request_schedule_slots || []).map(mapSlot);
   return { id: row.id, tutorId: row.tutor_id, learnerId: row.learner_id, offeringId: row.offering_id, sourceType: row.source_type,
+    offeringTitle: row.offering_title,
     subject: row.disciplines?.name || '', subjects: (row.request_subjects || []).map(item => item.subjects.name),
     levels: (row.request_levels || []).map(item => item.education_levels.name),
     tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name,

@@ -106,6 +106,7 @@ const requestFunding=object({requestId:uuid,fundingStatus:{type:'string',enum:['
 request.properties.funding=requestFunding;
 request.required.push('funding');
 request.properties.completed=boolean;
+request.properties.offering_title=nullable(string);
 const lesson=row('lessons','id,request_id,tutor_id,learner_id,discipline_id,subject_id,education_level_id,education_level_ids_snapshot,learning_title_snapshot,starts_at,ends_at,format,address_snapshot,meeting_url,fee_per_session_minor,currency,status,completed_at,created_at,updated_at',{
   users:display,tutor_profiles:object({users_tutor_profiles_user_idTousers:display}),disciplines:name,subjects:nullable(name),education_levels:nullable(name)});
 const attendanceRevision={...string,minLength:64,maxLength:64,pattern:'^[0-9a-f]{64}$'};
