@@ -1,0 +1,49 @@
+(node:5584) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-17 LRN-18 TUT-09 desktop class terms stay fixed through a stale edit and BIND (47645.8023ms)
+✔ TUT-09 desktop withdrawal keeps the same application receipt in the list and class detail after F5 (3422.5615ms)
+✔ LRN-18 a cancelled class moves out of recruitment and stays closed after reload (5076.0205ms)
+(node:27240) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-11 persists separate declarations, preserves defaults, validates school and primary restrictions, and keeps public reads private (38497.1276ms)
+✔ LRN-11 desktop autofills saved details, uses a school from the active API catalog, and writes edited details (2276.8781ms)
+(node:24216) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LRN-21 LRN-40 desktop two concurrent requests produce one match, one hold and four matching paid lesson IDs on both timetables
+✔ LRN-21 LRN-40 desktop post and competing Tutor selections bind one immutable four-Lesson schedule (82264.0173ms)
+(node:16208) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-24 holds exact tuition once after short balance and an interrupted desktop reply (42680.6217ms)
+✔ LRN-25 cancels only pending desktop requests and reconciles a held reservation once (18394.5804ms)
+(node:29636) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-23 distinguishes two Offering schedules and filters terminal Learner requests on reload (67844.8565ms)
+LRN-09 desktop verified editable display name/type, read-only contact fields, and separate verified registrant and student records after F5
+✔ LRN-09 desktop persists the display name and parent type and preserves verified registrant and separately declared student (35097.468ms)
+(node:31540) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-36 desktop reads two authorized pages, handles source failures, and preserves other Learner data (36976.8138ms)
+(node:34432) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request (39485.7131ms)
+✔ API-107/108 desktop reads renewal terms with an explicit source error and retry (1601.1196ms)
+✔ API-279/273 Tutor proposes a four-week cycle and Learner consents without funding (4192.455ms)
+✔ API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation (4181.237ms)
+✔ supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure (3054.2636ms)
+✔ supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation (2714.1624ms)
+(node:31556) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TUT-11 native two concurrent reservations share a batch, one complete allocation wins and conflicting holds refund
+✔ TUT-11 native microbatch rejects a 14-minute gap, binds a 15-minute gap and reconciles every allocation (36502.8886ms)
+(node:27456) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TUT-23 desktop old agreement retains occupation, VND, four Lesson IDs and dates after profile edit and a second BIND
+✔ TUT-23 desktop occupation changes are reflected only in a new agreement and preserve the fee and bound lessons on the earlier class (42638.767ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 558727.2809

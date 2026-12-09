@@ -5595,8 +5595,15 @@
             "TE-E04-03",
             "CC-SEC-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-integrated-acceptance-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-integrated-acceptance-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "C-03",
@@ -10510,8 +10517,15 @@
           }
         }
       ],
-      "done": false,
-      "evidence": null
+      "done": true,
+      "evidence": {
+        "accepted": true,
+        "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+        "criteria": "docs/planning/v4.3/evidence/s2-integrated-acceptance-20261209/phase3.md",
+        "reports": [
+          "docs/planning/v4.3/evidence/s2-integrated-acceptance-20261209/report.json"
+        ]
+      }
     },
     {
       "id": "S3",

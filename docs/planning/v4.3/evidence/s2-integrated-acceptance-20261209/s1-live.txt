@@ -1,0 +1,17 @@
+Running 10 tests using 1 worker
+
+(node:7152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\live-v4-e01.spec.js:215:3 › TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies (49.0s)
+(node:7152) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok  2 tests\e2e\live-v4-e01.spec.js:215:3 › TE-E01-01 DV-01 DV-02 tutor activates and enters business only with valid identity, profile and policies (43.9s)
+  ok  3 tests\e2e\live-v4-e01.spec.js:295:3 › TE-E01-03 AV-02 resumes email_password signup and activates only its first grant (28.6s)
+  ok  4 tests\e2e\live-v4-e01.spec.js:295:3 › TE-E01-03 AV-01 resumes google signup and activates only its first grant (28.4s)
+  ok  5 tests\e2e\live-v4-e02.spec.js:154:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (8.8s)
+  ok  6 tests\e2e\live-v4-e02.spec.js:196:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (4.0s)
+  ok  7 tests\e2e\live-v4-e02.spec.js:240:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (34.9s)
+  ok  8 tests\e2e\live-v4-e02.spec.js:331:1 › T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL (4.0s)
+  ok  9 tests\e2e\live-v4-e02.spec.js:371:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (35.8s)
+  ok 10 tests\e2e\live-v4-e02.spec.js:407:1 › AUTH-05 AV-15 AV-51 AV-53 AV-56 limits Tutor without removing support, then requires fresh sign-in after lifting (36.3s)
+
+  10 passed (5.1m)
