@@ -1,0 +1,10 @@
+✔ TUT-07 Offering modal light desktop preserves drafts and reaches 24:00, validation and Save (3247.4542ms)
+✔ TUT-07 Offering modal dark desktop preserves drafts and reaches 24:00, validation and Save (2293.0377ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6409.37

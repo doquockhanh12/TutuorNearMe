@@ -1,0 +1,63 @@
+TUT-14 1440×900 light {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":12,"writes":0,"openedLessons":3,"missingLinks":3}
+TUT-14 1024×900 dark {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":12,"writes":0,"openedLessons":3,"missingLinks":3}
+✖ TUT-14 desktop Tutor has a read-only seven-day schedule and keyboard class-detail navigation (13262.933ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13689.4204
+
+✖ failing tests:
+
+test at tmp\s2-request-route-agent\apps\web\tests\v4\s2-tutor-timetable-readonly.test.mjs:57:1
+✖ TUT-14 desktop Tutor has a read-only seven-day schedule and keyboard class-detail navigation (13262.933ms)
+  AssertionError [ERR_ASSERTION]: Every Tutor timetable lesson dialog must expose a keyboard-accessible link to its class
+  + actual - expected
+
+  + [
+  +   {
+  +     lesson: 'Buổi đầu 06 giờ',
+  +     theme: 'light',
+  +     width: 1440
+  +   },
+  +   {
+  +     lesson: 'Buổi kế ngay sau',
+  +     theme: 'light',
+  +     width: 1440
+  +   },
+  +   {
+  +     lesson: 'Buổi kết thúc 24 giờ',
+  +     theme: 'light',
+  +     width: 1440
+  +   },
+  +   {
+  +     lesson: 'Buổi đầu 06 giờ',
+  +     theme: 'dark',
+  +     width: 1024
+  +   },
+  +   {
+  +     lesson: 'Buổi kế ngay sau',
+  +     theme: 'dark',
+  +     width: 1024
+  +   },
+  +   {
+  +     lesson: 'Buổi kết thúc 24 giờ',
+  +     theme: 'dark',
+  +     width: 1024
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/tmp/s2-request-route-agent/apps/web/tests/v4/s2-tutor-timetable-readonly.test.mjs:161:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { width: 1440, theme: 'light', lesson: 'Buổi đầu 06 giờ' }, { width: 1440, theme: 'light', lesson: 'Buổi kế ngay sau' }, { width: 1440, theme: 'light', lesson: 'Buổi kết thúc 24 giờ' }, { width: 1024, theme: 'dark', lesson: 'Buổi đầu 06 giờ' }, { width: 1024, theme: 'dark', lesson: 'Buổi kế ngay sau' }, { width: 1024, theme: 'dark', lesson: 'Buổi kết thúc 24 giờ' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

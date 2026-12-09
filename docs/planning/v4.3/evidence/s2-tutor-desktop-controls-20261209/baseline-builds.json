@@ -1,0 +1,12 @@
+{
+  "timetable": {
+    "webBase": "8e349be",
+    "count": 403,
+    "sha256": "a7b40b487eab475220353d5ef18230163210da9118283fa59963d20f0cd36fc9"
+  },
+  "offeringModal": {
+    "webBase": "8e349be",
+    "count": 402,
+    "sha256": "7cbaa70481716b3ad6e2b02a40c8b5f0d7c594a9ab18496e595ee8354a637005"
+  }
+}
