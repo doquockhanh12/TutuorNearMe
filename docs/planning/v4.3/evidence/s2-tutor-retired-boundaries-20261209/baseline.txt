@@ -1,0 +1,12 @@
+TUT-21 desktop alias/role/F5, own official lesson week, explicit marketplace read, retired 410 canary calls=0
+✔ TUT-21 desktop old schedule alias keeps role and reads own official lessons; class search reads on submit (4790.6585ms)
+TUT-21 desktop trial local rejection with writes=0; ordinary Offering POST 501 retains draft, success redirects=0
+✔ TUT-21 desktop trial remains explicitly unsupported; a 501 from the new post path never reports success (1555.7666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7154.1396
