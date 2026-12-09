@@ -1,6 +1,7 @@
 import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { CalendarClock, Check, Star, X } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -15,6 +16,7 @@ import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 export default function LessonDetailModal({
   lesson,
+  classDetailHref,
   onClose,
   onSaveNotes,
   onComplete,
@@ -240,6 +242,11 @@ export default function LessonDetailModal({
           <LessonCompletionPanel lessonId={liveLesson.id} role="tutor" />
         )}
         <footer>
+          {classDetailHref && (
+            <Link className="button button--secondary button--md" to={classDetailHref}>
+              Mở chi tiết lớp học
+            </Link>
+          )}
           <Button
             variant="secondary"
             onClick={saveNotes}

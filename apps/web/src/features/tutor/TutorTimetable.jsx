@@ -327,6 +327,7 @@ export function TimetableBoard() {
       {selectedLesson && (
         <LessonDetailModal
           lesson={lessons.find((l) => l.id === selectedLesson.id) || selectedLesson}
+          classDetailHref={isApiMode() ? `/tutor/classes/${encodeURIComponent(selectedLesson.id)}` : undefined}
           onClose={() => setSelectedLesson(null)}
           onSaveNotes={saveLessonNotes}
           onComplete={completeLesson}
