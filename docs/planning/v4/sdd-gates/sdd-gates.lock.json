@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T05:04:56.342Z",
-  "baseHeadSha": "23bc7cf72e8ca8cd733d527e226dc574d7699f4a",
+  "lockedAt": "2026-12-09T05:08:01.341Z",
+  "baseHeadSha": "e5c8a9cca06498663a2ef9f9cca9bc6a3d12116e",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -73,6 +73,7 @@
     "apps/web/tests/v4/s2-discovery-extra.test.mjs": "b458f5eb6d146e90c2b6d27b1bee37c955030cbfc7b50e9240510457d0831bbc",
     "apps/web/tests/v4/s2-discovery-routes.test.mjs": "9e7ad4b67770d21c620680219552699a9f623fe430e5bec37422fb8a0b8b10b1",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
+    "apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs": "b72d022050c55286215cb44425238fab03df9ddd70925c13343a2d9a867089b4",
     "apps/web/tests/v4/s2-learner-desktop-readable.test.mjs": "27924e0565665e30f97875fa01e414357b0883737120211929ce9c7886625bbb",
     "apps/web/tests/v4/s2-learner-direct-fixture.mjs": "dc1cda513183a7d6f9be3a573eb4944662ae32ebbb002a8b8569ff5a5d2436c1",
     "apps/web/tests/v4/s2-learner-direct-fund.live.test.mjs": "2c14c753a12e8143c23a04a803813dbe74e44aab46f1c1752fcf8e3e9c9dc95f",

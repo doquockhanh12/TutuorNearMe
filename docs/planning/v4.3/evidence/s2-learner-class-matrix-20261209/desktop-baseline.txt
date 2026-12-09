@@ -1,0 +1,62 @@
+✖ LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts (1317.6198ms)
+✔ LRN-27 DF-01 DF-06 desktop API contract matches open, matched and closed class cards to their detail (4931.7158ms)
+✔ LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson IDs, dates and totals in class and calendar (7931.3377ms)
+✖ LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap (7396.993ms)
+✔ LRN-38 DF-03 DF-04 DF-06 desktop API contract checks completion assessment and independent appeals (9999.0339ms)
+✔ LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence (15355.1333ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47614.6185
+
+✖ failing tests:
+
+test at tests\v4\s2-learner-class-status-matrix.draft.mjs:70:1
+✖ LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts (1317.6198ms)
+  Error: expect(received).toEqual(expected) // deep equality
+
+  - Expected  - 1
+  + Received  + 1
+
+    Array [
+      null,
+      "30000000-0000-4000-8000-000000000112",
+  -   "30000000-0000-4000-8000-000000000113",
+  +   null,
+      null,
+      null,
+    ]
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toEqual (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-class-status-matrix.draft.mjs:100:46) {
+    matcherResult: { actual: [ null, '30000000-0000-4000-8000-000000000112', null, null, null ], expected: [ null, '30000000-0000-4000-8000-000000000112', '30000000-0000-4000-8000-000000000113', null, null ], message: 'expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n    null,\n    "30000000-0000-4000-8000-000000000112",\n-   "30000000-0000-4000-8000-000000000113",\n+   null,\n    null,\n    null,\n  ]', name: 'toEqual', pass: false }
+  }
+
+test at tests\v4\s2-learner-class-status-matrix.draft.mjs:404:1
+✖ LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap (7396.993ms)
+  Error: expect(locator).toHaveCount(expected) failed
+
+  Locator:  locator('.session-milestone-node')
+  Expected: 5
+  Received: 6
+  Timeout:  1500ms
+
+  Call log:
+    - Expect "toHaveCount" locator('.session-milestone-node') with timeout 1500ms
+    - waiting for locator('.session-milestone-node')
+      14 × locator resolved to 6 elements
+         - unexpected value "6"
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toHaveCount (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at withApiMatrix.repeatAcrossPages (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-class-status-matrix.draft.mjs:409:59)
+      at async withApiMatrix (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-class-status-matrix.draft.mjs:271:5)
+      at async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-class-status-matrix.draft.mjs:405:3) {
+    matcherResult: { actual: 6, expected: 5, message: `expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.session-milestone-node')\nExpected: 5\nReceived: 6\nTimeout:  1500ms\n\nCall log:\n  - Expect "toHaveCount" locator('.session-milestone-node') with timeout 1500ms\n  - waiting for locator('.session-milestone-node')\n    14 × locator resolved to 6 elements\n       - unexpected value "6"\n`, name: 'toHaveCount', pass: false, log: [ `  - Expect "toHaveCount" locator('.session-milestone-node') with timeout 1500ms`, "  - waiting for locator('.session-milestone-node')", '    14 × locator resolved to 6 elements', '       - unexpected value "6"' ], timeout: 1500, ariaSnapshot: undefined }
+  }

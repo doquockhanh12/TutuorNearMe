@@ -1,0 +1,33 @@
+(node:29768) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ LRN-27 native owner reads a closed class and its bound Lesson history (21112.1906ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21687.4642
+
+✖ failing tests:
+
+test at tests\v4\s2-learner-class-status-matrix.draft.mjs:104:1
+✖ LRN-27 native owner reads a closed class and its bound Lesson history (21112.1906ms)
+  Error: expect(received).toMatchObject(expected)
+
+  - Expected  - 1
+  + Received  + 1
+
+    Object {
+      "id": "cff17f99-b54a-4f30-9180-0f95109c49b2",
+  -   "request_id": "0ba0abcd-7d52-434f-82a9-2067fdf10d3e",
+  +   "request_id": null,
+      "status": "closed",
+    }
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toMatchObject (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-class-status-matrix.draft.mjs:186:38) {
+    matcherResult: { message: 'expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    "id": "cff17f99-b54a-4f30-9180-0f95109c49b2",\n-   "request_id": "0ba0abcd-7d52-434f-82a9-2067fdf10d3e",\n+   "request_id": null,\n    "status": "closed",\n  }', pass: false, name: 'toMatchObject' }
+  }
