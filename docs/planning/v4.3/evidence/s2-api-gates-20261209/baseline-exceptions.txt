@@ -1,0 +1,17 @@
+ FAIL  test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > text edit rejects immutable fee/slots, whitespace, unknown queries and empty update reaches service for rejection
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(3) ]
+ FAIL  src/classes/class-post-reports.migration.spec.ts > deduplicates verified reports by exact publication revision and keeps Admin review separate from contracts
+error: Unexpected Admin report queue
+ FAIL  src/classes/offering-moderation.migration.spec.ts > guards Offering publication and resolves revision-bound reports without changing existing contracts
+error: Unexpected Offering report resolution notice
+ FAIL  src/classes/publication-report-visibility.migration.spec.ts > privately rejects new undiscoverable targets while preserving exact report replay and public revision conflicts
+error: Unexpected publication report contract for tnm_private.report_class_post_revision(uuid,uuid,uuid,text,uuid)
+ Test Files  6 failed | 43 passed (49)
+      Tests  8 failed | 758 passed (766)
+ FAIL  src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > preserves nullable address object shape: null
+AssertionError: expected { id: 'tutor', …(6) } to deeply equal { id: 'tutor', …(4) }
+ FAIL  src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > preserves nullable address object shape: {"id":"address","label":"Home","address_line":"Owned home address"}
+AssertionError: expected { id: 'tutor', …(6) } to deeply equal { id: 'tutor', …(4) }
+ FAIL  src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > fully decodes actual png before changing the avatar
+ FAIL  src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > fully decodes actual jpeg before changing the avatar
+Error: Test timed out in 5000ms.

@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-sql-canonical/apps/api
+
+ ✓ src/classes/class-post-reports.migration.spec.ts > deduplicates verified reports by exact publication revision and keeps Admin review separate from contracts 3640ms
+ ✓ src/classes/offering-moderation.migration.spec.ts > guards Offering publication and resolves revision-bound reports without changing existing contracts 4107ms
+ ✓ src/classes/publication-report-visibility.migration.spec.ts > privately rejects new undiscoverable targets while preserving exact report replay and public revision conflicts 2330ms
+
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Start at  17:28:42
+   Duration  11.53s (transform 108ms, setup 0ms, import 359ms, tests 10.09s, environment 0ms)

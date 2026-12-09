@@ -60,15 +60,19 @@ describe('Learner/Tutor lifecycle HTTP contracts (boundary adapters; not product
     expect((await request(h.app.getHttpServer()).post(item.path).set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS).set('Origin', 'http://localhost:5173').send({})).status).toBe(403);
     expect(item.call).not.toHaveBeenCalled();
   });
-  it('text edit rejects immutable fee/slots, whitespace, unknown queries and empty update reaches service for rejection', async () => {
+  it('text edit rejects immutable fee/slots, whitespace, unknown queries and invalid revisions', async () => {
     expect((await send('patch', `/api/classes/${OTHER_ID}`, { title: '   ' })).status).toBe(400);
     expect((await send('patch', `/api/classes/${OTHER_ID}`, { title: null })).status).toBe(400);
     for (const field of ['feePerSessionMinor', 'slots', 'format', 'addressId', 'moderation_status']) {
       expect((await send('patch', `/api/classes/${OTHER_ID}`, { title: 'Updated', [field]: 'forged' })).status).toBe(400);
     }
     expect((await send('patch', `/api/classes/${OTHER_ID}?userId=${TUTOR_ID}`, { title: 'Updated' })).status).toBe(400);
+    expect((await send('patch', `/api/classes/${OTHER_ID}`, { title: 'Updated' }).set('X-Class-Revision', 'invalid')).status).toBe(400);
+    expect(edit).not.toHaveBeenCalled();
     expect((await send('patch', `/api/classes/${OTHER_ID}`, { title: '  Updated  ' })).status).toBe(200);
-    expect(edit).toHaveBeenCalledWith(USER_ID, OTHER_ID, expect.objectContaining({ title: 'Updated' }));
+    expect(edit).toHaveBeenCalledWith(USER_ID, OTHER_ID, expect.objectContaining({ title: 'Updated' }), undefined);
+    expect((await send('patch', `/api/classes/${OTHER_ID}`, { title: 'Updated' }).set('X-Class-Revision', '42')).status).toBe(200);
+    expect(edit).toHaveBeenLastCalledWith(USER_ID, OTHER_ID, expect.objectContaining({ title: 'Updated' }), '42');
   });
   it('saved tutor is learner-only, available before KYC, validates UUID, empty body and returns 204', async () => {
     h.identity.identity_verification_status = 'unverified';

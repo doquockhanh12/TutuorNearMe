@@ -1,0 +1,49 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/tmp/s2-final-integrated/apps/api
+
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not sign a URL when no avatar exists 6ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > any authenticated principal gets only public avatar metadata through authenticated delivery 26ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not return stale bytes when removal wins during download 5ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > rejects changed avatar bytes against persisted SHA-256 2ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > missing upload never reaches confirmation or changes the active pointer 3ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > cannot confirm image/webp as an avatar 3ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > cannot confirm application/pdf as an avatar 1ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > cannot confirm image/gif as an avatar 1ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > fully decodes actual png before changing the avatar 3202ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > fully decodes actual jpeg before changing the avatar 3061ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > rejects renamed non-image bytes without finalizing 3053ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not call Storage before an ownership rejection 1ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > does not finalize when Storage still has the object 3ms
+ ✓ src/users/avatars.service.spec.ts > Avatar validation, access and recoverable deletion > uses executeRaw for void completion and keeps claims scoped to the owner 1ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' derives current actor and returns 200/no-store 57ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' derives current actor and returns 200/no-store 9ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' derives current actor and returns 200/no-store 7ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' derives current actor and returns 200/no-store 7ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/tutors/me/offerings/22222222-222…' derives current actor and returns 200/no-store 6ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' rejects unknown fields, protects relationship KYC, role and authentication 25ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' rejects unknown fields, protects relationship KYC, role and authentication 21ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' rejects unknown fields, protects relationship KYC, role and authentication 16ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' rejects unknown fields, protects relationship KYC, role and authentication 17ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/tutors/me/offerings/22222222-222…' rejects unknown fields, protects relationship KYC, role and authentication 14ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' retains cookie CSRF boundary 4ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' retains cookie CSRF boundary 3ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' retains cookie CSRF boundary 3ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/classes/22222222-2222-4222-8222-…' retains cookie CSRF boundary 4ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/tutors/me/offerings/22222222-222…' retains cookie CSRF boundary 3ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > text edit rejects immutable fee/slots, whitespace, unknown queries and invalid revisions 46ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > saved tutor is learner-only, available before KYC, validates UUID, empty body and returns 204 28ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > applicant reads validate pagination and reject cross-account filters 24ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > /api/classes/22222222-2222-4222-8222-222222222222/applications rejects Administrator, SuperAdmin and expired sessions before reading applications 13ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > /api/tutors/me/applications rejects Administrator, SuperAdmin and expired sessions before reading applications 10ms
+ ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > application creation requires UUIDv4 operationId before service 6ms
+ ✓ src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > preserves nullable address object shape: null 8ms
+ ✓ src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > preserves nullable address object shape: {"id":"address","label":"Home","address_line":"Owned home address"} 1ms
+ ✓ src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > returns a controlled legacy PATCH error after ownership lookup: {"tutor":null,"subject":null,"expected":404} 2ms
+ ✓ src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > returns a controlled legacy PATCH error after ownership lookup: {"tutor":{"id":"owned-tutor"},"subject":null,"expected":404} 1ms
+ ✓ src/tutors/tutor-profile-read.spec.ts > owned Tutor profile and legacy subject response > returns a controlled legacy PATCH error after ownership lookup: {"tutor":{"id":"owned-tutor"},"subject":{"subject_id":"subject","subjects":{"name":"Math"}},"expected":400} 1ms
+
+ Test Files  3 passed (3)
+      Tests  40 passed (40)
+   Start at  17:30:52
+   Duration  19.08s (transform 2.73s, setup 0ms, import 8.51s, tests 9.80s, environment 0ms)

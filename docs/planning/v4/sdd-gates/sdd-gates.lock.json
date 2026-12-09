@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T10:21:34.021Z",
-  "baseHeadSha": "9e2cf02bce943cfcc3ef6c721fe5d84eda04918d",
+  "lockedAt": "2026-12-09T10:30:15.465Z",
+  "baseHeadSha": "153bf7698eba43cac5ad236c28a054fe06b59540",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -12,7 +12,7 @@
     "apps/api/src/auth/identity-session.gateway.spec.ts": "7f88fea82ffff655e42c443d97d0a7b1e8c10f475a0dd0297cde1f09a49445ee",
     "apps/api/src/classes/classes-read.service.spec.ts": "c841c9475acda4218698e1bebb783d8bdb7e0f4b0693b4a438bb4b84c67587cd",
     "apps/api/test/auth-test-app.ts": "be22425e0c8cba6c634ba8eb13944066ce098359db35d9ece3e6e59814585982",
-    "apps/api/test/learner-lifecycle.http.spec.ts": "dac94f39d0cd4df6d52ee975d4b7380d6c5ff6435340cedd44f9b5122f8c7e9c",
+    "apps/api/test/learner-lifecycle.http.spec.ts": "56a669e7ecb13c3ddfd89b76d0e64799f24c1d2e14fbc011ccf96c7ae70acc2e",
     "apps/api/test/read-test-app.ts": "93f2a6d6e42e87c68a7065e6cc1d5dc6427ce74ed1b4b1137e457cf15d411446",
     "apps/api/test/v4/cc-rate-limit.v4.spec.ts": "c862aec9c62f8ea7a8e1426a2d86f9583e8482d9e4c82a1202d01257b02bd54e",
     "apps/api/test/v4/cc-security-boundaries.v4.spec.ts": "f497781bc35c4cb0d417421864b785796d51c304020dde97bf745098bcd1dcdd",

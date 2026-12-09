@@ -5,11 +5,28 @@ import { TutorsService } from './tutors.service.js';
 
 describe('owned Tutor profile and legacy subject response', () => {
   it.each([null, { id: 'address', label: 'Home', address_line: 'Owned home address' }])('preserves nullable address object shape: %j', async address => {
-    const findUnique = vi.fn().mockResolvedValue({ id: 'tutor', availability_revision: 9n, user_addresses: address });
+    const findUnique = vi.fn().mockResolvedValue({
+      id: 'tutor',
+      availability_revision: 9n,
+      user_addresses: address,
+      users_tutor_profiles_user_idTousers: {
+        display_name: 'Tutor',
+        legal_name: 'Legal Name',
+        identity_verification_status: 'verified',
+      },
+    });
     const tx = { tutor_profiles: { findUnique }, $executeRaw: vi.fn(), $queryRaw: vi.fn().mockResolvedValue([{ occupation: null }]) };
     const db = { $transaction: (work: (client: typeof tx) => Promise<unknown>) => work(tx) };
     const service = new TutorsService(db as unknown as PrismaService, offlineHere());
-    expect(await service.getOwnProfile('owner')).toEqual({ id: 'tutor', availability_revision: '9', user_addresses: address, occupation: null, currentSchoolWorkplaces: [] });
+    expect(await service.getOwnProfile('owner')).toEqual({
+      id: 'tutor',
+      availability_revision: '9',
+      user_addresses: address,
+      users_tutor_profiles_user_idTousers: { display_name: 'Tutor' },
+      tutorLegalName: 'Legal Name',
+      occupation: null,
+      currentSchoolWorkplaces: [],
+    });
     expect(tx.$queryRaw).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining('AS occupation')]), 'owner', 'tutor');
     expect(findUnique.mock.calls[0][0]).toMatchObject({
       where: { user_id: 'owner' }, select: { user_addresses: { where: { user_id: 'owner' } } },
