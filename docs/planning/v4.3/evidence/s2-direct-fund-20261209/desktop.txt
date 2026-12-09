@@ -1,0 +1,14 @@
+(node:19036) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-24 holds exact tuition once after short balance and an interrupted desktop reply (50834.2786ms)
+✔ LRN-25 cancels only pending desktop requests and reconciles a held reservation once (19868.136ms)
+LRN-09 desktop verified editable display name/type, read-only contact fields, and separate verified registrant and student records after F5
+✔ LRN-09 desktop persists the display name and parent type and preserves verified registrant and separately declared student (25012.8918ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104522.5053

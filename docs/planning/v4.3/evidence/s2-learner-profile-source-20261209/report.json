@@ -1,0 +1,12 @@
+{
+  "runId": "s2-learner-source-e5c8a9c-20261209",
+  "build": "s2-learner-source-7a795d66d5cd463f1dd2fa3d26eef204da6bd99396342248ef5598d084789f7e",
+  "status": "PASS",
+  "tests": {
+    "LRN-26": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-learner-profile-source-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-learner-profile-source-20261209/s0.txt"
+  ]
+}

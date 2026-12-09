@@ -9482,8 +9482,15 @@
           "tests": [
             "LRN-09"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+            "criteria": "docs/planning/v4.3/evidence/s2-direct-fund-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-direct-fund-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-10",
@@ -9731,8 +9738,15 @@
           "tests": [
             "LRN-24"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+            "criteria": "docs/planning/v4.3/evidence/s2-direct-fund-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-direct-fund-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-25",
@@ -9742,8 +9756,15 @@
           "tests": [
             "LRN-25"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+            "criteria": "docs/planning/v4.3/evidence/s2-direct-fund-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-direct-fund-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-26",
@@ -9753,8 +9774,15 @@
           "tests": [
             "LRN-26"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-learner-source-7a795d66d5cd463f1dd2fa3d26eef204da6bd99396342248ef5598d084789f7e",
+            "criteria": "docs/planning/v4.3/evidence/s2-learner-profile-source-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-learner-profile-source-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-27",
