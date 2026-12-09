@@ -1,0 +1,18 @@
+{
+  "runId": "s2-lesson-actions-20261209",
+  "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+  "status": "PASS",
+  "tests": {
+    "LRN-32": "PASS",
+    "LRN-33": "PASS",
+    "LRN-34": "PASS",
+    "LRN-35": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-lesson-actions-20261209/lesson-api.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-actions-20261209/lesson-http.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-actions-20261209/lesson-desktop.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-actions-20261209/absence-native.txt",
+    "docs/planning/v4.3/evidence/s2-lesson-actions-20261209/s0.txt"
+  ]
+}
