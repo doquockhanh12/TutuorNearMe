@@ -1,0 +1,27 @@
+✔ LRN-33 LRN-34 desktop has no assessment, rating or dispute action for an unrelated lesson (1664.4801ms)
+✖ LRN-34 desktop class-derived completed lesson creates and updates its review (3617.433ms)
+✖ LRN-35 desktop keeps upcoming absence notice separate from the teaching appeal (4029.6797ms)
+✖ LRN-35 desktop carries the incident Lesson into a scoped canonical appeal lookup (4315.1978ms)
+✔ LRN-35 desktop routes an incident after the lesson ends to appeal instead of absence notice (1607.3043ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15621.9551
+✖ LRN-34 desktop class-derived completed lesson creates and updates its review (3617.433ms)
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByRole('button', { name: 'Gửi đánh giá buổi học', exact: true })
+  Expected: visible
+  Error: element(s) not found
+✖ LRN-35 desktop keeps upcoming absence notice separate from the teaching appeal (4029.6797ms)
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByRole('button', { name: 'Báo vắng', exact: true })
+  Expected: visible
+  Error: element(s) not found
+✖ LRN-35 desktop carries the incident Lesson into a scoped canonical appeal lookup (4315.1978ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+  Expected: true
+  Received: false

@@ -1,0 +1,33 @@
+✖ LRN-32 desktop uses the bound completion revision and persists assessment against only that lesson (7320.271ms)
+✖ LRN-32 desktop offers confirmation within the server completion window even without a Tutor report (4067.8994ms)
+✖ LRN-32 desktop sends a distinct teaching decline without opening a dispute (6637.2166ms)
+✖ LRN-33 desktop sends the eligible bound dispute revision one millisecond before cutoff (7100.6965ms)
+✖ LRN-33 desktop does not offer the dispute at 2026-12-10T03:45:00.000Z (4032.4753ms)
+✖ LRN-33 desktop does not offer the dispute at 2026-12-10T03:45:00.001Z (3930.3441ms)
+✔ LRN-33 desktop has no assessment, rating or dispute action for an unrelated lesson (1515.3204ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35028.5105
+✖ LRN-32 desktop uses the bound completion revision and persists assessment against only that lesson (7320.271ms)
+  Error: expect(received).toEqual(expected) // deep equality
+✖ LRN-32 desktop offers confirmation within the server completion window even without a Tutor report (4067.8994ms)
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByRole('button', { name: 'Xác nhận hoàn thành', exact: true })
+  Expected: visible
+  Error: element(s) not found
+✖ LRN-32 desktop sends a distinct teaching decline without opening a dispute (6637.2166ms)
+✖ LRN-33 desktop sends the eligible bound dispute revision one millisecond before cutoff (7100.6965ms)
+  Error: expect(received).toEqual(expected) // deep equality
+✖ LRN-33 desktop does not offer the dispute at 2026-12-10T03:45:00.000Z (4032.4753ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+  Expected: true
+  Received: false
+✖ LRN-33 desktop does not offer the dispute at 2026-12-10T03:45:00.001Z (3930.3441ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+  Expected: true
+  Received: false

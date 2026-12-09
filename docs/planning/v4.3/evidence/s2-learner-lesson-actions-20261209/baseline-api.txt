@@ -1,0 +1,100 @@
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > queues once, attributes two submissions, and places an immediate hold without changing escrow 27ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > maintains both actors’ original reconsideration window and holds until a final decision 41ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > provides only scoped and linked ready case evidence 5ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > keeps one confirmation on HOLD and rejects an unbound decision or wrong actor 15ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > accepts the other party’s ordinary response after publication and keeps the original reconsideration window 12ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > rejects confirmation during reconsideration, then allows early closure and checks other case HOLD 13ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > still auto-finalizes silence after 24 hours and keeps the cutoff for classes without appeals 7ms
+ ✓ src/lessons/completion-outcome.migration.spec.ts > Learner teaching confirmation independently of report and checkout > records a valid approval without a report, attendance, or full duration 21ms
+ ✓ src/lessons/completion-outcome.migration.spec.ts > Learner teaching confirmation independently of report and checkout > uses the first active group Lesson check-in, requires no checkout, and rejects extra answers 10ms
+ ✓ src/lessons/completion-outcome.migration.spec.ts > Learner teaching confirmation independently of report and checkout > times out only an unanswered lesson and preserves both learner outcomes on worker replay 15ms
+ ✓ src/lessons/completion-outcome.migration.spec.ts > Learner teaching confirmation independently of report and checkout > rejects ordinary confirmation after a canonical initial ruling becomes final 16ms
+ ✓ src/lessons/completion-outcome.migration.spec.ts > Learner teaching confirmation independently of report and checkout > rejects ordinary confirmation after a canonical final ruling becomes final 9ms
+ ✓ src/lessons/completion-canonical.migration.spec.ts > completion reanchoring and class appeal settlement dependencies > reanchors only the group losing a member even when that calendar slot is still occupied 24ms
+ ✓ src/lessons/completion-canonical.migration.spec.ts > completion reanchoring and class appeal settlement dependencies > preserves original ordinals and allocations when cancellation removes 'the first member' 24ms
+ ✓ src/lessons/completion-canonical.migration.spec.ts > completion reanchoring and class appeal settlement dependencies > preserves original ordinals and allocations when cancellation removes 'the last member' 21ms
+ ✓ src/lessons/completion-canonical.migration.spec.ts > completion reanchoring and class appeal settlement dependencies > preserves original ordinals and allocations when cancellation removes 'both ends' 20ms
+ ✓ src/lessons/completion-canonical.migration.spec.ts > completion reanchoring and class appeal settlement dependencies > preserves original ordinals and allocations when cancellation removes 'the entire group' 11ms
+ ✓ src/lessons/completion-canonical.migration.spec.ts > completion reanchoring and class appeal settlement dependencies > combines all nonfinal dependencies without holding unrelated allocations 14ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > requires authentication and participant roles before invoking the service 106ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > routes the learner actor with expected HTTP defaults and private cache 22ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > routes the tutor actor with expected HTTP defaults and private cache 18ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"operationId":"invalid"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"operationId":"00000000-0000-1000-8000-000000000000"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"reasonCode":""} 5ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"reasonCode":"bad reason"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"reasonCode":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"note":null} 6ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"evidenceRefs":["bad"]} 5ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid report fields before the service: {"forgedStatus":"verified"} 3ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects duplicate evidence references 3ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"expectedRevision":0} 2ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"expectedRevision":-1} 3ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"expectedRevision":1.5} 3ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"expectedRevision":2147483648} 3ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"expectedRevision":"1"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"expectedRevision":null} 5ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"operationId":"invalid"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"agreed":"true"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"agreed":null} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"noticeId":"2a117d4d-bfd9-4fa4-b4d6-de6a97f6051e"} 4ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects invalid response fields and forged path identity: {"decidedAt":"2030-01-01"} 5ms
+ ✓ src/lessons/absence-notices.http.spec.ts > absence notice HTTP admission > rejects extra withdrawal fields and malformed path or query IDs before the service 14ms
+ ✓ src/lessons/completion.service.spec.ts > Completion review authority > selects the anchored command only and preserves exact replay 7ms
+ ✓ src/lessons/completion.service.spec.ts > Completion review authority > keeps unanchored legacy approval and refuses the new payload on that fallback 1ms
+ ✓ src/lessons/completion.service.spec.ts > Canonical teaching appeal HTTP service boundary > maps a Tutor dispute to one canonical intake while retaining original receipt fields 1ms
+ ✓ src/lessons/completion.service.spec.ts > Canonical teaching appeal HTTP service boundary > requires a canonical case and retains one authorized Admin decision on replay 1ms
+ ✓ src/lessons/completion.service.spec.ts > Private evidence authorization transaction budget > uses the bounded financial transaction budget before requesting a short-lived signed URL 17ms
+ ✓ src/lessons/completion.service.spec.ts > Private evidence authorization transaction budget > does not contact Storage if participant authorization fails 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > delegates fresh attendance photos to capture validation without marking evidence ready 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > uploads learner no-show photos after lesson end without requiring a tutor completion report 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload no-show photos before the server lesson end or for the tutor 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > passes a funded online attendance photo through the capture validator 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > keeps evidence upload open after the Tutor report when no canonical outcome exists 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not accept attendance photos for hybrid format 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > rejects learner attempts to upload attendance photos 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > rejects MIME before parsing or calling Storage 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload frozen tutor evidence: {"ended":false,"status":"scheduled","completion_status":null} 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload frozen tutor evidence: {"ended":true,"status":"cancelled","completion_status":null} 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload frozen tutor evidence: {"ended":true,"status":"scheduled","completion_status":"awaiting_learner_confirmation"} 2ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload learner evidence outside an open response window: null 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload learner evidence outside an open response window: completion_confirmed 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not upload learner evidence outside an open response window: resolved_refund 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > rechecks current DB eligibility before upload 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not cross the Storage boundary for another owner 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > records a permitted immutable learner upload only after Storage succeeds 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > records a permitted immutable tutor upload only after Storage succeeds 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > keeps a ready upload replayable after the response window closes without writing Storage 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not overwrite ready evidence with different bytes 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not reserve an evidence slot when Storage key is unavailable 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > does not reserve an evidence slot when Storage url is unavailable 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion upload side-effect boundary > preserves an existing upload-intent receipt if Storage becomes unavailable later 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh upload-intent before workflow writes when DB funding validation fails 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh attendance-upload-intent before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh attendance before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh record before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh submit before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh review before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh dispute before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh dispute-evidence before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects fresh resolve before workflow writes when DB funding validation fails 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > fails closed when funding validation returns null 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > fails closed when funding validation returns missing 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > does not continue when the DB funding capability is unavailable 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > checks access before exposing a funding conflict 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects pending learner evidence before parsing or Storage for an unfunded legacy lesson 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects pending tutor evidence before parsing or Storage for an unfunded legacy lesson 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > preserves a committed response after the escrow becomes final without rerunning a mutation 1ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > does not trust a client-supplied funded flag 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects an unfunded dispute as a financial dispute, without creating a receipt 0ms
+ ✓ src/lessons/completion.service.spec.ts > Completion full-fee funding admission > rejects an unfunded review as a financial dispute, without creating a receipt 0ms
+ ✓ src/lessons/completion-windows.migration.spec.ts > completion windows established by accepted scheduling > anchors contiguous groups and preserves the next original lesson when it later cancels 33ms
+ ✓ src/lessons/completion-windows.migration.spec.ts > completion windows established by accepted scheduling > denies unbound requests and exposes stored windows only through the actor-scoped read 19ms
+ ✓ src/lessons/completion-windows.migration.spec.ts > completion windows established by accepted scheduling > rejects a partial schedule using the stored bound count 4ms
+ ✓ src/lessons/absence-notices.service.spec.ts > absence notice transaction boundary > does not record a successful receipt for report on a cancelled lesson 10ms
+ ✓ src/lessons/absence-notices.service.spec.ts > absence notice transaction boundary > does not record a successful receipt for respond on a cancelled lesson 1ms
+ ✓ src/lessons/absence-notices.service.spec.ts > absence notice transaction boundary > does not record a successful receipt for withdraw on a cancelled lesson 1ms
+ ✓ src/lessons/absence-notices.service.spec.ts > absence notice transaction boundary > reads participant access on replay and returns the first withdrawal without invoking it again 3ms
+ ✓ src/lessons/absence-notices.service.spec.ts > absence notice transaction boundary > returns a quota conflict without storing a successful receipt 1ms
+ Test Files  7 passed (7)
+      Tests  100 passed (100)
