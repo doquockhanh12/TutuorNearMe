@@ -1,0 +1,13 @@
+{
+  "runId": "s2-artifacts-scope-1d2ebf8-20261209",
+  "build": "s2-post-flow-148ae896851d017948d17d1c048e91dfc698546d8ece928e625b8c82ca32d3af",
+  "status": "PASS",
+  "tests": {
+    "V4-ARTIFACTS": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-artifacts-scope-20261209/artifacts.txt",
+    "docs/planning/v4.3/evidence/s2-artifacts-scope-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-artifacts-scope-20261209/s0.txt"
+  ]
+}

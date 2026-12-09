@@ -1,0 +1,20 @@
+{
+  "build": "s2-post-flow-148ae896851d017948d17d1c048e91dfc698546d8ece928e625b8c82ca32d3af",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "cdae6cc97e9828819e3e9a3584c98c3629e26d68924f28b14d3f9b9d6741454e"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "febb0cc695222781e5af1a0c8539a046d27140aad324c527fa2680148c628b52"
+    }
+  },
+  "apiSource": "1d2ebf88f834c3da5204afeb224f045321e26013",
+  "webSource": "1d2ebf88f834c3da5204afeb224f045321e26013",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

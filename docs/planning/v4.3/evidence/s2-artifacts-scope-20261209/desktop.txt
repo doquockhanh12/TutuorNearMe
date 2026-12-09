@@ -1,0 +1,11 @@
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (2653.7686ms)
+✔ TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network (31632.3079ms)
+✔ DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action (2781.9912ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39399.1743

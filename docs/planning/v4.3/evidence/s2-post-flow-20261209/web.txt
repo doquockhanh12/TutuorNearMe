@@ -1,0 +1,23 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (46.1369ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (3.2407ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (1.2429ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (4.2518ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (9.1268ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (114.3496ms)
+✔ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (10264.5166ms)
+✔ LRN-29 invalid Lesson links show the default session and isolate homework after switching (3730.2385ms)
+✔ WEB-032 desktop restores the API Learner post form after F5 and denies guest and wrong role (7461.0539ms)
+✔ CC-SEC-01 tutor biography survives a reread as plain text (4402.8264ms)
+✔ CC-SEC-01 class title is plain text on the owner list and class detail (3127.8963ms)
+✔ CC-SEC-01 homework feedback remains plain text beside the actual score (3444.0991ms)
+✔ CC-SEC-01 appeal history and the reflected form value keep all characters literal (2150.2592ms)
+✔ CC-SEC-01 Admin moderation views preserve the stored class title and appeal content (2920.3157ms)
+✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (3529.554ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48244.5932

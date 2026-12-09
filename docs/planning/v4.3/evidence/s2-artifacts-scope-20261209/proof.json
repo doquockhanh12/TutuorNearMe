@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-post-flow-148ae896851d017948d17d1c048e91dfc698546d8ece928e625b8c82ca32d3af",
+  "criteria": "docs/planning/v4.3/evidence/s2-artifacts-scope-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-artifacts-scope-20261209/report.json"
+  ]
+}

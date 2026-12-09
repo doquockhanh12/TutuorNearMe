@@ -1,0 +1,11 @@
+First run: 7/8. The last fixture timed out before choosing the Learner role.
+Same API and Web artifacts, isolated stack restarted for the timed-out case: 1/1.
+
+✔ LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab (31218.7041ms)
+✔ T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission (6512.1952ms)
+✔ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (2087.7354ms)
+✔ T-API-004 desktop cancellation validates scope and safely retries after losing the response (3403.6158ms)
+✔ T-API-075-WEB-LIVE shows a request code when the list source fails (1576.644ms)
+✔ T-API-076-WEB-LIVE shows a request code when the detail source fails (1749.5959ms)
+✔ T-API-075-QUERY-EDGE applies actual filters and page order across the Tutor catalog (4244.4785ms)
+✔ T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again (30398.3268ms)
