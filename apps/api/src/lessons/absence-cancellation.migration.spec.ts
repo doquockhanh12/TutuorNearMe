@@ -195,6 +195,43 @@ describe('absence notice cancellation on PostgreSQL', () => {
     await expect(report(ended.lesson)).rejects.toMatchObject({ code: 'DA005' });
   });
 
+  it.each([
+    { label: 'head', cancelled: [0] }, { label: 'tail', cancelled: [3] },
+    { label: 'multiple', cancelled: [1, 3] }, { label: 'entire group', cancelled: [0, 1, 2, 3] },
+  ])('projects group boundaries and stable ordinals after cancelling $label', async ({ cancelled }) => {
+    const request=randomUUID(), ids=Array.from({length:5},()=>randomUUID());
+    const now=(await db.query<{now:Date}>('SELECT clock_timestamp() AS now')).rows[0].now;
+    const at=(minutes:number)=>new Date(now.getTime()+minutes*60_000);
+    const ranges=[[15,45],[45,75],[75,105],[105,135],[210,240]];
+    await db.query("INSERT INTO public.tutoring_requests VALUES ($1,'pending',NULL,$2,$3)",[request,profile,learner]);
+    await db.query("INSERT INTO tnm_private.request_tuition_reservations VALUES ($1,'bound',5)",[request]);
+    for(const [index,id] of ids.entries()) {
+      const values=[id,request,learner,profile,at(ranges[index][0]),at(ranges[index][1])];
+      await db.query('INSERT INTO public.confirmed_schedule_slots(id,request_id,learner_id,tutor_id,starts_at,ends_at) VALUES ($1,$2,$3,$4,$5,$6)',values);
+      await db.query("INSERT INTO public.lessons VALUES ($1,$2,$3,$4,$1,$5,$6,'scheduled','online',NULL,NULL)",values);
+      await db.query('INSERT INTO tnm_private.request_tuition_allocations VALUES($1,$2)',[request,id]);
+    }
+    await db.query("UPDATE public.tutoring_requests SET status='accepted',accepted_at=clock_timestamp() WHERE id=$1",[request]);
+    await db.query("SELECT set_config('tnm.actor_user_id',$1,false)",[learner]);
+    const group=async(id:string)=>(await db.query<{lesson_ids:string[];revision:string}>(
+      'SELECT lesson_ids,revision FROM tnm_private.lesson_attendance_group($1,$2)',[learner,id])).rows[0];
+    const original=await group(ids[0]); expect(original.lesson_ids).toEqual(ids.slice(0,4));
+    const independent=(await db.query('SELECT * FROM tnm_private.lesson_completion_windows WHERE lesson_id=$1',[ids[4]])).rows;
+    for(const index of cancelled) expect((await report(ids[index])).cancellationStatus).toBe('cancelled');
+    const segments:number[][]=[];
+    for(let i=0;i<4;i++) if(!cancelled.includes(i)) { const last=segments[segments.length-1]; if(last?.[last.length-1]===i-1) last.push(i); else segments.push([i]); }
+    for(let i=0;i<4;i++) {
+      const segment=segments.find(entry=>entry.includes(i)), actual=await group(ids[i]);
+      if(!segment||segment.length===1) expect(actual).toBeUndefined();
+      else {expect(actual.lesson_ids).toEqual(segment.map(index=>ids[index]));expect(actual.revision).not.toBe(original.revision);}
+      expect(await slotStatus(ids[i])).toBe(cancelled.includes(i)?'cancelled':'confirmed');
+    }
+    expect(await group(ids[4])).toBeUndefined();
+    expect((await db.query('SELECT * FROM tnm_private.lesson_completion_windows WHERE lesson_id=$1',[ids[4]])).rows).toEqual(independent);
+    expect((await db.query('SELECT lesson_id,original_ordinal FROM tnm_private.lesson_completion_windows WHERE request_id=$1 ORDER BY original_ordinal',[request])).rows)
+      .toEqual(ids.map((id,index)=>({lesson_id:id,original_ordinal:index+1})));
+  });
+
   it('splits the ongoing mixed-context group when a future middle lesson cancels, preserving independent deadlines and release replay', async () => {
     const request = randomUUID();
     const [a, b, c, d, independent] = Array.from({ length: 5 }, () => randomUUID());

@@ -40,12 +40,9 @@ test('API-263 signed Learner rating enforces role, scope, DTO and replay', {time
       await post(learner,`/api/lessons/${lesson.id}/completion-review`,{operationId:randomUUID(),expectedRevision:1,decision:'approve',
         assessment:'Buổi học tổng hợp đã hoàn thành.',tutorOnTime:true,tutorTaughtFullDuration:true},200);
     } finally {await db.query(sql);}
-    await db.query('BEGIN');
-    try {
-      await db.query("SELECT set_config('tnm.actor_user_id',$1,true)",[learner.id]);
-      await db.query('SELECT * FROM tnm_private.write_learner_lesson_rating($1,8::smallint,$2)',[lesson.id,valid.comment]);
-    } catch(error) { console.log('RATING_SQL_DIAGNOSTIC',error.code,error.message); }
-    finally { await db.query('ROLLBACK'); }
+    const completion = await db.query(`SELECT l.status,o.outcome FROM public.lessons l
+      JOIN tnm_private.lesson_teaching_outcomes o ON o.lesson_id=l.id WHERE l.id=$1`, [lesson.id]);
+    expect(completion.rows).toEqual([{ status: 'scheduled', outcome: 'completed' }]);
     const result=await Promise.all([send(learner,valid,token),send(learner,valid,token)]);
     expect(result.map(r=>r.status())).toEqual([201,201]);
     const [first,second]=await Promise.all(result.map(r=>r.json()));
@@ -54,7 +51,7 @@ test('API-263 signed Learner rating enforces role, scope, DTO and replay', {time
     const replay=await send(learner,valid,token);expect(replay.status()).toBe(201);expect(await replay.json()).toEqual(first);
     expect((await send(learner,{...valid,rating:9},token)).status()).toBe(409);
     expect((await db.query('SELECT rating,moderation_status FROM public.lesson_reviews WHERE lesson_id=$1',[lesson.id])).rows).toEqual([{rating:8,moderation_status:'pending'}]);
-    expect((await db.query('SELECT id FROM tnm_private.class_financial_settlements WHERE request_id=$1',[id])).rows).toEqual([]);
+    expect((await db.query('SELECT request_id FROM tnm_private.class_financial_settlements WHERE request_id=$1',[id])).rows).toEqual([]);
     expect(await booking(id)).toEqual(before);
     const lessonPage=learner.page;
     await lessonPage.goto(`/learner/classes/${id}?lesson=${lesson.id}`);
