@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T09:52:47.967Z",
-  "baseHeadSha": "93accc7fd3e49fd83022a6da85c5c1722bf9da53",
+  "lockedAt": "2026-12-09T09:56:45.004Z",
+  "baseHeadSha": "0f477b539bc7e531a5280967dffe608f48851d00",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -58,6 +58,7 @@
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
     "apps/web/tests/v4/s2-application-reads.live.test.mjs": "5497b4217b4e4d35fbf56b34f70ea24cf13dd5f76443dbf759d13aea26eef87b",
+    "apps/web/tests/v4/s2-avatar-recovery-multi-reader.live.test.mjs": "cfb9be19ca341ad57e15df3b2a4c0065180a58860d6a2248a0b9593aee13c664",
     "apps/web/tests/v4/s2-avatar.live.test.mjs": "92dea4057e6b074a45f5ef9399a57bbbedfe9b0bc7697dd08afde094e1419611",
     "apps/web/tests/v4/s2-class-lesson-pagination.test.mjs": "f6b68976c797e881cd8dfa0c81c1471700388349dfca2b50170dc8f70b4a1f24",
     "apps/web/tests/v4/s2-class-lifecycle.cases.mjs": "06207632aa4534db03e3a508aa3bf9764f78e9c5c44a30388fdf81d09a361c3d",

@@ -1,0 +1,30 @@
+✔ API-296 API-295 API-009 enforce valid upload, ownership, validation and one active avatar (44603.8041ms)
+✖ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (8888.4278ms)
+✖ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (5201.8202ms)
+✖ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (33.9775ms)
+✔ API-130/131/132/137/138 real API lists only owned media and denies access across accounts (17378.5155ms)
+✔ API-131/132/138 Tutor desktop opens the private credential and decodes the private video (317.6662ms)
+✔ API-130/137 Tutor desktop distinguishes a list error from an empty list and retries (1276.9975ms)
+✔ API-286/293 publication guards, same-role ownership, state and retries persist one effect (2767.016ms)
+✔ API-286/293 TUT-16 LRN-08 Tutor desktop retries publishing and Learner loses access after withdrawal (4319.1649ms)
+ℹ tests 9
+ℹ pass 6
+ℹ fail 3
+ℹ skipped 0
+✖ failing tests:
+✖ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (8888.4278ms)
+  Locator: getByRole('main').getByRole('alert').filter({ hasText: 's2-avatar-content-fixture' })
+  Expected: visible
+✖ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (5201.8202ms)
+  Locator: getByRole('main').getByRole('alert').filter({ hasText: 's2-avatar-metadata-fixture' })
+  Expected: visible
+✖ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (33.9775ms)
+
+✔ API-296 API-295 API-009 enforce valid upload, ownership, validation and one active avatar (33487.5739ms)
+✔ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (4478.6823ms)
+✔ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (1273.1137ms)
+✔ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (1004.98ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
