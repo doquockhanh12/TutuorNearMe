@@ -1,0 +1,14 @@
+(node:32412) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-296 API-295 API-009 enforce valid upload, ownership, validation and one active avatar (40350.8469ms)
+✔ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (5178.7193ms)
+✔ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (1447.5371ms)
+✔ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (347.4278ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51294.5273

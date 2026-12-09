@@ -1,0 +1,5 @@
+✖ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (10457.3542ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+  Locator: getByRole('main').getByRole('alert').filter({ hasText: 's2-avatar-content-fixture' })

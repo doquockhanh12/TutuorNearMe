@@ -135,19 +135,24 @@ test('T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIV
   const intent = page.waitForResponse(response => new URL(response.url()).pathname === uploadPath && response.request().method() === 'POST');
   const confirmed = page.waitForResponse(response => /^\/api\/users\/me\/avatar\/[^/]+\/confirm$/.test(new URL(response.url()).pathname)
     && response.request().method() === 'POST');
-  await page.route('**' + own + '/content', route => route.fulfill({
+  const contentPattern = '**' + own + '/content';
+  const failContent = route => route.fulfill({
     status: 500, headers: { 'x-request-id': 's2-avatar-content-fixture' }, json: { message: 'Không đọc được nội dung ảnh đại diện.' },
-  }), { times: 1 });
-  await upload.setInputFiles({ name: filename, mimeType: 'image/png', buffer: pixels });
-  const started = await intent;
-  expect(started.status()).toBe(201);
-  expect(started.request().postDataJSON()).toEqual({
-    operationId: expect.any(String), fileName: filename, mimeType: 'image/png', sizeBytes: pixels.length,
   });
-  const ready = await confirmed;
-  expect(ready.status()).toBe(200);
-  await expect(page.getByRole('status').filter({ hasText: 'Đã cập nhật ảnh đại diện.' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('alert').filter({ hasText: 's2-avatar-content-fixture' })).toBeVisible();
+  await page.route(contentPattern, failContent);
+  try {
+    await upload.setInputFiles({ name: filename, mimeType: 'image/png', buffer: pixels });
+    const started = await intent;
+    expect(started.status()).toBe(201);
+    expect(started.request().postDataJSON()).toEqual({
+      operationId: expect.any(String), fileName: filename, mimeType: 'image/png', sizeBytes: pixels.length,
+    });
+    expect((await confirmed).status()).toBe(200);
+    await expect(page.getByRole('status').filter({ hasText: 'Đã cập nhật ảnh đại diện.' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('alert').filter({ hasText: 's2-avatar-content-fixture' })).toBeVisible();
+  } finally {
+    await page.unroute(contentPattern, failContent);
+  }
   await page.getByRole('button', { name: 'Thử lại ảnh đại diện', exact: true }).click();
   const image = page.locator('main img[alt="Ảnh đại diện của Gia sư ảnh đại diện tổng hợp"]');
   await expect(image).toHaveAttribute('src', /^blob:/);
