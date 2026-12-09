@@ -1,0 +1,37 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (30.9109ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (1.3074ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.428ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (3.2222ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (4.7399ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (75.5277ms)
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (9854.1726ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (3260.9399ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (2050.2398ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1660.7571ms)
+✔ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (4465.3161ms)
+✔ LRN-29 invalid Lesson links show the default session and isolate homework after switching (3704.205ms)
+✔ LRN-32 desktop uses the bound completion revision and persists assessment against only that lesson (5492.0055ms)
+✔ LRN-32 desktop offers confirmation within the server completion window even without a Tutor report (3068.1874ms)
+✔ LRN-32 desktop sends a distinct teaching decline without opening a dispute (3092.0516ms)
+✔ LRN-33 desktop sends the eligible bound dispute revision one millisecond before cutoff (3169.9692ms)
+✔ LRN-33 desktop does not offer the dispute at 2026-12-10T03:45:00.000Z (8332.6861ms)
+✔ LRN-33 desktop does not offer the dispute at 2026-12-10T03:45:00.001Z (9428.1871ms)
+✔ LRN-33 desktop has no assessment, rating or dispute action for an unrelated lesson (4867.8874ms)
+✔ LRN-33 LRN-34 desktop has no assessment, rating or dispute action for an unrelated lesson (3455.2615ms)
+✔ LRN-34 desktop class-derived completed lesson creates and updates its review (5795.955ms)
+✔ LRN-35 desktop keeps upcoming absence notice separate from the teaching appeal (4785.7473ms)
+✔ LRN-35 desktop carries the incident Lesson into a scoped canonical appeal lookup (4097.6628ms)
+✔ LRN-35 desktop routes an incident after the lesson ends to appeal instead of absence notice (2482.7299ms)
+✔ CC-SEC-01 tutor biography survives a reread as plain text (4422.7827ms)
+✔ CC-SEC-01 class title is plain text on the owner list and class detail (3796.0572ms)
+✔ CC-SEC-01 homework feedback remains plain text beside the actual score (3771.6505ms)
+✔ CC-SEC-01 appeal history and the reflected form value keep all characters literal (3410.2207ms)
+✔ CC-SEC-01 Admin moderation views preserve the stored class title and appeal content (3425.583ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114528.1733

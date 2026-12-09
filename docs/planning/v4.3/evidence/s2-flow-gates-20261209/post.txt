@@ -1,0 +1,10 @@
+Running 3 tests using 1 worker
+
+(node:17492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17492) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e04-post-flow.spec.js:173:1 › TF-POST-02 first report survives Tutor reload before a second eligible reporter hides the post (24.8s)
+  ok 2 tests\e2e\live-v4-e04-post-flow.spec.js:215:1 › TF-POST-03 an Admin approval wins against an owner PATCH held in flight (19.6s)
+  ok 3 tests\e2e\live-v4-e04-post-flow.spec.js:271:1 › TF-POST-04 desktop reconciles published and pending class counts and badges and surfaces a source outage (26.0s)
+
+  3 passed (1.3m)

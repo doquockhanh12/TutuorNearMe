@@ -1,0 +1,9 @@
+✔ TF-PUBLIC-01 TF-PUBLIC-04 T-API-071-WEB-LIVE T-API-072-WEB-LIVE T-API-073-WEB-LIVE T-API-074-WEB-LIVE queries the real API and isolated PostgreSQL from both desktop landings (45165.1096ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47141.2065

@@ -1,0 +1,13 @@
+Running 6 tests using 1 worker
+
+(node:32688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32688) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e03.spec.js:122:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition (3.2m)
+  ok 2 tests\e2e\live-v4-e03.spec.js:346:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics (1.5m)
+  ok 3 tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed (33.0s)
+  ok 4 tests\e2e\live-v4-e04.spec.js:169:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding (28.8s)
+  ok 5 tests\e2e\live-v4-e04.spec.js:223:1 › API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persists the report without a legacy caller (26.9s)
+  ok 6 tests\e2e\live-v4-e04.spec.js:262:1 › T-API-226-MUTATION T-API-226-AUTH-CSRF T-API-226-DTO-400 T-API-226-SCOPE-OWN T-API-226-RACE-STATE enforces the public revision and isolates report writes (23.1s)
+
+  6 passed (7.1m)

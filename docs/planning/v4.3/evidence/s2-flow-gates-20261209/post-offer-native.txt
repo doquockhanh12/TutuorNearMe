@@ -1,0 +1,7 @@
+✔ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (5073.8073ms)
+✔ TUT-05 desktop reports a duplicate Offering as awaiting moderation and leaves it unpublished (1521.8315ms)
+✔ TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing (7953.3125ms)
+✔ Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay (7084.2146ms)
+✔ T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows (2561.904ms)
+✔ LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab (28421.4581ms)
+✔ T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission (5493.2627ms)
