@@ -1,0 +1,39 @@
+{
+  "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
+  "runId": "s3-v7-native-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/native.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/desktop-regression.txt"
+  ],
+  "tests": {
+    "TE-E04-01": "PASS",
+    "T-API-099-CONTRACT": "PASS",
+    "T-API-099-AUTH-RBAC": "PASS",
+    "T-API-099-SCOPE-ID": "PASS",
+    "T-API-099-WEB-LIVE": "PASS",
+    "T-API-111-CONTRACT": "PASS",
+    "T-API-111-AUTH-RBAC": "PASS",
+    "T-API-111-SCOPE-ID": "PASS",
+    "T-API-111-WEB-LIVE": "PASS",
+    "T-API-160-MUTATION": "PASS",
+    "T-API-160-AUTH-CSRF": "PASS",
+    "T-API-160-DTO-400": "PASS",
+    "T-API-160-SCOPE-OWN": "PASS",
+    "T-API-160-RACE-STATE": "PASS",
+    "T-API-160-WEB-SYNC": "PASS",
+    "T-API-161-MUTATION": "PASS",
+    "T-API-161-AUTH-CSRF": "PASS",
+    "T-API-161-DTO-400": "PASS",
+    "T-API-161-SCOPE-OWN": "PASS",
+    "T-API-161-RACE-STATE": "PASS",
+    "T-API-161-WEB-SYNC": "PASS",
+    "LES-04": "PASS",
+    "DV-07": "PASS",
+    "DV-08": "PASS",
+    "DV-09": "PASS",
+    "DV-10": "PASS",
+    "DV-11": "PASS",
+    "DV-18": "PASS"
+  }
+}

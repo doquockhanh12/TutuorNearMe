@@ -1,0 +1,37 @@
+(node:32140) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (46174.2447ms)
+(node:16180) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-11 an unbound reservation expires at the original cutoff and refunds once (26756.0971ms)
+(node:32748) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ E05 homework survives a desktop reload through the real API and local database (42329.1549ms)
+(node:17888) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-07 learner conflict only in week four rejects the second tutor without partial bind (43769.3752ms)
+(node:22988) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-087 API-088 participant lesson list and detail read with desktop error boundary (37763.1004ms)
+(node:30524) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-09 DV-10 actual BIND rolls back all rows on late failure and retries exactly once (38077.9387ms)
+(node:34164) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-160 tutor updates a bound online lesson and guards ownership, CSRF and replay (41441.2752ms)
+(node:15588) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-099 API-161 desktop notes preserve revisions, isolation and idempotency (41736.9475ms)
+(node:8284) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-111 desktop reads the scoped scheduling receipt and recovers after an isolated 503 (32958.4537ms)
+✔ DV-08 synthetic directional home route exceeds gap without losing existing lessons (10.2046ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206967.3722

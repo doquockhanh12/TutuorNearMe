@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/artifacts-report.json"
+  ]
+}

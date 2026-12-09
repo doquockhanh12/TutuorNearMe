@@ -1,0 +1,1 @@
+PASS SDD LOCK VERIFIED: 164 repo-relative approved test file(s) match SHA-256 lock across 4 configured scopes.

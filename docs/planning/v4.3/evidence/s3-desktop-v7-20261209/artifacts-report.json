@@ -1,0 +1,13 @@
+{
+  "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
+  "runId": "s3-v7-artifacts-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/artifacts.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/desktop-regression.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/sdd.txt"
+  ],
+  "tests": {
+    "V4-ARTIFACTS": "PASS"
+  }
+}

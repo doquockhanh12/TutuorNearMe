@@ -1,0 +1,20 @@
+{
+  "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
+  "runId": "s3-v7-calendar-storage-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/calendar-and-storage.txt"
+  ],
+  "tests": {
+    "T-API-087-CONTRACT": "PASS",
+    "T-API-087-AUTH-RBAC": "PASS",
+    "T-API-087-QUERY-EDGE": "PASS",
+    "T-API-087-WEB-LIVE": "PASS",
+    "T-API-088-CONTRACT": "PASS",
+    "T-API-088-AUTH-RBAC": "PASS",
+    "T-API-088-SCOPE-ID": "PASS",
+    "T-API-088-WEB-LIVE": "PASS",
+    "DV-13": "PASS",
+    "DV-17": "PASS"
+  }
+}
