@@ -96,7 +96,9 @@ export async function loadTutorDomain(user, options = {}) {
       formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
     settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
     loadErrors: results.filter(result => result !== classResult && result !== applicationResult && result !== classSummaryResult && (!(profilePage || postClass) || result !== profileResult) &&
-      (!requestWorkspace || result !== requestResult) && !result.ok).map(result => ({ status: result.status, error: result.error })) };
+      (!requestWorkspace || result !== requestResult) && !result.ok).map(result => ({
+      status: result.status, error: result.error, requestId: result.requestId,
+    })) };
 }
 
 export function createTutorActions({ user, refresh, getState }) {

@@ -76,7 +76,8 @@ export function LiveDomainProvider({ children }) {
       const next = { ...(stateRef.current.loadedRoute === route ? stateRef.current : empty()), ...data, ...common,
         listMeta: { ...data.listMeta, ...common.listMeta }, listQueries: queries.current,
         users: [user], loadedFor: user.id, loadedRoute: route, loading: false };
-      stateRef.current = next; setState(next); setError(data.loadErrors?.map(item => `${item.status}: ${item.error}`).join(' · ') || '');
+      stateRef.current = next; setState(next);
+      setError(data.loadErrors?.map(item => `${item.status}: ${item.error}${item.requestId ? ` Mã yêu cầu: ${item.requestId}` : ''}`).join(' · ') || '');
       return { ok: !data.loadErrors?.length };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
