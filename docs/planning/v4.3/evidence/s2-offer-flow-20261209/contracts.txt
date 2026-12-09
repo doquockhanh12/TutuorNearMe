@@ -1,0 +1,33 @@
+(node:35952) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-129-GUARD T-API-168-GUARD T-API-299-GUARD retire global availability and protect legacy subject storage (31690.2118ms)
+✔ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (4336.4517ms)
+✔ TUT-05 desktop reports a duplicate Offering as awaiting moderation and leaves it unpublished (759.4073ms)
+✔ TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing (6625.1456ms)
+✔ Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay (5560.0081ms)
+✔ T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows (2662.0315ms)
+✖ API-007 API-291 compatibility mutations preserve ownership, validation and one durable effect (32134.009ms)
+✔ API-007 API-291 Website calls Offering only when creating and editing a teaching package (4388.7538ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92968.4685
+
+✖ failing tests:
+
+test at tests\v4\s2-offer.live.test.mjs:428:1
+✖ API-007 API-291 compatibility mutations preserve ownership, validation and one durable effect (32134.009ms)
+  locator.click: Timeout 30000ms exceeded.
+  Call log:
+    - waiting for getByTestId('role-card-tutor')
+
+      at signIn (D:\TutuorNearMe\apps\web\tests\v4\s2-live\marketplace-fixture.mjs:61:47)
+      at async openAccount (D:\TutuorNearMe\apps\web\tests\v4\s2-offer.live.test.mjs:75:19)
+      at async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-offer.live.test.mjs:431:40) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByTestId('role-card-tutor')" ]
+  }

@@ -1,0 +1,13 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (7946.7949ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1352.3147ms)
+✔ TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network (27843.7122ms)
+✔ DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action (2184.8347ms)
+✔ TF-DEFER-03 browser: two tabs reopen legacy path after three account switches (10753.4691ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51860.8662

@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-class-matrix-ef0973a7a0cf16e28f2bcdd52a8298fc8f6b2d2f8690b66369fef649862ad4dd",
+  "criteria": "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/report.json"
+  ]
+}

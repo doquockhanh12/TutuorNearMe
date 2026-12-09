@@ -1,0 +1,20 @@
+{
+  "runId": "s2-learner-class-matrix-f21f3d1-20261209",
+  "build": "s2-class-matrix-ef0973a7a0cf16e28f2bcdd52a8298fc8f6b2d2f8690b66369fef649862ad4dd",
+  "status": "PASS",
+  "tests": {
+    "LRN-27": "PASS",
+    "LRN-28": "PASS",
+    "LRN-38": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/desktop-light.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/desktop-dark.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/native.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/projection.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/web.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/api.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/s0.txt",
+    "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/desktop-s0.txt"
+  ]
+}

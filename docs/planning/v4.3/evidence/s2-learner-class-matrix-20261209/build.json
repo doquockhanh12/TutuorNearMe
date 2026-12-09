@@ -1,0 +1,24 @@
+{
+  "build": "s2-class-matrix-ef0973a7a0cf16e28f2bcdd52a8298fc8f6b2d2f8690b66369fef649862ad4dd",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "40616294b422262733dc83b9b2b1ae332c534f1ca85206d48a8dbe83d8a6800b"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "31f45315d9a99afc3eaeeb2fb9b8e774e35235f754d8aa7bef82e8ba285520c7"
+    },
+    "demo": {
+      "count": 403,
+      "sha256": "751c6ed0f4c1f4e067ddde69093279ffc4da55b7b6c6bf9d6c31ff0657216d75"
+    }
+  },
+  "apiSource": "f21f3d11f44bc450ff4b5c24e19fbf5452dddb26",
+  "webSource": "f21f3d11f44bc450ff4b5c24e19fbf5452dddb26",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API and DEMO"
+}

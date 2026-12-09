@@ -8478,8 +8478,15 @@
             "TF-OFFER-03",
             "TF-OFFER-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+            "criteria": "docs/planning/v4.3/evidence/s2-offer-flow-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-offer-flow-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-MEDIA",
@@ -9785,8 +9792,15 @@
           "tests": [
             "LRN-27"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-matrix-ef0973a7a0cf16e28f2bcdd52a8298fc8f6b2d2f8690b66369fef649862ad4dd",
+            "criteria": "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-28",
@@ -9796,8 +9810,15 @@
           "tests": [
             "LRN-28"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-matrix-ef0973a7a0cf16e28f2bcdd52a8298fc8f6b2d2f8690b66369fef649862ad4dd",
+            "criteria": "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-29",
@@ -9934,8 +9955,15 @@
           "tests": [
             "LRN-38"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-matrix-ef0973a7a0cf16e28f2bcdd52a8298fc8f6b2d2f8690b66369fef649862ad4dd",
+            "criteria": "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-learner-class-matrix-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-39",
@@ -10331,8 +10359,15 @@
           "tests": [
             "TUT-23"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-terms-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-terms-20261209/report.json"
+            ]
+          }
         }
       ],
       "done": false,

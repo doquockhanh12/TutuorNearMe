@@ -1,0 +1,13 @@
+✔ LRN-27 DF-01 DF-06 desktop API contract matches open, matched and closed class cards to their detail (5841.7594ms)
+✔ LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson IDs, dates and totals in class and calendar (4639.9348ms)
+✔ LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap (2209.6026ms)
+✔ LRN-38 DF-03 DF-04 DF-06 desktop API contract checks completion assessment and independent appeals (4003.2642ms)
+✔ LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence (6785.4565ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24283.4533

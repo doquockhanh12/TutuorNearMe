@@ -1,0 +1,18 @@
+(node:11168) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-125-CONTRACT T-API-125-AUTH-RBAC T-API-125-SCOPE-ID T-API-125-QUERY-EDGE T-API-136-CONTRACT T-API-136-AUTH-RBAC T-API-136-QUERY-EDGE return approved, scoped reviews (28363.4618ms)
+✔ T-API-136-WEB-LIVE reads the Tutor session’s approved reviews in the desktop profile preview (740.2459ms)
+✔ T-API-125-AUTH-RBAC T-API-136-AUTH-RBAC deny expired access tokens (28.862ms)
+(node:33860) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-135-CONTRACT AUTH-RBAC and T-API-167 mutation, CSRF, DTO, ownership and concurrent partial updates (26748.5288ms)
+✔ T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 without demo values (1675.8484ms)
+✔ T-API-167-WEB-SYNC desktop saves only the changed canonical field, reports validation and reloads the saved value (2140.8325ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68094.1599

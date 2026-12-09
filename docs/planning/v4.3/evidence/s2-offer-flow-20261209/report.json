@@ -1,0 +1,21 @@
+{
+  "runId": "s2-offer-flow-23bc7cf-20261209",
+  "build": "s2-offer-flow-0884ea48ce96347dffa28fd28d16f3e15c61b9af06424d9b541ef56816e79f5f",
+  "status": "PASS",
+  "tests": {
+    "TF-OFFER-01": "PASS",
+    "TF-OFFER-02": "PASS",
+    "TF-OFFER-03": "PASS",
+    "TF-OFFER-04": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/archive.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/e03.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/contracts.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/contracts-retry.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/profile-reviews.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/api.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/web.txt",
+    "docs/planning/v4.3/evidence/s2-offer-flow-20261209/s0.txt"
+  ]
+}
