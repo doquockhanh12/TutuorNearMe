@@ -15,6 +15,7 @@ export function financialError(result) {
     ATTENDANCE_NOT_FOUND: 'Không tìm thấy phiên điểm danh hoặc buổi học.',
     LESSON_LOCATION_REQUIRED: 'Buổi học trực tiếp chưa có tọa độ địa điểm đã lưu trên hệ thống.',
     ATTENDANCE_STATE_CONFLICT: 'Trạng thái điểm danh đã thay đổi. Hãy tải lại trước khi thử tiếp.',
+    ATTENDANCE_GROUP_CHANGED: 'Lịch nhóm buổi học đã thay đổi. Hãy tải lại trước khi điểm danh.',
     ATTENDANCE_CAPTURE_EXPIRED: 'Phiên chụp điểm danh (5 phút) đã hết hạn. Hãy tạo phiên chụp mới.',
     ATTENDANCE_NEW_PHOTO_REQUIRED: 'Cần chụp ảnh mới cho lượt điểm danh này; không dùng lại ảnh đã sử dụng.',
     ATTENDANCE_EVIDENCE_INCOMPLETE: 'Cần tải ảnh PNG hợp lệ và hoàn tất kiểm tra GPS trước khi chốt điểm danh.',

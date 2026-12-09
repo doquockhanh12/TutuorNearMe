@@ -119,8 +119,8 @@ export class LessonsService {
       return await this.prisma.$transaction(async tx => {
         const authorize = async () => {
           await lockVerifiedUser(tx, actor.userId, 'tutor');
-          await this.ownedTutorLesson(tx, actor, id, true);
           await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+          await this.ownedTutorLesson(tx, actor, id, true);
         };
         const receiptInput = { lessonId: id, action: 'meeting-url', operationId: input.operationId, meetingUrl: url.href };
         return withMutationReceipt(tx, { userId: actor.userId, kind: 'lesson.workflow', input: receiptInput },

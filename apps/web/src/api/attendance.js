@@ -44,13 +44,13 @@ function lessonBase(lessonId) {
 }
 
 // Step A: Create or idempotently replay a 5-minute capture session bound to Tutor, lesson, and eventType.
-export async function createAttendanceCaptureIntent(lessonId, { operationId, eventType }) {
+export async function createAttendanceCaptureIntent(lessonId, { operationId, eventType, groupRevision }) {
   if (!nonEmptyString(lessonId) || !nonEmptyString(operationId) || !VALID_EVENT_TYPES.includes(eventType)) {
     return { ok: false, status: 400, code: 'INVALID_ATTENDANCE_INPUT', error: 'Thiếu mã buổi học, mã thao tác hoặc loại điểm danh hợp lệ.' };
   }
   const res = await apiClient(`${lessonBase(lessonId)}/attendance/evidence/upload-intent`, {
     method: 'POST',
-    body: { operationId, eventType },
+    body: { operationId, eventType, ...(groupRevision ? { groupRevision } : {}) },
   });
   if (!res.ok) return res;
   if (!nonEmptyString(res.data?.captureId) || !nonEmptyString(res.data?.evidenceId) || !nonEmptyString(res.data?.captureNonce)) {

@@ -80,13 +80,16 @@ async function acquireGeolocation() {
   }
 }
 
-export default function AttendanceCapture({ lessonId, attendance, disabled, onRecorded }) {
+export default function AttendanceCapture({ lessonId, attendance, attendanceGroup, disabled, onRecorded }) {
   const existingEvents = attendance?.events || [];
   const hasNonRejectedCheckIn = existingEvents.some(e => e.eventType === 'check_in' && e.verificationResult !== 'rejected');
   const hasCheckInRecord = existingEvents.some(e => e.eventType === 'check_in');
   const hasCheckOutRecord = existingEvents.some(e => e.eventType === 'check_out');
 
-  const [eventType, setEventType] = useState(hasCheckInRecord && !hasCheckOutRecord ? 'check_out' : 'check_in');
+  const members = attendanceGroup?.groupLessonIds;
+  const canCheckIn = !members || members[0] === lessonId;
+  const canCheckOut = !members || members.at(-1) === lessonId;
+  const [eventType, setEventType] = useState(!canCheckIn || (canCheckOut && hasCheckInRecord && !hasCheckOutRecord) ? 'check_out' : 'check_in');
   const [file, setFile] = useState(null);
   const [capture, setCapture] = useState(null);
   const [uploaded, setUploaded] = useState(false);
@@ -113,7 +116,9 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
   const attemptsUsed = capture?.gpsAttemptsUsed ?? capture?.attemptCount ?? 0;
   const maxAttempts = capture?.maxGpsAttempts ?? 3;
   const latestGps = capture?.gpsAttempts?.length ? capture.gpsAttempts[capture.gpsAttempts.length - 1] : null;
-  const activeStep = !capture ? 1 : !uploaded ? 2 : !capture.gpsReady ? 3 : 4;
+  const gpsRequired = capture ? capture.gpsRequired !== false : attendance?.format !== 'online';
+  const readyToFinalize = Boolean(capture && (!gpsRequired || capture.gpsReady));
+  const activeStep = !capture ? 1 : !uploaded ? 2 : readyToFinalize ? 4 : 3;
 
   function resetLocalCapture(notice = '') {
     setCapture(null);
@@ -144,7 +149,7 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
   async function ensureStepA() {
     if (capture && !isExpired) return capture;
     if (intentOpRef.current?.eventType !== eventType) {
-      intentOpRef.current = { eventType, operationId: crypto.randomUUID() };
+      intentOpRef.current = { eventType, operationId: crypto.randomUUID(), groupRevision: attendanceGroup?.groupRevision };
     }
     const res = await createAttendanceCaptureIntent(lessonId, intentOpRef.current);
     if (!res.ok) {
@@ -179,7 +184,7 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
   }
 
   async function runStepC(activeCapture) {
-    if (activeCapture.gpsReady) return activeCapture;
+    if (activeCapture.gpsRequired === false || activeCapture.gpsReady) return activeCapture;
     let payload = lastGpsAttemptRef.current;
     if (!payload || payload.captureId !== activeCapture.captureId || payload.attemptIndex !== activeCapture.attemptCount) {
       const geo = await acquireGeolocation();
@@ -292,7 +297,9 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
       } else if (recovered.state === 'expired') {
         setError('Phiên chụp điểm danh đã hết hạn trên máy chủ. Hãy tạo phiên mới.');
       } else {
-        setMessage(`Đã đồng bộ trạng thái phiên chụp: ${recovered.attemptCount}/${recovered.maxGpsAttempts} lượt GPS${recovered.gpsReady ? ' · Đã sẵn sàng chốt điểm danh' : ''}.`);
+        setMessage(recovered.gpsRequired === false
+          ? 'Đã đồng bộ trạng thái phiên chụp. Buổi học này không cần GPS.'
+          : `Đã đồng bộ trạng thái phiên chụp: ${recovered.attemptCount}/${recovered.maxGpsAttempts} lượt GPS${recovered.gpsReady ? ' · Đã sẵn sàng chốt điểm danh' : ''}.`);
       }
     } finally {
       inFlight.current = false;
@@ -312,12 +319,12 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
   const stepLabels = [
     ['1. Phiên chụp', activeStep > 1 || Boolean(capture)],
     ['2. Ảnh PNG', activeStep > 2 || uploaded],
-    [`3. GPS (${attemptsUsed}/${maxAttempts})`, Boolean(capture?.gpsReady)],
+    [gpsRequired ? `3. GPS (${attemptsUsed}/${maxAttempts})` : '3. Không cần GPS', readyToFinalize],
     ['4. Chốt & Watermark', capture?.state === 'completed'],
   ];
 
   return (
-    <form onSubmit={submit} aria-label="Điểm danh tại lớp" style={cardStyle}>
+    <form onSubmit={submit} aria-label="Điểm danh buổi học" style={cardStyle}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <TNMIcon
@@ -330,7 +337,7 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
               Check-in / Check-out (4 bước xác thực)
             </h4>
             <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: 'var(--text-muted, #5e6d8a)' }}>
-              Phiên chụp 5 phút gắn nonce · Ảnh đóng dấu thời gian máy chủ · Tối đa 3 lượt GPS
+              Phiên chụp 5 phút · Ảnh đóng dấu thời gian máy chủ{gpsRequired ? ' · Tối đa 3 lượt GPS khi cần' : ' · Không cần GPS'}
             </p>
           </div>
         </div>
@@ -377,7 +384,7 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
         })}
       </ol>
 
-      <div style={{ padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-white, #ffffff)', border: '1px solid var(--border-default-color, #e8e4dc)', fontSize: '0.82rem', color: 'var(--text-secondary, #4b5874)', marginBottom: '12px', lineHeight: 1.5 }}>
+      {gpsRequired && <div style={{ padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-white, #ffffff)', border: '1px solid var(--border-default-color, #e8e4dc)', fontSize: '0.82rem', color: 'var(--text-secondary, #4b5874)', marginBottom: '12px', lineHeight: 1.5 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: 'var(--text-primary, #18213b)', marginBottom: '4px' }}>
           <MapPin size={14} aria-hidden="true" /> Điều kiện xác minh tự động
         </div>
@@ -391,7 +398,7 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
             </li>
           )}
         </ul>
-      </div>
+      </div>}
 
       {eventType === 'check_out' && !hasNonRejectedCheckIn && (
         <p role="status" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '10px', background: 'var(--status-warning-bg, #fffbeb)', color: 'var(--status-warning, #d97706)', border: '1px solid var(--status-warning-border, #fde68a)', fontSize: '0.84rem', fontWeight: 600, margin: '8px 0' }}>
@@ -408,8 +415,8 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
           onChange={e => { setEventType(e.target.value); setMessage(''); setError(''); }}
           style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }}
         >
-          <option value="check_in">Check-in khi đến lớp</option>
-          <option value="check_out">Check-out khi kết thúc</option>
+          {canCheckIn && <option value="check_in">Check-in khi đến lớp</option>}
+          {canCheckOut && <option value="check_out">Check-out khi kết thúc</option>}
         </select>
       </label>
 
@@ -476,12 +483,12 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
           <Button type="submit" disabled={busy || disabled || (!file && !uploaded && !capture)}>
             {busy
               ? 'Đang xử lý phiên chụp…'
-              : capture?.gpsReady
+              : readyToFinalize && uploaded
                 ? 'Hoàn tất & đóng dấu điểm danh'
                 : capture && uploaded
                   ? `Thử lại GPS (${attemptsUsed + 1}/${maxAttempts}) & chốt`
                   : capture
-                    ? 'Tiếp tục gửi ảnh & GPS'
+                    ? gpsRequired ? 'Tiếp tục gửi ảnh & GPS' : 'Tiếp tục gửi ảnh'
                     : 'Bắt đầu chụp & gửi điểm danh'}
           </Button>
         )}

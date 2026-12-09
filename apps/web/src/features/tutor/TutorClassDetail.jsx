@@ -107,6 +107,54 @@ const readFileAsDataUrl = (file) => {
   });
 };
 
+function MeetingUrlEditor({ lesson, save }) {
+  const [editing, setEditing] = useState(false);
+  const [url, setUrl] = useState(lesson.meetingUrl || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const value = url.trim();
+    try {
+      const parsed = new URL(value);
+      if (!/^https?:\/\//.test(value) || parsed.username || parsed.password || /[\s\\]/u.test(value)) throw new Error();
+    } catch {
+      setError('Vui lòng nhập liên kết phòng học hợp lệ bắt đầu bằng http:// hoặc https://.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const result = await save(lesson.id, value);
+      if (!result?.ok) {
+        setError(result?.error || 'Chưa lưu được liên kết. Vui lòng thử lại.');
+        return;
+      }
+      setEditing(false);
+      setMessage('Đã lưu liên kết phòng học.');
+    } catch {
+      setError('Chưa lưu được liên kết. Vui lòng thử lại.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div>
+    {!editing ? <button type="button" onClick={() => { setUrl(lesson.meetingUrl || ''); setError(''); setMessage(''); setEditing(true); }}>Cập nhật liên kết phòng học</button> :
+      <form onSubmit={submit}>
+        <label>Liên kết phòng học <input type="url" value={url} onChange={event => setUrl(event.target.value)} required maxLength={2048} disabled={busy} /></label>
+        <button type="submit" disabled={busy}>Lưu liên kết</button>
+        <button type="button" disabled={busy} onClick={() => { setEditing(false); setError(''); }}>Hủy</button>
+      </form>}
+    {error && <p role="alert">{error}</p>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}
+
 export default function TutorClassDetail() {
   const { id } = useParams();
   const apiMode = isApiMode();
@@ -118,6 +166,7 @@ export default function TutorClassDetail() {
     twoWayReviews = [],
     loadLessonNotes,
     saveLessonNotes,
+    saveLessonMeetingUrl,
     completeLesson,
     confirmSessionCompletion,
     reportSessionAbsence,
@@ -316,8 +365,8 @@ export default function TutorClassDetail() {
       if (!active) return;
       setApiNoteLoading(false);
       if (res?.ok && res.data) {
-        setApiNote(res.data.private_note || '');
-        setApiNoteRevision(res.data.notes_revision ?? 0);
+        setApiNote(res.data.privateNote || '');
+        setApiNoteRevision(res.data.revision ?? null);
       } else if (res?.error) {
         setErrorMessage(res.error);
       }
@@ -341,8 +390,8 @@ export default function TutorClassDetail() {
       setErrorMessage(result?.error || 'Không lưu được ghi chú lên máy chủ.');
       return;
     }
-    if (result.data?.notes_revision !== undefined) {
-      setApiNoteRevision(result.data.notes_revision);
+    if (result.data?.revision !== undefined) {
+      setApiNoteRevision(result.data.revision);
     }
     setStatusMessage('Đã lưu ghi chú riêng lên máy chủ.');
   };
@@ -944,6 +993,9 @@ export default function TutorClassDetail() {
                       <strong>Phòng học từ máy chủ:</strong>{' '}
                       <a href={currentLesson.meetingUrl} target="_blank" rel="noopener noreferrer">{currentLesson.meetingUrl}</a>
                     </p>
+                  )}
+                  {isOnline && ['confirmed', 'in_progress'].includes(resolvedGroup?.lessons?.[safeLessonIndex]?.status) && saveLessonMeetingUrl && (
+                    <MeetingUrlEditor key={currentLesson.id} lesson={currentLesson} save={saveLessonMeetingUrl} />
                   )}
                   <LessonCompletionPanel key={`completion-${currentLesson.id}`} lessonId={currentLesson.id} role="tutor" />
                   <LessonHomework key={`homework-${currentLesson.id}`} lessonId={currentLesson.id} role="tutor" />

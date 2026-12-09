@@ -4,7 +4,8 @@ import { tutorPages } from './tutor.js';
 const lessonPath = id => `/api/lessons/${encodeURIComponent(id)}`;
 
 export const fetchLessons = (params = {}) => tutorPages('/api/lessons', params);
-export const fetchLessonCompletion = id => apiClient(`${lessonPath(id)}/completion`);
+export const fetchLessonDetail = (id, signal) => apiClient(lessonPath(id), { signal });
+export const fetchLessonCompletion = (id, signal) => apiClient(`${lessonPath(id)}/completion`, { signal });
 export const completeLessonApi = (id, input) => apiClient(`${lessonPath(id)}/completion-submit`, { method: 'POST', body: input });
 export const reviewLessonCompletion = (id, input) => apiClient(`${lessonPath(id)}/completion-review`, { method: 'POST', body: input });
 export const createLessonDispute = (id, input) => apiClient(`${lessonPath(id)}/disputes`, { method: 'POST', body: input });

@@ -155,6 +155,7 @@ export function createTutorActions({ user, refresh, getState }) {
       if (expectedRevision === undefined || expectedRevision === null) return { error: 'Chưa tải phiên bản ghi chú. Đóng và mở lại buổi học.' };
       return operation(`notes:${id}`, { privateNote, expectedRevision }, operationId => mutateEndpoint(`/api/lessons/${encodeURIComponent(id)}/notes`, { operationId, privateNote, expectedRevision }, 'PATCH'));
     },
+    saveLessonMeetingUrl: (id, meetingUrl) => operation(`meeting-url:${id}`, { meetingUrl }, operationId => mutateEndpoint(`/api/lessons/${encodeURIComponent(id)}/meeting-url`, { operationId, meetingUrl }, 'PATCH')),
     completeLesson: async (id,input) => operation(`complete:${id}`, input, operationId => mutateEndpoint(`/api/lessons/${encodeURIComponent(id)}/completion-submit`, { ...input,operationId })),
   };
 }

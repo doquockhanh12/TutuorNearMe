@@ -274,6 +274,7 @@ export default function LearnerSchedule() {
             dates={dates}
             blocks={blocks}
             label="Thời khóa biểu của bạn"
+            showLeadInHour
             onBlockClick={(block) => {
               const found = learnerLessons.find((lesson) => lesson.id === block.id);
               if (found) setSelectedLesson(found);

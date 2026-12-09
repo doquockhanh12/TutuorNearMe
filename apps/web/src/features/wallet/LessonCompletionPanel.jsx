@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '../../api/client.js';
-import { fetchAdminDispute, fetchAdminDisputeEvidence, fetchLessonCompletion, fetchLessonEvidence } from '../../api/lessons.js';
+import { fetchAdminDispute, fetchAdminDisputeEvidence, fetchLessonCompletion, fetchLessonDetail, fetchLessonEvidence } from '../../api/lessons.js';
 import { financialError, financialMoney } from '../../api/payments.js';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
@@ -26,9 +26,32 @@ const attendanceStatusLabel = {
 
 const answered = value => value === 'yes' || value === 'no';
 
+async function readAttendanceGroup(lessonId, completion, signal) {
+  const detail = await fetchLessonDetail(lessonId, signal);
+  if (!detail.ok) return { error: financialError(detail) };
+  const group = detail.data?.attendanceGroup;
+  if (!group) return { group: null, attendance: completion.attendance };
+  if (!Array.isArray(group.groupLessonIds) || !group.groupLessonIds.includes(lessonId) || !group.groupRevision) {
+    return { error: 'Chưa đọc được nhóm buổi học. Hãy tải lại trước khi điểm danh.' };
+  }
+  const first = group.groupLessonIds[0];
+  const last = group.groupLessonIds.at(-1);
+  const boundary = async (id, eventType) => {
+    const result = id === lessonId ? { ok: true, data: completion } : await fetchLessonCompletion(id, signal);
+    if (!result.ok) return { error: financialError(result) };
+    return { events: (result.data?.attendance?.events ?? [])
+      .filter(event => event.eventType === eventType).map(event => ({ ...event, lessonId: id })) };
+  };
+  const [checkIn, checkOut] = await Promise.all([boundary(first, 'check_in'), boundary(last, 'check_out')]);
+  const error = checkIn.error || checkOut.error;
+  if (error) return { error };
+  return { group, attendance: { ...completion.attendance, events: [...checkIn.events, ...checkOut.events] } };
+}
+
 export default function LessonCompletionPanel({ lessonId, role = 'learner', adminDisputeId, enableRating = false }) {
   const { refresh } = useDemoDomain();
   const [data, setData] = useState(null);
+  const [attendanceState, setAttendanceState] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
@@ -69,17 +92,32 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   }, [lessonId]);
 
   useEffect(() => {
-    let current = true;
+    const controller = new AbortController();
     setData(null);
+    setAttendanceState(null);
     setError('');
-    (adminDisputeId ? fetchAdminDispute(adminDisputeId) : fetchLessonCompletion(lessonId)).then(r => {
-      if (current) {
-        if (r.ok && Array.isArray(r.data?.evidence)) setData(r.data);
-        else if (r.ok) setError('Máy chủ trả về dữ liệu xác nhận buổi học không hợp lệ.');
-        else setError(financialError(r));
+    async function load() {
+      const result = await (adminDisputeId ? fetchAdminDispute(adminDisputeId) : fetchLessonCompletion(lessonId, controller.signal));
+      if (controller.signal.aborted) return;
+      if (!result.ok) {
+        setError(financialError(result));
+        return;
       }
-    });
-    return () => { current = false; };
+      if (!Array.isArray(result.data?.evidence)) {
+        setError('Máy chủ trả về dữ liệu xác nhận buổi học không hợp lệ.');
+        return;
+      }
+      setData(result.data);
+      if (!result.data.attendance) return;
+      if (adminDisputeId) {
+        setAttendanceState({ group: null, attendance: result.data.attendance });
+        return;
+      }
+      const group = await readAttendanceGroup(lessonId, result.data, controller.signal);
+      if (!controller.signal.aborted) setAttendanceState(group);
+    }
+    load();
+    return () => controller.abort();
   }, [lessonId, adminDisputeId, version]);
 
   const mutate = async (action, payload) => {
@@ -205,11 +243,12 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             <p role="status">{outcome === 'completed' ? 'Đã xác nhận hoàn thành' : outcome === 'not_completed'
               ? 'Đã ghi nhận chưa hoàn thành' : labels[data.status] || data.status}</p>
 
-            {data.attendance?.format === 'in_person' && (
+            {attendanceState?.error && <p role="status">{attendanceState.error}</p>}
+            {['in_person', 'online'].includes(attendanceState?.attendance?.format) && (
               <>
                 <h4>Điểm danh buổi học</h4>
                 <ul>
-                  {(data.attendance.events || []).map(event => (
+                  {(attendanceState.attendance.events || []).map(event => (
                     <li key={event.attendanceId}>
                       {event.eventType === 'check_in' ? 'Check-in' : 'Check-out'} · {new Date(event.recordedAt).toLocaleString('vi-VN')} · {attendanceStatusLabel[event.verificationResult] || 'Chờ xem xét'}
                       {event.distanceM != null ? ` · Khoảng cách ${Number(event.distanceM).toFixed(1)} m` : ''}
@@ -222,11 +261,13 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                     Thời lượng ghi nhận: {Math.floor(data.attendance.actualSeconds / 60)} phút · Thiếu: {Math.ceil((data.attendance.missingSeconds || 0) / 60)} phút.
                   </p>
                 )}
-                {role === 'tutor' && data.status === 'scheduled' && (
+                {role === 'tutor' && data.status === 'scheduled' && !outcome && (!attendanceState.group ||
+                  [attendanceState.group.groupLessonIds[0], attendanceState.group.groupLessonIds.at(-1)].includes(lessonId)) && (
                   <AttendanceCapture
                     key={lessonId}
                     lessonId={lessonId}
-                    attendance={data.attendance}
+                    attendance={attendanceState.attendance}
+                    attendanceGroup={attendanceState.group}
                     disabled={busy}
                     onRecorded={() => setVersion(v => v + 1)}
                   />
