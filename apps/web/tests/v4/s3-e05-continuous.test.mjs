@@ -31,8 +31,8 @@ test('E05-03 actual SQL groups adjacent lessons and permits check-in only at fir
     await db.query('INSERT INTO public.tutor_profiles VALUES($1,$2)',[profile,tutor]);
     await db.query("INSERT INTO public.tutoring_requests VALUES($1,'accepted')",[req]);
     await db.query(`INSERT INTO public.lessons(id,request_id,tutor_id,learner_id,format,starts_at,ends_at,confirmed_schedule_slot_id) VALUES
-      ($1,$3,$4,$5,'online',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '10 minutes',$1),
-      ($2,$3,$4,$5,'online',clock_timestamp()+interval '10 minutes',clock_timestamp()+interval '20 minutes',$2)`,[first,second,req,profile,learner]);
+      ($1,$3,$4,$5,'online',statement_timestamp()-interval '1 minute',statement_timestamp()+interval '10 minutes',$1),
+      ($2,$3,$4,$5,'online',statement_timestamp()+interval '10 minutes',statement_timestamp()+interval '20 minutes',$2)`,[first,second,req,profile,learner]);
     await db.query(`INSERT INTO public.confirmed_schedule_slots SELECT id,request_id,learner_id,tutor_id,starts_at,ends_at,'confirmed' FROM public.lessons`);
     await db.query('INSERT INTO tnm_private.lesson_completion_windows VALUES($1,ARRAY[$1,$2]::uuid[],1),($2,ARRAY[$1,$2]::uuid[],1)',[first,second]);
     await db.exec('SET ROLE tnm_backend');

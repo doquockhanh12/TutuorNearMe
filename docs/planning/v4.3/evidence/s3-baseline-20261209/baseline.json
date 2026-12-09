@@ -57,6 +57,32 @@
       "expected": "One 05:00 lead-in on both desktop calendars",
       "observed": "Learner has 0; Tutor has 1",
       "fixture": "Pinned API-mode Website with controlled timetable responses; separate attendance SQL test covers grouping and check-in boundary."
+    },
+    {
+      "cases": [
+        "LES-07 entry from Tutor lesson detail"
+      ],
+      "status": "FAIL",
+      "log": "attendance-route.txt",
+      "observed": "Online attendance submit control is absent",
+      "fixture": "Pinned desktop Website with isolated HTTP fixture"
+    },
+    {
+      "cases": [
+        "API-160 desktop edit control"
+      ],
+      "status": "FAIL",
+      "log": "meeting-edit.txt",
+      "observed": "Existing link displays, but edit control is absent",
+      "fixture": "Pinned desktop Website with isolated HTTP fixture"
+    },
+    {
+      "cases": [
+        "TE-E05-04 cross-screen API and DB projections"
+      ],
+      "status": "PASS",
+      "log": "e05-parity.txt",
+      "fixture": "Pinned desktop Website, actual API and isolated DB; historical outcome seeded for projection assertions"
     }
   ]
 }

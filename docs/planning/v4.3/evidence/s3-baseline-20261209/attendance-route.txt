@@ -1,0 +1,22 @@
+✖ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (7620.9676ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8252.1917
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-attendance-route.test.mjs:16:1
+✖ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (7620.9676ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByRole('button', { name: 'Bắt đầu chụp & gửi điểm danh' })[22m
+
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-route.test.mjs:65:79) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByRole('button', { name: 'Bắt đầu chụp & gửi điểm danh' })" ]
+  }

@@ -18,6 +18,11 @@ const cancelName = 'Hủy yêu cầu';
 const contexts = [];
 const launchedOfferings = [];
 let live, browser, db, learner, tutor;
+let lessonWorkflowFixture = false;
+
+function enableLessonWorkflowFixture() {
+  lessonWorkflowFixture = true;
+}
 
 const pathFor = (id, action) => `${base}/${id}${action ? `/${action}` : ''}`;
 const detailFor = id => `/requests/${id}`;
@@ -123,7 +128,9 @@ before(async () => {
     }
     return originalFetch(input, options);
   };
-  live = await startLiveBackend(startPortableAuthProfile, undefined, undefined, undefined, { controlScheduling: true });
+  live = await startLiveBackend(startPortableAuthProfile, undefined, undefined, undefined, {
+    controlScheduling: true, lessonWorkflowFixture,
+  });
   browser = await browserFixture();
   db = live.profile.operator;
   await seedPolicies(db);
@@ -170,7 +177,7 @@ after(async () => {
 });
 
 export {
-  available, approve, booking, cancelName, confirmName, create, db, deposit, detailFor, expectBound,
+  available, approve, booking, cancelName, confirmName, create, db, deposit, detailFor, enableLessonWorkflowFixture, expectBound,
   fundingName, hold, launchedOfferings, learner, live, openDetail, pathFor, post, refund, requestData,
   reserve, responseFor, total, tutor,
 };

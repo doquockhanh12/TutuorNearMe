@@ -1,0 +1,22 @@
+✖ Tutor updates the selected online lesson room and sees the saved link after reload (7324.6208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8143.0666
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-meeting-edit.draft.mjs:13:1
+✖ Tutor updates the selected online lesson room and sees the saved link after reload (7324.6208ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Cập nhật liên kết phòng học' })[22m
+
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-meeting-edit.draft.mjs:41:77) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Cập nhật liên kết phòng học' })" ]
+  }
