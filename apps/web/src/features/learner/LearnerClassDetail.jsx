@@ -350,7 +350,7 @@ export default function LearnerClassDetail() {
   }, [post?.id, post?.title, post?.learningGoal]);
 
   useEffect(() => {
-    if (!apiMode || !post) return;
+    if (!apiMode || !post || post.isSyntheticRequestClass) return;
     let active = true;
     setLiveApplications(null);
     setApplicationsError('');
@@ -372,6 +372,7 @@ export default function LearnerClassDetail() {
 
   const applications = apiMode ? liveApplications || [] : proposals.filter((item) => item.classPostId === post?.id);
   const selected = applications.find((item) => item.id === post?.selectedProposalId);
+  const assignedTutorName = apiMode ? request?.tutorName || linked[0]?.tutorName : '';
 
   const tutor =
     !post || isUnassignedOpen || isAwaitingDeposit
@@ -383,7 +384,7 @@ export default function LearnerClassDetail() {
             item.accountId === selected?.tutorId ||
             item.id === post?.tutorId ||
             item.accountId === post?.tutorId,
-        );
+        ) || (assignedTutorName ? { name: assignedTutorName } : null);
 
   const sessionsList = useMemo(() => {
     if (!linked.length) return [];

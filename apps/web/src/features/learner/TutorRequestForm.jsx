@@ -233,7 +233,9 @@ export default function TutorRequestForm({
     const result = await createRequest({ ...payload, operationId: operation.current.id });
 
     if (result.error) {
-      setSubmitError(result.error);
+      setSubmitError(result.status === 404 && result.error === 'Published tutor class not found'
+        ? 'Lớp gia sư này không còn nhận yêu cầu. Vui lòng chọn lớp khác.'
+        : result.error);
       return;
     }
     navigate(`/requests/${result.id}`);
