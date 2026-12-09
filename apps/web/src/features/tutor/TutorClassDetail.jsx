@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   BookOpen,
@@ -299,6 +299,7 @@ export default function TutorClassDetail() {
   const [apiNoteRevision, setApiNoteRevision] = useState(null);
   const [apiNoteLoading, setApiNoteLoading] = useState(false);
   const [apiNoteBusy, setApiNoteBusy] = useState(false);
+  const apiNotesScope = useRef(null);
 
   // Two-way completion & inline review state
   const [completionBusy, setCompletionBusy] = useState(false);
@@ -364,12 +365,14 @@ export default function TutorClassDetail() {
     setStatusMessage('');
     setErrorMessage('');
     if (!apiMode || !loadLessonNotes) return;
-    let active = true;
+    const scope = {};
+    apiNotesScope.current = scope;
     setApiNoteLoading(true);
+    setApiNoteBusy(false);
     setApiNote('');
     setApiNoteRevision(null);
     loadLessonNotes(currentLesson.id).then((res) => {
-      if (!active) return;
+      if (apiNotesScope.current !== scope) return;
       setApiNoteLoading(false);
       if (res?.ok && res.data) {
         setApiNote(res.data.privateNote || '');
@@ -378,20 +381,22 @@ export default function TutorClassDetail() {
         setErrorMessage(noteFailure(res, 'Không tải được ghi chú từ máy chủ.'));
       }
     }).catch((err) => {
-      if (active) {
+      if (apiNotesScope.current === scope) {
         setApiNoteLoading(false);
         setErrorMessage(err?.message || 'Không tải được ghi chú từ máy chủ.');
       }
     });
-    return () => { active = false; };
+    return () => { apiNotesScope.current = null; };
   }, [apiMode, safeLessonIndex, currentLesson?.id]);
 
   const handleSaveApiNotes = async () => {
-    if (!apiMode || !currentLesson || !saveLessonNotes) return;
+    const scope = apiNotesScope.current;
+    if (!apiMode || !currentLesson || !saveLessonNotes || !scope) return;
     setApiNoteBusy(true);
     setErrorMessage('');
     setStatusMessage('');
     const result = await saveLessonNotes(currentLesson.id, apiNote, apiNoteRevision);
+    if (apiNotesScope.current !== scope) return;
     setApiNoteBusy(false);
     if (!result?.ok) {
       setErrorMessage(noteFailure(result, 'Không lưu được ghi chú lên máy chủ.'));
