@@ -173,14 +173,18 @@ try {
       operation.responses['410']={description:'Global availability retired; use Offering schedules'};
     }
     if(path==='/api/requests' || path.includes('/applications') || path.includes('/offerings') || path==='/api/classes')operation.description+='\nWeekly proposals are independent of official lessons. The server expands exactly four consecutive weekly occurrences. Acceptance requires all tuition funded and a durable per-Tutor 1000 ms batch; every Tutor/Learner commitment is revalidated before atomic confirmation. Missing trusted routing fails closed.';
-    if(path.includes('/attendance'))operation.description+='\nIn-person Tutor attendance only: private validated PNG, location/accuracy, server timestamp and full held escrow. Capture may remain review_required; it is not automatic verification or settlement. Summaries omit private coordinates.';
+    const attendanceReviewQueue=operation.operationId==='AttendanceDecisionsController_reviewQueue';
+    if(attendanceReviewQueue){
+      operation.description='Lists attendance events awaiting an Admin decision. The paginated response contains lesson and event identifiers, the captured time and a lesson label. Evidence and GPS stay in the scoped case read.';
+      operation.responses['200'].headers={'Cache-Control':{schema:{type:'string',enum:['private, no-store']}}};
+    } else if(path.includes('/attendance'))operation.description+='\nIn-person Tutor attendance only: private validated PNG, location/accuracy, server timestamp and full held escrow. Capture may remain review_required; it is not automatic verification or settlement. Summaries omit private coordinates.';
     const fundBalance=operation.operationId==='CharityFundController_balance';
     if(fundBalance){
       operation.description='Reads the current posted VND balance of the segregated Staging charity ledger account. Requires an authenticated App Session with business access. An unavailable source returns 503.';
       operation.responses['200'].headers={'Cache-Control':{schema:{type:'string',enum:['private, no-store']}}};
     }
     if(publicCatalog)operation.description='Public read of the active catalog used by Website filters. The response contains catalog fields only.';
-    const errorStatuses=publicCatalog?[400,429,500,503]:fundBalance?[400,401,403,429,500,503]:[400,401,403,404,409,410,413,429,500,502,503];
+    const errorStatuses=publicCatalog?[400,429,500,503]:fundBalance||attendanceReviewQueue?[400,401,403,429,500,503]:[400,401,403,404,409,410,413,429,500,502,503];
     for(const status of errorStatuses)operation.responses[status]={description:`Safe API error ${status}`,
       content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.responses[422]={description:'Distance candidate set exceeds the safe search bound; refine filters',content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};

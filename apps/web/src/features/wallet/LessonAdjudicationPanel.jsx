@@ -36,7 +36,7 @@ const errorText = result => result.status === 503 ? 'Chức năng xem xét chưa
   : result.status === 404 ? 'Không tìm thấy hồ sơ buổi học thuộc quyền truy cập của bạn.'
   : result.status === 400 ? 'Nội dung hoặc minh chứng chưa hợp lệ. Kiểm tra lý do, ảnh và hồ sơ được chọn.' : financialError(result);
 
-export default function LessonAdjudicationPanel({ lessonId, role, attendance, onChanged }) {
+export default function LessonAdjudicationPanel({ lessonId, role, attendance, onChanged, attendanceEventId }) {
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -46,7 +46,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
   const [images, setImages] = useState({});
   const [reason, setReason] = useState('');
   const [decision, setDecision] = useState('');
-  const [selectedEvent, setSelectedEvent] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState(attendanceEventId || '');
   const [evidenceIds, setEvidenceIds] = useState([]);
   const [file, setFile] = useState(null);
 
@@ -54,6 +54,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
   const inFlight = useRef(false);
   const uploadAttempt = useRef(null);
   const admin = role === 'admin';
+  const scopedAttendance = admin && Boolean(attendanceEventId);
 
   useEffect(() => {
     if (!isApiMode()) return;
@@ -154,7 +155,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
     if (!result.ok) setError(errorText(result)); else setEvaluation(result.data);
   });
 
-  const canSubmit = record && reason.trim().length >= 10 && (!admin || (decision && (event || evidenceIds.length > 0))) && (event || decisions.length > 0 || admin);
+  const canSubmit = record && (!scopedAttendance || event) && reason.trim().length >= 10 && (!admin || (decision && (event || evidenceIds.length > 0))) && (event || decisions.length > 0 || admin);
 
   return (
     <section className="lesson-section-box" aria-label="Điểm danh, vắng mặt và phản hồi">
@@ -167,11 +168,11 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
       {message && <p role="status">{message}</p>}
       {!record ? <p role="status">{error ? 'Chưa tải được hồ sơ xem xét.' : 'Đang tải hồ sơ xem xét…'}</p> : (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '16px 0 8px' }}>
+          {!scopedAttendance && <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '16px 0 8px' }}>
             <TNMIcon name="finance_dispute" size={22} />
             <h4 style={{ margin: 0 }}>Kết quả xem xét vắng mặt</h4>
-          </div>
-          {!decisions.length ? <p>Chưa có quyết định xác nhận vắng mặt.</p> : (
+          </div>}
+          {!scopedAttendance && (!decisions.length ? <p>Chưa có quyết định xác nhận vắng mặt.</p> : (
             <ul>
               {decisions.map(row => (
                 <li key={row.id}>
@@ -180,8 +181,8 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                 </li>
               ))}
             </ul>
-          )}
-          {appeals.length > 0 && (
+          ))}
+          {!scopedAttendance && appeals.length > 0 && (
             <>
               <h4>Phản hồi đã gửi</h4>
               <ul>
@@ -202,7 +203,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
               </Button>
             </div>
           )}
-          {admin && (record.noShowEvidence || []).filter(row => row.status === 'ready').map(row => (
+          {admin && !scopedAttendance && (record.noShowEvidence || []).filter(row => row.status === 'ready').map(row => (
             <div key={row.id} style={panelCardStyle}>
               <label>
                 <input
@@ -235,15 +236,16 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
             <form onSubmit={submit} style={panelCardStyle}>
               <label style={fieldStyle}>
                 Hồ sơ cần {admin ? 'xem xét' : 'khiếu nại / phản hồi'}
-                <select value={selectedEvent} disabled={busy} onChange={e => { setSelectedEvent(e.target.value); setDecision(''); }}>
-                  <option value="">Vắng mặt của gia sư</option>
-                  {events.map(row => (
+                <select value={selectedEvent} disabled={busy || scopedAttendance} onChange={e => { setSelectedEvent(e.target.value); setDecision(''); }}>
+                  {!scopedAttendance && <option value="">Vắng mặt của gia sư</option>}
+                  {events.filter(row => !scopedAttendance || (row.id || row.attendanceId) === attendanceEventId).map(row => (
                     <option key={row.id || row.attendanceId} value={row.id || row.attendanceId}>
                       {row.eventType === 'check_in' ? 'Check-in' : 'Check-out'} · {decisionLabel(row.verificationResult || row.capturedResult)}
                     </option>
                   ))}
                 </select>
               </label>
+              {scopedAttendance && !event && <p role="status">Sự kiện điểm danh không còn trong hồ sơ. Hãy tải lại danh sách.</p>}
 
               {!admin && event && (
                 <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
@@ -378,7 +380,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
               </Button>
             </form>
           )}
-          {['tutor', 'admin'].includes(role) && (
+          {!scopedAttendance && ['tutor', 'admin'].includes(role) && (
             <>
               <h4>Đánh giá toàn bộ lớp</h4>
               <Button variant="secondary" disabled={busy} onClick={loadEvaluation}>

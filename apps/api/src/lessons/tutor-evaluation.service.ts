@@ -1,6 +1,9 @@
 import { ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { assertScopedSession } from '../auth/auth-scope.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
+import { databaseErrorCode } from '../common/database-error.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
+import { dateRange, pagination, pageResult, type PageQueryDto } from '../common/read-api.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -27,6 +30,26 @@ export class TutorEvaluationService {
       if (!row?.data) throw new ServiceUnavailableException('Attendance case unavailable');
       return row.data;
     }));
+  }
+
+  async attendanceReviewQueue(actor: AuthPrincipal, query: PageQueryDto) {
+    if (actor.role !== 'admin') throw new ForbiddenException('Administrator required');
+    const range = dateRange(query);
+    const { skip, take } = pagination(query);
+    try {
+      const rows = await this.prisma.$transaction(async tx => {
+        await assertScopedSession(tx, actor.userId);
+        await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+        return tx.$queryRaw<Array<{ lessonId: string; eventId: string; eventType: 'check_in' | 'check_out'; recordedAt: Date; title: string }>>`
+          SELECT lesson_id AS "lessonId", event_id AS "eventId", event_type AS "eventType", recorded_at AS "recordedAt", title
+          FROM tnm_private.admin_attendance_review_queue(${actor.userId}::uuid,${range?.gte ?? null}::timestamptz,
+            ${range?.lte ?? null}::timestamptz,${query.order === 'asc'},${take}::integer,${skip}::integer)`;
+      });
+      return pageResult(rows, query);
+    } catch (error) {
+      if (databaseErrorCode(error) === 'TF002') throw new ForbiddenException('Administrator required');
+      throw error;
+    }
   }
 
   async command(actor: AuthPrincipal, lessonId: string, action: 'attendance-decision' | 'attendance-appeal' | 'no-show-decision' | 'no-show-appeal', eventId: string, input: { operationId: string }) {

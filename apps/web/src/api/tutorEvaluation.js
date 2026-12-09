@@ -6,6 +6,7 @@ const post = (path, body) => apiClient(path, { method: 'POST', body });
 
 export const fetchNoShow = id => apiClient(`${lesson(id)}/no-show`);
 export const fetchAttendanceCase = id => apiClient(`${adminLesson(id)}/attendance`);
+export const fetchAttendanceReviewQueue = (page = 1, limit = 20) => apiClient(`/api/admin/lessons/attendance/review-queue?${new URLSearchParams({ page, limit })}`);
 export const fetchEvaluationLesson = id => apiClient(lesson(id));
 export const appealNoShow = (id, { operationId, reason }) => post(`${lesson(id)}/no-show/appeals`, { operationId, reason });
 export const appealAttendance = (id, eventId, { operationId, reason }) => post(`${lesson(id)}/attendance/${encodeURIComponent(eventId)}/appeals`, { operationId, reason });

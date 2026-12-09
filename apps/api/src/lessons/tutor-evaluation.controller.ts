@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Header, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
-import { CurrentUser, NoQueryDto } from '../common/read-api.js';
+import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
 import { FinanceOperationDto } from '../payments/dto/payment.dto.js';
 import { AttendanceDecisionDto, AttendanceEventAppealDto, NoShowAppealDto, NoShowDecisionDto } from './tutor-evaluation.dto.js';
 import { AppealsService } from '../appeals/appeals.service.js';
@@ -40,6 +40,10 @@ export class AttendanceAppealsController {
 @Controller('admin/lessons') @Roles('admin')
 export class AttendanceDecisionsController {
   constructor(private readonly service: TutorEvaluationService, private readonly completion: CompletionService) {}
+  @Get('attendance/review-queue') @Header('Cache-Control', 'private, no-store')
+  reviewQueue(@CurrentUser() actor: AuthPrincipal, @Query() query: PageQueryDto) {
+    return this.service.attendanceReviewQueue(actor, query);
+  }
   @Get(':id/no-show/evidence/:evidenceId') @Header('Cache-Control', 'private, no-store')
   async noShowEvidence(@CurrentUser() actor: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string,
     @Param('evidenceId', new ParseUUIDPipe()) evidenceId: string, @Query() _query: NoQueryDto) {

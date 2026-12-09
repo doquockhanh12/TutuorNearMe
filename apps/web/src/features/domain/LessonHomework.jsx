@@ -12,6 +12,11 @@ const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
 });
 const dateLabel = value => value ? vietnamTime.format(new Date(value)) : 'Chưa xác định';
 
+function homeworkError(result, fallback) {
+  const message = result.error || fallback;
+  return result.requestId ? `${message} Mã yêu cầu: ${result.requestId}` : message;
+}
+
 function useHomeworkRead(read) {
   const [state, setState] = useState({ value: null, loading: true, error: '' });
   const request = useRef(null);
@@ -26,7 +31,7 @@ function useHomeworkRead(read) {
       setState(previous => ({
         value: valid ? result.data : previous.value,
         loading: false,
-        error: valid ? '' : result.error || 'Máy chủ trả về dữ liệu bài tập không hợp lệ.',
+        error: valid ? '' : homeworkError(result, 'Máy chủ trả về dữ liệu bài tập không hợp lệ.'),
       }));
     }
   }, [read]);
@@ -66,7 +71,7 @@ function useHomeworkWrite(refresh) {
       if (uncertain) retry.current.set(action, { inputs, operationId });
       else retry.current.delete(action);
       if (result.ok || result.status === 409 || uncertain) await refresh();
-      setNotice(result.ok ? { text: message } : { text: result.error, error: true });
+      setNotice(result.ok ? { text: message } : { text: homeworkError(result, 'Chưa lưu được bài tập.'), error: true });
       return result.ok;
     } finally {
       inFlight.current = false;
@@ -100,7 +105,7 @@ function DownloadButton({ getFile, name, label, onFinished, disabled }) {
     try {
       const result = await getFile();
       if (!result.ok) {
-        setError(result.error);
+        setError(homeworkError(result, 'Không tải được tệp.'));
         return;
       }
       const url = URL.createObjectURL(result.data);

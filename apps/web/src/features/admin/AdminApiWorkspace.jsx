@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FinanceDisputesPanel from './FinanceDisputesPanel.jsx';
+import AttendanceReviewQueue from './AttendanceReviewQueue.jsx';
 import AdminIdentityReviewPage from './AdminIdentityReviewPage.jsx';
 import AdminShell from './AdminShell.jsx';
 import Button from '../../components/Button.jsx';
@@ -309,7 +310,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
     : screen.columns;
 
   useEffect(() => {
-    if (screen.blocked) return;
+    if (screen.blocked || (finance && tab === 'attendance')) return;
     let active = true;
     detailRequest.current++;
     setLoading(true);
@@ -565,6 +566,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
               ['escrows', 'Escrow'],
               ['payouts', 'Chi trả'],
               ['rewards', 'Xét thưởng & Quỹ'],
+              ['attendance', 'Điểm danh chờ xem xét'],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -586,7 +588,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
 
       {finance && tab === 'summary' && <FinanceDisputesPanel onResolved={() => setVersion(v => v + 1)} />}
 
-      {screen.blocked ? (
+      {finance && tab === 'attendance' ? <AttendanceReviewQueue /> : screen.blocked ? (
         <p role="status">{screen.blocked}</p>
       ) : (
         <>
