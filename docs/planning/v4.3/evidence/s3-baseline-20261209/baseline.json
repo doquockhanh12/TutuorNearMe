@@ -144,6 +144,30 @@
       "log": "participant-reads-fixture.txt",
       "observed": "Old Prisma mock expected pagination filters on metadata lookup whereas SQL now provides the ordered status page",
       "fixture": "958c46e API source with prior HTTP mock"
+    },
+    {
+      "cases": [
+        "TE-E05-02 completion cutoff"
+      ],
+      "status": "PASS",
+      "log": "completion-boundaries.txt",
+      "fixture": "Real authorization, lesson and ledger; isolated DB and desktop clock around the stored original deadline"
+    },
+    {
+      "cases": [
+        "API-111 scheduling recovery"
+      ],
+      "status": "FAIL",
+      "log": "scheduling-recovery.txt",
+      "observed": "One successful manual retry after a 503 did not resume polling; class link remained missing after BIND"
+    },
+    {
+      "cases": [
+        "LES-04 native private note conflict"
+      ],
+      "status": "FAIL",
+      "log": "notes-native-conflict.txt",
+      "observed": "Backend returned 409 and the draft remained; Website rendered an English error instead of an actionable Vietnamese status"
     }
   ]
 }

@@ -1,0 +1,28 @@
+(node:14776) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ API-111 desktop reads the scoped scheduling receipt and recovers after an isolated 503 (45434.3584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49509.2311
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-scheduling-native.draft.mjs:8:1
+✖ API-111 desktop reads the scoped scheduling receipt and recovers after an isolated 503 (45434.3584ms)
+  Error: expect(locator).toHaveAttribute(expected) failed
+
+  Locator: getByRole('link', { name: 'Mở chi tiết lớp học', exact: true })
+  Expected: "/learner/classes/8b521524-9198-44b4-af87-27677aff076d"
+  Timeout: 12000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toHaveAttribute" getByRole('link', { name: 'Mở chi tiết lớp học', exact: true }) with timeout 12000ms
+    - waiting for getByRole('link', { name: 'Mở chi tiết lớp học', exact: true })
+
+  }

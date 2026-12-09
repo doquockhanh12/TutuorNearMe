@@ -37,14 +37,22 @@ test('TE-E05-01 desktop confirms an ended lesson without a check-in and keeps th
 
   const reference = new Date(first.ends_at.getTime() + 60_000);
   expect(reference.getTime()).toBeLessThan(lessons[1].starts_at.getTime());
+  const { rows: [{ deadline_at: deadline }] } = await db.query(
+    'SELECT deadline_at FROM tnm_private.lesson_completion_windows WHERE lesson_id=$1', [first.id]);
   // Replace only the clock read in this disposable database. The entire accepted
   // schedule, consent, ledger, windows, and signed GoTrue sessions remain real.
   const { rows: [{ sql }] } = await db.query(`SELECT pg_get_functiondef(
     'tnm_private.confirm_lesson_teaching(uuid,uuid,uuid,jsonb)'::regprocedure) AS sql`);
   const clockRead = 'now_at := clock_timestamp();';
   expect(sql.split(clockRead)).toHaveLength(2);
-  await db.query(sql.replace(clockRead, `now_at := TIMESTAMPTZ '${reference.toISOString()}';`));
+  const freezeDatabase = instant => db.query(sql.replace(clockRead, `now_at := TIMESTAMPTZ '${instant.toISOString()}';`));
   try {
+    for (const instant of [deadline, new Date(deadline.getTime() + 1)]) {
+      await freezeDatabase(instant);
+      await post(learner, `${path}/completion-review`, { ...command, operationId: randomUUID() }, 409);
+      expect(await state.outcome()).toEqual([]);
+    }
+    await freezeDatabase(reference);
     await post(learner, `${path}/completion-review`, {
       expectedRevision: 1, decision: 'approve', assessment, tutorOnTime: true, operationId: randomUUID(),
     }, 400);
@@ -60,6 +68,9 @@ test('TE-E05-01 desktop confirms an ended lesson without a check-in and keeps th
     await panel.getByRole('checkbox').check();
     await panel.getByRole('group', { name: 'Gia sư có đi dạy đúng giờ không?' }).getByRole('radio', { name: 'Có', exact: true }).check();
     await panel.getByRole('group', { name: 'Gia sư có dạy đủ thời lượng buổi học không?' }).getByRole('radio', { name: 'Không', exact: true }).check();
+    const lastMillisecond = new Date(deadline.getTime() - 1);
+    await freezeDatabase(lastMillisecond);
+    await page.clock.setFixedTime(lastMillisecond);
     const submitted = responseFor(page, 'POST', `${path}/completion-review`);
     await panel.getByRole('button', { name: 'Xác nhận hoàn thành', exact: true }).click();
     const response = await submitted;
