@@ -9787,8 +9787,15 @@
           "tests": [
             "LRN-31"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+            "criteria": "docs/planning/v4.3/evidence/s2-timetable-marketplace-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-timetable-marketplace-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-32",
@@ -10023,8 +10030,15 @@
           "tests": [
             "TUT-08"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+            "criteria": "docs/planning/v4.3/evidence/s2-timetable-marketplace-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-timetable-marketplace-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-09",
@@ -10092,8 +10106,15 @@
           "tests": [
             "TUT-13"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+            "criteria": "docs/planning/v4.3/evidence/s2-timetable-marketplace-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-timetable-marketplace-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-14",
