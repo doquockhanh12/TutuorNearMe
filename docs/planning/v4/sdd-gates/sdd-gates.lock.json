@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T11:31:56.996Z",
-  "baseHeadSha": "81b3ad18b3fab190aa245ba1ea2c25caac19e44d",
+  "lockedAt": "2026-12-09T11:33:46.671Z",
+  "baseHeadSha": "825e32af73390e56575a44ee8624e1b5f6a41a41",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -137,7 +137,7 @@
     "apps/web/tests/v4/s2-video-final.live.test.mjs": "427c6e0cde7679e01777965a1a29a147c7c8e41599af8f37fa1058b09731e7c7",
     "apps/web/tests/v4/s2-video-mutations.live.test.mjs": "ce2dc18d7a1f1f53264a5aae09260f287578f8e1683b0357430b87a80cd44ec6",
     "apps/web/tests/v4/s3-att-online.test.mjs": "81aae46cc0e32a50ac34e257f2b628cc12deab6d003ee44ee0727f2df487a104",
-    "apps/web/tests/v4/s3-attendance-route.test.mjs": "d3c8dca67e0145a33eb673fd2de2cfc2fc57eb1e215a5d2fda06c919f5dc639a",
+    "apps/web/tests/v4/s3-attendance-route.test.mjs": "e18f6cabe03489c40ee64cbdba5fe5b6a1346143de42aa9fac86f0077a0aa507",
     "apps/web/tests/v4/s3-done-meeting.test.mjs": "c3812da4463978448c5e7518c22f3498ac3da5458deb69f6ff336550bcd1e3ee",
     "apps/web/tests/v4/s3-e04-match.live.test.mjs": "75651a09342660534745e0b5046414741c7e55f6dd059eafca86b9b43e7fc52e",
     "apps/web/tests/v4/s3-e05-continuous.test.mjs": "e48e46e55688718564758ea23541ae3ebb2fe10b30f23f1569e2b52a757df854",

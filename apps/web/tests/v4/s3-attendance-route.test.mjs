@@ -59,7 +59,7 @@ test('LES-07 Tutor can open and submit online attendance from the desktop lesson
       canvas.width = canvas.height = 2;
       return canvas.toDataURL('image/png').split(',')[1];
     });
-    await panel.locator('input[type=file]').setInputFiles({
+    await panel.getByLabel(/Ảnh minh chứng \(chụp mới/).setInputFiles({
       name: 'attendance.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
     }, { timeout: 5000 });
     await panel.getByRole('button', { name: 'Bắt đầu chụp & gửi điểm danh' }).click({ timeout: 5000 });

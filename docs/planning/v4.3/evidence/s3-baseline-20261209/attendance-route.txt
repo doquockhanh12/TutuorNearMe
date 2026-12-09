@@ -1,4 +1,4 @@
-✖ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (7620.9676ms)
+✖ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (7762.3349ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,17 +6,17 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 8252.1917
+ℹ duration_ms 8322.788
 
 ✖ failing tests:
 
 test at apps\web\tests\v4\s3-attendance-route.test.mjs:16:1
-✖ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (7620.9676ms)
-  locator.click: Timeout 5000ms exceeded.
+✖ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (7762.3349ms)
+  locator.setInputFiles: Timeout 5000ms exceeded.
   Call log:
-  [2m  - waiting for getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByRole('button', { name: 'Bắt đầu chụp & gửi điểm danh' })[22m
+  [2m  - waiting for getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByLabel(/Ảnh minh chứng \(chụp mới/)[22m
 
-      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-route.test.mjs:65:79) {
+      at async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-route.test.mjs:62:5) {
     name: 'TimeoutError',
-    log: [ "  - waiting for getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByRole('button', { name: 'Bắt đầu chụp & gửi điểm danh' })" ]
+    log: [ "  - waiting for getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByLabel(/Ảnh minh chứng \\(chụp mới/)" ]
   }
