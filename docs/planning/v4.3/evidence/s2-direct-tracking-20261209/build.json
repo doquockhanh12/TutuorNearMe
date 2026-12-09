@@ -1,0 +1,20 @@
+{
+  "build": "s2-direct-tracking-02c625add460ce7dfb818d078daa6d9465427120c1a8da237b4b114cdd9bd68c",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "0fad330986edc63344524bdeb553930cee46d065de515efc3335f5d1f6097803"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "72083c4ca06b67b37fdb6146854f1cd16b4f4a5577f1d0ce6db5e36d039ddf7a"
+    }
+  },
+  "apiSource": "be86939634bbc3afe9c50ab5f1ac0c466f3d2435",
+  "webSource": "be86939634bbc3afe9c50ab5f1ac0c466f3d2435",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

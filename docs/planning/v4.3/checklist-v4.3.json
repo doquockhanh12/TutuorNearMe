@@ -9734,8 +9734,15 @@
           "tests": [
             "LRN-23"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-direct-tracking-02c625add460ce7dfb818d078daa6d9465427120c1a8da237b4b114cdd9bd68c",
+            "criteria": "docs/planning/v4.3/evidence/s2-direct-tracking-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-direct-tracking-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-24",
