@@ -1,0 +1,14 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (9.7049ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.4453ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.1666ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.3451ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (0.5737ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (24.0804ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.1599

@@ -1,0 +1,10 @@
+✔ TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network (27452.0653ms)
+✔ DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action (2377.1747ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30718.2683

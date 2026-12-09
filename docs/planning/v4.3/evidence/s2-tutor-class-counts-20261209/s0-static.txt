@@ -1,0 +1,15 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (8397.4747ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (1437.7683ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (808.9366ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1026.643ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role (39.2027ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role (1.1634ms)
+✔ TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context (10.7635ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12466.6251

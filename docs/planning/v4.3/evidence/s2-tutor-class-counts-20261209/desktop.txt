@@ -1,0 +1,13 @@
+✔ TUT-12 desktop class tab counts remain consistent across scoped views (3444.7613ms)
+✔ TUT-12 desktop dashboard and timetable keep pending requests out of official lessons (3722.9831ms)
+✔ TUT-12 summary outage does not block the filtered teaching list (2329.4481ms)
+✔ TUT-12 desktop class tab counts remain consistent across scoped views (3522.9573ms)
+✔ TUT-12 desktop dashboard and timetable keep pending requests out of official lessons (4083.7698ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10029.3114

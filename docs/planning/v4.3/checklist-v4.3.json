@@ -10214,8 +10214,15 @@
           "tests": [
             "TUT-12"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-class-counts-06ae22bf5aee57c91ec58ad5abdaaeeba318f9c9c0303715b14fa39c93b7ca44",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-class-counts-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-class-counts-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-13",

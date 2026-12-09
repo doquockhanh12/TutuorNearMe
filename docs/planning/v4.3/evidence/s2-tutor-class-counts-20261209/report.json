@@ -1,0 +1,14 @@
+{
+  "runId": "s2-tutor-class-counts-17b23e2-20261209",
+  "build": "s2-tutor-class-counts-06ae22bf5aee57c91ec58ad5abdaaeeba318f9c9c0303715b14fa39c93b7ca44",
+  "status": "PASS",
+  "tests": {
+    "TUT-12": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-tutor-class-counts-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-class-counts-20261209/lgc.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-class-counts-20261209/s0-desktop.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-class-counts-20261209/s0-static.txt"
+  ]
+}
