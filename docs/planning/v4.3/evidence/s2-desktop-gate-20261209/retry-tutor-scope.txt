@@ -1,0 +1,2 @@
+WEB-050 WEB-053 desktop PASS: 1440×900, alias/F5, scoped lessons, 4/4 timetable events, 4/4 class tabs, guest/wrong role/other Tutor denied
+✔ WEB-050 WEB-053 API-mode desktop checks alias, reload, scoped rendering and every funded Lesson (159706.2093ms)

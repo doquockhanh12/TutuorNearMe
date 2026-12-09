@@ -6401,8 +6401,15 @@
             "WEB-063",
             "WEB-068"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "C-06",
@@ -8655,10 +8662,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8673,10 +8680,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8691,10 +8698,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8709,10 +8716,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8727,10 +8734,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8745,10 +8752,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8763,10 +8770,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8781,10 +8788,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-class-dashboard-1e7125eb0da7db266b42538c936775f4e68adb3f0bc13082b03c8d8cd67d8018",
-            "criteria": "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8799,10 +8806,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-class-dashboard-1e7125eb0da7db266b42538c936775f4e68adb3f0bc13082b03c8d8cd67d8018",
-            "criteria": "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8817,10 +8824,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
-            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8835,10 +8842,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8853,10 +8860,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-avatar-timetable-dcb3332c336f700ad313dbaada4b93a61a92c98526837f21fe2ee9c35bd16ad9",
-            "criteria": "docs/planning/v4.3/evidence/s2-learner-post-entry-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-learner-post-entry-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8871,10 +8878,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8889,10 +8896,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
-            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8907,10 +8914,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
-            "criteria": "docs/planning/v4.3/evidence/s2-request-routes-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-request-routes-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8925,10 +8932,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
-            "criteria": "docs/planning/v4.3/evidence/s2-request-routes-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-request-routes-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8943,10 +8950,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
-            "criteria": "docs/planning/v4.3/evidence/s2-request-routes-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-request-routes-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8961,10 +8968,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8979,10 +8986,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-public-4f2bf97b1e712deafc1a8c4d40612709edbd47b257703950caaf7f7dc2ab4e4f",
-            "criteria": "docs/planning/v4.3/evidence/s2-public-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-public-20261208/routes-report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -8997,10 +9004,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-tutor-class-routes-1d2ebf8-c7e1b3b-20261209-b0ef6ff5b15eb7e8f72bb655fd018a0de921256ebea962ea8e608ef237cf236e",
-            "criteria": "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9015,10 +9022,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-class-dashboard-1e7125eb0da7db266b42538c936775f4e68adb3f0bc13082b03c8d8cd67d8018",
-            "criteria": "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-class-dashboard-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9033,10 +9040,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-tutor-class-routes-1d2ebf8-c7e1b3b-20261209-b0ef6ff5b15eb7e8f72bb655fd018a0de921256ebea962ea8e608ef237cf236e",
-            "criteria": "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9051,10 +9058,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9069,10 +9076,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9087,10 +9094,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9105,10 +9112,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9123,10 +9130,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9141,10 +9148,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9159,10 +9166,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-secondary-desktop-d7601f90c0c376787f5ddb3a3635b057a5cbfe1dfee65213f3507cec462ce369",
-            "criteria": "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-secondary-routes-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9177,10 +9184,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
-            "criteria": "docs/planning/v4.3/evidence/s2-request-routes-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-request-routes-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9195,10 +9202,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
-            "criteria": "docs/planning/v4.3/evidence/s2-request-routes-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-request-routes-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },
@@ -9213,10 +9220,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-discovery-dfb14cff922fb448524ac424d0e0ad078c3ad13a1bcb5c44fbaf660fe31fcece",
-            "criteria": "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-discovery-desktop-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-desktop-gate-20261209/report.json"
             ]
           }
         },

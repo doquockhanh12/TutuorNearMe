@@ -1,0 +1,43 @@
+✔ LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels (9819.1149ms)
+✔ TF-FIND-01 WEB-030 desktop map route uses server filters and pagination without coordinates (4352.1206ms)
+WEB-030 learner desktop PASS
+WEB-035 learner desktop PASS
+WEB-068 learner desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for learner (6062.5768ms)
+WEB-030 guest desktop PASS
+WEB-035 guest desktop PASS
+WEB-068 guest desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for guest (1240.6482ms)
+WEB-030 tutor desktop PASS
+WEB-035 tutor desktop PASS
+WEB-068 tutor desktop PASS
+✔ WEB-030 WEB-035 WEB-068 desktop route access and reload for tutor (1069.1369ms)
+✔ WEB-001 guest desktop direct navigation and reload (1489.857ms)
+✔ WEB-002 guest desktop direct navigation and reload (3343.2448ms)
+✔ WEB-022 guest desktop direct navigation and reload (851.1795ms)
+✔ WEB-023 guest desktop direct navigation and reload (843.9919ms)
+✔ WEB-024 guest desktop direct navigation and reload (917.2353ms)
+✔ WEB-025 guest desktop direct navigation and reload (1158.9879ms)
+✔ WEB-026 guest desktop direct navigation and reload (3421.7623ms)
+✔ WEB-049 guest desktop direct navigation and reload (3358.9598ms)
+✔ WEB-032 desktop restores the API Learner post form after F5 and denies guest and wrong role (4240.7061ms)
+WEB-031 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-031 API-mode desktop renders exact role-scoped data and restores after F5 (4103.8089ms)
+WEB-033 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-033 API-mode desktop renders exact role-scoped data and restores after F5 (3550.8765ms)
+WEB-054 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-054 API-mode desktop renders exact role-scoped data and restores after F5 (3668.8939ms)
+WEB-055 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-055 API-mode desktop renders exact role-scoped data and restores after F5 (4622.0999ms)
+WEB-056 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-056 API-mode desktop renders exact role-scoped data and restores after F5 (3408.6696ms)
+WEB-058 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-058 API-mode desktop renders exact role-scoped data and restores after F5 (3867.9355ms)
+WEB-059 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-059 API-mode desktop renders exact role-scoped data and restores after F5 (3467.1502ms)
+WEB-060 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-060 API-mode desktop renders exact role-scoped data and restores after F5 (3908.1222ms)
+WEB-045 desktop fixture PASS: API mode deferred screen exposes no trip information
+✔ WEB-045 /safety/trip remains an API-mode deferred screen across desktop roles without lesson data (4310.3067ms)
+WEB-061 desktop fixture PASS: registration alias, F5 and Tutor signup continuation
+✔ WEB-061 Tutor registration alias keeps the role and desktop return target through direct visit and reload (2050.4848ms)

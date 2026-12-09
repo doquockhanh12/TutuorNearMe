@@ -1,0 +1,8 @@
+✔ WEB-001 guest desktop direct navigation and reload (2288.7188ms)
+✔ WEB-002 guest desktop direct navigation and reload (4223.2132ms)
+✔ WEB-022 guest desktop direct navigation and reload (1727.0774ms)
+✔ WEB-023 guest desktop direct navigation and reload (1567.465ms)
+✔ WEB-024 guest desktop direct navigation and reload (1250.8696ms)
+✔ WEB-025 guest desktop direct navigation and reload (1661.2427ms)
+✔ WEB-026 guest desktop direct navigation and reload (4951.3722ms)
+✔ WEB-049 guest desktop direct navigation and reload (4967.8021ms)
