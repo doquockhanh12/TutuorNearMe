@@ -42,25 +42,25 @@ async function commonData(user, { path, search, queries }) {
 export function LiveDomainProvider({ children }) {
   const { user, error: authError } = useDemoAuth();
   const location = useLocation(), route = location.pathname + location.search;
-  const scope = JSON.stringify([user?.id, user?.context, route]);
+  const workspaceRestricted = ['onboarding', 'limited'].includes(user?.accessScope);
+  const scope = JSON.stringify([user?.id, user?.context, workspaceRestricted, route]);
   const activeScope = useRef(scope);
   activeScope.current = scope;
   // /login is public and renders no domain data. Keep it mounted through the
   // confirmed-login transition; every protected destination still waits below.
   const isLogin = Boolean(useMatch('/login'));
   const isLegacyMessages = Boolean(useMatch('/messages'));
-  const onboarding = user?.accessScope === 'onboarding';
   const [state, setState] = useState(empty), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const [notice, setNotice] = useState(null);
   const [noticeStreamError, setNoticeStreamError] = useState(null);
   const noticeRequest = useRef(0);
   const noticeKey = user && ['learner', 'tutor', 'admin'].includes(user.role) &&
-    !user.appealOnly && !['onboarding', 'limited'].includes(user.accessScope) ? user.context : null;
+    !user.appealOnly && !workspaceRestricted ? user.context : null;
   const stateRef = useRef(state), version = useRef(0), pending = useRef(null);
   const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0);
   stateRef.current = state;
   const refresh = useCallback(async (options = {}) => {
-    if (!user || onboarding || scope !== activeScope.current) return;
+    if (!user || workspaceRestricted || scope !== activeScope.current) return;
     const revision = ++version.current; setLoading(true);
     try {
       const plan = { path: location.pathname, search: location.search, queries: queries.current, ...options };
@@ -80,7 +80,7 @@ export function LiveDomainProvider({ children }) {
       return { ok: !data.loadErrors?.length };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
-  }, [user?.id, user?.context, route, onboarding, scope]);
+  }, [user?.id, user?.context, route, workspaceRestricted, scope]);
   refreshRef.current = refresh;
   useEffect(() => { version.current++; queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; pending.current = null; setState(empty()); stateRef.current = empty(); }, [user?.id, user?.context]);
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; }, [location.pathname]);
@@ -187,6 +187,6 @@ export function LiveDomainProvider({ children }) {
     notificationRequestId: currentNotice?.requestId,
     notificationStreamError: noticeStreamError?.key === noticeKey ? noticeStreamError : null,
     listMeta: { ...state.listMeta, notifications: currentNotice?.meta },
-  }}>{!isLegacyMessages && (error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && !isLegacyMessages && user && !onboarding && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
+  }}>{!isLegacyMessages && (error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && !isLegacyMessages && user && !workspaceRestricted && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
 }
 export function useLiveDomain() { const value = useContext(Context); if (!value) throw new Error('LiveDomainProvider missing'); return value; }

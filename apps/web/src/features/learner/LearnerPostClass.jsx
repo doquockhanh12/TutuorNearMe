@@ -1219,6 +1219,10 @@ export default function LearnerPostClass() {
                 <dd>{format === 'online' ? 'Trực tuyến' : 'Tại nhà (Trực tiếp)'}</dd>
               </div>
               <div>
+                <dt>Mục tiêu học tập</dt>
+                <dd>{learningGoal.trim()}</dd>
+              </div>
+              <div>
                 <dt>Lịch mong muốn</dt>
                 <dd>{scheduleSummaryLabel}</dd>
               </div>

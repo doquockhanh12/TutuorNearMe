@@ -107,6 +107,7 @@ const API_APPEAL_TONES = {
   ...appealTones,
   under_review: 'info',
 };
+const emptyAttendance = { ok: true, targets: [] };
 
 function isPendingAppealStatus(status) {
   return ['pending', 'in_review', 'under_review'].includes(status);
@@ -116,6 +117,7 @@ export default function UserAppealsPage() {
   const { user, logout } = useDemoAuth();
   const domain = useDemoDomain();
   const apiMode = isApiMode();
+  const attendanceAvailable = user?.accessScope !== 'limited';
   const [searchParams] = useSearchParams();
   const paramSource = (searchParams.get('source') || '').trim();
   const paramTargetType = (searchParams.get('targetType') || '').trim();
@@ -162,7 +164,7 @@ export default function UserAppealsPage() {
     setApiState((current) => ({ ...current, loading: true, error: '' }));
     const [appealsResult, targetsResult] = await Promise.all([
       loadAppeals(),
-      loadAttendanceAppealTargets(),
+      attendanceAvailable ? loadAttendanceAppealTargets() : emptyAttendance,
     ]);
     setApiState((current) => ({
       loading: false,
@@ -173,13 +175,13 @@ export default function UserAppealsPage() {
       attendanceError: targetsResult.ok ? '' : (targetsResult.error || ''),
     }));
     return appealsResult;
-  }, []);
+  }, [attendanceAvailable]);
 
   useEffect(() => {
     if (!apiMode || !user || !['learner', 'tutor'].includes(user.role)) return undefined;
     let active = true;
     setApiState((current) => ({ ...current, loading: true, error: '' }));
-    Promise.all([loadAppeals(), loadAttendanceAppealTargets()])
+    Promise.all([loadAppeals(), attendanceAvailable ? loadAttendanceAppealTargets() : emptyAttendance])
       .then(([appealsResult, targetsResult]) => {
         if (!active) return;
         setApiState((current) => ({
@@ -197,9 +199,9 @@ export default function UserAppealsPage() {
     return () => {
       active = false;
     };
-  }, [apiMode, user?.id, user?.role]);
+  }, [apiMode, user?.id, user?.role, attendanceAvailable]);
 
-  const attendanceTargets = apiState.attendanceTargets;
+  const attendanceTargets = attendanceAvailable ? apiState.attendanceTargets : emptyAttendance.targets;
   useEffect(() => {
     if (paramTargetType !== 'lesson' || !paramTargetId || !attendanceTargets.length) return;
     if (attendanceTargets.some((item) => item.lessonId === paramTargetId)) {
@@ -389,7 +391,7 @@ export default function UserAppealsPage() {
             {apiMode && apiState.error && <p role="alert" className="appeal-error">{apiState.error}</p>}
             <div className="appeal-page-grid">
               <div className="appeal-form-column">
-                {apiMode && (
+                {apiMode && attendanceAvailable && (
                   <div className="appeal-mode-tabs" role="tablist" aria-label="Loại kháng cáo">
                     <button
                       type="button"
@@ -412,7 +414,7 @@ export default function UserAppealsPage() {
                   </div>
                 )}
 
-                {(!apiMode || appealKindTab === 'issue') ? (
+                {(!apiMode || !attendanceAvailable || appealKindTab === 'issue') ? (
                   <AppealForm
                     issues={issues}
                     allowFiles={!apiMode}
