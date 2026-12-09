@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T12:27:09.562Z",
-  "baseHeadSha": "d5cec959ace3a20dc58861da9bd60eb2c6919fa9",
+  "lockedAt": "2026-12-09T13:36:41.321Z",
+  "baseHeadSha": "785d123416c460aae3bc5132d97f7f23e0f1b436",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -11,6 +11,7 @@
   "files": {
     "apps/api/src/auth/identity-session.gateway.spec.ts": "7f88fea82ffff655e42c443d97d0a7b1e8c10f475a0dd0297cde1f09a49445ee",
     "apps/api/src/classes/classes-read.service.spec.ts": "c841c9475acda4218698e1bebb783d8bdb7e0f4b0693b4a438bb4b84c67587cd",
+    "apps/api/src/lessons/homework-submission-lifecycle.migration.spec.ts": "926c93b05df8e0d886a6c04a347cf860bcc14a72d8f3444e1bae0ac748c8c35a",
     "apps/api/test/auth-test-app.ts": "be22425e0c8cba6c634ba8eb13944066ce098359db35d9ece3e6e59814585982",
     "apps/api/test/learner-lifecycle.http.spec.ts": "56a669e7ecb13c3ddfd89b76d0e64799f24c1d2e14fbc011ccf96c7ae70acc2e",
     "apps/api/test/read-test-app.ts": "93f2a6d6e42e87c68a7065e6cc1d5dc6427ce74ed1b4b1137e457cf15d411446",
@@ -143,6 +144,9 @@
     "apps/web/tests/v4/s3-attendance-native.live.test.mjs": "ea7856ff5759f076c162931283dd67da727fb979b4f8c77e5e381f44e2e01f19",
     "apps/web/tests/v4/s3-attendance-route.test.mjs": "e18f6cabe03489c40ee64cbdba5fe5b6a1346143de42aa9fac86f0077a0aa507",
     "apps/web/tests/v4/s3-completion-held.live.test.mjs": "8dee310939ede54ab2f174668ad40e1a0dface9f23c893cb7dd7d34d9648f3d1",
+    "apps/web/tests/v4/s3-completion-review-guards.live.test.mjs": "349093276b3a63c82279e2da6a1baec976abcf8f79c454b200e3a5c69d2f4dcc",
+    "apps/web/tests/v4/s3-completion-submit-guards.live.test.mjs": "e04590bf678cafe59e9997bf4ac8640db1edb4ca7aaa2f56dee6fab2797f1430",
+    "apps/web/tests/v4/s3-deep-link.test.mjs": "29594252f249d590700018a224c9ddf72000e3b727f925c763669283e754b00c",
     "apps/web/tests/v4/s3-done-meeting.test.mjs": "c3812da4463978448c5e7518c22f3498ac3da5458deb69f6ff336550bcd1e3ee",
     "apps/web/tests/v4/s3-e04-match.live.test.mjs": "75651a09342660534745e0b5046414741c7e55f6dd059eafca86b9b43e7fc52e",
     "apps/web/tests/v4/s3-e05-continuous.test.mjs": "e48e46e55688718564758ea23541ae3ebb2fe10b30f23f1569e2b52a757df854",
@@ -150,8 +154,9 @@
     "apps/web/tests/v4/s3-funding-expiry.live.test.mjs": "73b77cd9311b037b43fc8c0129a76344e155994aa6090526fe775aa4d9c3a568",
     "apps/web/tests/v4/s3-home-e05.live.test.mjs": "c8de442c0ead2166c59e7fab41559142fced36509ef755d751452ca56fc1b829",
     "apps/web/tests/v4/s3-homework-guards.live.test.mjs": "28b86e4e4df7696bfc9f5f0c652afeab2e033eeb3f07a94a7adc6c456151906d",
+    "apps/web/tests/v4/s3-homework-race.live.test.mjs": "233f655f3ef222f8491d93b170e8945df674f6cc25f1ec32adcc4c02fbc063ae",
     "apps/web/tests/v4/s3-learner-overlap.live.test.mjs": "954e72256690a360ae90da55cc6cd17a7749c2a5247198a4e997d5fd088741b6",
-    "apps/web/tests/v4/s3-lesson-read-native.live.test.mjs": "3f9a82a6b8655cd49f77ecc21d077f7430beb4b175e9831fe8d0af6449e5b2db",
+    "apps/web/tests/v4/s3-lesson-read-native.live.test.mjs": "9a4e32b98e071a5278a9a38a3cbd3a6f18f065310762d8b45d330d2727012f34",
     "apps/web/tests/v4/s3-lesson-switch.test.mjs": "d844253ae0deb0672d27d079c7b5c0a6b962f10cdfe220a60b86e5ff76f54797",
     "apps/web/tests/v4/s3-match-rollback.live.test.mjs": "08c541df8254e206c8283d1fb8b90aa6bdbc259f5fe9888de1439d2e4c2b3977",
     "apps/web/tests/v4/s3-match-twelve.live.test.mjs": "3b718f95bbd5d4d878f9ba92123192694bfc30f7baefe323f17b32890578d860",

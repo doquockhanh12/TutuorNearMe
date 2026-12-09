@@ -413,6 +413,28 @@ describe('HW-01–HW-07 sequential homework migration', () => {
     expect((await f.list()).items.map(i=>i.grade?.score)).toEqual([4,3,2,0]);
   });
 
+  it('DV-16 rejects Storage objects without completion time and preserves the accepted revision',async()=>{
+    const f=await fixture();
+    const missing=await stage(f);
+    await db.query('UPDATE storage.objects SET created_at=NULL WHERE id=$1',[missing.proof.storageObjectId]);
+    await expect(missing.complete()).rejects.toMatchObject({code:'TF006'});
+    expect((await f.list()).items).toEqual([]);
+    expect((await db.query('SELECT id FROM public.homework_submissions WHERE assignment_id=$1',[f.assignment])).rows).toEqual([]);
+    expect((await db.query('SELECT submission_id FROM tnm_private.homework_submission_versions WHERE submission_id=$1',[missing.intent.id])).rows).toEqual([]);
+    const initial=await stage(f), item=await initial.complete();
+    const before=(await db.query('SELECT content_revision,storage_key,sha256,submitted_at FROM public.homework_submissions WHERE id=$1',[item.id])).rows;
+    const edit=operation('Replacement.pdf');
+    const pending=await f.invoke('replace-intent',{...edit,submissionId:item.id,expectedRevision:1});
+    const proof=await savedObject(pending.objectKey);
+    await db.query('UPDATE storage.objects SET created_at=NULL WHERE id=$1',[proof.storageObjectId]);
+    await expect(f.invoke('complete',{operationId:edit.operationId,...proof})).rejects.toMatchObject({code:'TF006'});
+    expect((await db.query('SELECT content_revision,storage_key,sha256,submitted_at FROM public.homework_submissions WHERE id=$1',[item.id])).rows).toEqual(before);
+    expect((await db.query('SELECT revision,storage_object_id,retired_at FROM tnm_private.homework_submission_versions WHERE submission_id=$1',[item.id])).rows)
+      .toEqual([{revision:1,storage_object_id:initial.proof.storageObjectId,retired_at:null}]);
+    expect((await f.list()).items[0]).toMatchObject({id:item.id,contentRevision:1});
+    expect(await f.download(item.id,f.learner)).toMatchObject({id:item.id,contentRevision:1,objectKey:initial.intent.objectKey});
+  });
+
   it('preserves an active version after a losing replacement and denies reactivation after delete',async()=>{
     const f=await fixture();
     const initial=await stage(f);

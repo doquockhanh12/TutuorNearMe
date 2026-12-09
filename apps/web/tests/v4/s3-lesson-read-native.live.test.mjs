@@ -12,25 +12,64 @@ test('API-087 API-088 participant lesson list and detail read with desktop error
   await deposit(total);
   await post(learner, pathFor(requestId, 'fund'), { operationId: randomUUID() }, 200);
   const { lessons } = await expectBound(requestId);
-  const dbRows = (await db.query('SELECT id,request_id,learner_id,tutor_id,status,starts_at,ends_at FROM public.lessons WHERE request_id=$1 ORDER BY starts_at,id', [requestId])).rows;
+  const dbRows = (await db.query(`SELECT l.id,l.request_id,l.learner_id,l.tutor_id,l.status,l.starts_at,l.ends_at,
+    COALESCE(l.learning_title_snapshot,d.name,u.display_name) AS search_term FROM public.lessons l
+    LEFT JOIN public.disciplines d ON d.id=l.discipline_id LEFT JOIN public.users u ON u.id=l.learner_id
+    WHERE l.request_id=$1 ORDER BY l.starts_at,l.id`, [requestId])).rows;
   expect(dbRows).toHaveLength(4);
+  const ids = dbRows.map(row => row.id);
+  const createdDescending = (await db.query('SELECT id FROM public.lessons WHERE request_id=$1 ORDER BY created_at DESC,id DESC', [requestId])).rows.map(row => row.id);
   const list = `/api/lessons?requestId=${requestId}&order=asc`;
   const detail = `/api/lessons/${lessons[0].id}`;
   for (const actor of [learner,tutor]) {
     const response = await actor.page.request.get(list, { headers: actor.headers });
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/json');
+    expect(response.headers()['cache-control']).toBe('private, no-store');
     const records = (await response.json()).data;
-    expect(records.map(row => row.id)).toEqual(dbRows.map(row => row.id));
+    expect(records.map(row => row.id)).toEqual(ids);
     expect(records.map(row => Date.parse(row.starts_at))).toEqual(dbRows.map(row => row.starts_at.getTime()));
     expect(records.map(row => row.status)).toEqual(dbRows.map(row => row.status));
     for (const expected of dbRows) {
       const result = await actor.page.request.get(`/api/lessons/${expected.id}`, { headers: actor.headers });
       expect(result.status()).toBe(200);
+      expect(result.headers()['cache-control']).toBe('private, no-store');
       expect(await result.json()).toMatchObject({ id:expected.id, request_id:requestId, learner_id:expected.learner_id, tutor_id:expected.tutor_id, status:expected.status });
     }
-    expect((await actor.page.request.get('/api/lessons?order=invalid', { headers:actor.headers })).status()).toBe(400);
+    const get = (params, path = '/api/lessons') => actor.page.request.get(`${path}?${new URLSearchParams(params)}`, { headers: actor.headers });
+    const checkList = async (params, expectedIds, meta) => {
+      const result = await get({ requestId, order: 'asc', ...params });
+      expect(result.status(), JSON.stringify(params)).toBe(200);
+      const payload = await result.json();
+      expect(payload.data.map(row => row.id)).toEqual(expectedIds);
+      if (meta) expect(payload.meta).toEqual(meta);
+    };
+    await checkList({ page: 2, limit: 1 }, [ids[1]], { page: 2, limit: 1, hasMore: true });
+    await checkList({ page: 10000, limit: 50 }, [], { page: 10000, limit: 50, hasMore: false });
+    await checkList({ sort: 'created_at', order: 'desc' }, createdDescending);
+    await checkList({ from: dbRows[1].starts_at.toISOString(), to: dbRows[2].starts_at.toISOString(),
+      statuses: 'scheduled,in_progress,completed,cancelled,no_show', status: 'scheduled', relationshipId: requestId }, ids.slice(1, 3));
+    await checkList({ relationshipId: ids[3], q: dbRows[3].search_term.slice(0, 20) }, [ids[3]]);
+    await checkList({ status: 'cancelled' }, []);
+    await checkList({ q: 'x'.repeat(100) }, []);
+    const stats = await get({ summary: 'income' });
+    expect(stats.status()).toBe(actor === tutor ? 200 : 403);
+    if (actor === tutor) {
+      const { summary } = await stats.json();
+      expect(summary.months).toHaveLength(6);
+      expect(summary.stats).toMatchObject({ activeLessons: 4, completedLessons: 0, eligibleLessons: 4, completionRate: 0 });
+    }
+    for (const params of [{ page: 0 }, { page: 10001 }, { limit: 0 }, { limit: 51 }, { order: 'invalid' },
+      { from: '2030-01-01T09:00:00' }, { to: '2030-01-01' }, { from: '2030-01-02T00:00:00Z', to: '2030-01-01T00:00:00Z' },
+      { from: '2030-01-01T00:00:00Z', to: '2031-01-03T00:00:00Z' }, { statuses: 'scheduled,scheduled' }, { statuses: 'invalid' },
+      { requestId: 'invalid' }, { relationshipId: 'invalid' }, { q: 'x'.repeat(101) }, { summary: 'invalid' },
+      { status: 'invalid' }, { sort: 'invalid' }, { unknown: '1' }]) {
+      const result = await get(params);
+      expect(result.status(), JSON.stringify(params)).toBe(400);
+      expect(await result.json()).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
+    }
     expect((await actor.page.request.get(`${detail}?unexpected=1`, { headers:actor.headers })).status()).toBe(400);
+    expect((await actor.page.request.get('/api/lessons/invalid', { headers: actor.headers })).status()).toBe(400);
   }
   const browser = tutor.context.browser();
   const guest = await browser.newContext({ baseURL:live.origin });
