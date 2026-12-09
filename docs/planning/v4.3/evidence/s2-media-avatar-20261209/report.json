@@ -1,0 +1,18 @@
+{
+  "runId": "s2-media-7a48ce3-20261209",
+  "build": "s2-blind-media-93a4430f09a374b388f9d3cfa2c43e10be52115dfb70c208fd7c3f9e7fd620e9",
+  "status": "PASS",
+  "tests": {
+    "TF-MEDIA-01": "PASS",
+    "TF-MEDIA-02": "PASS",
+    "TF-MEDIA-03": "PASS",
+    "TF-MEDIA-04": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-media-avatar-20261209/api.txt",
+    "docs/planning/v4.3/evidence/s2-media-avatar-20261209/web.txt",
+    "docs/planning/v4.3/evidence/s2-media-avatar-20261209/video-credential.txt",
+    "docs/planning/v4.3/evidence/s2-media-avatar-20261209/avatar.txt",
+    "docs/planning/v4.3/evidence/s2-media-avatar-20261209/body.txt"
+  ]
+}

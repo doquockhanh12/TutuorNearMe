@@ -8499,8 +8499,15 @@
             "TF-MEDIA-03",
             "TF-MEDIA-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-blind-media-93a4430f09a374b388f9d3cfa2c43e10be52115dfb70c208fd7c3f9e7fd620e9",
+            "criteria": "docs/planning/v4.3/evidence/s2-media-avatar-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-media-avatar-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-APP",
@@ -9705,8 +9712,15 @@
           "tests": [
             "LRN-21"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-direct-tracking-02c625add460ce7dfb818d078daa6d9465427120c1a8da237b4b114cdd9bd68c",
+            "criteria": "docs/planning/v4.3/evidence/s2-cross-role-bind-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-cross-role-bind-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-22",
@@ -10012,8 +10026,15 @@
           "tests": [
             "LRN-40"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-direct-tracking-02c625add460ce7dfb818d078daa6d9465427120c1a8da237b4b114cdd9bd68c",
+            "criteria": "docs/planning/v4.3/evidence/s2-cross-role-bind-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-cross-role-bind-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-01",

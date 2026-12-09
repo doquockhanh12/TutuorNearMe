@@ -1,0 +1,12 @@
+(node:30508) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LRN-21 LRN-40 desktop two concurrent requests produce one match, one hold and four matching paid lesson IDs on both timetables
+✔ LRN-21 LRN-40 desktop post and competing Tutor selections bind one immutable four-Lesson schedule (57392.5363ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57926.8792
