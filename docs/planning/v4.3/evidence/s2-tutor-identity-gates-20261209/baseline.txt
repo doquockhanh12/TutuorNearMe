@@ -1,0 +1,31 @@
+TUT-03 unverified confirmed from scoped read; activation/publish/apply/timetable blocked
+✔ TUT-03 desktop unverified remains onboarding and cannot activate, publish, apply or enter timetable (4646.0368ms)
+TUT-03 pending review confirmed from scoped read; activation/publish/apply/timetable blocked
+✔ TUT-03 desktop pending review remains onboarding and cannot activate, publish, apply or enter timetable (2603.0625ms)
+TUT-03 verified activation required new login; fresh business grant scopes publication, actual class application and existing timetable
+✔ TUT-03 desktop verified Tutor activates and uses the fresh business grant for profile, publication, application and official lesson (5892.9169ms)
+TUT-03 limited scoped denials [{"method":"GET","path":"/api/tutors/me/profile","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/lessons","query":{"page":"1","limit":"20"},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/disciplines","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/education-levels","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/skill-levels","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/lessons","query":{"limit":"50"},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/tutors/me/profile","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/disciplines","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/education-levels","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/skill-levels","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/lessons","query":{"limit":"50"},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/disciplines","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/catalog/education-levels","query":{},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/lessons","query":{"limit":"50"},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/lessons","query":{"page":"1","limit":"20","from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T17:00:00.000Z","order":"asc"},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403},{"method":"GET","path":"/api/lessons","query":{"limit":"50"},"scoped":true,"code":"AUTH_LIMITED_SCOPE","status":403}]
+✖ TUT-03 desktop limited Tutor cannot enter profile, publication, application or timetable and retains scoped appeals (3696.2078ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18002.1499
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s2-tutor-identity-gates.test.mjs:218:1
+✖ TUT-03 desktop limited Tutor cannot enter profile, publication, application or timetable and retains scoped appeals (3696.2078ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+
+  Expected: 0
+  Received: 16
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\tmp\s2-tutor-timetable-link-candidate\apps\web\tests\v4\s2-tutor-identity-gates.test.mjs:240:30) {
+    matcherResult: { actual: 16, expected: 0, message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 16', name: 'toBe', pass: false }
+  }
