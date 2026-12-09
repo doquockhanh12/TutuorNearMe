@@ -66,8 +66,11 @@ export function LiveDomainProvider({ children }) {
       const plan = { path: location.pathname, search: location.search, queries: queries.current, ...options };
       const key = JSON.stringify([user.id, route, plan]);
       if (pending.current?.key !== key) {
-        const promise = Promise.all([user.role === 'learner' ? loadLearnerDomain(user, plan) : user.role==='tutor' ? loadTutorDomain(user, plan) : Promise.resolve({listMeta:{}}), commonData(user, plan)]);
-        pending.current = { key, promise };
+        pending.current?.calendarRead?.abort();
+        const calendarRead = ['/learner/schedule', '/tutor/timetable'].includes(plan.path) ? new AbortController() : null;
+        const readPlan = calendarRead ? { ...plan, lessonSignal: calendarRead.signal } : plan;
+        const promise = Promise.all([user.role === 'learner' ? loadLearnerDomain(user, readPlan) : user.role==='tutor' ? loadTutorDomain(user, readPlan) : Promise.resolve({listMeta:{}}), commonData(user, plan)]);
+        pending.current = { key, promise, calendarRead };
       }
       const current = pending.current;
       let data, common;
@@ -85,7 +88,15 @@ export function LiveDomainProvider({ children }) {
   refreshRef.current = refresh;
   useEffect(() => { version.current++; queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; pending.current = null; setState(empty()); stateRef.current = empty(); }, [user?.id, user?.context]);
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; }, [location.pathname]);
-  useEffect(() => { if (user && !isLegacyMessages) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, user?.context, refresh, isLegacyMessages]);
+  useEffect(() => {
+    if (user && !isLegacyMessages) refresh();
+    return () => {
+      version.current++;
+      chatVersion.current++;
+      pending.current?.calendarRead?.abort();
+      pending.current = null;
+    };
+  }, [user?.id, user?.context, refresh, isLegacyMessages]);
   const loadNotifications = useCallback(async () => {
     const snapshot = contextSnapshot();
     if (!noticeKey || snapshot.context?.context !== noticeKey || !snapshotCurrent(snapshot)) return;

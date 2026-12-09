@@ -18,8 +18,8 @@ export async function learnerRead(path) {
   return result.data;
 }
 
-export async function learnerPage(path, params = {}) {
-  const result = await apiPage(`/api${path}`, params);
+export async function learnerPage(path, params = {}, options) {
+  const result = await apiPage(`/api${path}`, params, options);
   if (!result.ok) throw learnerReadError(result);
   return result;
 }
@@ -104,7 +104,7 @@ export function mapApplication(row) {
     tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name || '', tutorUniversity: row.tutor_profiles?.university || '', apiRecord: true };
 }
 
-export async function loadLearnerDomain(user, { path = '/learner/dashboard', search = '', queries = {} } = {}) {
+export async function loadLearnerDomain(user, { path = '/learner/dashboard', search = '', queries = {}, lessonSignal } = {}) {
   const state = { profiles: [], classPosts: [], requests: [], lessons: [], proposals: [], listMeta: {} };
   const dashboard = path === '/learner/dashboard';
   const discovery = path === '/learner/search' || path === '/learner/map';
@@ -112,8 +112,8 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
   if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
   if (path === '/learner/post-class') state.skillLevels = await learnerRead('/catalog/skill-levels');
   if (/dashboard|post-class|^\/tutors\//.test(path)) state.learnerProfile = await learnerRead('/learners/me/profile');
-  const list = async (key, endpoint, mapper, defaults = {}) => {
-    const result = await learnerPage(endpoint, { ...defaults, ...queries[key] });
+  const list = async (key, endpoint, mapper, defaults = {}, options) => {
+    const result = await learnerPage(endpoint, { ...defaults, ...queries[key] }, options);
     state[key] = result.data.map(mapper); state.listMeta[key] = result.meta;
   };
   const tutorSearch = queries.tutors ?? catalogSearchIntent(search);
@@ -195,7 +195,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
   }
   if (path === '/learner/schedule') {
     const { from, to } = learnerTimetableWeek();
-    await list('lessons', '/lessons', mapLesson, { from, to, order: 'asc' });
+    await list('lessons', '/lessons', mapLesson, { from, to, order: 'asc' }, { signal: lessonSignal });
   }
   if (state.listMeta.classPosts) state.listMeta.classes = state.listMeta.classPosts;
   return state;

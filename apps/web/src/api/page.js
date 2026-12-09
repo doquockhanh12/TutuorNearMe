@@ -5,14 +5,14 @@ export function financeView(path, search = '') {
   return ['wallet', 'income'].includes(tab) ? tab : path.endsWith('/income') ? 'income' : 'wallet';
 }
 
-export async function apiPage(path, params = {}) {
+export async function apiPage(path, params = {}, options) {
   const url = new URL(path, 'http://127.0.0.1');
   if (!url.searchParams.has('page')) url.searchParams.set('page', '1');
   if (!url.searchParams.has('limit')) url.searchParams.set('limit', '20');
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
   }
-  const result = await apiClient(`${url.pathname}${url.search}`);
+  const result = await apiClient(`${url.pathname}${url.search}`, options);
   if (!result.ok) return result;
   const { data, meta, summary } = result.data ?? {};
   if (!Array.isArray(data)) {

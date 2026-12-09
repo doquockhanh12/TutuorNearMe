@@ -35,7 +35,8 @@ export async function loadTutorDomain(user, options = {}) {
   const results = await Promise.all([
     profilePage || dashboard || postClass ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
     /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classList ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
-    timeline || classList || classes && path !== '/tutor/classes' || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
+    timeline || classList || classes && path !== '/tutor/classes' || income || dashboard || profilePage
+      ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }, { signal: options.lessonSignal }) : blank,
     marketplace && !applicationTab && classSearch ? tutorPages('/api/classes', classSearch) : blank,
     applicationTab || classList ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
     { ok: true, data: { slots: [] } },
