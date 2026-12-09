@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T11:54:01.987Z",
-  "baseHeadSha": "078f943b948200e19300203a6eb128800b1999af",
+  "lockedAt": "2026-12-09T11:55:58.830Z",
+  "baseHeadSha": "28482a341bc6ad253d794378ad57c4f73ff72adf",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -138,6 +138,7 @@
     "apps/web/tests/v4/s2-video-final.live.test.mjs": "427c6e0cde7679e01777965a1a29a147c7c8e41599af8f37fa1058b09731e7c7",
     "apps/web/tests/v4/s2-video-mutations.live.test.mjs": "ce2dc18d7a1f1f53264a5aae09260f287578f8e1683b0357430b87a80cd44ec6",
     "apps/web/tests/v4/s3-att-online.test.mjs": "81aae46cc0e32a50ac34e257f2b628cc12deab6d003ee44ee0727f2df487a104",
+    "apps/web/tests/v4/s3-attendance-group.test.mjs": "776385f3ba77cd544bb4a742334a3612b7b5f57aae356f726f4757c5c4bb3071",
     "apps/web/tests/v4/s3-attendance-route.test.mjs": "e18f6cabe03489c40ee64cbdba5fe5b6a1346143de42aa9fac86f0077a0aa507",
     "apps/web/tests/v4/s3-completion-held.live.test.mjs": "2ee8021cc725d97a0f9aca786592bad8018b26e34c2032f73ab8834800c41542",
     "apps/web/tests/v4/s3-done-meeting.test.mjs": "c3812da4463978448c5e7518c22f3498ac3da5458deb69f6ff336550bcd1e3ee",
@@ -147,6 +148,7 @@
     "apps/web/tests/v4/s3-home-e05.live.test.mjs": "bce2c3616b49b866a2aeec8f57ce731cb898250cb98d6587d2a441bd1c7c0d23",
     "apps/web/tests/v4/s3-meeting-edit.test.mjs": "cd424ff3e879c92ebf31d0a109ebc84f9a9a6f59130aababdd850cbb8735cf75",
     "apps/web/tests/v4/s3-meeting-native.live.test.mjs": "ecd39a3f439bf4bfa3710921d1b44640995007086496aafebc352ba09ca27f5e",
+    "apps/web/tests/v4/s3-notes-contract.test.mjs": "0a5f4441f22220ab1ebd0c4d04b0e873a480c79f57648c3d52266cc85f00666e",
     "apps/web/tests/weekly-schedule-contract.test.js": "b22d000a20e9aab112e8d46d818ff1009bba7b0499f28e54efffbdaf1ec452bd",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",
     "docs/planning/v4/sdd-gates/s0-contract-gate.test.mjs": "dc2e9865c30535742614cb6130cf672e5aed9e066b958a5367b6178656ab12ce",

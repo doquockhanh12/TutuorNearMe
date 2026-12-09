@@ -108,6 +108,24 @@
       "status": "PASS",
       "log": "attendance-throttle.txt",
       "fixture": "Real Nest controller, guards and throttler with capture/replay state fixture"
+    },
+    {
+      "cases": [
+        "LES-04 saved note contract"
+      ],
+      "status": "FAIL",
+      "log": "notes-contract.txt",
+      "observed": "Server responds with privateNote and revision but the note field displays empty",
+      "fixture": "S2 baseline desktop with controlled HTTP replies"
+    },
+    {
+      "cases": [
+        "TE-E05-03 attendance group boundary"
+      ],
+      "status": "FAIL",
+      "log": "attendance-group.txt",
+      "observed": "End lesson has no verified check-in visible despite an event at the group start",
+      "fixture": "S3 desktop candidate before group integration, synthetic HTTP fixture"
     }
   ]
 }
