@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T00:58:10.022Z",
-  "baseHeadSha": "bae718ff7e432ee0a1532e047149040c354902b9",
+  "lockedAt": "2026-12-09T04:51:09.682Z",
+  "baseHeadSha": "b0df670d5137c0f46255a2a593e560b61b98caaa",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -72,6 +72,7 @@
     "apps/web/tests/v4/s2-discovery-extra.test.mjs": "b458f5eb6d146e90c2b6d27b1bee37c955030cbfc7b50e9240510457d0831bbc",
     "apps/web/tests/v4/s2-discovery-routes.test.mjs": "9e7ad4b67770d21c620680219552699a9f623fe430e5bec37422fb8a0b8b10b1",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
+    "apps/web/tests/v4/s2-learner-desktop-readable.test.mjs": "27924e0565665e30f97875fa01e414357b0883737120211929ce9c7886625bbb",
     "apps/web/tests/v4/s2-learner-post-entry-desktop.test.mjs": "006b85ee195d23a7eb8ea4d112b491c8f7da14d619ec03d632303c7261a127d9",
     "apps/web/tests/v4/s2-learner-post-retry.test.mjs": "525c24c842b398b6ca0d474ff1d1976c57417b534c83e5c78c5f944424bb40d7",
     "apps/web/tests/v4/s2-learner-profile.live.test.mjs": "6bdee651075f9be20afceeb1a8eb63dbada532bdfa97fd2e44f5c6d395d02fb2",
@@ -79,6 +80,7 @@
     "apps/web/tests/v4/s2-learner-timetable-keyboard.test.mjs": "b64476bd4fe2fa94b817cdc62b4ca66d707cf1c94eed079731346f0456a432a0",
     "apps/web/tests/v4/s2-learner-timetable-timezone.test.mjs": "272dd1d533dd41efce29f7b9994680255b02ee76e1a065ced49c5940685439e5",
     "apps/web/tests/v4/s2-learner-tutor-avatar.api.test.mjs": "4ab65e9708aa65d0caf24fd7072c9ca7d8e9f976be006781a7bcedf850a8f60b",
+    "apps/web/tests/v4/s2-learner-weekly-preview.test.mjs": "3caaa47302b40a60c4605179ee663891ba5b6f5a2c66d0528272127dcdef5e22",
     "apps/web/tests/v4/s2-lesson-review-reads.live.test.mjs": "73bb6b3bb14de567715a35db286e085b9d80e15542999e663769489cf970618d",
     "apps/web/tests/v4/s2-live/avatar-storage-fixture.mjs": "8e57a97457bb93a72a23edb56290e83a27eb2a1eeeca0735edff38e77828364f",
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",
@@ -100,6 +102,7 @@
     "apps/web/tests/v4/s2-saved-dashboard.api.test.js": "21861a904747556c83845c3e44f6ef49760f64fd46d2a53a64b064b62cbd1cb5",
     "apps/web/tests/v4/s2-secondary-desktop-routes.test.mjs": "92efc7ba05db817b250f749a6c84cdcf19d6c711058ebdd0c3f983be32fb2dab",
     "apps/web/tests/v4/s2-tutor-avatar-revalidation.test.mjs": "b3bb59ce87868410f95a5d5e50ecdf33d993704085d3ff287818e2657365b4fb",
+    "apps/web/tests/v4/s2-tutor-class-scope.live.test.mjs": "38c96a01cc22825178ad59d0ecce05ffd05bbb21b4df4ff5d4009b4d8600701b",
     "apps/web/tests/v4/s2-tutor-identity-gates.test.mjs": "465738115e423bc57fc17e2ca1efb06ac0e0ada9ed9cf5aad47970831d593e79",
     "apps/web/tests/v4/s2-tutor-marketplace.test.mjs": "934894199a887b5bef7a2586632bc037099d382a75793d43b3989007db12fcc3",
     "apps/web/tests/v4/s2-tutor-media.live.test.mjs": "ce154b488f2ab37c76d0a214d7cfb13818ebb06f876f078f153086a9e9c50230",

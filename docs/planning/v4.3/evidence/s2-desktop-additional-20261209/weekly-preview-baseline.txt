@@ -1,0 +1,21 @@
+LRN-14 desktop 1440×900 verified fixed axis, 7 days, inert 05:00, both formats, student/registrant, 3 slots, 175000 VND, 60 minutes, and exact API POST.
+✖ LRN-14 desktop edits the weekly grid and preserves the full preview in both learning formats (5251.1274ms)
+LRN-14 desktop 1000×900 verified horizontal wheel moves only the timetable while the hour axis stays pinned.
+✔ LRN-14 desktop keeps the hour axis pinned while the weekly grid scrolls horizontally (3515.1578ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9685.1737
+✖ failing tests:
+✖ LRN-14 desktop edits the weekly grid and preserves the full preview in both learning formats (5251.1274ms)
+  AssertionError [ERR_ASSERTION]: The confirmation must display the current learning goal in both formats.
+  +   inPersonGoal: false,
+  +   onlineGoal: false
+  -   inPersonGoal: true,
+  -   onlineGoal: true
+    actual: { onlineGoal: false, inPersonGoal: false },
+    expected: { onlineGoal: true, inPersonGoal: true },
