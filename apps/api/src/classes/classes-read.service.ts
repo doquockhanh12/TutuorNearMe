@@ -40,7 +40,10 @@ export class ClassesReadService {
     if (!price || price.fee_per_session_minor <= 0n || price.currency !== 'VND') {
       throw new ServiceUnavailableException('Class tuition unavailable');
     }
-    const request = user.role === 'learner' && row.status === 'matched' ? requests?.find(item => item.learner_id === user.userId) : undefined;
+    const hasBoundHistory = row.status === 'matched' || row.status === 'closed';
+    const request = user.role === 'learner' && hasBoundHistory
+      ? requests?.find(item => item.learner_id === user.userId)
+      : undefined;
     return { ...listing, request_id: request?.id ?? null, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
   }
 

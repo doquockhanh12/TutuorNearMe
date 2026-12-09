@@ -70,15 +70,17 @@ export function mapLesson(row) {
 }
 
 async function learnerClassLessons(requestId, classPostId) {
-  const lessons = [];
+  const lessonsById = new Map();
   for (let page = 1; ; page += 1) {
     const result = await learnerPage('/lessons', { requestId, page, limit: 50, order: 'asc' });
     const { meta } = result;
     if (meta?.page !== page || typeof meta.hasMore !== 'boolean' || (meta.hasMore && !result.data.length)) {
       throw learnerReadError({ status: 502, code: 'INVALID_RESPONSE', error: 'Không tải được đầy đủ danh sách buổi học.' });
     }
-    lessons.push(...result.data.map(row => ({ ...mapLesson(row), classPostId })));
-    if (!meta.hasMore) return lessons;
+    for (const row of result.data) {
+      if (!lessonsById.has(row.id)) lessonsById.set(row.id, { ...mapLesson(row), classPostId });
+    }
+    if (!meta.hasMore) return [...lessonsById.values()];
   }
 }
 
