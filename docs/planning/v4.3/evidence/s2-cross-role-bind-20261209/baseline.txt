@@ -1,0 +1,10 @@
+LRN-21 LRN-40 desktop two concurrent requests produce one match, one hold and four matching paid lesson IDs on both timetables
+✔ LRN-21 LRN-40 desktop post and competing Tutor selections bind one immutable four-Lesson schedule (58010.5075ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58561.4027

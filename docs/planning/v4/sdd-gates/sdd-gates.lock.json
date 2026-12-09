@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T09:56:45.004Z",
-  "baseHeadSha": "0f477b539bc7e531a5280967dffe608f48851d00",
+  "lockedAt": "2026-12-09T10:05:38.018Z",
+  "baseHeadSha": "e9d0edadcb7827c7c97a8df610bb5471249ba0ca",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -69,6 +69,7 @@
     "apps/web/tests/v4/s2-credential-preview-lifecycle.test.mjs": "c98b7b81537180b1f8b7e6acb033a99417a9ff77d093fdc3f0fc1fc048065478",
     "apps/web/tests/v4/s2-credential-upload.live.test.mjs": "cbeb710cedf35b32ce0d19dbbc5fb4b3bda7e3cd2f3aab0aab4deb21990f8b04",
     "apps/web/tests/v4/s2-desktop-classes.live.test.mjs": "93ccbe5dc1ecfd5735f27d787b7dacf623deb44eb9aa3ab3a301bfd534340614",
+    "apps/web/tests/v4/s2-desktop-cross-role-bind.live.test.mjs": "18a07bf4eefb2cd61f0dfba1a9f506f3fc21c9decea100d88c2bba2f37b9ac11",
     "apps/web/tests/v4/s2-direct-requests.live.test.mjs": "dfb168ead640c2ddedfcd0dc0343cd693a0fcffde6cebcbdb5b66aa5e1a9495c",
     "apps/web/tests/v4/s2-direct-routes.live.test.mjs": "08f4a1f02406b132c4357e2c9342146428f272df38b27b0b4f690315cd1c924d",
     "apps/web/tests/v4/s2-discovery-extra.test.mjs": "b458f5eb6d146e90c2b6d27b1bee37c955030cbfc7b50e9240510457d0831bbc",
@@ -96,6 +97,7 @@
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",
     "apps/web/tests/v4/s2-live/playwright.config.mjs": "0441c395c5eed7f6bd1f61a71cc0e2f06152a2acb06058d218861b3ac70bc209",
     "apps/web/tests/v4/s2-live/playwright.offer-flow.config.mjs": "7808f96b0b25aeede9284cbbb762ddb017f007f66d551464e2a712716baa2db9",
+    "apps/web/tests/v4/s2-media-body-limit.live.test.mjs": "f5969b73f80b38fe34c33d1742a35a96dda32e76bd3d7da7925eaf3b30509967",
     "apps/web/tests/v4/s2-notifications-pagination.live.test.mjs": "5ffa57f44872aba69065b9bc155e522f3a2e57e32b96818742cc7e734afb890b",
     "apps/web/tests/v4/s2-offer.live.test.mjs": "8e8462b4f507397a14f20a8738e7197b1a65b930f8567547647cc9edfee53fd9",
     "apps/web/tests/v4/s2-offering-report.live.test.mjs": "4cc91e50cd57aa064db47c37b22fdd15b699bd9b462750805fcaca7f6422945a",
