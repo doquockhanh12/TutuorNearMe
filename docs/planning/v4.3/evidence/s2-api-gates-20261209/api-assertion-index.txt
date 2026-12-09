@@ -1,0 +1,100 @@
+gates-native-extra.txt:46 ✔ T-API-004 desktop cancellation validates scope and safely retries after losing the response (3114.9675ms)
+gates-native-extra.txt:45 ✔ T-API-221 T-API-157 reject invalid inputs and keep create replay and stale text edits consistent (983.4601ms)
+gates-native-extra.txt:44 ✔ T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission (5493.2627ms)
+gates-native-extra.txt:48 ✔ T-API-076-WEB-LIVE shows a request code when the detail source fails (1460.3221ms)
+gates-api.txt:631 ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies the admin role 273ms
+gates-native-extra.txt:15 ✔ API-287/285/006 enforces access, idempotency and validated credential bytes (32539.2883ms)
+gates-native-extra.txt:16 ✔ API-287/285/006 Tutor desktop confirms real bytes, previews, and retains deletion across reload (4825.7236ms)
+retry-legacy-subject.txt:3 ✔ API-007 API-291 compatibility mutations preserve ownership, validation and one durable effect (29850.105ms)
+gates-native-extra.txt:35 ✔ API-007 API-291 Website calls Offering only when creating and editing a teaching package (3398.3923ms)
+gates-native-extra.txt:69 ✔ T-API-294-WEB-SYNC T-API-292-WEB-SYNC T-API-008-WEB-SYNC Desktop upload, durable confirmation retry and deletion (codec output fixture) (40023.0632ms)
+gates-api.txt:77 ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-CONTRACT T-API-122-AUTH-RBAC' verifies response projection, role and provider isolation 285ms
+gates-native-extra.txt:3 ✔ API-296 API-295 API-009 enforce valid upload, ownership, validation and one active avatar (36593.8209ms)
+gates-native-extra.txt:4 ✔ T-API-296-WEB-SYNC T-API-295-WEB-SYNC T-API-009-WEB-SYNC T-API-142-WEB-LIVE attach, recover and remove the desktop avatar (5923.5832ms)
+avatar-fixture-corrected.txt:5 ✔ T-API-141-WEB-LIVE keeps the metadata error distinct and retries within the Tutor profile (1327.9394ms)
+gates-api.txt:563 ✓ test/avatars-contract.spec.ts > Avatar HTTP contract with service adapter mocked > rejects anonymous read and write 302ms
+gates-api.txt:77 ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-CONTRACT T-API-122-AUTH-RBAC' verifies response projection, role and provider isolation 285ms
+e03-e04.txt:8 ok 2 tests\e2e\live-v4-e03.spec.js:346:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics (1.5m)
+routes-mock.txt:42 ✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (3098.9078ms)
+routes-mock.txt:32 ✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (3412.0847ms)
+gates-api.txt:320 ✓ test/saved-offerings.http.spec.ts > Offering bookmark HTTP ownership and validation > binds every operation to the authenticated learner and uses Offering IDs 324ms
+gates-api.txt:263 ✓ src/learners/saved-tutors.service.spec.ts > saved tutors service (unit adapter; DB runtime verified separately) > scopes pagination to own rows and active verified approved tutor summaries without contact/identity fields 1674ms
+gates-api.txt:239 ✓ test/v4/s2-public.v4.spec.ts > T-API-071-CONTRACT T-API-072-CONTRACT T-API-073-CONTRACT T-API-074-CONTRACT documents anonymous catalog reads and protected details 22ms
+gates-api.txt:248 ✓ test/v4/s2-public.v4.spec.ts > S2 PUBLIC catalog HTTP with isolated Prisma fixtures > T-API-073-CONTRACT T-API-073-AUTH-RBAC T-API-073-QUERY-EDGE pages and filters public selectable schools 119ms
+retry-public.txt:1 ✔ TF-PUBLIC-01 TF-PUBLIC-04 T-API-071-WEB-LIVE T-API-072-WEB-LIVE T-API-073-WEB-LIVE T-API-074-WEB-LIVE queries the real API and isolated PostgreSQL from both desktop landings (45165.1096ms)
+gates-native-extra.txt:49 ✔ T-API-075-QUERY-EDGE applies actual filters and page order across the Tutor catalog (3631.4216ms)
+retry-post-recovery.txt:3 ✔ T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again (38568.0565ms)
+gates-api.txt:633 ✓ test/v4/s2-post.v4.spec.ts > S2 class post reads and the staff boundary > T-API-075-AUTH-RBAC T-API-076-AUTH-RBAC denies an expired session before reading any rows 86ms
+gates-native.txt:3 ✔ API-077 and API-128 return the authorized application projection and validate pagination (30270.2398ms)
+gates-native.txt:4 ✔ T-API-077-SCOPE-ID returns the same denial for an unrelated class and an unknown class (53.6391ms)
+gates-native.txt:5 ✔ T-API-077-WEB-LIVE distinguishes a rejected source from an empty class and can retry in the same view (1255.5766ms)
+gates-native.txt:7 ✔ T-API-128-WEB-LIVE keeps application errors distinct from an empty result (1287.7625ms)
+gates-api.txt:522 ✓ test/learner-lifecycle.http.spec.ts > Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence) > '/api/requests/22222222-2222-4222-8222…' derives current actor and returns 200/no-store 247ms
+gates-native.txt:64 ✔ T-API-086 and T-API-143 return the signed-in account and keep profile data scoped (20838.2626ms)
+gates-native.txt:65 ✔ T-API-158 checks write scope and an exact address update through the desktop form (1345.7411ms)
+gates-native.txt:67 ✔ T-API-086-WEB-LIVE reports a 500 without substituting a local profile (1321.6065ms)
+gates-native.txt:68 ✔ T-API-143-WEB-LIVE reports a 500 without substituting a local profile (1437.154ms)
+gates-api.txt:52 ✓ test/learners-profile.http.spec.ts > Learner profile HTTP boundary > rejects unauthenticated GET and PATCH 250ms
+gates-native-legacy.txt:28 ✔ API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request (39485.7131ms)
+gates-native-legacy.txt:29 ✔ API-107/108 desktop reads renewal terms with an explicit source error and retry (1601.1196ms)
+gates-native-legacy.txt:32 ✔ supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure (3054.2636ms)
+gates-native-legacy.txt:33 ✔ supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation (2714.1624ms)
+gates-native-extra.txt:56 ✔ API-286/293 publication guards, same-role ownership, state and retries persist one effect (2962.9008ms)
+gates-native-extra.txt:57 ✔ API-286/293 TUT-16 LRN-08 Tutor desktop retries publishing and Learner loses access after withdrawal (4572.6366ms)
+gates-api.txt:628 ✓ test/v4/s2-renewal-role-guard.spec.ts > renewal session and admin guards > T-API-107/108/273/279 outside-role admin receives 403 before services 548ms
+gates-native.txt:36 ✔ API-109 API-110 return the same pending request for both participants, validate queries and isolate the outsider (35336.0629ms)
+gates-native.txt:37 ✔ API-274 writes one pending request and rejects caller-selected fees, invalid slots and repeat payload changes (521.0701ms)
+gates-native.txt:38 ✔ API-275 returns preliminary consent and a deadline without reserving tuition or creating lessons (458.7405ms)
+gates-native.txt:39 ✔ API-276 API-278 permit the related actors to end a pending request exactly once (439.9104ms)
+gates-native.txt:44 ✔ TF-REQUEST-02 rejects late Tutor consent over real HTTP while retaining the pending request and zero obligations (240.0041ms)
+gates-native.txt:43 ✔ T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from missing data and recover in place (4976.0665ms)
+gates-api.txt:634 ✓ test/v4/s2-request-read-roles.v4.spec.ts > S2 request list and detail role scope > T-API-109-AUTH-RBAC T-API-110-AUTH-RBAC deny admin before reading request data 193ms
+gates-api.txt:270 ✓ test/discovery-phase2.http.spec.ts > phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB) > allows unverified learner cards with no detail or private fields 253ms
+gates-api.txt:642 ✓ test/offering-detail.http.spec.ts > published Offering detail HTTP boundary > routes both IDs explicitly and keeps exact money private from caches 562ms
+gates-api.txt:77 ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-CONTRACT T-API-122-AUTH-RBAC' verifies response projection, role and provider isolation 285ms
+gates-api.txt:320 ✓ test/saved-offerings.http.spec.ts > Offering bookmark HTTP ownership and validation > binds every operation to the authenticated learner and uses Offering IDs 324ms
+find-privacy-locked.txt:3 ✔ TF-FIND-02 native detail requires verified Learner while list remains available (23034.688ms)
+e03-e04.txt:7 ok 1 tests\e2e\live-v4-e03.spec.js:122:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition (3.2m)
+gates-native-extra.txt:19 ✔ T-API-125-CONTRACT T-API-125-AUTH-RBAC T-API-125-SCOPE-ID T-API-125-QUERY-EDGE T-API-136-CONTRACT T-API-136-AUTH-RBAC T-API-136-QUERY-EDGE return approved, scoped reviews (29490.1994ms)
+gates-native-extra.txt:20 ✔ T-API-125-WEB-LIVE renders classroom ratings and can retry rather than showing empty after a read error (1265.6299ms)
+gates-native-extra.txt:21 ✔ T-API-136-WEB-LIVE reads the Tutor session’s approved reviews in the desktop profile preview (1473.4317ms)
+gates-native-extra.txt:22 ✔ T-API-125-AUTH-RBAC T-API-136-AUTH-RBAC deny expired access tokens (76.4253ms)
+gates-api.txt:254 ✓ test/v4/s2-review-read-roles.v4.spec.ts > S2 role boundary for reading approved lesson reviews > T-API-125-AUTH-RBAC and T-API-136-AUTH-RBAC deny admin before reading a review 314ms
+retry-offer-guard.txt:3 ✔ T-API-129-GUARD T-API-168-GUARD T-API-299-GUARD retire global availability and protect legacy subject storage (32291.2339ms)
+gates-native-extra.txt:29 ✔ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (5073.8073ms)
+gates-native-extra.txt:53 ✔ API-130/131/132/137/138 real API lists only owned media and denies access across accounts (20428.9957ms)
+gates-native-extra.txt:54 ✔ API-131/132/138 Tutor desktop opens the private credential and decodes the private video (364.6269ms)
+gates-native-extra.txt:55 ✔ API-130/137 Tutor desktop distinguishes a list error from an empty list and retries (1419.2297ms)
+gates-api.txt:77 ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-CONTRACT T-API-122-AUTH-RBAC' verifies response projection, role and provider isolation 285ms
+gates-native-extra.txt:32 ✔ Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay (7084.2146ms)
+gates-native-extra.txt:33 ✔ T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows (2561.904ms)
+gates-native-extra.txt:31 ✔ TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing (7953.3125ms)
+gates-native-extra.txt:29 ✔ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (5073.8073ms)
+gates-api.txt:708 ✓ test/v4/s2-offer.v4.spec.ts > T-API-133-AUTH-RBAC T-API-134-AUTH-RBAC protect Tutor Offering reads > rejects the admin role before looking up Tutor data 203ms
+gates-native-extra.txt:60 ✔ T-API-135-CONTRACT AUTH-RBAC and T-API-167 mutation, CSRF, DTO, ownership and concurrent partial updates (16669.0185ms)
+gates-native-extra.txt:61 ✔ T-API-135-WEB-LIVE desktop shows the DB profile and an attributable 500 without demo values (1176.2216ms)
+gates-native-extra.txt:62 ✔ T-API-167-WEB-SYNC desktop saves only the changed canonical field, reports validation and reloads the saved value (1935.2274ms)
+gates-native-extra.txt:65 ✔ TUT-02 radius API writes positive integer meters within the owner scope and preserves other fields (257.6697ms)
+gates-api.txt:196 ✓ test/v4/s2-tutor-profile-roles.spec.ts > Tutor profile HTTP read authorization > T-API-135-AUTH-RBAC refuses admin before reading a Tutor profile 71ms
+gates-native-extra.txt:6 ✔ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (437.2366ms)
+gates-web-fixture.txt:20 ✔ T-API-139-WEB-LIVE T-API-140-WEB-LIVE Tutor and Offering desktop links use the authenticated account ID and same-origin avatar (3191.3248ms)
+gates-web-fixture.txt:21 ✔ API-139 API-140 desktop shows source request IDs and retries metadata and bytes in place (1581.9771ms)
+gates-web-fixture.txt:23 ✔ API-139 API-140 desktop does not start the avatar lookup before Offering authorization (1437.8162ms)
+gates-api.txt:259 ✓ test/v4/s2-cross-avatar-rbac.spec.ts > T-API-139-AUTH-RBAC T-API-140-AUTH-RBAC current avatar read policy > learner may read the active avatar of another account 2464ms
+gates-native.txt:9 ✔ T-API-222 validates the actor and accepts only one durable submission (1237.3376ms)
+gates-native.txt:17 ✔ T-API-222-SCOPE-OWN keeps two Tutor sessions and Offering ownership independent (623.9833ms)
+gates-native.txt:11 ✔ T-API-222-WEB-SYNC and T-API-225-WEB-SYNC reflect submission and withdrawal in the Tutor desktop views (2915.9292ms)
+gates-native.txt:10 ✔ T-API-224 and T-API-225 enforce actor, resource, DTO and a single terminal application state (1696.4552ms)
+gates-native.txt:14 ✔ TF-APP-01 and TF-APP-03 reserve each session once and allow one application to reach BIND (3524.3099ms)
+gates-native.txt:15 ✔ T-API-223-WEB-SYNC shows a pending desktop choice and the confirmed schedule after BIND (7460.5627ms)
+gates-native.txt:12 ✔ TF-APP-04 and T-API-224-WEB-SYNC retain the rejected candidate status across desktop screens (2957.5979ms)
+e03-e04.txt:11 ok 5 tests\e2e\live-v4-e04.spec.js:223:1 › API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persists the report without a legacy caller (26.9s)
+e03-e04.txt:12 ok 6 tests\e2e\live-v4-e04.spec.js:262:1 › T-API-226-MUTATION T-API-226-AUTH-CSRF T-API-226-DTO-400 T-API-226-SCOPE-OWN T-API-226-RACE-STATE enforces the public revision and isolates report writes (23.1s)
+gates-native-extra.txt:38 ✔ T-API-284-AUTH-CSRF T-API-284-DTO-400 T-API-284-SCOPE-OWN requires a current authorized public Offering (27780.7248ms)
+gates-native-extra.txt:39 ✔ T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and removes the hidden revision from discovery (385.0757ms)
+gates-native-extra.txt:40 ✔ T-API-284-WEB-SYNC reports exactly the revision displayed, recovers after a source error and reacts to hiding (1558.2743ms)
+lesson-desktop.txt:25 ✔ CC-SEC-01 tutor biography survives a reread as plain text (4422.7827ms)
+lesson-desktop.txt:26 ✔ CC-SEC-01 class title is plain text on the owner list and class detail (3796.0572ms)
+lesson-desktop.txt:27 ✔ CC-SEC-01 homework feedback remains plain text beside the actual score (3771.6505ms)
+lesson-desktop.txt:28 ✔ CC-SEC-01 appeal history and the reflected form value keep all characters literal (3410.2207ms)
+lesson-desktop.txt:29 ✔ CC-SEC-01 Admin moderation views preserve the stored class title and appeal content (3425.583ms)

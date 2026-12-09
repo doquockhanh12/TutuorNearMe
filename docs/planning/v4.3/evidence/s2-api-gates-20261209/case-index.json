@@ -1,0 +1,1329 @@
+[
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-post-contract-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-004-MUTATION",
+        "T-API-004-AUTH-CSRF",
+        "T-API-004-DTO-400",
+        "T-API-004-SCOPE-OWN",
+        "T-API-004-RACE-STATE",
+        "T-API-004-WEB-SYNC",
+        "T-API-076-CONTRACT",
+        "T-API-076-AUTH-RBAC",
+        "T-API-076-SCOPE-ID",
+        "T-API-076-WEB-LIVE",
+        "T-API-157-MUTATION",
+        "T-API-157-AUTH-CSRF",
+        "T-API-157-DTO-400",
+        "T-API-157-SCOPE-OWN",
+        "T-API-157-RACE-STATE",
+        "T-API-157-WEB-SYNC",
+        "T-API-221-MUTATION",
+        "T-API-221-AUTH-CSRF",
+        "T-API-221-DTO-400",
+        "T-API-221-SCOPE-OWN",
+        "T-API-221-RACE-STATE",
+        "T-API-221-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-004-MUTATION",
+        "T-API-004-AUTH-CSRF",
+        "T-API-004-DTO-400",
+        "T-API-004-SCOPE-OWN",
+        "T-API-004-RACE-STATE",
+        "T-API-004-WEB-SYNC",
+        "T-API-076-CONTRACT",
+        "T-API-076-AUTH-RBAC",
+        "T-API-076-SCOPE-ID",
+        "T-API-076-WEB-LIVE",
+        "T-API-157-MUTATION",
+        "T-API-157-AUTH-CSRF",
+        "T-API-157-DTO-400",
+        "T-API-157-SCOPE-OWN",
+        "T-API-157-RACE-STATE",
+        "T-API-157-WEB-SYNC",
+        "T-API-221-MUTATION",
+        "T-API-221-AUTH-CSRF",
+        "T-API-221-DTO-400",
+        "T-API-221-SCOPE-OWN",
+        "T-API-221-RACE-STATE",
+        "T-API-221-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-004-AUTH-CSRF",
+        "T-API-004-SCOPE-OWN",
+        "T-API-076-AUTH-RBAC",
+        "T-API-076-SCOPE-ID",
+        "T-API-157-AUTH-CSRF",
+        "T-API-157-SCOPE-OWN",
+        "T-API-221-AUTH-CSRF",
+        "T-API-221-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-credential-upload-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-006-MUTATION",
+        "T-API-006-AUTH-CSRF",
+        "T-API-006-DTO-400",
+        "T-API-006-SCOPE-OWN",
+        "T-API-006-RACE-STATE",
+        "T-API-006-WEB-SYNC",
+        "T-API-285-MUTATION",
+        "T-API-285-AUTH-CSRF",
+        "T-API-285-DTO-400",
+        "T-API-285-SCOPE-OWN",
+        "T-API-285-RACE-STATE",
+        "T-API-285-WEB-SYNC",
+        "T-API-287-MUTATION",
+        "T-API-287-AUTH-CSRF",
+        "T-API-287-DTO-400",
+        "T-API-287-SCOPE-OWN",
+        "T-API-287-RACE-STATE",
+        "T-API-287-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-006-MUTATION",
+        "T-API-006-AUTH-CSRF",
+        "T-API-006-DTO-400",
+        "T-API-006-SCOPE-OWN",
+        "T-API-006-RACE-STATE",
+        "T-API-006-WEB-SYNC",
+        "T-API-285-MUTATION",
+        "T-API-285-AUTH-CSRF",
+        "T-API-285-DTO-400",
+        "T-API-285-SCOPE-OWN",
+        "T-API-285-RACE-STATE",
+        "T-API-285-WEB-SYNC",
+        "T-API-287-MUTATION",
+        "T-API-287-AUTH-CSRF",
+        "T-API-287-DTO-400",
+        "T-API-287-SCOPE-OWN",
+        "T-API-287-RACE-STATE",
+        "T-API-287-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-006-AUTH-CSRF",
+        "T-API-006-SCOPE-OWN",
+        "T-API-285-AUTH-CSRF",
+        "T-API-285-SCOPE-OWN",
+        "T-API-287-AUTH-CSRF",
+        "T-API-287-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      6,
+      7
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-legacy-subjects-20261209/report.json",
+    "ids": {
+      "C03": [
+        "T-API-007-MUTATION",
+        "T-API-007-AUTH-CSRF",
+        "T-API-007-DTO-400",
+        "T-API-007-SCOPE-OWN",
+        "T-API-007-RACE-STATE",
+        "T-API-007-WEB-SYNC",
+        "T-API-291-MUTATION",
+        "T-API-291-AUTH-CSRF",
+        "T-API-291-DTO-400",
+        "T-API-291-SCOPE-OWN",
+        "T-API-291-RACE-STATE",
+        "T-API-291-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-007-MUTATION",
+        "T-API-007-AUTH-CSRF",
+        "T-API-007-DTO-400",
+        "T-API-007-SCOPE-OWN",
+        "T-API-007-RACE-STATE",
+        "T-API-007-WEB-SYNC",
+        "T-API-291-MUTATION",
+        "T-API-291-AUTH-CSRF",
+        "T-API-291-DTO-400",
+        "T-API-291-SCOPE-OWN",
+        "T-API-291-RACE-STATE",
+        "T-API-291-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-007-AUTH-CSRF",
+        "T-API-007-SCOPE-OWN",
+        "T-API-291-AUTH-CSRF",
+        "T-API-291-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      8,
+      9
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-video-mutations-20261209/report.json",
+    "ids": {
+      "C03": [
+        "T-API-008-MUTATION",
+        "T-API-008-AUTH-CSRF",
+        "T-API-008-DTO-400",
+        "T-API-008-SCOPE-OWN",
+        "T-API-008-RACE-STATE",
+        "T-API-008-WEB-SYNC",
+        "T-API-292-MUTATION",
+        "T-API-292-AUTH-CSRF",
+        "T-API-292-DTO-400",
+        "T-API-292-SCOPE-OWN",
+        "T-API-292-RACE-STATE",
+        "T-API-292-WEB-SYNC",
+        "T-API-294-MUTATION",
+        "T-API-294-AUTH-CSRF",
+        "T-API-294-DTO-400",
+        "T-API-294-SCOPE-OWN",
+        "T-API-294-RACE-STATE",
+        "T-API-294-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-008-MUTATION",
+        "T-API-008-AUTH-CSRF",
+        "T-API-008-DTO-400",
+        "T-API-008-SCOPE-OWN",
+        "T-API-008-RACE-STATE",
+        "T-API-008-WEB-SYNC",
+        "T-API-292-MUTATION",
+        "T-API-292-AUTH-CSRF",
+        "T-API-292-DTO-400",
+        "T-API-292-SCOPE-OWN",
+        "T-API-292-RACE-STATE",
+        "T-API-292-WEB-SYNC",
+        "T-API-294-MUTATION",
+        "T-API-294-AUTH-CSRF",
+        "T-API-294-DTO-400",
+        "T-API-294-SCOPE-OWN",
+        "T-API-294-RACE-STATE",
+        "T-API-294-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-008-AUTH-CSRF",
+        "T-API-008-SCOPE-OWN",
+        "T-API-292-AUTH-CSRF",
+        "T-API-292-SCOPE-OWN",
+        "T-API-294-AUTH-CSRF",
+        "T-API-294-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      10,
+      11
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-avatar-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-141-CONTRACT",
+        "T-API-141-AUTH-RBAC",
+        "T-API-141-WEB-LIVE",
+        "T-API-142-CONTRACT",
+        "T-API-142-AUTH-RBAC",
+        "T-API-142-WEB-LIVE",
+        "T-API-009-MUTATION",
+        "T-API-009-AUTH-CSRF",
+        "T-API-009-DTO-400",
+        "T-API-009-SCOPE-OWN",
+        "T-API-009-RACE-STATE",
+        "T-API-009-WEB-SYNC",
+        "T-API-295-MUTATION",
+        "T-API-295-AUTH-CSRF",
+        "T-API-295-DTO-400",
+        "T-API-295-SCOPE-OWN",
+        "T-API-295-RACE-STATE",
+        "T-API-295-WEB-SYNC",
+        "T-API-296-MUTATION",
+        "T-API-296-AUTH-CSRF",
+        "T-API-296-DTO-400",
+        "T-API-296-SCOPE-OWN",
+        "T-API-296-RACE-STATE",
+        "T-API-296-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-141-CONTRACT",
+        "T-API-141-AUTH-RBAC",
+        "T-API-141-WEB-LIVE",
+        "T-API-142-CONTRACT",
+        "T-API-142-AUTH-RBAC",
+        "T-API-142-WEB-LIVE",
+        "T-API-009-MUTATION",
+        "T-API-009-AUTH-CSRF",
+        "T-API-009-DTO-400",
+        "T-API-009-SCOPE-OWN",
+        "T-API-009-RACE-STATE",
+        "T-API-009-WEB-SYNC",
+        "T-API-295-MUTATION",
+        "T-API-295-AUTH-CSRF",
+        "T-API-295-DTO-400",
+        "T-API-295-SCOPE-OWN",
+        "T-API-295-RACE-STATE",
+        "T-API-295-WEB-SYNC",
+        "T-API-296-MUTATION",
+        "T-API-296-AUTH-CSRF",
+        "T-API-296-DTO-400",
+        "T-API-296-SCOPE-OWN",
+        "T-API-296-RACE-STATE",
+        "T-API-296-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-141-AUTH-RBAC",
+        "T-API-142-AUTH-RBAC",
+        "T-API-009-AUTH-CSRF",
+        "T-API-009-SCOPE-OWN",
+        "T-API-295-AUTH-CSRF",
+        "T-API-295-SCOPE-OWN",
+        "T-API-296-AUTH-CSRF",
+        "T-API-296-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-bookmarks-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-010-MUTATION",
+        "T-API-010-AUTH-CSRF",
+        "T-API-010-DTO-400",
+        "T-API-010-SCOPE-OWN",
+        "T-API-010-RACE-STATE",
+        "T-API-010-WEB-SYNC",
+        "T-API-011-MUTATION",
+        "T-API-011-AUTH-CSRF",
+        "T-API-011-DTO-400",
+        "T-API-011-SCOPE-OWN",
+        "T-API-011-RACE-STATE",
+        "T-API-011-WEB-SYNC",
+        "T-API-300-MUTATION",
+        "T-API-300-AUTH-CSRF",
+        "T-API-300-DTO-400",
+        "T-API-300-SCOPE-OWN",
+        "T-API-300-RACE-STATE",
+        "T-API-300-WEB-SYNC",
+        "T-API-301-MUTATION",
+        "T-API-301-AUTH-CSRF",
+        "T-API-301-DTO-400",
+        "T-API-301-SCOPE-OWN",
+        "T-API-301-RACE-STATE",
+        "T-API-301-WEB-SYNC",
+        "T-API-145-CONTRACT",
+        "T-API-145-AUTH-RBAC",
+        "T-API-145-QUERY-EDGE",
+        "T-API-145-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-010-MUTATION",
+        "T-API-010-AUTH-CSRF",
+        "T-API-010-DTO-400",
+        "T-API-010-SCOPE-OWN",
+        "T-API-010-RACE-STATE",
+        "T-API-010-WEB-SYNC",
+        "T-API-011-MUTATION",
+        "T-API-011-AUTH-CSRF",
+        "T-API-011-DTO-400",
+        "T-API-011-SCOPE-OWN",
+        "T-API-011-RACE-STATE",
+        "T-API-011-WEB-SYNC",
+        "T-API-300-MUTATION",
+        "T-API-300-AUTH-CSRF",
+        "T-API-300-DTO-400",
+        "T-API-300-SCOPE-OWN",
+        "T-API-300-RACE-STATE",
+        "T-API-300-WEB-SYNC",
+        "T-API-301-MUTATION",
+        "T-API-301-AUTH-CSRF",
+        "T-API-301-DTO-400",
+        "T-API-301-SCOPE-OWN",
+        "T-API-301-RACE-STATE",
+        "T-API-301-WEB-SYNC",
+        "T-API-145-CONTRACT",
+        "T-API-145-AUTH-RBAC",
+        "T-API-145-QUERY-EDGE",
+        "T-API-145-WEB-LIVE"
+      ],
+      "C07": [
+        "T-API-010-AUTH-CSRF",
+        "T-API-010-SCOPE-OWN",
+        "T-API-011-AUTH-CSRF",
+        "T-API-011-SCOPE-OWN",
+        "T-API-300-AUTH-CSRF",
+        "T-API-300-SCOPE-OWN",
+        "T-API-301-AUTH-CSRF",
+        "T-API-301-SCOPE-OWN",
+        "T-API-145-AUTH-RBAC"
+      ]
+    },
+    "integratedLogLines": [
+      17,
+      18,
+      19,
+      20,
+      21
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-public-20261208/http-report.json",
+    "ids": {
+      "C03": [
+        "T-API-071-CONTRACT",
+        "T-API-071-AUTH-RBAC",
+        "T-API-072-CONTRACT",
+        "T-API-072-AUTH-RBAC",
+        "T-API-073-CONTRACT",
+        "T-API-073-AUTH-RBAC",
+        "T-API-074-CONTRACT",
+        "T-API-074-AUTH-RBAC",
+        "T-API-073-QUERY-EDGE"
+      ],
+      "C04": [
+        "T-API-071-CONTRACT",
+        "T-API-071-AUTH-RBAC",
+        "T-API-072-CONTRACT",
+        "T-API-072-AUTH-RBAC",
+        "T-API-073-CONTRACT",
+        "T-API-073-AUTH-RBAC",
+        "T-API-074-CONTRACT",
+        "T-API-074-AUTH-RBAC",
+        "T-API-073-QUERY-EDGE"
+      ],
+      "C07": [
+        "T-API-071-AUTH-RBAC",
+        "T-API-072-AUTH-RBAC",
+        "T-API-073-AUTH-RBAC",
+        "T-API-074-AUTH-RBAC"
+      ]
+    },
+    "integratedLogLines": [
+      22,
+      23
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-public-20261208/live-report.json",
+    "ids": {
+      "C03": [
+        "T-API-071-WEB-LIVE",
+        "T-API-072-WEB-LIVE",
+        "T-API-073-WEB-LIVE",
+        "T-API-074-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-071-WEB-LIVE",
+        "T-API-072-WEB-LIVE",
+        "T-API-073-WEB-LIVE",
+        "T-API-074-WEB-LIVE"
+      ],
+      "C07": []
+    },
+    "integratedLogLines": [
+      24
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-class-list-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-075-CONTRACT",
+        "T-API-075-AUTH-RBAC",
+        "T-API-075-QUERY-EDGE",
+        "T-API-075-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-075-CONTRACT",
+        "T-API-075-AUTH-RBAC",
+        "T-API-075-QUERY-EDGE",
+        "T-API-075-WEB-LIVE"
+      ],
+      "C07": [
+        "T-API-075-AUTH-RBAC"
+      ]
+    },
+    "integratedLogLines": [
+      25,
+      26,
+      27
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-application-reads-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-077-CONTRACT",
+        "T-API-077-AUTH-RBAC",
+        "T-API-077-SCOPE-ID",
+        "T-API-077-QUERY-EDGE",
+        "T-API-077-WEB-LIVE",
+        "T-API-128-CONTRACT",
+        "T-API-128-AUTH-RBAC",
+        "T-API-128-QUERY-EDGE",
+        "T-API-128-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-077-CONTRACT",
+        "T-API-077-AUTH-RBAC",
+        "T-API-077-SCOPE-ID",
+        "T-API-077-QUERY-EDGE",
+        "T-API-077-WEB-LIVE",
+        "T-API-128-CONTRACT",
+        "T-API-128-AUTH-RBAC",
+        "T-API-128-QUERY-EDGE",
+        "T-API-128-WEB-LIVE"
+      ],
+      "C07": [
+        "T-API-077-AUTH-RBAC",
+        "T-API-077-SCOPE-ID",
+        "T-API-128-AUTH-RBAC"
+      ]
+    },
+    "integratedLogLines": [
+      28,
+      29,
+      30,
+      31,
+      32
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-learner-profile-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-086-CONTRACT",
+        "T-API-086-AUTH-RBAC",
+        "T-API-086-WEB-LIVE",
+        "T-API-143-CONTRACT",
+        "T-API-143-AUTH-RBAC",
+        "T-API-143-WEB-LIVE",
+        "T-API-158-MUTATION",
+        "T-API-158-AUTH-CSRF",
+        "T-API-158-DTO-400",
+        "T-API-158-SCOPE-OWN",
+        "T-API-158-RACE-STATE",
+        "T-API-158-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-086-CONTRACT",
+        "T-API-086-AUTH-RBAC",
+        "T-API-086-WEB-LIVE",
+        "T-API-143-CONTRACT",
+        "T-API-143-AUTH-RBAC",
+        "T-API-143-WEB-LIVE",
+        "T-API-158-MUTATION",
+        "T-API-158-AUTH-CSRF",
+        "T-API-158-DTO-400",
+        "T-API-158-SCOPE-OWN",
+        "T-API-158-RACE-STATE",
+        "T-API-158-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-086-AUTH-RBAC",
+        "T-API-143-AUTH-RBAC",
+        "T-API-158-AUTH-CSRF",
+        "T-API-158-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      33,
+      34,
+      35,
+      36,
+      37
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-107-CONTRACT",
+        "T-API-107-AUTH-RBAC",
+        "T-API-107-WEB-LIVE",
+        "T-API-108-CONTRACT",
+        "T-API-108-AUTH-RBAC",
+        "T-API-108-SCOPE-ID",
+        "T-API-108-WEB-LIVE",
+        "T-API-273-MUTATION",
+        "T-API-273-AUTH-CSRF",
+        "T-API-273-DTO-400",
+        "T-API-273-SCOPE-OWN",
+        "T-API-273-RACE-STATE",
+        "T-API-273-WEB-SYNC",
+        "T-API-279-MUTATION",
+        "T-API-279-AUTH-CSRF",
+        "T-API-279-DTO-400",
+        "T-API-279-SCOPE-OWN",
+        "T-API-279-RACE-STATE",
+        "T-API-279-WEB-SYNC",
+        "T-API-286-MUTATION",
+        "T-API-286-AUTH-CSRF",
+        "T-API-286-DTO-400",
+        "T-API-286-SCOPE-OWN",
+        "T-API-286-RACE-STATE",
+        "T-API-286-WEB-SYNC",
+        "T-API-293-MUTATION",
+        "T-API-293-AUTH-CSRF",
+        "T-API-293-DTO-400",
+        "T-API-293-SCOPE-OWN",
+        "T-API-293-RACE-STATE",
+        "T-API-293-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-107-CONTRACT",
+        "T-API-107-AUTH-RBAC",
+        "T-API-107-WEB-LIVE",
+        "T-API-108-CONTRACT",
+        "T-API-108-AUTH-RBAC",
+        "T-API-108-SCOPE-ID",
+        "T-API-108-WEB-LIVE",
+        "T-API-273-MUTATION",
+        "T-API-273-AUTH-CSRF",
+        "T-API-273-DTO-400",
+        "T-API-273-SCOPE-OWN",
+        "T-API-273-RACE-STATE",
+        "T-API-273-WEB-SYNC",
+        "T-API-279-MUTATION",
+        "T-API-279-AUTH-CSRF",
+        "T-API-279-DTO-400",
+        "T-API-279-SCOPE-OWN",
+        "T-API-279-RACE-STATE",
+        "T-API-279-WEB-SYNC",
+        "T-API-286-MUTATION",
+        "T-API-286-AUTH-CSRF",
+        "T-API-286-DTO-400",
+        "T-API-286-SCOPE-OWN",
+        "T-API-286-RACE-STATE",
+        "T-API-286-WEB-SYNC",
+        "T-API-293-MUTATION",
+        "T-API-293-AUTH-CSRF",
+        "T-API-293-DTO-400",
+        "T-API-293-SCOPE-OWN",
+        "T-API-293-RACE-STATE",
+        "T-API-293-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-107-AUTH-RBAC",
+        "T-API-108-AUTH-RBAC",
+        "T-API-108-SCOPE-ID",
+        "T-API-273-AUTH-CSRF",
+        "T-API-273-SCOPE-OWN",
+        "T-API-279-AUTH-CSRF",
+        "T-API-279-SCOPE-OWN",
+        "T-API-286-AUTH-CSRF",
+        "T-API-286-SCOPE-OWN",
+        "T-API-293-AUTH-CSRF",
+        "T-API-293-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-direct-requests-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-109-CONTRACT",
+        "T-API-109-AUTH-RBAC",
+        "T-API-109-WEB-LIVE",
+        "T-API-110-CONTRACT",
+        "T-API-110-AUTH-RBAC",
+        "T-API-110-WEB-LIVE",
+        "T-API-109-QUERY-EDGE",
+        "T-API-110-SCOPE-ID",
+        "T-API-274-MUTATION",
+        "T-API-274-AUTH-CSRF",
+        "T-API-274-DTO-400",
+        "T-API-274-SCOPE-OWN",
+        "T-API-274-RACE-STATE",
+        "T-API-274-WEB-SYNC",
+        "T-API-275-MUTATION",
+        "T-API-275-AUTH-CSRF",
+        "T-API-275-DTO-400",
+        "T-API-275-SCOPE-OWN",
+        "T-API-275-RACE-STATE",
+        "T-API-275-WEB-SYNC",
+        "T-API-276-MUTATION",
+        "T-API-276-AUTH-CSRF",
+        "T-API-276-DTO-400",
+        "T-API-276-SCOPE-OWN",
+        "T-API-276-RACE-STATE",
+        "T-API-276-WEB-SYNC",
+        "T-API-278-MUTATION",
+        "T-API-278-AUTH-CSRF",
+        "T-API-278-DTO-400",
+        "T-API-278-SCOPE-OWN",
+        "T-API-278-RACE-STATE",
+        "T-API-278-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-109-CONTRACT",
+        "T-API-109-AUTH-RBAC",
+        "T-API-109-WEB-LIVE",
+        "T-API-110-CONTRACT",
+        "T-API-110-AUTH-RBAC",
+        "T-API-110-WEB-LIVE",
+        "T-API-109-QUERY-EDGE",
+        "T-API-110-SCOPE-ID",
+        "T-API-274-MUTATION",
+        "T-API-274-AUTH-CSRF",
+        "T-API-274-DTO-400",
+        "T-API-274-SCOPE-OWN",
+        "T-API-274-RACE-STATE",
+        "T-API-274-WEB-SYNC",
+        "T-API-275-MUTATION",
+        "T-API-275-AUTH-CSRF",
+        "T-API-275-DTO-400",
+        "T-API-275-SCOPE-OWN",
+        "T-API-275-RACE-STATE",
+        "T-API-275-WEB-SYNC",
+        "T-API-276-MUTATION",
+        "T-API-276-AUTH-CSRF",
+        "T-API-276-DTO-400",
+        "T-API-276-SCOPE-OWN",
+        "T-API-276-RACE-STATE",
+        "T-API-276-WEB-SYNC",
+        "T-API-278-MUTATION",
+        "T-API-278-AUTH-CSRF",
+        "T-API-278-DTO-400",
+        "T-API-278-SCOPE-OWN",
+        "T-API-278-RACE-STATE",
+        "T-API-278-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-109-AUTH-RBAC",
+        "T-API-110-AUTH-RBAC",
+        "T-API-110-SCOPE-ID",
+        "T-API-274-AUTH-CSRF",
+        "T-API-274-SCOPE-OWN",
+        "T-API-275-AUTH-CSRF",
+        "T-API-275-SCOPE-OWN",
+        "T-API-276-AUTH-CSRF",
+        "T-API-276-SCOPE-OWN",
+        "T-API-278-AUTH-CSRF",
+        "T-API-278-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-e03-20261208/http-report.json",
+    "ids": {
+      "C03": [
+        "T-API-119-CONTRACT",
+        "T-API-119-AUTH-RBAC",
+        "T-API-119-QUERY-EDGE",
+        "T-API-120-CONTRACT",
+        "T-API-120-AUTH-RBAC",
+        "T-API-120-SCOPE-ID",
+        "T-API-121-GUARD",
+        "T-API-122-CONTRACT",
+        "T-API-122-AUTH-RBAC",
+        "T-API-122-SCOPE-ID",
+        "T-API-122-QUERY-EDGE",
+        "T-API-123-CONTRACT",
+        "T-API-123-AUTH-RBAC",
+        "T-API-123-SCOPE-ID",
+        "T-API-124-CONTRACT",
+        "T-API-124-AUTH-RBAC",
+        "T-API-124-SCOPE-ID",
+        "T-API-126-CONTRACT",
+        "T-API-126-AUTH-RBAC",
+        "T-API-126-SCOPE-ID",
+        "T-API-126-QUERY-EDGE",
+        "T-API-127-CONTRACT",
+        "T-API-127-AUTH-RBAC",
+        "T-API-127-SCOPE-ID",
+        "T-API-144-CONTRACT",
+        "T-API-144-AUTH-RBAC",
+        "T-API-144-QUERY-EDGE"
+      ],
+      "C04": [
+        "T-API-119-CONTRACT",
+        "T-API-119-AUTH-RBAC",
+        "T-API-119-QUERY-EDGE",
+        "T-API-120-CONTRACT",
+        "T-API-120-AUTH-RBAC",
+        "T-API-120-SCOPE-ID",
+        "T-API-121-GUARD",
+        "T-API-122-CONTRACT",
+        "T-API-122-AUTH-RBAC",
+        "T-API-122-SCOPE-ID",
+        "T-API-122-QUERY-EDGE",
+        "T-API-123-CONTRACT",
+        "T-API-123-AUTH-RBAC",
+        "T-API-123-SCOPE-ID",
+        "T-API-124-CONTRACT",
+        "T-API-124-AUTH-RBAC",
+        "T-API-124-SCOPE-ID",
+        "T-API-126-CONTRACT",
+        "T-API-126-AUTH-RBAC",
+        "T-API-126-SCOPE-ID",
+        "T-API-126-QUERY-EDGE",
+        "T-API-127-CONTRACT",
+        "T-API-127-AUTH-RBAC",
+        "T-API-127-SCOPE-ID",
+        "T-API-144-CONTRACT",
+        "T-API-144-AUTH-RBAC",
+        "T-API-144-QUERY-EDGE"
+      ],
+      "C07": [
+        "T-API-119-AUTH-RBAC",
+        "T-API-120-AUTH-RBAC",
+        "T-API-120-SCOPE-ID",
+        "T-API-121-GUARD",
+        "T-API-122-AUTH-RBAC",
+        "T-API-122-SCOPE-ID",
+        "T-API-123-AUTH-RBAC",
+        "T-API-123-SCOPE-ID",
+        "T-API-124-AUTH-RBAC",
+        "T-API-124-SCOPE-ID",
+        "T-API-126-AUTH-RBAC",
+        "T-API-126-SCOPE-ID",
+        "T-API-127-AUTH-RBAC",
+        "T-API-127-SCOPE-ID",
+        "T-API-144-AUTH-RBAC"
+      ]
+    },
+    "integratedLogLines": [
+      52,
+      53,
+      54,
+      55,
+      56
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-e03-20261208/live-report.json",
+    "ids": {
+      "C03": [
+        "T-API-119-WEB-LIVE",
+        "T-API-120-WEB-LIVE",
+        "T-API-121-WEB-0CALL",
+        "T-API-122-WEB-LIVE",
+        "T-API-123-WEB-LIVE",
+        "T-API-124-WEB-LIVE",
+        "T-API-126-WEB-LIVE",
+        "T-API-127-WEB-LIVE",
+        "T-API-144-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-119-WEB-LIVE",
+        "T-API-120-WEB-LIVE",
+        "T-API-121-WEB-0CALL",
+        "T-API-122-WEB-LIVE",
+        "T-API-123-WEB-LIVE",
+        "T-API-124-WEB-LIVE",
+        "T-API-126-WEB-LIVE",
+        "T-API-127-WEB-LIVE",
+        "T-API-144-WEB-LIVE"
+      ],
+      "C07": []
+    },
+    "integratedLogLines": [
+      57
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-lesson-review-reads-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-125-CONTRACT",
+        "T-API-125-AUTH-RBAC",
+        "T-API-125-QUERY-EDGE",
+        "T-API-125-WEB-LIVE",
+        "T-API-136-CONTRACT",
+        "T-API-136-AUTH-RBAC",
+        "T-API-136-QUERY-EDGE",
+        "T-API-136-WEB-LIVE",
+        "T-API-125-SCOPE-ID"
+      ],
+      "C04": [
+        "T-API-125-CONTRACT",
+        "T-API-125-AUTH-RBAC",
+        "T-API-125-QUERY-EDGE",
+        "T-API-125-WEB-LIVE",
+        "T-API-136-CONTRACT",
+        "T-API-136-AUTH-RBAC",
+        "T-API-136-QUERY-EDGE",
+        "T-API-136-WEB-LIVE",
+        "T-API-125-SCOPE-ID"
+      ],
+      "C07": [
+        "T-API-125-AUTH-RBAC",
+        "T-API-136-AUTH-RBAC",
+        "T-API-125-SCOPE-ID"
+      ]
+    },
+    "integratedLogLines": [
+      58,
+      59,
+      60,
+      61,
+      62
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-offer-lifecycle-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-129-GUARD",
+        "T-API-129-WEB-0CALL",
+        "T-API-168-GUARD",
+        "T-API-168-WEB-0CALL",
+        "T-API-299-GUARD",
+        "T-API-299-WEB-0CALL"
+      ],
+      "C04": [
+        "T-API-129-GUARD",
+        "T-API-129-WEB-0CALL",
+        "T-API-168-GUARD",
+        "T-API-168-WEB-0CALL",
+        "T-API-299-GUARD",
+        "T-API-299-WEB-0CALL"
+      ],
+      "C07": [
+        "T-API-129-GUARD",
+        "T-API-168-GUARD",
+        "T-API-299-GUARD"
+      ]
+    },
+    "integratedLogLines": [
+      63,
+      64
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-tutor-media-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-130-CONTRACT",
+        "T-API-130-AUTH-RBAC",
+        "T-API-130-QUERY-EDGE",
+        "T-API-130-WEB-LIVE",
+        "T-API-131-CONTRACT",
+        "T-API-131-AUTH-RBAC",
+        "T-API-131-SCOPE-ID",
+        "T-API-131-WEB-LIVE",
+        "T-API-132-CONTRACT",
+        "T-API-132-AUTH-RBAC",
+        "T-API-132-SCOPE-ID",
+        "T-API-132-WEB-LIVE",
+        "T-API-137-CONTRACT",
+        "T-API-137-AUTH-RBAC",
+        "T-API-137-QUERY-EDGE",
+        "T-API-137-WEB-LIVE",
+        "T-API-138-CONTRACT",
+        "T-API-138-AUTH-RBAC",
+        "T-API-138-SCOPE-ID",
+        "T-API-138-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-130-CONTRACT",
+        "T-API-130-AUTH-RBAC",
+        "T-API-130-QUERY-EDGE",
+        "T-API-130-WEB-LIVE",
+        "T-API-131-CONTRACT",
+        "T-API-131-AUTH-RBAC",
+        "T-API-131-SCOPE-ID",
+        "T-API-131-WEB-LIVE",
+        "T-API-132-CONTRACT",
+        "T-API-132-AUTH-RBAC",
+        "T-API-132-SCOPE-ID",
+        "T-API-132-WEB-LIVE",
+        "T-API-137-CONTRACT",
+        "T-API-137-AUTH-RBAC",
+        "T-API-137-QUERY-EDGE",
+        "T-API-137-WEB-LIVE",
+        "T-API-138-CONTRACT",
+        "T-API-138-AUTH-RBAC",
+        "T-API-138-SCOPE-ID",
+        "T-API-138-WEB-LIVE"
+      ],
+      "C07": [
+        "T-API-130-AUTH-RBAC",
+        "T-API-131-AUTH-RBAC",
+        "T-API-131-SCOPE-ID",
+        "T-API-132-AUTH-RBAC",
+        "T-API-132-SCOPE-ID",
+        "T-API-137-AUTH-RBAC",
+        "T-API-138-AUTH-RBAC",
+        "T-API-138-SCOPE-ID"
+      ]
+    },
+    "integratedLogLines": [
+      65,
+      66,
+      67,
+      68
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-offering-profile-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-133-CONTRACT",
+        "T-API-133-AUTH-RBAC",
+        "T-API-133-QUERY-EDGE",
+        "T-API-133-WEB-LIVE",
+        "T-API-134-CONTRACT",
+        "T-API-134-AUTH-RBAC",
+        "T-API-134-SCOPE-ID",
+        "T-API-134-WEB-LIVE",
+        "T-API-166-MUTATION",
+        "T-API-166-AUTH-CSRF",
+        "T-API-166-DTO-400",
+        "T-API-166-SCOPE-OWN",
+        "T-API-166-RACE-STATE",
+        "T-API-166-WEB-SYNC",
+        "T-API-288-MUTATION",
+        "T-API-288-AUTH-CSRF",
+        "T-API-288-DTO-400",
+        "T-API-288-SCOPE-OWN",
+        "T-API-288-RACE-STATE",
+        "T-API-288-WEB-SYNC",
+        "T-API-289-MUTATION",
+        "T-API-289-AUTH-CSRF",
+        "T-API-289-DTO-400",
+        "T-API-289-SCOPE-OWN",
+        "T-API-289-RACE-STATE",
+        "T-API-289-WEB-SYNC",
+        "T-API-290-MUTATION",
+        "T-API-290-AUTH-CSRF",
+        "T-API-290-DTO-400",
+        "T-API-290-SCOPE-OWN",
+        "T-API-290-RACE-STATE",
+        "T-API-290-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-133-CONTRACT",
+        "T-API-133-AUTH-RBAC",
+        "T-API-133-QUERY-EDGE",
+        "T-API-133-WEB-LIVE",
+        "T-API-134-CONTRACT",
+        "T-API-134-AUTH-RBAC",
+        "T-API-134-SCOPE-ID",
+        "T-API-134-WEB-LIVE",
+        "T-API-166-MUTATION",
+        "T-API-166-AUTH-CSRF",
+        "T-API-166-DTO-400",
+        "T-API-166-SCOPE-OWN",
+        "T-API-166-RACE-STATE",
+        "T-API-166-WEB-SYNC",
+        "T-API-288-MUTATION",
+        "T-API-288-AUTH-CSRF",
+        "T-API-288-DTO-400",
+        "T-API-288-SCOPE-OWN",
+        "T-API-288-RACE-STATE",
+        "T-API-288-WEB-SYNC",
+        "T-API-289-MUTATION",
+        "T-API-289-AUTH-CSRF",
+        "T-API-289-DTO-400",
+        "T-API-289-SCOPE-OWN",
+        "T-API-289-RACE-STATE",
+        "T-API-289-WEB-SYNC",
+        "T-API-290-MUTATION",
+        "T-API-290-AUTH-CSRF",
+        "T-API-290-DTO-400",
+        "T-API-290-SCOPE-OWN",
+        "T-API-290-RACE-STATE",
+        "T-API-290-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-133-AUTH-RBAC",
+        "T-API-134-AUTH-RBAC",
+        "T-API-134-SCOPE-ID",
+        "T-API-166-AUTH-CSRF",
+        "T-API-166-SCOPE-OWN",
+        "T-API-288-AUTH-CSRF",
+        "T-API-288-SCOPE-OWN",
+        "T-API-289-AUTH-CSRF",
+        "T-API-289-SCOPE-OWN",
+        "T-API-290-AUTH-CSRF",
+        "T-API-290-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      69,
+      70,
+      71,
+      72,
+      73
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-135-CONTRACT",
+        "T-API-135-AUTH-RBAC",
+        "T-API-135-WEB-LIVE",
+        "T-API-167-MUTATION",
+        "T-API-167-AUTH-CSRF",
+        "T-API-167-DTO-400",
+        "T-API-167-SCOPE-OWN",
+        "T-API-167-RACE-STATE",
+        "T-API-167-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-135-CONTRACT",
+        "T-API-135-AUTH-RBAC",
+        "T-API-135-WEB-LIVE",
+        "T-API-167-MUTATION",
+        "T-API-167-AUTH-CSRF",
+        "T-API-167-DTO-400",
+        "T-API-167-SCOPE-OWN",
+        "T-API-167-RACE-STATE",
+        "T-API-167-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-135-AUTH-RBAC",
+        "T-API-167-AUTH-CSRF",
+        "T-API-167-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      74,
+      75,
+      76,
+      77,
+      78
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-cross-avatar-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-139-CONTRACT",
+        "T-API-139-AUTH-RBAC",
+        "T-API-139-SCOPE-ID",
+        "T-API-139-WEB-LIVE",
+        "T-API-140-CONTRACT",
+        "T-API-140-AUTH-RBAC",
+        "T-API-140-SCOPE-ID",
+        "T-API-140-WEB-LIVE"
+      ],
+      "C04": [
+        "T-API-139-CONTRACT",
+        "T-API-139-AUTH-RBAC",
+        "T-API-139-SCOPE-ID",
+        "T-API-139-WEB-LIVE",
+        "T-API-140-CONTRACT",
+        "T-API-140-AUTH-RBAC",
+        "T-API-140-SCOPE-ID",
+        "T-API-140-WEB-LIVE"
+      ],
+      "C07": [
+        "T-API-139-AUTH-RBAC",
+        "T-API-139-SCOPE-ID",
+        "T-API-140-AUTH-RBAC",
+        "T-API-140-SCOPE-ID"
+      ]
+    },
+    "integratedLogLines": [
+      79,
+      80,
+      81,
+      82,
+      83
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-application-scope-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-222-MUTATION",
+        "T-API-222-AUTH-CSRF",
+        "T-API-222-DTO-400",
+        "T-API-222-SCOPE-OWN",
+        "T-API-222-RACE-STATE",
+        "T-API-222-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-222-MUTATION",
+        "T-API-222-AUTH-CSRF",
+        "T-API-222-DTO-400",
+        "T-API-222-SCOPE-OWN",
+        "T-API-222-RACE-STATE",
+        "T-API-222-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-222-AUTH-CSRF",
+        "T-API-222-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      84,
+      85,
+      86
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-application-mutations-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-223-MUTATION",
+        "T-API-223-AUTH-CSRF",
+        "T-API-223-DTO-400",
+        "T-API-223-SCOPE-OWN",
+        "T-API-223-RACE-STATE",
+        "T-API-223-WEB-SYNC",
+        "T-API-224-MUTATION",
+        "T-API-224-AUTH-CSRF",
+        "T-API-224-DTO-400",
+        "T-API-224-SCOPE-OWN",
+        "T-API-224-RACE-STATE",
+        "T-API-224-WEB-SYNC",
+        "T-API-225-MUTATION",
+        "T-API-225-AUTH-CSRF",
+        "T-API-225-DTO-400",
+        "T-API-225-SCOPE-OWN",
+        "T-API-225-RACE-STATE",
+        "T-API-225-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-223-MUTATION",
+        "T-API-223-AUTH-CSRF",
+        "T-API-223-DTO-400",
+        "T-API-223-SCOPE-OWN",
+        "T-API-223-RACE-STATE",
+        "T-API-223-WEB-SYNC",
+        "T-API-224-MUTATION",
+        "T-API-224-AUTH-CSRF",
+        "T-API-224-DTO-400",
+        "T-API-224-SCOPE-OWN",
+        "T-API-224-RACE-STATE",
+        "T-API-224-WEB-SYNC",
+        "T-API-225-MUTATION",
+        "T-API-225-AUTH-CSRF",
+        "T-API-225-DTO-400",
+        "T-API-225-SCOPE-OWN",
+        "T-API-225-RACE-STATE",
+        "T-API-225-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-223-AUTH-CSRF",
+        "T-API-223-SCOPE-OWN",
+        "T-API-224-AUTH-CSRF",
+        "T-API-224-SCOPE-OWN",
+        "T-API-225-AUTH-CSRF",
+        "T-API-225-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      87,
+      88,
+      89,
+      90
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-selection-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-226-MUTATION",
+        "T-API-226-AUTH-CSRF",
+        "T-API-226-DTO-400",
+        "T-API-226-SCOPE-OWN",
+        "T-API-226-RACE-STATE",
+        "T-API-226-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-226-MUTATION",
+        "T-API-226-AUTH-CSRF",
+        "T-API-226-DTO-400",
+        "T-API-226-SCOPE-OWN",
+        "T-API-226-RACE-STATE",
+        "T-API-226-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-226-AUTH-CSRF",
+        "T-API-226-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      91,
+      92
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-offering-report-20261208/report.json",
+    "ids": {
+      "C03": [
+        "T-API-284-MUTATION",
+        "T-API-284-AUTH-CSRF",
+        "T-API-284-DTO-400",
+        "T-API-284-SCOPE-OWN",
+        "T-API-284-RACE-STATE",
+        "T-API-284-WEB-SYNC"
+      ],
+      "C04": [
+        "T-API-284-MUTATION",
+        "T-API-284-AUTH-CSRF",
+        "T-API-284-DTO-400",
+        "T-API-284-SCOPE-OWN",
+        "T-API-284-RACE-STATE",
+        "T-API-284-WEB-SYNC"
+      ],
+      "C07": [
+        "T-API-284-AUTH-CSRF",
+        "T-API-284-SCOPE-OWN"
+      ]
+    },
+    "integratedLogLines": [
+      93,
+      94,
+      95
+    ]
+  },
+  {
+    "previousReport": "docs/planning/v4.3/evidence/s2-output-encoding-20261208/report.json",
+    "ids": {
+      "C03": [],
+      "C04": [],
+      "C07": [
+        "CC-SEC-01"
+      ]
+    },
+    "integratedLogLines": [
+      96,
+      97,
+      98,
+      99,
+      100
+    ]
+  }
+]

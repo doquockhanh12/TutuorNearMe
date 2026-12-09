@@ -1,0 +1,9 @@
+# S2 · C-03, C-04, C-07 và SDD · API và phạm vi
+
+79 route S2 đối chiếu đúng METHOD và path với OpenAPI. C-03 và C-04 dùng cùng 379 ID. C-07 dùng 135 ID, gồm CC-SEC-01 kiểm nội dung trơ theo quyết định của chủ sản phẩm. Chỉ mục liên kết nhóm assertion tương ứng với từng ID trên [bản dựng tích hợp](../s2-lesson-actions-20261209/build.json). [Chỉ mục ID](case-index.json) · [Assertion đạt](api-assertion-index.txt) · [Danh mục route](route-operation-index.txt)
+
+Các assertion tích hợp kiểm phạm vi tài khoản, vai trò, CSRF, DTO, ghi một hiệu ứng, xung đột và đọc lại Website. Kiểm hợp đồng HTTP dùng fixture Prisma và provider khi cần dữ liệu xác định. Kiểm native dùng GoTrue và PostgreSQL cô lập. Binary/media kiểm đúng nguồn phiên, trạng thái vắng, lỗi, thu hồi truy cập và phạm vi Storage tổng hợp. API tương thích dùng tiêu chí 0 caller theo quyết định S2. [Quyết định](../s2-open.md) · [E03–E04 và luồng](../s2-flow-gates-20261209/phase3.md)
+
+Lượt API ban đầu đạt 758/766. Ba ca SQL đạt khi dùng blob LF chuẩn của Git. Hai fixture hồi quy được cập nhật theo hợp đồng và hai ca giải mã ảnh chạy lại đạt trong bộ 40/40. Lượt native chính có hai ca cần chạy riêng, đều đạt. Ba ca Offering, môn tương thích và phục hồi tìm lớp trong bộ native bổ sung cũng đạt khi chạy riêng. Ca metadata avatar đã khóa fixture lỗi cho mọi lượt đọc của màn hình và đạt. Các thử lại dùng cùng API/Website tích hợp. Kết quả ban đầu và từng lần chạy giữ trong bằng chứng theo nhóm. [API hồi quy](phase1.md) · [Ảnh đại diện](../s2-avatar-gate-fixture-20261209/phase1.md) · [Tuyến desktop](../s2-desktop-gate-20261209/phase3.md)
+
+SDD xác minh 132 tệp bằng SHA-256. Đối chiếu source, test và các ca luồng cần thiết theo khóa, giữ baseline V4.2/V4.3 đã công bố. [Khóa SDD](sdd-lock.txt) · [S0 tĩnh](s0-contract.txt) · [S0 tích hợp](s0-integration.txt)
