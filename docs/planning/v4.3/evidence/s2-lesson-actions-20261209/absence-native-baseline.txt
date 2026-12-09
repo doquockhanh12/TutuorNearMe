@@ -1,0 +1,14 @@
+✖ LRN-35 native desktop reports absence for its scheduled lesson through the real API (99795.2522ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111170.9615
+  Error: expect(locator).toBeVisible() failed
+  Locator: getByRole('region', { name: 'Báo vắng buổi học' })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found

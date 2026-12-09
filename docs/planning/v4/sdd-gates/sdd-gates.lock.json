@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T10:13:12.726Z",
-  "baseHeadSha": "041b61b0a13241640ca807e92e3624bd3a6d2cad",
+  "lockedAt": "2026-12-09T10:21:34.021Z",
+  "baseHeadSha": "9e2cf02bce943cfcc3ef6c721fe5d84eda04918d",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -76,6 +76,7 @@
     "apps/web/tests/v4/s2-discovery-extra.test.mjs": "b458f5eb6d146e90c2b6d27b1bee37c955030cbfc7b50e9240510457d0831bbc",
     "apps/web/tests/v4/s2-discovery-routes.test.mjs": "9e7ad4b67770d21c620680219552699a9f623fe430e5bec37422fb8a0b8b10b1",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
+    "apps/web/tests/v4/s2-gate-desktop-routes.test.mjs": "0b04fef1dd09a9b38361fd8439b8cb59ec763398a4c9a4503a717bbe82b72e68",
     "apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs": "b72d022050c55286215cb44425238fab03df9ddd70925c13343a2d9a867089b4",
     "apps/web/tests/v4/s2-learner-completion-window.test.mjs": "e45d4c1e8be82e9a49f8b5a8cddf83e9655fbb8719b36c6e149265bdabc594a3",
     "apps/web/tests/v4/s2-learner-dashboard-scope.test.mjs": "52a3ed434c05d2b63e8d5f6290b1b0d50f4ba599e10517bf93b511d5cce91b70",
@@ -83,6 +84,7 @@
     "apps/web/tests/v4/s2-learner-direct-fixture.mjs": "dc1cda513183a7d6f9be3a573eb4944662ae32ebbb002a8b8569ff5a5d2436c1",
     "apps/web/tests/v4/s2-learner-direct-fund.live.test.mjs": "2c14c753a12e8143c23a04a803813dbe74e44aab46f1c1752fcf8e3e9c9dc95f",
     "apps/web/tests/v4/s2-learner-direct-tracking.live.test.mjs": "ab7f158801105a2b15cc8c9e7c11263b9e2495962164505b3cf1724281f17840",
+    "apps/web/tests/v4/s2-learner-lesson-actions-native.live.test.mjs": "d3b6705174d21c5f20c006443e9bd7f467131c46eb589c548bece6cfc022ff41",
     "apps/web/tests/v4/s2-learner-lesson-followups.test.mjs": "08c9b4883a7b6ad19e16619a116c1d1667b91e90e185b9ef17568e7ccbc609e4",
     "apps/web/tests/v4/s2-learner-post-entry-desktop.test.mjs": "006b85ee195d23a7eb8ea4d112b491c8f7da14d619ec03d632303c7261a127d9",
     "apps/web/tests/v4/s2-learner-post-retry.test.mjs": "525c24c842b398b6ca0d474ff1d1976c57417b534c83e5c78c5f944424bb40d7",
