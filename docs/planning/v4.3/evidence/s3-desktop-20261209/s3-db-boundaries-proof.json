@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-96530f00179a21f8b917b66ba6f22575b1462b69432934b46e2a174dd34e621c",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-20261209/s3-db-boundaries-report.json"
+  ]
+}

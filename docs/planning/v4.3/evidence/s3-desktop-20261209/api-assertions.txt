@@ -1,0 +1,9 @@
+ ✓ src/lessons/attendance-capture.migration.spec.ts > Attendance capture migration and geofence invariants > blocks checkout before the database scheduled end even after early check-in 63ms
+ ✓ src/lessons/attendance-capture.migration.spec.ts > Attendance capture migration and geofence invariants > records online attendance from fresh photo evidence and rejects GPS 48ms
+ ✓ src/lessons/attendance-capture.migration.spec.ts > Attendance capture migration and geofence invariants > lets only the owner set a funded online meeting URL, without storing it in audit metadata 37ms
+ ✓ src/lessons/attendance-capture.migration.spec.ts > Attendance capture migration and geofence invariants > replays GPS idempotently and rejects a changed payload or fourth measurement 35ms
+ ✓ src/lessons/completion-windows.migration.spec.ts > completion windows established by accepted scheduling > anchors contiguous groups and preserves the next original lesson when it later cancels 60ms
+ ✓ test/v4/s3-attendance-throttle.v4.spec.ts > CC-429-04 attendance endpoint limits > 'upload intent' allows 10 requests per minute, then returns 429 before the service 153ms
+ ✓ test/v4/s3-attendance-throttle.v4.spec.ts > CC-429-04 attendance endpoint limits > 'GPS' allows 20 requests per minute, then returns 429 before the service 142ms
+ ✓ test/v4/s3-attendance-throttle.v4.spec.ts > CC-429-04 attendance endpoint limits > 'attendance submit' allows 20 requests per minute, then returns 429 before the service 125ms
+ ✓ test/v4/s3-attendance-throttle.v4.spec.ts > CC-429-04 attendance endpoint limits > evidence content allows 10 uploads per minute, then returns 429 before the service 107ms

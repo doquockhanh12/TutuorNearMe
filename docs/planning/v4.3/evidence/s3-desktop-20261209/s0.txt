@@ -1,0 +1,33 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (12.5477ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.8837ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.4167ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.8085ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (2.1711ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (33.8583ms)
+✔ BASE-01 — current Website routes and V4.3 requirements have owners and testcase references (4.926ms)
+✔ BASE-03 — every Web Core operation has a contract case and a boundary case (2.1897ms)
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (27.4948ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (46.8519ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (38.2915ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (14.9538ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (148.8292ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (2.1968ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (3.3546ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (5.0828ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (47.0729ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (1.7323ms)
+✔ S0 real PostgreSQL protocol, Nest readiness and Vite proxy on the candidate (9308.3883ms)
+ℹ PASS T-API-012-OK T-API-080-OK T-API-081-OK — authenticated Nest + actual isolated PostgreSQL over the Vite proxy
+ℹ PASS TF-OPS-03 — 20 concurrent DB health requests, migration fixture, SPA reloads and pool drained
+ℹ TF-OPS-01 proxy, live DB and candidate login HTML verified; pair with OpenAPI parity test
+ℹ PASS T-API-012-DB-FAIL T-API-080-DB-FAIL T-API-081-DB-FAIL — liveness 200, readiness 503, valid request IDs and sanitized JSON
+ℹ TF-OPS-02 and TF-OPS-04 API portions verified; pair with browser error-state assertions
+✔ TF-OPS-05 clock — API, settlement worker SQL and browser advance together (4079.7139ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16371.5716

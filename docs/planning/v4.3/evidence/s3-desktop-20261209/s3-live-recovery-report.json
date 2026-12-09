@@ -1,0 +1,28 @@
+{
+  "build": "s3-desktop-96530f00179a21f8b917b66ba6f22575b1462b69432934b46e2a174dd34e621c",
+  "status": "PASS",
+  "runId": "s3-live-recovery-20261209",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-20261209/recovery.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-20261209/api-core.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-20261209/api-assertions.txt"
+  ],
+  "tests": {
+    "T-API-099-CONTRACT": "PASS",
+    "T-API-099-AUTH-RBAC": "PASS",
+    "T-API-099-SCOPE-ID": "PASS",
+    "T-API-099-WEB-LIVE": "PASS",
+    "T-API-111-CONTRACT": "PASS",
+    "T-API-111-AUTH-RBAC": "PASS",
+    "T-API-111-SCOPE-ID": "PASS",
+    "T-API-111-WEB-LIVE": "PASS",
+    "T-API-161-MUTATION": "PASS",
+    "T-API-161-AUTH-CSRF": "PASS",
+    "T-API-161-DTO-400": "PASS",
+    "T-API-161-SCOPE-OWN": "PASS",
+    "T-API-161-RACE-STATE": "PASS",
+    "T-API-161-WEB-SYNC": "PASS",
+    "LES-04": "PASS",
+    "LES-07": "PASS"
+  }
+}

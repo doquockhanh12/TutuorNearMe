@@ -1,0 +1,24 @@
+LRN-30 UTC desktop 1440×900 {"currentQueries":[{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"},{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"}],"firstWeek":{"start":1,"end":1,"previous":0,"following":0},"nextQueries":[{"from":"2026-12-13T17:00:00.000Z","to":"2026-12-20T16:59:59.999Z"}],"nextWeek":{"start":1,"previous":0}}
+LRN-30 Asia/Ho_Chi_Minh desktop 1440×900 {"currentQueries":[{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"},{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"}],"firstWeek":{"start":1,"end":1,"previous":0,"following":0},"nextQueries":[{"from":"2026-12-13T17:00:00.000Z","to":"2026-12-20T16:59:59.999Z"}],"nextWeek":{"start":1,"previous":0}}
+✔ LRN-30 desktop timetable uses the Vietnam week, date and hour regardless of the browser timezone (5894.9191ms)
+✔ TUT-13 desktop Tutor timetable distinguishes source failure from an empty official week (4456.6407ms)
+TUT-14 1440×900 light {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":15,"writes":0,"openedLessons":3,"missingLinks":0}
+TUT-14 1024×900 dark {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":15,"writes":0,"openedLessons":3,"missingLinks":0}
+✔ TUT-14 desktop Tutor has a read-only seven-day schedule and keyboard class-detail navigation (20954.388ms)
+✔ TE-E05-03 Tutor opens the group end, sees its real check-in and submits checkout with the displayed revision (3106.8982ms)
+✔ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (3464.7244ms)
+✔ LES online room follows the server-provided lesson link on desktop (3092.2561ms)
+✔ E05-03 actual SQL groups adjacent lessons and permits check-in only at first boundary (3635.4296ms)
+✔ E05-03 both desktop timetables render adjacent and next-day lessons from the same API rows (4163.2813ms)
+✔ E05-03 learner desktop shows the 05:00 lead-in without splitting 06:00 lessons (2363.6846ms)
+✔ E05-03 tutor desktop shows the 05:00 lead-in without splitting 06:00 lessons (2305.2418ms)
+✔ Tutor updates the selected online lesson room and sees the saved link after reload (4257.6364ms)
+✔ LES-04 desktop uses the server note and revision, then reads the saved note after reload (4616.3288ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70742.0896
