@@ -13,6 +13,8 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import CredentialPreview from '../../components/CredentialPreview.jsx';
 import { apiClient } from '../../api/client.js';
+import { reviewVideoContent } from '../../api/tutor-credentials.js';
+import useAuth from '../auth/DemoAuthContext.jsx';
 
 const REASON_MAX = {
   credentials: 500,
@@ -50,7 +52,6 @@ function formatCountdown(expiresAt, nowMs) {
 }
 
 function formatBlindError(res, fallback) {
-  const code = res?.code || res?.data?.code;
   if (res?.status === 409) {
     return 'Xung đột trạng thái hoặc lease 15 phút: bạn có thể đang giữ một tác vụ ẩn danh khác (chứng chỉ hoặc video) hoặc hồ sơ đã được cập nhật. Hãy tải lại trạng thái hiện tại.';
   }
@@ -59,10 +60,12 @@ function formatBlindError(res, fallback) {
   if (res?.status === 400 || res?.status === 422) {
     return res?.error || 'Dữ liệu quyết định chưa hợp lệ (kiểm tra lý do, leaseToken hoặc xác nhận đã xem).';
   }
-  return `${res?.error || fallback}${code ? ` (${code})` : ''}${res?.requestId ? ` · Mã: ${res.requestId}` : ''}`;
+  return `${fallback}${res?.requestId ? ` Mã yêu cầu ${res.requestId}.` : ''}`;
 }
 
 export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
+  const { user } = useAuth();
+  const accountId = user?.id;
   const isCredential = kind === 'credentials';
   const basePath = isCredential
     ? '/api/admin/tutor-credentials/reviews'
@@ -85,6 +88,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
   const [previewUrl, setPreviewUrl] = useState('');
   const [previewBlob, setPreviewBlob] = useState(null);
   const [previewMime, setPreviewMime] = useState('');
+  const [videoPreview, setVideoPreview] = useState(null);
   const [pdfViewerOpen, setPdfViewerOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -141,7 +145,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
     revokePreview();
     resetDecisionDraft();
     loadCurrent();
-  }, [kind, loadCurrent, resetDecisionDraft, revokePreview]);
+  }, [accountId, kind, loadCurrent, resetDecisionDraft, revokePreview]);
 
   useEffect(() => () => revokePreview(), [revokePreview]);
 
@@ -280,9 +284,9 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
       const resultStatus = res.data?.status || decision;
       const cleanupNote = res.data?.cleanupPending ? ' (Đã lên lịch dọn tệp gốc sau từ chối.)' : '';
       const authNote = isCredential && decision === 'approved'
-        ? ' Trạng thái xác thực thật giả vẫn giữ là "Chưa xác thực (unverified)". Gia sư có thể tự bật công bố khi sẵn sàng.'
+        ? ' Chứng chỉ vẫn chưa được xác thực thật giả. Gia sư có thể tự bật công bố khi sẵn sàng.'
         : '';
-      setFeedback(`Đã ghi nhận quyết định "${resultStatus}" cho tác vụ ${task.taskId}.${cleanupNote}${authNote}`);
+      setFeedback(`${CONTENT_STATUS_LABELS[resultStatus] || 'Đã ghi nhận quyết định'} cho tác vụ ${task.taskId}.${cleanupNote}${authNote}`);
       setTask(null);
       revokePreview();
       resetDecisionDraft();
@@ -293,10 +297,35 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
 
   const countdown = formatCountdown(task?.expiresAt, nowMs);
   const mediaViewedReady = Boolean(mediaLoaded || task?.evidenceViewed);
-  const videoStreamUrl = useMemo(() => {
-    if (isCredential || !task?.taskId || !task?.leaseToken) return '';
-    return `${basePath}/${encodeURIComponent(task.taskId)}/access?leaseToken=${encodeURIComponent(task.leaseToken)}`;
-  }, [basePath, isCredential, task?.leaseToken, task?.taskId]);
+  useEffect(() => {
+    if (isCredential || !task?.taskId || !task.leaseToken || countdown.expired) return;
+    const controller = new AbortController();
+    let url;
+    setMediaLoading(true);
+    setMediaError('');
+    void (async () => {
+      try {
+        const result = await reviewVideoContent(task, controller.signal);
+        if (controller.signal.aborted) return;
+        if (result.ok) {
+          url = URL.createObjectURL(result.data);
+          setVideoPreview({ url, task, accountId });
+        } else {
+          setMediaError(formatBlindError(result, 'Không tải được video. Hãy kiểm tra lại tác vụ.'));
+        }
+      } catch {
+        if (!controller.signal.aborted) setMediaError('Không đọc được video. Hãy kiểm tra lại tác vụ.');
+      } finally {
+        if (!controller.signal.aborted) setMediaLoading(false);
+      }
+    })();
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [accountId, countdown.expired, isCredential, task]);
+  const videoUrl = !countdown.expired && videoPreview?.task === task && videoPreview?.accountId === accountId
+    ? videoPreview.url : '';
 
   const checkEntries = useMemo(() => {
     if (!task?.checks || typeof task.checks !== 'object') return [];
@@ -339,9 +368,8 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
       <div className="admin-blind-policy" role="note">
         <ShieldAlert size={18} />
         <div>
-          <strong>Phân tách kiểm duyệt nội dung và xác thực thật giả:</strong> Phê duyệt tại đây chỉ xác nhận{' '}
-          <code>contentModerationStatus = approved</code> (nội dung phù hợp tiêu chuẩn hiển thị). Hệ thống giữ nguyên{' '}
-          <code>authenticityStatus = unverified</code> (chưa xác thực tính thật của văn bằng) và gia sư tự quyết định công bố từng tệp.
+          <strong>Phân tách kiểm duyệt nội dung và xác thực thật giả.</strong> Phê duyệt xác nhận nội dung phù hợp để hiển thị.
+          Chứng chỉ vẫn ở trạng thái chưa xác thực thật giả. Gia sư tự quyết định công bố từng tệp.
         </div>
       </div>
 
@@ -383,10 +411,10 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                   <Clock size={13} /> Lease: {countdown.label}
                 </Badge>
                 <Badge tone="neutral">
-                  {CONTENT_STATUS_LABELS[task.contentModerationStatus] || task.contentModerationStatus || 'Chờ duyệt'}
+                  {CONTENT_STATUS_LABELS[task.contentModerationStatus] || 'Chờ duyệt'}
                 </Badge>
                 {isCredential && (
-                  <Badge tone="warning">Thật giả: Chưa xác thực (unverified)</Badge>
+                  <Badge tone="warning">Chưa xác thực thật giả</Badge>
                 )}
               </div>
             </div>
@@ -484,20 +512,20 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                 ) : (
                   <p className="admin-blind-viewer__placeholder">Chưa hiển thị được bằng chứng.</p>
                 )
-              ) : (
+              ) : videoUrl ? (
                 <div className="admin-blind-preview__video-wrap">
                   <video
-                    key={`${task.taskId}:${task.leaseToken}`}
+                    key={videoUrl}
                     className="admin-blind-preview__video"
                     controls
                     preload="metadata"
-                    src={videoStreamUrl}
+                    src={videoUrl}
                     onLoadedData={() => setMediaLoaded(true)}
                     onPlay={() => setMediaLoaded(true)}
-                    onError={() => setMediaError('Không phát được luồng video từ máy chủ. Kiểm tra lại lease hoặc tải lại tác vụ.')}
+                    onError={() => setMediaError('Không phát được video. Hãy kiểm tra lại tác vụ.')}
                   />
                 </div>
-              )}
+              ) : !countdown.expired && mediaLoading ? <p role="status">Đang tải video…</p> : null}
             </div>
           </div>
 
@@ -522,7 +550,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                   <strong>Chấp nhận nội dung (Approved)</strong>
                   <small>
                     {isCredential
-                      ? 'Cập nhật contentModerationStatus = approved; giữ authenticityStatus = unverified.'
+                      ? 'Duyệt nội dung hiển thị. Tình trạng xác thực thật giả giữ nguyên.'
                       : 'Cho phép gia sư tự chọn công bố video này lên hồ sơ.'}
                   </small>
                 </span>

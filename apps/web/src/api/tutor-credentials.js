@@ -50,6 +50,8 @@ export const publishedCredentialContent = (tutorId, id, signal) =>
 export const ownVideoContent = (video, signal) => readVideoContent(videoAccessUrl(video.id), video, signal);
 export const publishedVideoContent = (tutorId, video, signal) =>
   readVideoContent(`${publishedBase(tutorId)}/videos/${encodeURIComponent(video.id)}/access`, video, signal);
+export const reviewVideoContent = ({ taskId, leaseToken, video }, signal) =>
+  readVideoContent(`/api/admin/tutor-videos/reviews/${encodeURIComponent(taskId)}/access?leaseToken=${encodeURIComponent(leaseToken)}`, video || {}, signal);
 
 async function readVideoContent(path, { sizeBytes, mimeType }, signal) {
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > VIDEO_MAX_BYTES || !VIDEO_PLAYBACK_TYPES.includes(mimeType)) return { ok: false };
