@@ -1,0 +1,12 @@
+(node:30332) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TUT-11 native two concurrent reservations share a batch, one complete allocation wins and conflicting holds refund
+✔ TUT-11 native microbatch rejects a 14-minute gap, binds a 15-minute gap and reconciles every allocation (28173.0111ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38959.2735
