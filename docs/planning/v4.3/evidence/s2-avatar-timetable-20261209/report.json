@@ -1,0 +1,16 @@
+{
+  "runId": "s2-timetable-avatar-preview-e7ff20c-20261209",
+  "build": "s2-avatar-timetable-dcb3332c336f700ad313dbaada4b93a61a92c98526837f21fe2ee9c35bd16ad9",
+  "status": "PASS",
+  "tests": {
+    "LRN-30": "PASS",
+    "TUT-18": "PASS",
+    "TUT-20": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-avatar-timetable-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-timetable-20261209/s0.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-timetable-20261209/timetable-units.txt",
+    "docs/planning/v4.3/evidence/s2-avatar-timetable-20261209/timetable-broad.txt"
+  ]
+}

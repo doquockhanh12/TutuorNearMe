@@ -1,0 +1,16 @@
+{
+  "build": "s2-avatar-timetable-dcb3332c336f700ad313dbaada4b93a61a92c98526837f21fe2ee9c35bd16ad9",
+  "artifacts": {
+    "web": {
+      "count": 402,
+      "sha256": "dcb3332c336f700ad313dbaada4b93a61a92c98526837f21fe2ee9c35bd16ad9"
+    }
+  },
+  "webSource": "e7ff20c716e5b44acc58791a7d39ec25246bef85",
+  "api": "isolated HTTP fixture",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

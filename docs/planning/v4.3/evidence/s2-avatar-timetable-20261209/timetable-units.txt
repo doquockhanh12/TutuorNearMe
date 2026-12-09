@@ -1,0 +1,40 @@
+✔ availability is not constrained by admin operating hours; session must end within the date (1.0042ms)
+✔ overlap is strict at adjacent boundaries and scoped by date and tutor (0.2224ms)
+✔ adjacent and overlapping ranges merge while inputs remain unchanged (1.6835ms)
+✔ ranges on different dates or tutor owners remain separate (0.3407ms)
+✔ availability permits valid starts after 22:00 and rejects only slots ending outside the day (0.2948ms)
+✔ subtraction clips an overlapping lesson from either side (0.2967ms)
+✔ subtraction removes equal or fully covered ranges and preserves disjoint ranges (0.2077ms)
+✔ lessons split availability, preserve outside pieces, and ignore cancelled lessons (0.3478ms)
+✔ a 19:00–20:30 lesson subtracts from saved 18:00–21:00 availability (0.2658ms)
+✔ public bookable ranges subtract lessons and expose only allowlisted scheduling fields (0.5206ms)
+✔ v2 migration coalesces adjacent cells, retains gaps, and drops cells occupied by lessons (0.7666ms)
+✔ v2 migration ignores malformed cell keys and defaults unsupported session length to 45 (0.2679ms)
+✔ v2 migration subtracts booked cells without mutating source lessons or requests (0.3319ms)
+✔ proposals require exact bookable coverage, selected-time availability, and the chosen 45 or 90 minute duration (0.3436ms)
+✔ a 90-minute proposal is valid after 22:00 if fully bookable and before midnight (0.1723ms)
+✔ public tutor schedule uses canonical saved ranges and configured duration for quoc-bao (0.4488ms)
+✔ non-canonical tutors use their public weekly schedule and fallback session duration (0.3841ms)
+✔ acceptance uses exact request proposals, permits adjacency, and subtracts lesson intervals (0.6604ms)
+✔ acceptance rejects overlapping lessons and proposals without changing input state (0.282ms)
+✔ finance tabs load their actual view on either existing route (1.1176ms)
+✔ page readers never follow hasMore or silently drop page metadata (32.4962ms)
+✔ wallet route does not preload discovery, classes, requests, lessons or transcripts (1.3343ms)
+✔ LRN-28 uses all lesson pages for the same class totals in list and detail (40.5805ms)
+✔ LRN-28 mismatched server page stops rather than claiming a complete class (2.1541ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (24.1515ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (3.6568ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (0.5371ms)
+✔ queued or failed receipts never claim a confirmed match (0.2719ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (25.5902ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (0.5188ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (0.9727ms)
+✔ attendance guards show actionable text without reporting completion (0.2797ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217.7681

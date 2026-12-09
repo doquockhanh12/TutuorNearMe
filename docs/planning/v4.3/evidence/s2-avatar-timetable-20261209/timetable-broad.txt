@@ -1,0 +1,21 @@
+Baseline
+✖ TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors (11.3356ms)
+✖ Learner API adapters (62.964ms)
+ℹ tests 49
+ℹ pass 47
+ℹ fail 2
+ℹ skipped 0
+✖ failing tests:
+✖ TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors (11.3356ms)
+✖ propagates tutor search API errors instead of falling back to demo profiles (1.79ms)
+
+Time zone patch
+✖ TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors (16.0201ms)
+✖ Learner API adapters (114.2422ms)
+ℹ tests 49
+ℹ pass 47
+ℹ fail 2
+ℹ skipped 0
+✖ failing tests:
+✖ TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors (16.0201ms)
+✖ propagates tutor search API errors instead of falling back to demo profiles (3.9596ms)

@@ -1,0 +1,26 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (11.6699ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.4872ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.1733ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.3557ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.2122ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (17.6906ms)
+✔ timetable without profile data remains usable and retains next week when paginating (33.9217ms)
+✔ tutor marketplace loads catalogs without classes until an explicit query is submitted (3.1851ms)
+✔ tutor create route loads actual catalogs and the signed-in Tutor profile (2.2904ms)
+✔ tutor acceptance retries preserve operation ID and return queued receipt without claiming a match (2.0083ms)
+✔ LRN-29 detail opens Lesson 51 from page 2 and can pick Lesson 50 after reload (2711.1135ms)
+✔ LRN-29 invalid Lesson links show the default session and isolate homework after switching (2574.1009ms)
+✔ TUT-18 desktop cancels an old private preview, recovers after a network failure and clears it after session expiry (8975.2605ms)
+LRN-30 UTC desktop 1440×900 {"currentQueries":[{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"},{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"}],"firstWeek":{"start":1,"end":1,"previous":0,"following":0},"nextQueries":[{"from":"2026-12-13T17:00:00.000Z","to":"2026-12-20T16:59:59.999Z"}],"nextWeek":{"start":1,"previous":0}}
+LRN-30 Asia/Ho_Chi_Minh desktop 1440×900 {"currentQueries":[{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"},{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"}],"firstWeek":{"start":1,"end":1,"previous":0,"following":0},"nextQueries":[{"from":"2026-12-13T17:00:00.000Z","to":"2026-12-20T16:59:59.999Z"}],"nextWeek":{"start":1,"previous":0}}
+✔ LRN-30 desktop timetable uses the Vietnam week, date and hour regardless of the browser timezone (2637.5436ms)
+✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (2436.0888ms)
+✔ TUT-20 desktop preserves the active avatar after invalid input and revalidates header and profile across updates, tabs and deletion (4890.8773ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27148.2559
