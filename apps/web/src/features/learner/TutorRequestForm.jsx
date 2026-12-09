@@ -368,10 +368,12 @@ export default function TutorRequestForm({
           <ArrowRight size={17} />
         </button>
 
-        <small>
-          Yêu cầu DEMO được lưu trong trình duyệt, chưa gửi tới API. Gửi yêu cầu thật cần xác minh
-          danh tính bởi máy chủ; lịch đề xuất chưa phải lịch đã xác nhận.
-        </small>
+        {!isApiMode() && (
+          <small>
+            Yêu cầu DEMO được lưu trong trình duyệt, chưa gửi tới API. Gửi yêu cầu thật cần xác minh
+            danh tính bởi máy chủ; lịch đề xuất chưa phải lịch đã xác nhận.
+          </small>
+        )}
       </div>
     </form>
   );
