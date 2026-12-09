@@ -1,0 +1,10 @@
+TUT-11 native two concurrent reservations share a batch, one complete allocation wins and conflicting holds refund
+✔ TUT-11 native microbatch rejects a 14-minute gap, binds a 15-minute gap and reconciles every allocation (29642.4114ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32534.9036

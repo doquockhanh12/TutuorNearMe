@@ -1,0 +1,6 @@
+ × test/v4/s2-lesson-rating-eligibility.v4.spec.ts > LRN-34 reads only the verified owning Learner rating and the final settlement gate 2005ms
+   → function tnm_private.learner_lesson_rating_state(unknown, unknown) does not exist
+ FAIL  test/v4/s2-lesson-rating-eligibility.v4.spec.ts > LRN-34 reads only the verified owning Learner rating and the final settlement gate
+error: function tnm_private.learner_lesson_rating_state(unknown, unknown) does not exist
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
