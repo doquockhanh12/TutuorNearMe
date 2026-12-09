@@ -1,0 +1,32 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (11.4943ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.7543ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.332ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (1.5016ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.1043ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (25.6452ms)
+✔ TE-E05-03 a checkout with the displayed revision updates both lesson views without duplicating events (5414.2031ms)
+✔ TF-CAL-03 tutor cancels a superseded week read and renders each boundary lesson once (2407.6366ms)
+✔ TF-CAL-03 learner cancels a superseded week read and renders each boundary lesson once (2524.9238ms)
+✔ E05-03 actual SQL groups adjacent lessons and permits check-in only at first boundary (2716.9639ms)
+✔ E05-03 both desktop timetables render adjacent and next-day lessons from the same API rows (3105.6783ms)
+✔ E05-03 learner desktop shows the 05:00 lead-in without splitting 06:00 lessons (2209.2916ms)
+✔ E05-03 tutor desktop shows the 05:00 lead-in without splitting 06:00 lessons (1599.8773ms)
+✔ LES-26 a late note save for the first lesson cannot change the second lesson revision (2768.1678ms)
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (23.0568ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (32.5823ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (33.0867ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (10.3245ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (119.0915ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (1.9941ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (1.0547ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (2.5767ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (33.5325ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (1.2719ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10821.8661

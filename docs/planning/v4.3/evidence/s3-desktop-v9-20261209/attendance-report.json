@@ -1,0 +1,14 @@
+{
+  "build": "s3-desktop-107c5e2e12b0a94b25bc131df4a1c53aec0811f06a99d05dda646ee7311b7a21",
+  "runId": "s3-v9-attendance-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v9-20261209/attendance-sql.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v9-20261209/at-home.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v9-20261209/desktop.txt"
+  ],
+  "tests": {
+    "LES-09": "PASS",
+    "TE-E05-03": "PASS"
+  }
+}

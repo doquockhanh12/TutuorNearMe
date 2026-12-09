@@ -1,0 +1,17 @@
+{
+  "build": "s3-desktop-107c5e2e12b0a94b25bc131df4a1c53aec0811f06a99d05dda646ee7311b7a21",
+  "runId": "s3-v9-funding-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-baseline-20261209/funding-guards.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v9-20261209/e03.txt"
+  ],
+  "tests": {
+    "T-API-277-MUTATION": "PASS",
+    "T-API-277-AUTH-CSRF": "PASS",
+    "T-API-277-DTO-400": "PASS",
+    "T-API-277-SCOPE-OWN": "PASS",
+    "T-API-277-RACE-STATE": "PASS",
+    "T-API-277-WEB-SYNC": "PASS"
+  }
+}
