@@ -91,16 +91,36 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     expect(r.body).toEqual({ data: [], meta: { page: 1, limit: 20, hasMore: false } });
   });
   it('applies status/date filters and stable sorting with a lookahead row', async () => {
-    model().findMany.mockResolvedValue([row(), row(), row()]);
+    const ids = [TUTOR_ID, OTHER_ID, USER_ID];
+    const candidates = ids.map(id => ({ ...row(), id }));
+    model().findMany.mockResolvedValue(resource === 'requests' ? [row(), row(), row()] : candidates.toReversed());
+    if (resource === 'lessons') {
+      h.db.$queryRaw.mockResolvedValue(ids.map(id => ({ id, status: 'completed', outcome: 'completed',
+        outcome_at: row().ends_at, completed_at: row().ends_at, join_allowed: false })));
+    }
     const sort = resource === 'requests' ? 'updated_at' : 'starts_at';
     const status = resource === 'requests' ? 'accepted' : 'completed';
     const r = await get(`${route}?page=2&limit=2&sort=${sort}&order=asc&status=${status}&from=2026-10-01T00:00:00Z&to=2026-10-31T00:00:00Z`);
     expect(r.status).toBe(200); expect(r.body.data).toHaveLength(2);
     expect(r.body.meta).toEqual({ page: 2, limit: 2, hasMore: true });
+    if (resource === 'lessons') {
+      expect(r.body.data.map(lesson => lesson.id)).toEqual(ids.slice(0, 2));
+      expect(r.body.data.every(lesson => lesson.status === status)).toBe(true);
+      const [query, ...args] = h.db.$queryRaw.mock.calls.find(([sql]) =>
+        Array.isArray(sql) && sql.join('').includes('JOIN LATERAL tnm_private.lesson_participant_status'))!;
+      expect(query.join(' ')).toContain('effective.status=');
+      expect(query.join(' ')).toMatch(/l\.id END ASC/);
+      expect(args).toContain(status);
+      expect(args).toContainEqual(new Date('2026-10-01T00:00:00Z'));
+      expect(args).toContainEqual(new Date('2026-10-31T00:00:00Z'));
+      expect(args.slice(-2)).toEqual([3, 2]);
+      expect(model().findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { learner_id: USER_ID, id: { in: ids } } }));
+      return;
+    }
     expect(model().findMany).toHaveBeenCalledWith(expect.objectContaining({
       skip: 2, take: 3, orderBy: [{ [sort]: 'asc' }, { id: 'asc' }],
       where: expect.objectContaining({ learner_id: USER_ID, status,
-        [resource === 'requests' ? 'created_at' : 'starts_at']: {
+        created_at: {
           gte: new Date('2026-10-01T00:00:00Z'), lte: new Date('2026-10-31T00:00:00Z'),
         },
       }),

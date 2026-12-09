@@ -60,5 +60,9 @@ test('E05 homework survives a desktop reload through the real API and local data
     await tutor.page.reload();
     await expect(tutor.page.getByText('0/10', { exact: true })).toBeVisible();
     await expect(tutor.page.getByText('bai-lam.txt', { exact: false })).toBeVisible();
+    await learner.page.goto(`/learner/classes/${id}?lesson=${lesson}`);
+    await expect(learner.page.getByText('0/10', { exact: true })).toBeVisible();
+    await learner.page.reload();
+    await expect(learner.page.getByText('0/10', { exact: true })).toBeVisible();
   } finally { globalThis.fetch = originalFetch; }
 });
