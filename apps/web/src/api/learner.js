@@ -135,11 +135,20 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     }
   }
   if (dashboard) {
-    const saved = await apiPage('/api/users/me/saved-offerings', queries.saved);
+    const [saved, suggestions, recentRequests] = await Promise.all([
+      apiPage('/api/users/me/saved-offerings', queries.saved),
+      apiPage('/api/tutors', { limit: 3 }),
+      apiPage('/api/requests', { limit: 3 }),
+    ]);
     state.savedOfferings = saved.ok ? saved.data : [];
     state.savedOfferingSourceError = saved.ok ? null : { requestId: saved.requestId };
     state.savedByAccount = { [user.id]: state.savedOfferings.map(row => row.offeringId) };
     state.listMeta.saved = saved.meta;
+    state.dashboardSuggestions = suggestions.ok ? suggestions.data.map(mapTutor).flatMap(profile =>
+      profile.offerings.map(offering => ({ ...offering, tutorId: profile.tutorId, name: profile.name }))).slice(0, 3) : [];
+    state.dashboardSuggestionError = suggestions.ok ? null : { requestId: suggestions.requestId };
+    state.dashboardRecentRequests = recentRequests.ok ? recentRequests.data.map(mapRequest) : [];
+    state.dashboardRecentRequestError = recentRequests.ok ? null : { requestId: recentRequests.requestId };
   }
   if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-offerings', { offeringIds: new URLSearchParams(search).get('offering') || undefined }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.offeringId) }; }
   if (dashboard || path === '/learner/my-classes') {

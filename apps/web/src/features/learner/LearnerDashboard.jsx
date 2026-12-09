@@ -27,6 +27,7 @@ import { isApiMode } from '../../api/mode.js';
 import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain, { useLearnerRequests, useSavedTutors } from '../domain/DemoDomainContext.jsx';
+import { tutorMoney } from '../../api/tutor.js';
 import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
 import { canonicalPostClassCatalog, canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
 import {
@@ -226,7 +227,8 @@ function buildMonthCalendar(viewDate, ownedLessons) {
 export default function LearnerDashboard() {
   const { user, logout } = useDemoAuth();
   const { lessons = [], wallets, classPosts = [], tutorOfferings = [], profiles = [],
-    savedOfferings = [], savedOfferingSourceError, listMeta, loading } = useDemoDomain();
+    savedOfferings = [], savedOfferingSourceError, dashboardSuggestions = [], dashboardSuggestionError,
+    dashboardRecentRequests = [], dashboardRecentRequestError, listMeta, loading } = useDemoDomain();
   const tutors = useScheduledTutors();
   const [saved, setSaved] = useSavedTutors();
   const [savingBookmark, setSavingBookmark] = useState(false);
@@ -295,7 +297,8 @@ export default function LearnerDashboard() {
       if (result?.ok === false) setBookmarkError(result);
     } finally { setSavingBookmark(false); }
   };
-  const pendingRequestsCount = requests.filter((r) => r.status === 'pending').length;
+  const recentRequests = isApiMode() ? dashboardRecentRequests : requests.slice(-3).reverse();
+  const pendingRequestsCount = (isApiMode() ? recentRequests : requests).filter((r) => r.status === 'pending').length;
   const confirmed = requests.filter(
     (request) => request.status === 'accepted' && !request.completed
   );
@@ -321,7 +324,8 @@ export default function LearnerDashboard() {
   const kycVerified = Boolean(user?.verified?.identity || kycStatus === 'verified');
 
   const suggestedClasses = useMemo(() => {
-    const source = !isApiMode() && Array.isArray(tutorOfferings) && tutorOfferings.length
+    if (isApiMode()) return dashboardSuggestions;
+    const source = Array.isArray(tutorOfferings) && tutorOfferings.length
       ? tutorOfferings
       : Array.isArray(canonicalTutorOfferings)
         ? canonicalTutorOfferings
@@ -339,7 +343,7 @@ export default function LearnerDashboard() {
           (!approvedIds.size || approvedIds.has(item.tutorId)),
       )
       .slice(0, 3);
-  }, [tutorOfferings, profiles]);
+  }, [dashboardSuggestions, tutorOfferings, profiles]);
 
   const weeklyActivity = useMemo(
     () => buildWeeklyActivity(ownedLessons),
@@ -361,6 +365,7 @@ export default function LearnerDashboard() {
     () => buildActiveClasses(ownedLessons, confirmed, tutors, classPosts, user?.id),
     [ownedLessons, confirmed, tutors, classPosts, user?.id]
   );
+  const visibleCompleted = activeClasses.reduce((total, item) => total + item.completed, 0);
 
   const calendarCells = useMemo(
     () => buildMonthCalendar(calendarMonth, ownedLessons),
@@ -600,16 +605,16 @@ export default function LearnerDashboard() {
                 <Link to="/learner/schedule" className="bento-kpi-pill">
                   <TNMIcon name="my_classes" size={32} decorative />
                   <div>
-                    <strong>{ownedLessons.filter((l) => l.status === 'completed').length}</strong>
-                    <span>Buổi hoàn tất (6 tháng)</span>
+                    <strong>{visibleCompleted}</strong>
+                    <span>Buổi hoàn tất trong lớp đang hiển thị</span>
                   </div>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-                <Link to="/requests" className="bento-kpi-pill">
+                <Link to="/learner/my-classes" className="bento-kpi-pill">
                   <TNMIcon name="schedule" size={32} decorative />
                   <div>
-                    <strong>{confirmed.length}</strong>
-                    <span>Đã xác nhận</span>
+                    <strong>{activeClasses.length}</strong>
+                    <span>Lớp đã chốt đang hiển thị</span>
                   </div>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
@@ -617,7 +622,7 @@ export default function LearnerDashboard() {
                   <TNMIcon name="favorite" size={32} decorative />
                   <div>
                     <strong>{bookmarkCount}</strong>
-                    <span>Gia sư đã lưu</span>
+                    <span>{liveBookmarks ? 'Gói dạy đã lưu đang hiển thị' : 'Gia sư đã lưu'}</span>
                   </div>
                   <ArrowRight size={15} aria-hidden="true" />
                 </a>
@@ -643,6 +648,12 @@ export default function LearnerDashboard() {
                   </Link>
                 </div>
 
+                {dashboardSuggestionError && (
+                  <p role="status">Không tải được lớp gợi ý. {dashboardSuggestionError.requestId}</p>
+                )}
+                {!dashboardSuggestionError && !suggestedClasses.length && (
+                  <p>Chưa có lớp gợi ý.</p>
+                )}
                 <div className="bento-suggested-grid">
                   {suggestedClasses.map((item) => (
                     <Link
@@ -658,25 +669,25 @@ export default function LearnerDashboard() {
                             decorative
                           />
                         </div>
-                        <span className="bento-rating-pill">
+                        {item.rating != null && <span className="bento-rating-pill">
                           <Star size={13} fill="#FEDA75" color="#d97706" aria-hidden="true" />
                           <strong>{item.rating}</strong>
                           <small>({item.reviews})</small>
-                        </span>
+                        </span>}
                       </div>
 
-                      <h3 className="bento-class-card__title">{item.classTitle}</h3>
+                      <h3 className="bento-class-card__title">{item.title || item.classTitle}</h3>
 
                       <div className="bento-class-card__meta">
                         <span className="bento-subject-pill">{item.subject}</span>
                         <span className="bento-price-tag">
-                          {Number(item.price ?? item.feePerSessionMinor ?? 0).toLocaleString('vi-VN')}đ/buổi
+                          {tutorMoney(item.feePerSessionMinor ?? item.price)} / buổi
                         </span>
                       </div>
 
                       <div className="bento-class-card__footer">
                         <span>{item.name || item.tutorName}</span>
-                        <span className="bento-format-dot">{item.format}</span>
+                        <span className="bento-format-dot">{item.formats?.join(' · ') || item.format}</span>
                       </div>
                     </Link>
                   ))}
@@ -946,18 +957,17 @@ export default function LearnerDashboard() {
                     </Link>
                   </div>
 
-                  {requests.length > 0 ? (
+                  {dashboardRecentRequestError ? (
+                    <p role="status">Không tải được yêu cầu gần đây. {dashboardRecentRequestError.requestId}</p>
+                  ) : recentRequests.length > 0 ? (
                     <div className="bento-request-list">
-                      {requests
-                        .slice(-3)
-                        .reverse()
-                        .map((request) => {
+                      {recentRequests.map((request) => {
                           const tutor = tutors.find((item) => item.id === request.tutorId);
                           return (
                             <Link key={request.id} to={`/requests/${request.id}`} className="bento-request-item">
                               <div>
                                 <strong>{request.subject}</strong>
-                                <p>{tutor?.name || 'Gia sư'} · {request.goal}</p>
+                                <p>{tutor?.name || request.tutorName || 'Gia sư'} · {request.goal}</p>
                               </div>
                               <Badge tone={requestTone(request)}>{requestLabel(request)}</Badge>
                             </Link>
