@@ -68,6 +68,7 @@ export async function loadTutorDomain(user, options = {}) {
     feePerSessionMinor: row.feePerSessionMinor, format: formatLabel(row.format), location: '',
     moderationStatus: row.moderation_status, createdAt: row.created_at, scheduleDesc: (row.class_post_schedule_slots || []).map(slot => `${new Date(slot.starts_at).toLocaleString('vi-VN')}–${new Date(slot.ends_at).toLocaleTimeString('vi-VN')}`).join('; '),
     slots: (row.class_post_schedule_slots || []).map(slot => calendarSlot(slot, tutorId)),
+    totalSessions: row.schedule?.totalLessons ?? row.class_post_schedule_slots?.length,
     sessionMinutes: row.session_minutes }));
   const proposals = (applicationResult.ok ? applicationResult.data : []).map(row => ({ ...row,
     tutorId: user.id, classPostId: row.class_post_id, coverNote: row.cover_note,
