@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-blind-media-93a4430f09a374b388f9d3cfa2c43e10be52115dfb70c208fd7c3f9e7fd620e9",
+  "criteria": "docs/planning/v4.3/evidence/s2-video-blind-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-video-blind-20261209/report.json"
+  ]
+}

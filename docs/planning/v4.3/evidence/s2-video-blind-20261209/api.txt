@@ -1,0 +1,99 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > returns the existing synchronous successful confirmation shape 5ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > bounds HTTP waiting and explicitly reports pending without fake success 5ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > shares one bounded confirmation wait for simultaneous same-operation retries 2ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > uses at most ten status polls during a fifteen-second pending confirmation 263ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > replays permanent media rejection and dead letters transient exhaustion 2ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > does not run a worker when explicitly disabled 1ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > never claims concurrent work in one process 1ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > waits for active work before module teardown closes database dependencies 1ms
+[Nest] 10916  - 12/09/2026, 12:18:27 PM   ERROR [VideoProcessingService] Raw video removal remains queued for expiry cleanup
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > commits the immutable validated snapshot when immediate raw cleanup succeeds=true 126ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > commits the immutable validated snapshot when immediate raw cleanup succeeds=false 17ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > persists a permanent validation failure through executeRaw for size mismatch 8ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > persists a permanent validation failure through executeRaw for decoder rejection 7ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > uploads only the canonical MP4 and commits both original and canonical byte identities for MOV 16ms
+ ✓ src/tutors/video-processing.spec.ts > Durable video processing HTTP boundary > completes verified orphan deletion through executeRaw without deserializing a void query result 4ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > claims without a tutor target and records actor context 13ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > returns actual evidence only after reauthorization and a server viewed receipt 90ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > does not mark viewed or return bytes when an assignment expires during download 16ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > fails closed on an empty reauthorization response after download 31ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > rejects different storage bytes before viewed receipt 6ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > content approval leaves issuer authenticity unverified 4ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > requests durable hard deletion after rejected decision 4ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > reports pending cleanup truthfully after storage failure 2ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > rechecks learner authorization after downloading and never mints a storage URL 5ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > paginates finite SQL learner metadata 2ms
+ ✓ src/tutors/credential-review.spec.ts > Blind credential review and publication delivery > requires viewed confirmation and rejects client authenticity assertions 16ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > applies actor context and paginates owner metadata without storage references 10ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > mints a no-upsert grant only after private bucket verification and atomic intent reservation 52ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > fails closed for public buckets 3ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > leaves missing uploads retryable without finalization 2ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > preserves the worker validation failure without pretending confirmation succeeded 4ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > delegates validation to durable processing without passing client metadata 3ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > replays finalized confirms without storage or processing 1ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > sanitizes ownership failures before any storage call 1ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rechecks publication after private storage I/O and supports ranged playback 11ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > does not return bytes if deletion wins during Storage I/O 4ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rejects invalid or multipart byte range bytes=6- 2ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rejects invalid or multipart byte range bytes=2-1 1ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rejects invalid or multipart byte range bytes=-0 1ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rejects invalid or multipart byte range bytes=0-1,3-4 1ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rejects invalid or multipart byte range nonsense 1ms
+[Nest] 12348  - 12/09/2026, 12:18:28 PM   ERROR [TutorVideosService] Video deletion requires retry
+[Nest] 12348  - 12/09/2026, 12:18:28 PM   ERROR [TutorVideosService] Video deletion requires retry
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > supports suffix ranges and end clamping 4ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > rejects modified objects even if Storage still returns success 4ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > maps quota/ownership SQL errors without exposing private database details 2ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > streams blind assigned review evidence and records viewed only after validation 5ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > forwards decision reason and lease to the assigned review transaction 2ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > queues deletion without pretending an outstanding upload capability is revoked 2ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > immediately deletes only the rejected video and reports verified deletion 3ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > reports cleanup pending when immediate rejection deletion fails 11ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > only acknowledges deletion after exact private object absence 3ms
+ ✓ src/tutors/tutor-videos.spec.ts > Tutor video private lifecycle > leaves failed Storage deletions retryable 2ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-CONTRACT T-API-122-AUTH-RBAC' verifies response projection, role and provider isolation 249ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-123-CONTRACT T-API-123-AUTH-RBAC' verifies response projection, role and provider isolation 80ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-126-CONTRACT T-API-126-AUTH-RBAC' verifies response projection, role and provider isolation 76ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-127-CONTRACT T-API-127-AUTH-RBAC' verifies response projection, role and provider isolation 68ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-130-CONTRACT T-API-130-AUTH-RBAC' verifies response projection, role and provider isolation 59ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-131-CONTRACT T-API-131-AUTH-RBAC' verifies response projection, role and provider isolation 71ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-132-CONTRACT T-API-132-AUTH-RBAC' verifies response projection, role and provider isolation 88ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-137-CONTRACT T-API-137-AUTH-RBAC' verifies response projection, role and provider isolation 82ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-138-CONTRACT T-API-138-AUTH-RBAC' verifies response projection, role and provider isolation 69ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-139-CONTRACT T-API-139-AUTH-RBAC' verifies response projection, role and provider isolation 62ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-140-CONTRACT T-API-140-AUTH-RBAC' verifies response projection, role and provider isolation 56ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-141-CONTRACT T-API-141-AUTH-RBAC' verifies response projection, role and provider isolation 64ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-142-CONTRACT T-API-142-AUTH-RBAC' verifies response projection, role and provider isolation 61ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-QUERY-EDGE' rejects invalid page input without reaching media services 50ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-126-QUERY-EDGE' rejects invalid page input without reaching media services 49ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-130-QUERY-EDGE' rejects invalid page input without reaching media services 84ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-137-QUERY-EDGE' rejects invalid page input without reaching media services 49ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-122-SCOPE-ID' preserves absent resource response and canonical actor scope 57ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-123-SCOPE-ID' preserves absent resource response and canonical actor scope 61ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-126-SCOPE-ID' preserves absent resource response and canonical actor scope 51ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-127-SCOPE-ID' preserves absent resource response and canonical actor scope 45ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-131-SCOPE-ID' preserves absent resource response and canonical actor scope 55ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-132-SCOPE-ID' preserves absent resource response and canonical actor scope 45ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-138-SCOPE-ID' preserves absent resource response and canonical actor scope 46ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-139-SCOPE-ID' preserves absent resource response and canonical actor scope 62ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-140-SCOPE-ID' preserves absent resource response and canonical actor scope 56ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-006-MUTATION T-API-006-AUTH-CSR…' forwards only validated, authenticated owner input 231ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-008-MUTATION T-API-008-AUTH-CSR…' forwards only validated, authenticated owner input 142ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-009-MUTATION T-API-009-AUTH-CSR…' forwards only validated, authenticated owner input 101ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-285-MUTATION T-API-285-AUTH-CSR…' forwards only validated, authenticated owner input 116ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-286-MUTATION T-API-286-AUTH-CSR…' forwards only validated, authenticated owner input 128ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-287-MUTATION T-API-287-AUTH-CSR…' forwards only validated, authenticated owner input 145ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-292-MUTATION T-API-292-AUTH-CSR…' forwards only validated, authenticated owner input 118ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-293-MUTATION T-API-293-AUTH-CSR…' forwards only validated, authenticated owner input 73ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-294-MUTATION T-API-294-AUTH-CSR…' forwards only validated, authenticated owner input 108ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-295-MUTATION T-API-295-AUTH-CSR…' forwards only validated, authenticated owner input 101ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-296-MUTATION T-API-296-AUTH-CSR…' forwards only validated, authenticated owner input 91ms
+
+ Test Files  4 passed (4)
+      Tests  87 passed (87)
+   Start at  12:18:24
+   Duration  13.33s (transform 4.12s, setup 0ms, import 17.79s, tests 3.95s, environment 2ms)

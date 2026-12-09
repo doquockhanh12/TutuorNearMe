@@ -1,0 +1,27 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (7.0126ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.4849ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.1843ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.387ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.3056ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (19.9911ms)
+✔ accepts only HTTPS private bucket URLs and matching upload token (1.3766ms)
+✔ upload sends raw bytes without credentials and reports progress (0.9999ms)
+✔ video upload supports MOV (video/quicktime) with distinct playback vs upload MIME allowlists (0.8805ms)
+✔ retry confirms uncertain upload before deciding whether to resend (0.372ms)
+✔ video and avatar confirm helpers respect bucket-specific missing codes and transcoding states (0.3652ms)
+✔ preview accepts only the authenticated route for the selected document, video, and avatar (0.1865ms)
+✔ content fetch uses session cookies and bounds bytes even without Content-Length (29.034ms)
+✔ publication toggles and video intent/confirm helpers hit exact REST endpoints (3.0002ms)
+✔ canceling an upload aborts the transport and prevents confirm after upload (0.6077ms)
+✔ TUT-18 desktop cancels an old private preview, recovers after a network failure and clears it after session expiry (9494.1104ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (2711.9248ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (2883.9396ms)
+✔ TUT-17 verified certificate retains its pending state after a hard desktop reload (4850.1826ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22020.646
