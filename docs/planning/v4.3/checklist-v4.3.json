@@ -11921,8 +11921,15 @@
             "T-API-263-RACE-STATE",
             "T-API-263-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/rating-report.json"
+            ]
+          }
         },
         {
           "id": "API-277",
@@ -12024,10 +12031,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/phase3.md",
+            "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/e03-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/e03-report.json"
             ]
           }
         },
@@ -12042,10 +12049,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/phase3.md",
+            "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/e03-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/e03-report.json"
             ]
           }
         },
@@ -12060,10 +12067,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/phase3.md",
+            "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/e03-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/e03-report.json"
             ]
           }
         },
@@ -12115,8 +12122,15 @@
           "tests": [
             "TE-E05-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/attendance-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E05-04",
@@ -12819,10 +12833,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a95695d43a9d24532e84f04a32bf8f6922f5a951e086787cfd490c08f82a811e",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/phase3.md",
+            "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v7-20261209/e03-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/e03-report.json"
             ]
           }
         }

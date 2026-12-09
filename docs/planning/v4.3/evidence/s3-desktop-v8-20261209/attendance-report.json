@@ -1,0 +1,12 @@
+{
+  "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+  "runId": "s3-v8-attendance-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/attendance-parity.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/desktop.txt"
+  ],
+  "tests": {
+    "TE-E05-03": "PASS"
+  }
+}

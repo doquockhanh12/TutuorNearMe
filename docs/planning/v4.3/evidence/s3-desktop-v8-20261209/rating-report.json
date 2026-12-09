@@ -1,0 +1,16 @@
+{
+  "build": "s3-desktop-40472bdf516addc63599bde8306528f81bb4f2fa0203c90a86afd2de7ab47208",
+  "runId": "s3-v8-rating-20261209",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v8-20261209/rating-calendar.txt"
+  ],
+  "tests": {
+    "T-API-263-MUTATION": "PASS",
+    "T-API-263-AUTH-CSRF": "PASS",
+    "T-API-263-DTO-400": "PASS",
+    "T-API-263-SCOPE-OWN": "PASS",
+    "T-API-263-RACE-STATE": "PASS",
+    "T-API-263-WEB-SYNC": "PASS"
+  }
+}
