@@ -80,12 +80,14 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
     const { rows: events } = await db.query('SELECT id,evidence_id,verification_result FROM tnm_private.lesson_attendance_events WHERE lesson_id=$1', [lessons[0].id]);
     expect(events).toHaveLength(1); expect(events[0]).toMatchObject({ evidence_id: intent.evidenceId, verification_result: 'review_required' });
     const adminPath = `/api/admin/lessons/${lessons[0].id}/attendance/${events[0].id}/decisions`;
-    const decision = { operationId:randomUUID(), decision:'verified', evidenceId:intent.evidenceId, expectedRevision:0, reason:'Reviewed the location and original evidence.' };
+    let decision = { operationId:randomUUID(), decision:'verified', evidenceId:intent.evidenceId, expectedRevision:0, reason:'Reviewed the location and original evidence.' };
     const casePath = `/api/admin/lessons/${lessons[0].id}/attendance`;
     const evidencePath = `${casePath}/${events[0].id}/evidence`;
+    const queuePath = '/api/admin/lessons/attendance/review-queue';
+    const queueChecks = {};
     const guest=await tutor.context.browser().newContext({baseURL:direct.live.origin});
-    try { const page=await guest.newPage(); expect((await page.request.get(casePath)).status()).toBe(401); expect((await page.request.get(evidencePath)).status()).toBe(401); expect((await page.request.post(adminPath,{data:decision})).status()).toBe(401); } finally {await guest.close();}
-    for (const actor of [learner,tutor]) { expect((await actor.page.request.get(casePath,{headers:actor.headers})).status()).toBe(403); expect((await actor.page.request.get(evidencePath,{headers:actor.headers})).status()).toBe(403); }
+    try { const page=await guest.newPage(); queueChecks.guest=(await page.request.get(queuePath)).status(); expect((await page.request.get(casePath)).status()).toBe(401); expect((await page.request.get(evidencePath)).status()).toBe(401); expect((await page.request.post(adminPath,{data:decision})).status()).toBe(401); } finally {await guest.close();}
+    for (const actor of [learner,tutor]) { queueChecks[actor===learner?'learner':'tutor']=(await actor.page.request.get(queuePath,{headers:actor.headers})).status(); expect((await actor.page.request.get(casePath,{headers:actor.headers})).status()).toBe(403); expect((await actor.page.request.get(evidencePath,{headers:actor.headers})).status()).toBe(403); }
     await post(tutor, adminPath, decision, 403);
     await post(learner, adminPath, decision, 403);
     const adminId=randomUUID(), uid=randomUUID(), email=`att-${uid}@example.test`, password=`fixture-${randomBytes(16).toString('hex')}`;
@@ -114,6 +116,32 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
       expect(login.status(), JSON.stringify(await login.json())).toBe(200);
       const me=await (await page.request.get('/api/auth/me')).json();
       const admin={page,headers:{'X-Account-Id':me.context.accountId,'X-Account-Context':me.context.context}};
+      const ledgerBefore=await booking(request);
+      const queue=await page.request.get(queuePath+'?page=1&limit=20',{headers:admin.headers});
+      queueChecks.adminStatus=queue.status();
+      queueChecks.adminBody=await queue.json();
+      queueChecks.invalidPage=(await page.request.get(queuePath+'?page=0&limit=20',{headers:admin.headers})).status();
+      await page.goto('/admin/finance');
+      queueChecks.pagePath=new URL(page.url()).pathname;
+      const tab=page.getByRole('tab',{name:'Điểm danh chờ xem xét',exact:true});
+      queueChecks.tab=await tab.isVisible();
+      if (queueChecks.tab) {
+        await tab.click();
+        const open=page.getByRole('button',{name:'Mở hồ sơ',exact:true});
+        await expect(open).toHaveCount(1);
+        await open.click();
+        const panel=page.getByRole('region',{name:'Điểm danh, vắng mặt và phản hồi'});
+        await expect(panel).toBeVisible();
+        await expect(panel.getByLabel('Hồ sơ cần xem xét')).toHaveValue(events[0].id);
+        const evidence=page.waitForResponse(response=>new URL(response.url()).pathname===evidencePath && response.status()===200);
+        await panel.getByRole('button',{name:'Xem ảnh đóng dấu (mặc định)'}).click(); await evidence;
+        await panel.getByLabel('Kết quả xem xét').selectOption('verified');
+        await panel.getByLabel('Lý do quyết định').fill(decision.reason);
+        const sent=page.waitForResponse(response=>new URL(response.url()).pathname===adminPath && response.request().method()==='POST');
+        await panel.getByRole('button',{name:'Ghi nhận quyết định xem xét'}).click();
+        const submitted=await sent; expect(submitted.status()).toBe(200);
+        decision=submitted.request().postDataJSON();
+      }
       const noCsrf=await page.request.post(adminPath,{headers:{...admin.headers,Origin:direct.live.origin},data:decision}); expect(noCsrf.status()).toBe(403);
       await post(admin,adminPath,{...decision,operationId:randomUUID(),decision:'other'},400);
       await post(admin,adminPath,{...decision,operationId:randomUUID(),extra:true},400);
@@ -135,6 +163,15 @@ test('TF-ATT three failed GPS attempts and Admin decision', { timeout: 120_000 }
       const read=await page.request.get(`/api/admin/lessons/${lessons[0].id}/attendance`,{headers:admin.headers});
       expect(read.status()).toBe(200); expect(read.headers()['cache-control']).toBe('private, no-store');
       const record=await read.json(); expect(record.events).toEqual(expect.arrayContaining([expect.objectContaining({id:events[0].id})]));
+      const afterQueue=await page.request.get(queuePath+'?page=1&limit=20',{headers:admin.headers});
+      queueChecks.afterStatus=afterQueue.status(); queueChecks.afterBody=await afterQueue.json();
+      if (queueChecks.tab) { await tab.click(); await expect(page.getByRole('button',{name:'Mở hồ sơ',exact:true})).toHaveCount(0); }
+      expect(await booking(request)).toEqual(ledgerBefore);
+      console.log('ATTENDANCE_QUEUE_BASELINE',JSON.stringify(queueChecks));
+      expect(queueChecks).toMatchObject({guest:401,learner:403,tutor:403,adminStatus:200,invalidPage:400,pagePath:'/admin/finance',tab:true,afterStatus:200});
+      expect(queueChecks.adminBody).toMatchObject({data:[{lessonId:lessons[0].id,eventId:events[0].id,eventType:'check_in',recordedAt:expect.any(String),title:expect.any(String)}],meta:{page:1,limit:20,hasMore:false}});
+      expect(Object.keys(queueChecks.adminBody.data[0]).sort()).toEqual(['eventId','eventType','lessonId','recordedAt','title'].sort());
+      expect(queueChecks.afterBody).toMatchObject({data:[],meta:{page:1,limit:20,hasMore:false}});
     } finally { await context.close(); for (const [method,original] of originals) TutorEvaluationService.prototype[method]=original; }
     expect((await booking(request)).ledger).toEqual([hold]);
   } finally { globalThis.fetch = originalFetch; }
