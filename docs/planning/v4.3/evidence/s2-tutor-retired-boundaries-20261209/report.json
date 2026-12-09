@@ -1,0 +1,11 @@
+{
+  "runId": "s2-tutor-retired-boundary-c7e1b3b-20261209",
+  "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+  "status": "PASS",
+  "tests": {
+    "TUT-21": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-tutor-retired-boundaries-20261209/desktop.txt"
+  ]
+}
