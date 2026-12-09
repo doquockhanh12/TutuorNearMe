@@ -1,12 +1,15 @@
-import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiHeader } from '@nestjs/swagger';
 import { Roles } from '../auth/roles.decorator.js';
-import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
+import type { AuthenticatedRequest, AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
 import { OfferingListQueryDto, ApplicationListQueryDto } from './dto/owned-list-query.dto.js';
 import { ClassesReadService } from './classes-read.service.js';
 import { ClassesService } from './classes.service.js';
 import { EditClassTextDto } from './class-management.dto.js';
+
+const classRevisionPattern = /^[0-9]{1,20}$/;
 
 @Controller()
 export class ClassManagementController {
@@ -28,9 +31,15 @@ export class ClassManagementController {
   }
 
   @Patch('classes/:classId') @Roles('learner') @UseGuards(IdentityVerificationGuard) @Header('Cache-Control', 'private, no-store')
+  @ApiHeader({ name: 'X-Class-Revision', required: false, schema: { type: 'string', pattern: classRevisionPattern.source },
+    description: 'Latest owner editRevision from Class detail. A stale value returns 409.' })
   edit(@CurrentUser() user: AuthPrincipal, @Param('classId', new ParseUUIDPipe()) id: string,
-    @Body() body: EditClassTextDto, @Query() _query: NoQueryDto) {
-    return this.classes.editClassText(user.userId, id, body);
+    @Body() body: EditClassTextDto, @Query() _query: NoQueryDto, @Req() request: AuthenticatedRequest) {
+    const revision = request.headers['x-class-revision'];
+    if (revision !== undefined && (typeof revision !== 'string' || !classRevisionPattern.test(revision))) {
+      throw new BadRequestException({ code: 'INVALID_CLASS_EDIT_REVISION', message: 'Invalid class edit revision' });
+    }
+    return this.classes.editClassText(user.userId, id, body, revision);
   }
 
   @Post('classes/:classId/applications/:applicationId/reject') @Roles('learner') @UseGuards(IdentityVerificationGuard)

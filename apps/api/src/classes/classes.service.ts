@@ -890,11 +890,23 @@ export class ClassesService implements OnModuleInit {
     });
   }
 
-  async editClassText(userId: string, id: string, input: EditClassTextDto) {
+  async editClassText(userId: string, id: string, input: EditClassTextDto, expectedRevision?: string) {
     if (input.title === undefined && input.learningGoal === undefined) throw new BadRequestException('Editable text is required');
     return this.transaction(async tx => {
       await lockVerifiedUser(tx, userId, 'learner');
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
+      if (expectedRevision !== undefined) {
+        const [classPost] = await tx.$queryRaw<Array<{ revision: string }>>`
+          SELECT ((extract(epoch FROM updated_at)*1000000)::bigint)::text AS revision
+          FROM public.class_posts WHERE id=${id}::uuid AND learner_id=${userId}::uuid FOR UPDATE`;
+        if (!classPost) throw new NotFoundException('Class not found');
+        if (classPost.revision !== expectedRevision) {
+          throw new ConflictException({
+            code: 'CLASS_EDIT_REVISION_CHANGED',
+            message: 'Class post is no longer editable or a correction is required',
+          });
+        }
+      }
       const [row] = await tx.$queryRaw<Array<{ result: {
         id: string; title: string; learning_goal: string; status: string; moderation_status: string;
       } | { error: 'not_found' | 'conflict' } }>>`

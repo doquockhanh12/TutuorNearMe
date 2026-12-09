@@ -410,6 +410,7 @@ schemas.VerifiedLegalTermination=object({requestId:uuid,decisionId:uuid,verified
 const classPostModerationRevision={...string,pattern:'^[0-9]{1,20}$'};
 const listingModerationState=nullable({type:'string',enum:['pending','approved','rejected']});
 schemas.Class=object({...classListing.properties,publicRevision:classPostModerationRevision,
+  editRevision:{...classPostModerationRevision,description:'Class Post edit revision returned only to its Learner owner. Send it in X-Class-Revision when editing the displayed text.'},
   studentDeclaration:{allOf:[{$ref:'#/components/schemas/LearnerStudentProfileDto'}],description:'Private declaration returned only to the Learner who owns this Class Post.'},
   registrantName:{...string,description:'Verified legal name returned only to the Learner who owns this Class Post.'},
 },[...Object.keys(classListing.properties),'publicRevision']);

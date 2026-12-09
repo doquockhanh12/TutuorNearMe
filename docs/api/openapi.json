@@ -13456,6 +13456,16 @@
             }
           },
           {
+            "name": "X-Class-Revision",
+            "in": "header",
+            "description": "Latest owner editRevision from Class detail. A stale value returns 409.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Account-Id",
             "required": true,
@@ -66727,6 +66737,11 @@
           "publicRevision": {
             "type": "string",
             "pattern": "^[0-9]{1,20}$"
+          },
+          "editRevision": {
+            "type": "string",
+            "pattern": "^[0-9]{1,20}$",
+            "description": "Class Post edit revision returned only to its Learner owner. Send it in X-Class-Revision when editing the displayed text."
           },
           "studentDeclaration": {
             "allOf": [

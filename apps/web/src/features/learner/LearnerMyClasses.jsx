@@ -24,6 +24,7 @@ import LearnerHeader from './LearnerHeader.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import Badge from '../../components/Badge.jsx';
+import ClassPostModerationBadge from './ClassPostModerationBadge.jsx';
 import Button from '../../components/Button.jsx';
 import { financialMoney, fundingLabel, wholeCourseAmount } from '../../api/payments.js';
 import { learnerApplicationLabel, requestLabel, requestTone, resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
@@ -275,6 +276,10 @@ export default function LearnerMyClasses() {
           page: 1,
         });
       } else {
+        if (activeTab === 'all' && !query) {
+          setListQuery?.('classes', () => ({}));
+          return;
+        }
         setListQuery?.('classes', {
           q: query || undefined,
           status: ['open', 'matched'].includes(activeTab) ? activeTab : undefined,
@@ -532,6 +537,7 @@ export default function LearnerMyClasses() {
                       <div className="learner-owned-card-top">
                         <div className="learner-owned-card-badges">
                           <Badge tone={item.statusTone}>{item.statusLabel}</Badge>
+                          {isApiMode() && <ClassPostModerationBadge post={post} />}
                           <span className={`learner-owned-kind-pill ${item.kind === 'direct_request' ? 'is-request' : 'is-post'}`}>
                             {item.kind === 'direct_request'
                               ? 'Yêu cầu trực tiếp'

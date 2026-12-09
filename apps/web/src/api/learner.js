@@ -93,7 +93,7 @@ export function mapClass(row, user, subjects = []) {
     createdAt: row.created_at || null, expiresAt: row.expires_at || null,
     availabilityWarnings: row.availabilityWarnings || [],
     scheduleDesc: (row.class_post_schedule_slots || []).map(item => new Date(item.starts_at).toLocaleString('vi-VN')).join(' · '),
-    moderationStatus: row.moderation_status, status: row.status, apiRecord: true };
+    moderationStatus: row.moderation_status, editRevision: row.editRevision, status: row.status, apiRecord: true };
 }
 export function mapApplication(row) {
   return { id: row.id, classPostId: row.class_post_id, tutorId: row.tutor_id, status: row.status === 'submitted' ? 'pending' : row.status,
@@ -242,8 +242,8 @@ async function pendingClassPost(accountId, { operationId, ...payload }) {
 
 export function createLearnerActions({ user, getState, refresh }) {
   const operations = new Map();
-  const mutate = async (path, body, method = 'POST') => {
-    const result = await apiClient(`/api${path}`, { method, body });
+  const mutate = async (path, body, method = 'POST', headers) => {
+    const result = await apiClient(`/api${path}`, { method, body, headers });
     if (!result.ok) return result;
     await refresh(); return { ...result.data, ok: true };
   };
@@ -293,7 +293,8 @@ export function createLearnerActions({ user, getState, refresh }) {
     }),
     cancelRequest: guarded(id => mutate(`/requests/${id}/cancel`, {})),
     cancelClass: guarded(id => mutate(`/classes/${id}`, undefined, 'DELETE')),
-    editClass: guarded((id, input) => mutate(`/classes/${id}`, input, 'PATCH')),
+    editClass: guarded((id, input, editRevision) => mutate(`/classes/${id}`, input, 'PATCH',
+      editRevision ? { 'X-Class-Revision': editRevision } : undefined)),
     setSaved: guarded(async update => {
       const previous = getState().savedByAccount[user.id] || [], next = typeof update === 'function' ? update(previous) : update;
       for (const id of new Set([...previous, ...next])) { if (previous.includes(id) === next.includes(id)) continue; const result = await apiClient(`/api/users/me/saved-offerings/${id}`, { method: next.includes(id) ? 'PUT' : 'DELETE', body: {} }); if (!result.ok) return result; }

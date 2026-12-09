@@ -46,6 +46,7 @@ import { PublicFooter } from '../public/PublicChrome.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import Badge from '../../components/Badge.jsx';
+import ClassPostModerationBadge from './ClassPostModerationBadge.jsx';
 import Button from '../../components/Button.jsx';
 import { canonicalFallbackPdfDataUrl } from '../../data/canonicalDemoData.js';
 import './learner.css';
@@ -716,6 +717,7 @@ export default function LearnerClassDetail() {
                 <div>
                   <div className="learner-class-inline-actions">
                     <Badge tone={lifecycleMeta.tone}>{lifecycleMeta.label}</Badge>
+                    {apiMode && <ClassPostModerationBadge post={post} />}
                     <span className="learner-class-id">Mã lớp: {post.id}</span>
                   </div>
                   <h1>{displayTitle}</h1>
@@ -783,9 +785,10 @@ export default function LearnerClassDetail() {
                       const payload = {};
                       if (editTitle.trim().length >= 2) payload.title = editTitle.trim();
                       if (editGoal.trim().length >= 2) payload.learningGoal = editGoal.trim();
-                      const result = await editClass(post.id, payload);
+                      const result = await editClass(post.id, payload, post.editRevision);
                       setActionBusy(false);
-                      setNotice(result?.error || 'Đã lưu nội dung tin lớp.');
+                      const conflict = 'Tin lớp không còn ở trạng thái có thể sửa từ phiên bản này. Vui lòng tải lại để xem thay đổi.';
+                      setNotice(result?.status === 409 ? conflict : result?.error || 'Đã lưu nội dung tin lớp.');
                     }}
                   >
                     <label>
