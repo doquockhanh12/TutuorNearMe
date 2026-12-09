@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-09T10:57:08.272Z",
-  "baseHeadSha": "c572dfd7342d309efd4de764192c0a4b5a7ec947",
+  "lockedAt": "2026-12-09T11:02:59.682Z",
+  "baseHeadSha": "1fec85ed0e8fe329acc2f666edc09432ed1e3a68",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -81,7 +81,7 @@
     "apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs": "b72d022050c55286215cb44425238fab03df9ddd70925c13343a2d9a867089b4",
     "apps/web/tests/v4/s2-learner-completion-window.test.mjs": "e45d4c1e8be82e9a49f8b5a8cddf83e9655fbb8719b36c6e149265bdabc594a3",
     "apps/web/tests/v4/s2-learner-dashboard-scope.test.mjs": "52a3ed434c05d2b63e8d5f6290b1b0d50f4ba599e10517bf93b511d5cce91b70",
-    "apps/web/tests/v4/s2-learner-desktop-readable.test.mjs": "27924e0565665e30f97875fa01e414357b0883737120211929ce9c7886625bbb",
+    "apps/web/tests/v4/s2-learner-desktop-readable.test.mjs": "2c7adb59b18bfd6a610bd305d8d9fbe62e7a7c0bb5bf197a8e3d65a1b9072384",
     "apps/web/tests/v4/s2-learner-direct-fixture.mjs": "dc1cda513183a7d6f9be3a573eb4944662ae32ebbb002a8b8569ff5a5d2436c1",
     "apps/web/tests/v4/s2-learner-direct-fund.live.test.mjs": "2c14c753a12e8143c23a04a803813dbe74e44aab46f1c1752fcf8e3e9c9dc95f",
     "apps/web/tests/v4/s2-learner-direct-tracking.live.test.mjs": "ab7f158801105a2b15cc8c9e7c11263b9e2495962164505b3cf1724281f17840",

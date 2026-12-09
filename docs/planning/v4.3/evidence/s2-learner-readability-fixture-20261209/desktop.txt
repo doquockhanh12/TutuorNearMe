@@ -1,0 +1,4 @@
+✔ LRN-39 protected desktop pages preserve Vietnamese text, focus, and distinct feedback in both themes and at 200% reflow (32191.6057ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

@@ -80,6 +80,7 @@ test('LRN-39 protected desktop pages preserve Vietnamese text, focus, and distin
             schoolAttendance: 'not_enrolled', educationLevelId: levelId, authorizedToEnroll: true, voluntaryParticipation: true } },
           [offeringPath]: offering, [`/api/classes/${classId}`]: classRow, [`/api/requests/${requestId}`]: request,
           [`/api/lessons/${lessonId}/completion`]: { status: 'scheduled', evidence: [] },
+          [`/api/lessons/${lessonId}/absence-notices`]: { lessonId, lessonStatus: 'scheduled', notices: [] },
           [`/api/lessons/${lessonId}/materials`]: { items: [] },
         };
         await context.route(url => Object.hasOwn(sources, url.pathname), route => route.fulfill({ json: sources[new URL(route.request().url()).pathname] }));

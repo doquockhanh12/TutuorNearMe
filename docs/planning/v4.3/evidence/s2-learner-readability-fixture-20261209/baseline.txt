@@ -1,0 +1,8 @@
+✖ LRN-39 protected desktop pages preserve Vietnamese text, focus, and distinct feedback in both themes and at 200% reflow (34429.1614ms)
+ℹ tests 20
+ℹ pass 19
+ℹ fail 1
+  +   'light 100% class detail long title initial alerts: ["Không tải được báo vắng."]',
+  +   'dark 100% class detail long title initial alerts: ["Không tải được báo vắng."]',
+  +   'light 200% class detail long title initial alerts: ["Không tải được báo vắng."]',
+  +   'dark 200% class detail long title initial alerts: ["Không tải được báo vắng."]'
