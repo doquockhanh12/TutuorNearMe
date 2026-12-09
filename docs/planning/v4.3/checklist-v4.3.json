@@ -9538,8 +9538,15 @@
           "tests": [
             "LRN-16"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-class-list-e2932d2bcf403643c5a67d9b1f4c945e6886016f32418248a2181149d8cc4a51",
+            "criteria": "docs/planning/v4.3/evidence/s2-class-list-20261208/learner-list-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-class-list-20261208/learner-list-report.json"
+            ]
+          }
         },
         {
           "id": "LRN-17",
@@ -9970,8 +9977,15 @@
           "tests": [
             "TUT-07"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-timetable-dcb3332c336f700ad313dbaada4b93a61a92c98526837f21fe2ee9c35bd16ad9",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/offering-modal-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-08",
