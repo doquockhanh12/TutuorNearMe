@@ -1,0 +1,12 @@
+TUT-08 desktop HTTP fixture PASS. Exact page 1→2→1; HERE available 7.4 km / 23 min, missing and outage rows unknown; correct class reviewed and application joined by server IDs
+✔ TUT-08 desktop scopes exact filters, resets paging, shows HERE values and binds the reviewed class and Tutor application (3024.6731ms)
+TUT-08 desktop HTTP fixture PASS. HERE radius 503 exposes source error; remove radius and recover, with no fabricated route
+✔ TUT-08 desktop reports unavailable HERE radius source and recovers after removing radius (1387.9334ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5393.7868

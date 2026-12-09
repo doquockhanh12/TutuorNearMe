@@ -1,0 +1,11 @@
+LRN-31 1440×900 light {"geometry":{"count":7,"maxHeadOffset":0,"x":0,"y":0,"right":110,"bottom":750},"after":{"count":7,"maxHeadOffset":0,"x":110,"y":750,"right":110,"bottom":750},"overlapWidths":[115.5,115.5],"keyboardVisited":8,"clips":0}
+LRN-31 1024×900 dark {"geometry":{"count":7,"maxHeadOffset":0,"x":0,"y":0,"right":200,"bottom":750},"after":{"count":7,"maxHeadOffset":0,"x":200,"y":750,"right":200,"bottom":750},"overlapWidths":[115.5,115.5],"keyboardVisited":8,"clips":0}
+✔ LRN-31 desktop Learner timetable preserves overlap lanes, keyboard details, and the 24:00 end (21674.5634ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23309.3018
