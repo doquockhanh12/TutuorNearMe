@@ -1,0 +1,15 @@
+✖ TUT-12 desktop class tab counts remain consistent across scoped views (8213.1093ms)
+✔ TUT-12 desktop dashboard and timetable keep pending requests out of official lessons (3673.8182ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12624.3908
+✖ TUT-12 desktop class tab counts remain consistent across scoped views (8213.1093ms)
+  Error: expect(locator).toContainText(expected) failed
+  Locator: getByRole('tablist', { name: 'Trạng thái lớp dạy' }).getByRole('tab', { name: /Lịch sử lớp học/ })
+  Expected substring: "1"
+  Received string:    "Lịch sử lớp học0"
