@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-learner-dashboard-af3d763cda7b168b2dbfcbd9635f0fc65b688f153e25fc683f0ad3df06ea67e3",
+  "criteria": "docs/planning/v4.3/evidence/s2-learner-dashboard-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-learner-dashboard-20261209/report.json"
+  ]
+}

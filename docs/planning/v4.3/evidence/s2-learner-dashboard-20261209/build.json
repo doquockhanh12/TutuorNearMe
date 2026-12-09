@@ -1,0 +1,15 @@
+{
+  "build": "s2-learner-dashboard-af3d763cda7b168b2dbfcbd9635f0fc65b688f153e25fc683f0ad3df06ea67e3",
+  "artifacts": {
+    "web": {
+      "count": 403,
+      "sha256": "af3d763cda7b168b2dbfcbd9635f0fc65b688f153e25fc683f0ad3df06ea67e3"
+    }
+  },
+  "webSource": "ebe3b3a8b53f05d7a12f3afefbe3829f2717ff7d",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API with fixture responses"
+}

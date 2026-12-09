@@ -1,0 +1,23 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (17.8099ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (1.4043ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.4146ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.7875ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (2.2924ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (43.0621ms)
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (7979.5451ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (1554.7657ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (1305.3602ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1133.9643ms)
+✔ LRN-26 desktop dashboard displays API catalog recommendations and distinct empty and failed states (3752.1162ms)
+✔ LRN-37 desktop dashboard states the lesson and class counter scopes and uses the account wallet source (4133.5914ms)
+✔ LRN-26 desktop search uses the scoped live page and separates a source outage from empty results (2616.567ms)
+✔ LRN-26 desktop API profile request and empty account pages stay independent of local Demo data (5393.574ms)
+✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (2834.2933ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34229.5249
