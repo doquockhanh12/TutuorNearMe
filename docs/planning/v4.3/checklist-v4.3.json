@@ -6723,8 +6723,15 @@
             "T-API-008-RACE-STATE",
             "T-API-008-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+            "criteria": "docs/planning/v4.3/evidence/s2-video-mutations-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-video-mutations-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "API-009",
@@ -8202,8 +8209,15 @@
             "T-API-292-RACE-STATE",
             "T-API-292-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+            "criteria": "docs/planning/v4.3/evidence/s2-video-mutations-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-video-mutations-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "API-293",
@@ -8241,8 +8255,15 @@
             "T-API-294-RACE-STATE",
             "T-API-294-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+            "criteria": "docs/planning/v4.3/evidence/s2-video-mutations-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-video-mutations-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "API-295",
@@ -8781,8 +8802,15 @@
           "tests": [
             "WEB-032"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-avatar-timetable-dcb3332c336f700ad313dbaada4b93a61a92c98526837f21fe2ee9c35bd16ad9",
+            "criteria": "docs/planning/v4.3/evidence/s2-learner-post-entry-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-learner-post-entry-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "WEB-033",
@@ -10075,8 +10103,15 @@
           "tests": [
             "TUT-14"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+            "criteria": "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-report.json"
+            ]
+          }
         },
         {
           "id": "TUT-15",

@@ -1,0 +1,13 @@
+{
+  "runId": "s2-tutor-timetable-c7e1b3b-20261209",
+  "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+  "status": "PASS",
+  "tests": {
+    "TUT-14": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-desktop.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-modal-regression.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-lgc.txt"
+  ]
+}

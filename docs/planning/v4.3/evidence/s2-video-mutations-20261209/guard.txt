@@ -1,0 +1,3 @@
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-008-MUTATION T-API-008-AUTH-CSR…' forwards only validated, authenticated owner input 2061ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-292-MUTATION T-API-292-AUTH-CSR…' forwards only validated, authenticated owner input 884ms
+ ✓ test/v4/s2-media.v4.spec.ts > S2 MEDIA route contracts on the real Nest auth, CSRF and DTO boundary > 'T-API-294-MUTATION T-API-294-AUTH-CSR…' forwards only validated, authenticated owner input 386ms

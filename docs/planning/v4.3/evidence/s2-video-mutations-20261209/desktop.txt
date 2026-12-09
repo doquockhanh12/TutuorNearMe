@@ -1,0 +1,9 @@
+✔ T-API-294-WEB-SYNC T-API-292-WEB-SYNC T-API-008-WEB-SYNC Desktop upload, durable confirmation retry and deletion (codec output fixture) (46173.8735ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49624.1788

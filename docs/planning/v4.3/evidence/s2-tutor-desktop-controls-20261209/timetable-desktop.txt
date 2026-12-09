@@ -1,0 +1,11 @@
+TUT-14 1440×900 light {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":15,"writes":0,"openedLessons":3,"missingLinks":0}
+TUT-14 1024×900 dark {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":15,"writes":0,"openedLessons":3,"missingLinks":0}
+✔ TUT-14 desktop Tutor has a read-only seven-day schedule and keyboard class-detail navigation (15973.8281ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16507.8357

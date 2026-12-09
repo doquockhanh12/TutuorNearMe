@@ -1,0 +1,22 @@
+{
+  "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+  "artifacts": {
+    "web": {
+      "count": 402,
+      "sha256": "c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437"
+    }
+  },
+  "webSource": "c7e1b3b203eb62a9ae231689e2870b20eab40a44",
+  "api": "isolated HTTP fixture",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 1024,
+      "height": 900
+    }
+  ],
+  "mode": "API"
+}

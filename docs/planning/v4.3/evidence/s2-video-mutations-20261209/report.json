@@ -1,0 +1,29 @@
+{
+  "runId": "s2-video-mutations-locked-3bb6e3f-20261209",
+  "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+  "status": "PASS",
+  "tests": {
+    "T-API-008-MUTATION": "PASS",
+    "T-API-008-AUTH-CSRF": "PASS",
+    "T-API-008-DTO-400": "PASS",
+    "T-API-008-SCOPE-OWN": "PASS",
+    "T-API-008-RACE-STATE": "PASS",
+    "T-API-008-WEB-SYNC": "PASS",
+    "T-API-292-MUTATION": "PASS",
+    "T-API-292-AUTH-CSRF": "PASS",
+    "T-API-292-DTO-400": "PASS",
+    "T-API-292-SCOPE-OWN": "PASS",
+    "T-API-292-RACE-STATE": "PASS",
+    "T-API-292-WEB-SYNC": "PASS",
+    "T-API-294-MUTATION": "PASS",
+    "T-API-294-AUTH-CSRF": "PASS",
+    "T-API-294-DTO-400": "PASS",
+    "T-API-294-SCOPE-OWN": "PASS",
+    "T-API-294-RACE-STATE": "PASS",
+    "T-API-294-WEB-SYNC": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-video-mutations-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-video-mutations-20261209/guard.txt"
+  ]
+}

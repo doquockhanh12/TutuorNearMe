@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-tutor-timetable-c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437",
+  "criteria": "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-tutor-desktop-controls-20261209/timetable-report.json"
+  ]
+}
