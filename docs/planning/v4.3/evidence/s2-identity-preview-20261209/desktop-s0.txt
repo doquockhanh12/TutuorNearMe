@@ -1,0 +1,13 @@
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (1852.7976ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1107.7999ms)
+✔ TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network (67749.9655ms)
+✔ DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action (2422.0833ms)
+✔ TF-DEFER-03 browser: two tabs reopen legacy path after three account switches (10697.7904ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86462.4187

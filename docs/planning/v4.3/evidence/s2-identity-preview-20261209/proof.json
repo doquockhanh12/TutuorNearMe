@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-identity-preview-5454d77-20261209-5566c7d4378201417a970ecad0ee114da57c970f5d7972df3ead958460f04971",
+  "criteria": "docs/planning/v4.3/evidence/s2-identity-preview-20261209/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-identity-preview-20261209/report.json"
+  ]
+}

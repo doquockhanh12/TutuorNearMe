@@ -1,0 +1,38 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (8.7708ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.8479ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.3177ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.6124ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.0626ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (17.8161ms)
+LRN-39 light 100% 1440×900 [{"label":"search","width":1440,"overflow":0,"textClipped":false,"font":23.2,"contrast":14.35},{"label":"search result 1","width":1440,"overflow":0,"textClipped":false,"font":16,"contrast":15.91},{"label":"search result 2","width":1440,"overflow":0,"textClipped":false,"font":16,"contrast":15.91},{"label":"tutor profile long name","width":1440,"overflow":0,"textClipped":false,"font":33.6,"contrast":15.91},{"label":"class list long title","width":1440,"overflow":0,"textClipped":false,"font":19,"contrast":15.91},{"label":"class detail long title","width":1440,"overflow":0,"textClipped":false,"font":28,"contrast":14.35},{"label":"schedule heading","width":1440,"overflow":0,"textClipped":false,"font":30,"contrast":15.02},{"label":"schedule dialog long title","width":1440,"overflow":0,"textClipped":false,"font":21.6,"contrast":15.91},{"label":"post form","width":1440,"overflow":0,"textClipped":false,"font":36,"contrast":15.02},{"label":"post schedule dialog","width":1440,"overflow":0,"textClipped":false,"font":20,"contrast":17.16},{"label":"post schedule form error","width":1440,"overflow":0,"textClipped":false,"font":13,"contrast":null}]
+LRN-39 dark 100% 1440×900 [{"label":"search","width":1440,"overflow":0,"textClipped":false,"font":23.2,"contrast":16.09},{"label":"search result 1","width":1440,"overflow":0,"textClipped":false,"font":16,"contrast":16.09},{"label":"search result 2","width":1440,"overflow":0,"textClipped":false,"font":16,"contrast":16.09},{"label":"tutor profile long name","width":1440,"overflow":0,"textClipped":false,"font":33.6,"contrast":16.09},{"label":"class list long title","width":1440,"overflow":0,"textClipped":false,"font":19,"contrast":16.09},{"label":"class detail long title","width":1440,"overflow":0,"textClipped":false,"font":28,"contrast":12.39},{"label":"schedule heading","width":1440,"overflow":0,"textClipped":false,"font":30,"contrast":17.76},{"label":"schedule dialog long title","width":1440,"overflow":0,"textClipped":false,"font":21.6,"contrast":16.09},{"label":"post form","width":1440,"overflow":0,"textClipped":false,"font":36,"contrast":17.76},{"label":"post schedule dialog","width":1440,"overflow":0,"textClipped":false,"font":20,"contrast":16.09},{"label":"post schedule form error","width":1440,"overflow":0,"textClipped":false,"font":13,"contrast":8.52}]
+LRN-39 light 200% 720×450 [{"label":"search","width":720,"overflow":0,"textClipped":false,"font":18.4,"contrast":14.35},{"label":"search result 1","width":720,"overflow":0,"textClipped":false,"font":16,"contrast":15.91},{"label":"search result 2","width":720,"overflow":0,"textClipped":false,"font":16,"contrast":15.91},{"label":"tutor profile long name","width":720,"overflow":0,"textClipped":false,"font":24.8,"contrast":15.91},{"label":"class list long title","width":720,"overflow":0,"textClipped":false,"font":18,"contrast":15.91},{"label":"class detail long title","width":720,"overflow":0,"textClipped":false,"font":23,"contrast":14.35},{"label":"schedule heading","width":720,"overflow":0,"textClipped":false,"font":22,"contrast":15.02},{"label":"schedule dialog long title","width":720,"overflow":0,"textClipped":false,"font":21.6,"contrast":15.91},{"label":"post form","width":720,"overflow":0,"textClipped":false,"font":26,"contrast":15.02},{"label":"post schedule dialog","width":720,"overflow":0,"textClipped":false,"font":20,"contrast":17.16},{"label":"post schedule form error","width":720,"overflow":0,"textClipped":false,"font":13,"contrast":null}]
+LRN-39 dark 200% 720×450 [{"label":"search","width":720,"overflow":0,"textClipped":false,"font":18.4,"contrast":16.09},{"label":"search result 1","width":720,"overflow":0,"textClipped":false,"font":16,"contrast":16.09},{"label":"search result 2","width":720,"overflow":0,"textClipped":false,"font":16,"contrast":16.09},{"label":"tutor profile long name","width":720,"overflow":0,"textClipped":false,"font":24.8,"contrast":16.09},{"label":"class list long title","width":720,"overflow":0,"textClipped":false,"font":18,"contrast":16.09},{"label":"class detail long title","width":720,"overflow":0,"textClipped":false,"font":23,"contrast":12.39},{"label":"schedule heading","width":720,"overflow":0,"textClipped":false,"font":22,"contrast":17.76},{"label":"schedule dialog long title","width":720,"overflow":0,"textClipped":false,"font":21.6,"contrast":16.09},{"label":"post form","width":720,"overflow":0,"textClipped":false,"font":26,"contrast":17.76},{"label":"post schedule dialog","width":720,"overflow":0,"textClipped":false,"font":20,"contrast":16.09},{"label":"post schedule form error","width":720,"overflow":0,"textClipped":false,"font":13,"contrast":8.52}]
+✔ LRN-39 protected desktop pages preserve Vietnamese text, focus, and distinct feedback in both themes and at 200% reflow (24505.7502ms)
+✔ WEB-032 desktop restores the API Learner post form after F5 and denies guest and wrong role (3265.4819ms)
+LRN-14 desktop 1440×900 verified fixed axis, 7 days, inert 05:00, both formats, student/registrant, 3 slots, 175000 VND, 60 minutes, and exact API POST.
+✔ LRN-14 desktop edits the weekly grid and preserves the full preview in both learning formats (3493.8698ms)
+LRN-14 desktop 1000×900 verified horizontal wheel moves only the timetable while the hour axis stays pinned.
+✔ LRN-14 desktop keeps the hour axis pinned while the weekly grid scrolls horizontally (2249.249ms)
+✔ CC-SEC-01 tutor biography survives a reread as plain text (3254.4959ms)
+✔ CC-SEC-01 class title is plain text on the owner list and class detail (2111.3445ms)
+✔ CC-SEC-01 homework feedback remains plain text beside the actual score (2751.9115ms)
+✔ CC-SEC-01 appeal history and the reflected form value keep all characters literal (1367.6419ms)
+✔ CC-SEC-01 Admin moderation views preserve the stored class title and appeal content (2404.9234ms)
+TUT-03 unverified confirmed from scoped read; activation/publish/apply/timetable blocked
+✔ TUT-03 desktop unverified remains onboarding and cannot activate, publish, apply or enter timetable (3471.4766ms)
+TUT-03 pending review confirmed from scoped read; activation/publish/apply/timetable blocked
+✔ TUT-03 desktop pending review remains onboarding and cannot activate, publish, apply or enter timetable (6686.1728ms)
+TUT-03 verified activation required new login; fresh business grant scopes publication, actual class application and existing timetable
+✔ TUT-03 desktop verified Tutor activates and uses the fresh business grant for profile, publication, application and official lesson (13344.5599ms)
+TUT-03 limited scope redirects to allowed appeals; business lesson data not granted or displayed
+✔ TUT-03 desktop limited Tutor cannot enter profile, publication, application or timetable and retains scoped appeals (7736.1863ms)
+✔ TUT-17 verified certificate retains its pending state after a hard desktop reload (11735.3725ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93530.3652

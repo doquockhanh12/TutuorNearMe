@@ -1,0 +1,15 @@
+{
+  "runId": "s2-identity-preview-5454d77-20261209",
+  "build": "s2-identity-preview-5454d77-20261209-5566c7d4378201417a970ecad0ee114da57c970f5d7972df3ead958460f04971",
+  "status": "PASS",
+  "tests": {
+    "LRN-14": "PASS",
+    "LRN-39": "PASS",
+    "TUT-03": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-identity-preview-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-identity-preview-20261209/s0.txt",
+    "docs/planning/v4.3/evidence/s2-identity-preview-20261209/desktop-s0.txt"
+  ]
+}

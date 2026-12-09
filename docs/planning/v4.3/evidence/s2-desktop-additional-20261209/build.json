@@ -1,0 +1,20 @@
+{
+  "build": "s2-tutor-class-routes-1d2ebf8-c7e1b3b-20261209-b0ef6ff5b15eb7e8f72bb655fd018a0de921256ebea962ea8e608ef237cf236e",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "cdae6cc97e9828819e3e9a3584c98c3629e26d68924f28b14d3f9b9d6741454e"
+    },
+    "web": {
+      "count": 402,
+      "sha256": "c8602f220cfae380354f739335936c7a657ac18436f7959453340bb8cd313437"
+    }
+  },
+  "apiSource": "1d2ebf88f834c3da5204afeb224f045321e26013",
+  "webSource": "c7e1b3b",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

@@ -1,0 +1,20 @@
+{
+  "build": "s2-identity-preview-5454d77-20261209-5566c7d4378201417a970ecad0ee114da57c970f5d7972df3ead958460f04971",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "cdae6cc97e9828819e3e9a3584c98c3629e26d68924f28b14d3f9b9d6741454e"
+    },
+    "web": {
+      "count": 403,
+      "sha256": "4b340cdda346e72b7c53fc0ff8b3ada3b3e8b001965922fabe25aa69f6862df6"
+    }
+  },
+  "apiSource": "1d2ebf88f834c3da5204afeb224f045321e26013",
+  "webSource": "5454d7735108a635a96ee90cdba85d3b22f8ec8c",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mode": "API"
+}

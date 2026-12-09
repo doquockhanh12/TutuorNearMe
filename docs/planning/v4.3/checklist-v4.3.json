@@ -8960,8 +8960,15 @@
           "tests": [
             "WEB-050"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-class-routes-1d2ebf8-c7e1b3b-20261209-b0ef6ff5b15eb7e8f72bb655fd018a0de921256ebea962ea8e608ef237cf236e",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "WEB-052",
@@ -8989,8 +8996,15 @@
           "tests": [
             "WEB-053"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-class-routes-1d2ebf8-c7e1b3b-20261209-b0ef6ff5b15eb7e8f72bb655fd018a0de921256ebea962ea8e608ef237cf236e",
+            "criteria": "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-desktop-additional-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "WEB-054",
@@ -9551,8 +9565,15 @@
           "tests": [
             "LRN-14"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-identity-preview-5454d77-20261209-5566c7d4378201417a970ecad0ee114da57c970f5d7972df3ead958460f04971",
+            "criteria": "docs/planning/v4.3/evidence/s2-identity-preview-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-identity-preview-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-15",
@@ -9903,8 +9924,15 @@
           "tests": [
             "LRN-39"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-identity-preview-5454d77-20261209-5566c7d4378201417a970ecad0ee114da57c970f5d7972df3ead958460f04971",
+            "criteria": "docs/planning/v4.3/evidence/s2-identity-preview-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-identity-preview-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "LRN-40",
@@ -9961,8 +9989,15 @@
           "tests": [
             "TUT-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-identity-preview-5454d77-20261209-5566c7d4378201417a970ecad0ee114da57c970f5d7972df3ead958460f04971",
+            "criteria": "docs/planning/v4.3/evidence/s2-identity-preview-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-identity-preview-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-04",
