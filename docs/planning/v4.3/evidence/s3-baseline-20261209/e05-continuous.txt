@@ -1,0 +1,43 @@
+✖ E05-03 actual SQL groups adjacent lessons and permits check-in only at first boundary (2472.9972ms)
+✔ E05-03 both desktop timetables render adjacent and next-day lessons from the same API rows (2928.3196ms)
+✖ E05-03 learner desktop shows the 05:00 lead-in without splitting 06:00 lessons (6248.8233ms)
+✔ E05-03 tutor desktop shows the 05:00 lead-in without splitting 06:00 lessons (2038.2854ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14309.4472
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-e05-continuous.test.mjs:18:1
+✖ E05-03 actual SQL groups adjacent lessons and permits check-in only at first boundary (2472.9972ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'lesson_ids')
+      at TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s3-e05-continuous.test.mjs:42:30)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at apps\web\tests\v4\s3-e05-continuous.test.mjs:77:3
+✖ E05-03 learner desktop shows the 05:00 lead-in without splitting 06:00 lessons (6248.8233ms)
+  Error: expect(locator).toHaveCount(expected) failed
+
+  Locator:  locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in')
+  Expected: 1
+  Received: 0
+  Timeout:  5000ms
+
+  Call log:
+    - Expect "toHaveCount" locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in') with timeout 5000ms
+    - waiting for locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in')
+      13 × locator resolved to 0 elements
+         - unexpected value "0"
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toHaveCount (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-e05-continuous.test.mjs:88:76) {
+    matcherResult: { actual: 0, expected: 1, message: `expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in')\nExpected: 1\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect "toHaveCount" locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in') with timeout 5000ms\n  - waiting for locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in')\n    13 × locator resolved to 0 elements\n       - unexpected value "0"\n`, name: 'toHaveCount', pass: false, log: [ `  - Expect "toHaveCount" locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in') with timeout 5000ms`, "  - waiting for locator('.weekly-timeline').locator('.weekly-timeline-axis-band.is-lead-in')", '    13 × locator resolved to 0 elements', '       - unexpected value "0"' ], timeout: 5000, ariaSnapshot: undefined }
+  }

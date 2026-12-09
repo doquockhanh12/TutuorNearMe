@@ -1,0 +1,11 @@
+
+Running 3 tests using 1 worker
+
+(node:28548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28548) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e03.spec.js:205:1 › TE-E03-01 desktop discovers an Offering, records consent, then binds the exact funded schedule (27.2s)
+  ok 2 tests\e2e\live-v4-e03.spec.js:246:1 › TE-E03-03 desktop API rejects early and expired funding and reconciles cancellation against BIND (18.4s)
+  ok 3 tests\e2e\live-v4-e03.spec.js:290:1 › TE-E03-04 desktop Request and both timetables agree with held tuition and expose no deferred chat (20.7s)
+
+  3 passed (1.1m)

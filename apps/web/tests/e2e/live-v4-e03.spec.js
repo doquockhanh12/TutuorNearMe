@@ -23,7 +23,7 @@ async function seedAddress(db, account, latitude) {
   return address.id;
 }
 
-async function seedOffering(db, tutorId, discipline, level, { name, fee = '180000', status = 'active' }) {
+async function seedOffering(db, tutorId, discipline, level, { name, fee = '180000', status = 'active', format = 'in_person' }) {
   const id = randomUUID();
   const slot = randomUUID();
   await db.query('BEGIN');
@@ -32,7 +32,7 @@ async function seedOffering(db, tutorId, discipline, level, { name, fee = '18000
       VALUES ($1,$2,$3,$4,'Mô tả gói học tổng hợp E03',45,$5)`, [id, tutorId, discipline, name, status]);
     await db.query('INSERT INTO public.class_listing_prices(tutor_offering_id,fee_per_session_minor) VALUES ($1,$2)', [id, fee]);
     await db.query('INSERT INTO public.tutor_offering_education_levels(offering_id,education_level_id) VALUES ($1,$2)', [id, level]);
-    await db.query("INSERT INTO public.tutor_offering_formats(offering_id,format) VALUES ($1,'in_person')", [id]);
+    await db.query('INSERT INTO public.tutor_offering_formats(offering_id,format) VALUES ($1,$2)', [id, format]);
     await db.query(`INSERT INTO tnm_private.offering_schedule_proposals(id,offering_id,weekday,starts_local,timezone,revision)
       VALUES ($1,$2,1,'18:00','Asia/Ho_Chi_Minh',1)`, [slot, id]);
     await db.query('COMMIT');
@@ -118,6 +118,204 @@ async function selectFindFilters(page, maxFee) {
   await filters.getByRole('button', { name: 'Đóng bộ lọc' }).last().click();
   return search;
 }
+
+const tuition = 720000;
+const deadlineName = 'Xác nhận giữ toàn bộ học phí';
+const requestPath = id => `/api/requests/${id}`;
+
+async function withBooking(browser, run) {
+  const fixtures = installProviderFixtures();
+  const contexts = [];
+  let live;
+  try {
+    live = await startLiveBackend(startPortableAuthProfile, undefined, undefined, undefined, { controlScheduling: true });
+    const db = live.profile.operator;
+    await seedPolicies(db);
+    const learner = await seedAccount(db, 'learner', 'Học viên kiểm giữ phí E03', 381);
+    const tutor = await seedAccount(db, 'tutor', 'Gia sư kiểm giữ phí E03', 382);
+    const privateHome = await seedAddress(db, learner, 10.77);
+    await seedAddress(db, tutor, 10.78);
+    const { rows: [subject] } = await db.query("INSERT INTO public.disciplines(name,slug,level_scheme) VALUES($1,'s3-e03-booking','academic') RETURNING id", [subjectName]);
+    const { rows: [level] } = await db.query("INSERT INTO public.education_levels(name,code) VALUES($1,'S3_E03_LEVEL') RETURNING id", [levelName]);
+    const offering = await seedOffering(db, tutor.tutorId, subject.id, level.id, { name: title, format: 'online' });
+    await db.query('INSERT INTO tnm_private.wallet_sandbox_users(user_id) VALUES($1),($2)', [learner.id, tutor.id]);
+    await db.query("INSERT INTO public.financial_accounts(owner_user_id,account_type,currency) VALUES($1,'user_available','VND') ON CONFLICT DO NOTHING", [learner.id]);
+    const deposit = randomUUID();
+    await db.query(`SELECT tnm_private.wallet_sandbox_post('deposit',$2,
+      (SELECT id FROM public.financial_accounts WHERE owner_user_id IS NULL AND account_type='payment_clearing' AND currency='VND'),
+      (SELECT id FROM public.financial_accounts WHERE owner_user_id=$1 AND account_type='user_available' AND currency='VND'),$3,$4)`,
+      [learner.id, deposit, tuition * 3, `s3-e03-${deposit}`]);
+    const calls = [];
+    for (const [role, actor, target] of [['learner', learner, '/learner/search'], ['tutor', tutor, '/tutor/requests']]) {
+      const context = await browser.newContext({ baseURL: live.origin, viewport: { width: 1440, height: 900 }, timezoneId: 'Asia/Ho_Chi_Minh', reducedMotion: 'reduce', serviceWorkers: 'block' });
+      contexts.push(context);
+      await context.route('**/*', route => new URL(route.request().url()).origin === live.origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      page.on('request', r => calls.push(new URL(r.url()).pathname));
+      if (role === 'learner') {
+        await page.goto('/learner');
+        await expect(page.getByRole('option', { name: subjectName })).toHaveCount(1);
+      }
+      Object.assign(actor, { page, headers: await signIn(page, actor, role, target) });
+    }
+    const send = async (actor, path, data = {}) => {
+      const token = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
+      expect(token.status()).toBe(200);
+      return actor.page.request.post(path, { headers: { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': (await token.json()).csrfToken }, data });
+    };
+    await run({ live, db, learner, tutor, offering, calls, send, privateHome });
+  } finally {
+    try { await Promise.all(contexts.map(context => context.close())); await live?.stop(); }
+    finally { fixtures.restore(); }
+  }
+}
+
+function responseAt(page, url, method = 'POST') {
+  return page.waitForResponse(response => new URL(response.url()).pathname === url && response.request().method() === method);
+}
+
+async function sendRequest({ send, learner, offering }, goal) {
+  const response = await send(learner, '/api/requests', { operationId: randomUUID(), offeringId: offering.id, scheduleSlotIds: [offering.slot], format: 'online', goal });
+  expect(response.status()).toBe(201);
+  return (await response.json()).id;
+}
+
+async function bookingState(db, id) {
+  const { rows: reservations } = await db.query('SELECT status,amount_minor::text AS amount,session_count FROM tnm_private.request_tuition_reservations WHERE request_id=$1', [id]);
+  const { rows: lessons } = await db.query(`SELECT l.id,l.starts_at,l.ends_at,l.status,a.amount_minor::text AS amount
+    FROM public.lessons l LEFT JOIN tnm_private.request_tuition_allocations a ON a.lesson_id=l.id AND a.request_id=l.request_id
+    WHERE l.request_id=$1 ORDER BY l.starts_at`, [id]);
+  const { rows: ledger } = await db.query(`SELECT t.transaction_type AS type,t.currency,array_agg(e.amount_minor::text ORDER BY e.amount_minor) AS entries
+    FROM public.ledger_transactions t JOIN public.ledger_entries e ON e.transaction_id=t.id
+    WHERE t.reference_id=$1 AND t.status='posted' GROUP BY t.id ORDER BY t.transaction_type`, [id]);
+  return { reservations, lessons, ledger };
+}
+
+async function waitBound({ db, learner, tutor }, id) {
+  await expect.poll(async () => (await bookingState(db, id)).lessons.length, { timeout: 30_000 }).toBe(4);
+  const state = await bookingState(db, id);
+  expect(state.reservations).toEqual([{ status: 'bound', amount: '720000', session_count: 4 }]);
+  expect(state.ledger).toEqual([{ type: 'escrow_hold', currency: 'VND', entries: ['-720000', '720000'] }]);
+  expect(state.lessons.map(l => [l.status, l.amount, l.ends_at - l.starts_at])).toEqual(Array(4).fill(['scheduled', '180000', 45 * 60_000]));
+  expect((await db.query('SELECT id,learner_id,tutor_id,status FROM public.tutoring_requests WHERE id=$1', [id])).rows)
+    .toEqual([{ id, learner_id: learner.id, tutor_id: tutor.tutorId, status: 'accepted' }]);
+  return state;
+}
+
+test('TE-E03-01 desktop discovers an Offering, records consent, then binds the exact funded schedule', async ({ browser }) => {
+  await withBooking(browser, async fixture => {
+    const { db, learner, tutor, offering, live } = fixture;
+    const page = learner.page;
+    const search = page.getByRole('search', { name: 'Tìm kiếm gia sư' });
+    await search.getByRole('button', { name: 'Tìm gia sư' }).click();
+    const card = page.locator('.tutor-card').filter({ hasText: title });
+    await card.getByRole('link', { name: 'Xem chi tiết lớp' }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('offering') === offering.id);
+    await page.locator('#profile-calendar').getByRole('checkbox', { name: /18:00/ }).check();
+    await page.getByLabel(/Mong muốn học tập/).fill('Luyện đại số mỗi tuần trong bốn tuần đã thống nhất.');
+    const created = responseAt(page, '/api/requests');
+    await page.getByRole('button', { name: 'Gửi yêu cầu học', exact: true }).click();
+    const initial = await created;
+    expect(initial.status()).toBe(201);
+    expect(initial.request().postDataJSON()).toMatchObject({ offeringId: offering.id, scheduleSlotIds: [offering.slot], format: 'online' });
+    const { id } = await initial.json();
+    await expect(page).toHaveURL(url => url.pathname === `/requests/${id}`);
+    await expect(page.getByRole('button', { name: deadlineName })).toHaveCount(0);
+    await tutor.page.goto(`/tutor/requests/${id}`);
+    const consent = responseAt(tutor.page, `${requestPath(id)}/accept`);
+    await tutor.page.getByRole('button', { name: 'Chấp thuận điều kiện', exact: true }).click();
+    expect(await (await consent).json()).toMatchObject({ id, status: 'pending', consentStatus: 'approved' });
+    expect(await bookingState(db, id)).toEqual({ reservations: [], lessons: [], ledger: [] });
+    await live.scheduling.pause();
+    try {
+      await page.reload();
+      const funding = page.getByRole('region', { name: 'Học phí yêu cầu học' });
+      await funding.getByRole('checkbox').check();
+      const funded = responseAt(page, `${requestPath(id)}/fund`);
+      await funding.getByRole('button', { name: deadlineName }).click();
+      const response = await funded;
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ requestId: id, fundingStatus: 'reserved', scheduling: { status: 'queued', batchId: expect.any(String) } });
+      expect(await bookingState(db, id)).toMatchObject({ reservations: [{ status: 'reserved', amount: '720000', session_count: 4 }], lessons: [] });
+    } finally { await live.scheduling.resume(); }
+    await waitBound(fixture, id);
+    await expect(page.getByRole('link', { name: /Mở thời khóa biểu/ })).toHaveAttribute('href', '/learner/schedule');
+  });
+});
+
+test('TE-E03-03 desktop API rejects early and expired funding and reconciles cancellation against BIND', async ({ browser }) => {
+  await withBooking(browser, async fixture => {
+    const { db, learner, tutor, send, live } = fixture;
+    const id = await sendRequest(fixture, 'Kiểm hủy và giữ phí đồng thời theo trạng thái gốc.');
+    const fund = (request, operationId = randomUUID()) => send(learner, `${requestPath(request)}/fund`, { operationId });
+    const consent = request => send(tutor, `${requestPath(request)}/accept`, { operationId: randomUUID() });
+    const cancel = request => send(learner, `${requestPath(request)}/cancel`);
+    const blocked = await fund(id);
+    expect(blocked.status()).toBe(409);
+    expect(await blocked.json()).toMatchObject({ code: 'TUTOR_CONSENT_REQUIRED' });
+    expect(await bookingState(db, id)).toEqual({ reservations: [], lessons: [], ledger: [] });
+    const expired = await sendRequest(fixture, 'Kiểm hạn giữ học phí theo đồng hồ của cơ sở dữ liệu thử.');
+    expect((await consent(expired)).status()).toBe(200);
+    expect((await db.query(`UPDATE tnm_private.direct_request_consents SET
+      funding_requested_at=statement_timestamp()-interval '2 hours',funding_deadline=statement_timestamp()-interval '1 hour'
+      WHERE request_id=$1`, [expired])).rowCount).toBe(1);
+    const tooLate = await fund(expired);
+    expect(tooLate.status()).toBe(409);
+    expect(await tooLate.json()).toMatchObject({ code: 'FUNDING_EXPIRED' });
+    expect(await bookingState(db, expired)).toEqual({ reservations: [], lessons: [], ledger: [] });
+    expect((await consent(id)).status()).toBe(200);
+    await live.scheduling.pause();
+    try {
+      const operation = randomUUID();
+      const first = await fund(id, operation);
+      expect(first.status()).toBe(200);
+      const [replay, cancelled] = await Promise.all([fund(id, operation), cancel(id)]);
+      expect([200, 409]).toContain(replay.status());
+      expect(cancelled.status()).toBe(200);
+      expect(await cancelled.json()).toMatchObject({ status: 'cancelled' });
+      expect((await cancel(id)).status()).toBe(200);
+      expect(await bookingState(db, id)).toEqual({ reservations: [{ status: 'refunded', amount: '720000', session_count: 4 }], lessons: [], ledger: [
+        { type: 'escrow_hold', currency: 'VND', entries: ['-720000', '720000'] }, { type: 'refund', currency: 'VND', entries: ['-720000', '720000'] },
+      ] });
+    } finally { await live.scheduling.resume(); }
+    const winner = await sendRequest(fixture, 'Kiểm chặn hủy bằng thao tác cũ sau khi lịch đã chốt.');
+    expect((await consent(winner)).status()).toBe(200);
+    expect((await fund(winner)).status()).toBe(200);
+    const state = await waitBound(fixture, winner);
+    expect((await cancel(winner)).status()).toBe(409);
+    expect(await bookingState(db, winner)).toEqual(state);
+  });
+});
+
+test('TE-E03-04 desktop Request and both timetables agree with held tuition and expose no deferred chat', async ({ browser }) => {
+  await withBooking(browser, async fixture => {
+    const { learner, tutor, send, calls, db } = fixture;
+    const id = await sendRequest(fixture, 'Đối chiếu lịch và học phí giữ sau khi chốt lớp.');
+    expect((await send(tutor, `${requestPath(id)}/accept`, { operationId: randomUUID() })).status()).toBe(200);
+    expect((await send(learner, `${requestPath(id)}/fund`, { operationId: randomUUID() })).status()).toBe(200);
+    const { lessons } = await waitBound(fixture, id);
+    await learner.page.goto(`/requests/${id}`);
+    await expect(learner.page.getByRole('heading', { name: 'Đã giữ học phí cho lịch học' })).toBeVisible();
+    const actions = await learner.page.getByRole('main').getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    expect(actions).not.toEqual(expect.arrayContaining([expect.stringMatching(/(?:chat|conversations|commercial-offers)/i)]));
+    for (const [actor, route] of [[learner, '/learner/schedule'], [tutor, '/tutor/timetable']]) {
+      const page = actor.page;
+      await page.clock.setFixedTime(lessons[0].starts_at);
+      await page.goto(route);
+      for (const [index, lesson] of lessons.entries()) {
+        const event = page.locator('.weekly-timeline').getByRole('button', { name: new RegExp(lesson.starts_at.toISOString().slice(0, 10)) });
+        await expect(event).toHaveCount(1);
+        await event.click();
+        const detail = page.getByRole('dialog').getByRole('link', { name: /Mở chi tiết lớp học/ });
+        await expect(detail).toHaveAttribute('href', new RegExp(`${lesson.id}$`));
+        await page.getByRole('dialog').getByRole('button', { name: /Đóng/ }).click();
+        if (index < lessons.length - 1) await page.getByRole('button', { name: 'Tuần sau' }).click();
+      }
+    }
+    expect((await bookingState(db, id)).ledger).toEqual([{ type: 'escrow_hold', currency: 'VND', entries: ['-720000', '720000'] }]);
+    expect(calls.filter(path => /^\/api\/(?:conversations|commercial-offers|ai)(?:\/|$)/.test(path))).toEqual([]);
+  });
+});
 
 test('TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition', async ({ browser }) => {
   const fixtures = installProviderFixtures();

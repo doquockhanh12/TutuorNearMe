@@ -1,0 +1,62 @@
+{
+  "run": "s3-baseline-20261209",
+  "baseline": "V4.3",
+  "source": "396131f1ede09302085905df1240fac8fe6f13d0",
+  "artifact": "../s2-lesson-actions-20261209/build.json",
+  "viewport": "1440x900",
+  "providers": "Loopback Postgres and Auth, synthetic accounts and ledger. Storage and attendance transport use isolated fixtures.",
+  "results": [
+    {
+      "cases": [
+        "TE-E03-02",
+        "bookmark"
+      ],
+      "status": "PASS",
+      "log": "e03-existing.txt"
+    },
+    {
+      "cases": [
+        "TE-E03-01",
+        "TE-E03-03",
+        "TE-E03-04"
+      ],
+      "status": "PASS",
+      "log": "e03-new.txt"
+    },
+    {
+      "cases": [
+        "desktop homework persistence",
+        "online learning-room link"
+      ],
+      "status": "PASS",
+      "log": "homework-and-room.txt"
+    },
+    {
+      "cases": [
+        "LES-07: online attendance does not request GPS"
+      ],
+      "status": "FAIL",
+      "log": "attendance-online.txt",
+      "expected": "0 calls to geolocation when upload-intent returns gpsRequired:false, followed by upload and finalization",
+      "observed": "1 call to geolocation",
+      "fixture": "Vite browser component fixture on the unchanged S3 baseline attendance source"
+    },
+    {
+      "cases": [
+        "TE-E04-01"
+      ],
+      "status": "PASS",
+      "log": "e04-match.txt"
+    },
+    {
+      "cases": [
+        "TE-E05-03 timetable boundary"
+      ],
+      "status": "FAIL",
+      "log": "e05-continuous.txt",
+      "expected": "One 05:00 lead-in on both desktop calendars",
+      "observed": "Learner has 0; Tutor has 1",
+      "fixture": "Pinned API-mode Website with controlled timetable responses; separate attendance SQL test covers grouping and check-in boundary."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+(node:30688) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (36444.6227ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37014.8431
