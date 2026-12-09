@@ -1,0 +1,116 @@
+✔ TUT-18 desktop cancels an old private preview, recovers after a network failure and clears it after session expiry (9047.9958ms)
+✔ LRN-26 desktop dashboard displays API catalog recommendations and distinct empty and failed states (3244.2821ms)
+✔ LRN-37 desktop dashboard states the lesson and class counter scopes and uses the account wallet source (3858.7172ms)
+✔ LRN-15 desktop preserves one operation after a lost acknowledgement, reload, and retry in another tab (3758.712ms)
+✔ LRN-23 desktop closed requests include all terminal outcomes and completed classes without active rows (3220.7771ms)
+✔ LRN-23 desktop projects the distinct expired terminal state in list and detail after reload (2565.4883ms)
+✔ LRN-23 desktop projects the distinct conflict terminal state in list and detail after reload (2527.8365ms)
+✔ LRN-23 desktop displays the exact Offering in the card and detail and retains its original schedule (2455.3171ms)
+✔ LRN-13 Learner can start at 06:00 and finish at 24:00 without crossing into the next day (13.1793ms)
+✔ LRN-13 Learner accepts adjacent slots and independent weekdays and rejects a one-minute overlap (0.5662ms)
+✔ LRN-13 desktop shows the lead-in band without creating a 05:00 slot (2170.6659ms)
+✔ LRN-26 desktop search uses the scoped live page and separates a source outage from empty results (2349.1666ms)
+✔ LRN-26 desktop API profile request and empty account pages stay independent of local Demo data (3989.5358ms)
+LRN-31 1440×900 light {"geometry":{"count":7,"maxHeadOffset":0,"x":0,"y":0,"right":110,"bottom":750},"after":{"count":7,"maxHeadOffset":0,"x":110,"y":750,"right":110,"bottom":750},"overlapWidths":[115.5,115.5],"keyboardVisited":8,"clips":0}
+LRN-31 1024×900 dark {"geometry":{"count":7,"maxHeadOffset":0,"x":0,"y":0,"right":200,"bottom":750},"after":{"count":7,"maxHeadOffset":0,"x":200,"y":750,"right":200,"bottom":750},"overlapWidths":[115.5,115.5],"keyboardVisited":8,"clips":0}
+✔ LRN-31 desktop Learner timetable preserves overlap lanes, keyboard details, and the 24:00 end (6273.5438ms)
+LRN-30 UTC desktop 1440×900 {"currentQueries":[{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"},{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"}],"firstWeek":{"start":1,"end":1,"previous":0,"following":0},"nextQueries":[{"from":"2026-12-13T17:00:00.000Z","to":"2026-12-20T16:59:59.999Z"}],"nextWeek":{"start":1,"previous":0}}
+LRN-30 Asia/Ho_Chi_Minh desktop 1440×900 {"currentQueries":[{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"},{"from":"2026-12-06T17:00:00.000Z","to":"2026-12-13T16:59:59.999Z"}],"firstWeek":{"start":1,"end":1,"previous":0,"following":0},"nextQueries":[{"from":"2026-12-13T17:00:00.000Z","to":"2026-12-20T16:59:59.999Z"}],"nextWeek":{"start":1,"previous":0}}
+✔ LRN-30 desktop timetable uses the Vietnam week, date and hour regardless of the browser timezone (3543.0355ms)
+✔ T-API-139-WEB-LIVE T-API-140-WEB-LIVE Tutor and Offering desktop links use the authenticated account ID and same-origin avatar (3191.3248ms)
+✔ API-139 API-140 desktop shows source request IDs and retries metadata and bytes in place (1581.9771ms)
+✔ API-139 API-140 desktop accepts absent metadata and 404 bytes, and declines a nonmatching same-origin descriptor (3072.8771ms)
+✔ API-139 API-140 desktop does not start the avatar lookup before Offering authorization (1437.8162ms)
+LRN-14 desktop 1440×900 verified fixed axis, 7 days, inert 05:00, both formats, student/registrant, 3 slots, 175000 VND, 60 minutes, and exact API POST.
+✔ LRN-14 desktop edits the weekly grid and preserves the full preview in both learning formats (3678.9745ms)
+LRN-14 desktop 1000×900 verified horizontal wheel moves only the timetable while the hour axis stays pinned.
+✔ LRN-14 desktop keeps the hour axis pinned while the weekly grid scrolls horizontally (2455.2317ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (2403.1392ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (2964.8107ms)
+Desktop chromium 158.0.4370.61, guest API fixture, Web artifact D:/TutuorNearMe/tmp/s2-final-integrated/apps/web/dist
+PUB-05 / light 1440×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban đêm > Đăng nhập
+PUB-05 / light 1024×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Bắt đầu ngay > Đăng ký thành viên > Khám phá Cổng Người học > Khám phá Cổng Gia sư > Đăng ký miễn phí ngay
+PUB-05 / dark 1440×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban ngày > Đăng nhập
+PUB-05 / dark 1024×900 100% heading=Tìm đúng gia sư. Học đúng cách. Tiến bộ rõ ràng. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Bắt đầu ngay > Đăng ký thành viên > Khám phá Cổng Người học > Khám phá Cổng Gia sư > Đăng ký miễn phí ngay
+✔ PUB-05 / desktop readability, action, and keyboard order (14036.0703ms)
+PUB-05 /learner light 1440×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Tìm gia sư > Nhu cầu học > Gia sư nổi bật > Quỹ từ thiện > Góc học tập > Chuyển sang chế độ ban đêm > Đăng nhập
+PUB-05 /learner light 1024×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Tìm gia sư ngay > Xem danh mục môn học ↘ > Mở tìm kiếm nâng cao > Xem kết quả > INPUT
+PUB-05 /learner dark 1440×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Tìm gia sư > Nhu cầu học > Gia sư nổi bật > Quỹ từ thiện > Góc học tập > Chuyển sang chế độ ban ngày > Đăng nhập
+PUB-05 /learner dark 1024×900 100% heading=Tìm đúng gia sư, đúng khu vực, đúng lịch rảnh. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Tìm gia sư ngay > Xem danh mục môn học ↘ > Mở tìm kiếm nâng cao > Xem kết quả > INPUT
+✔ PUB-05 /learner desktop readability, action, and keyboard order (11766.2421ms)
+PUB-05 /tutor light 1440×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Tìm lớp > Bảng giá > Quy trình > Quỹ từ thiện > Chuyển sang chế độ ban đêm > Đăng nhập > Đăng ký
+PUB-05 /tutor light 1024×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Đăng ký làm Gia sư ngay > Xem quy trình tạo hồ sơ ↘ > Xem kết quả > INPUT > Tìm trường
+PUB-05 /tutor dark 1440×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Tìm lớp > Bảng giá > Quy trình > Quỹ từ thiện > Chuyển sang chế độ ban ngày > Đăng nhập > Đăng ký
+PUB-05 /tutor dark 1024×900 100% heading=Biến kiến thức của bạn thành những buổi học có giá trị. controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Đăng ký làm Gia sư ngay > Xem quy trình tạo hồ sơ ↘ > Xem kết quả > INPUT > Tìm trường
+✔ PUB-05 /tutor desktop readability, action, and keyboard order (11596.1245ms)
+PUB-05 /help light 1440×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help light 1024×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help light 720×450 200% reflow at 1440×900 heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help dark 1440×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help dark 1024×900 100% heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+PUB-05 /help dark 720×450 200% reflow at 1440×900 heading=Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Trang chủ > Đăng nhập > Tìm kiếm trợ giúp > Xem chính sách > Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào? > Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?
+✔ PUB-05 /help desktop readability, action, and keyboard order (6708.5852ms)
+PUB-05 /policies light 1440×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban đêm > Đăng nhập
+PUB-05 /policies light 1024×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+PUB-05 /policies light 720×450 200% reflow at 1440×900 heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban đêm > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+PUB-05 /policies dark 1440×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chọn vai trò > Năng lực cốt lõi > Đặc quyền đăng ký > Quỹ từ thiện > Tư vấn > Chuyển sang chế độ ban ngày > Đăng nhập
+PUB-05 /policies dark 1024×900 100% heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+PUB-05 /policies dark 720×450 200% reflow at 1440×900 heading=Điều khoản sử dụng, Chính sách & Biểu mẫu chính thức controls=TutorNearMe — trang chủ > Chuyển sang chế độ ban ngày > Mở menu > Điều khoản sử dụng > Chính sách vận hành > Bản cam kết & Biểu mẫu > Khen thưởng & Quỹ Trẻ Em > Văn bản pháp luật
+✔ PUB-05 /policies desktop readability, action, and keyboard order (7933.6415ms)
+PUB-06 / 1024×900 reduced motion completed and primary action hit-tested
+PUB-06 / 1024×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 / 1024×900 reduced motion and unavailable media (7055.8586ms)
+PUB-06 / 1440×900 reduced motion completed and primary action hit-tested
+PUB-06 / 1440×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 / 1440×900 reduced motion and unavailable media (6806.911ms)
+PUB-06 /learner 1024×900 reduced motion completed and primary action hit-tested
+PUB-06 /learner 1024×900 automatic fallback; failed WebM + stills; main navigation works
+✔ PUB-06 /learner 1024×900 reduced motion and unavailable media (12691.0569ms)
+PUB-06 /learner 1440×900 reduced motion completed and primary action hit-tested
+PUB-06 /learner 1440×900 automatic fallback; failed WebM + stills; main navigation works
+✔ PUB-06 /learner 1440×900 reduced motion and unavailable media (13146.1162ms)
+PUB-06 /tutor 1024×900 reduced motion completed and primary action hit-tested
+PUB-06 /tutor 1024×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 /tutor 1024×900 reduced motion and unavailable media (5475.4825ms)
+PUB-06 /tutor 1440×900 reduced motion completed and primary action hit-tested
+PUB-06 /tutor 1440×900 skip while playing; failed WebM + stills; main navigation works
+✔ PUB-06 /tutor 1440×900 reduced motion and unavailable media (5290.1177ms)
+✔ PUB-03 charity introduction keeps the balance private in scope guest (2361.1933ms)
+✔ PUB-03 charity introduction keeps the balance private in scope onboarding (1043.5893ms)
+✔ PUB-03 charity introduction keeps the balance private in scope limited (1164.7794ms)
+✔ PUB-03 learner reads the posted VND value and handles unavailable balance separately (2909.1039ms)
+✔ PUB-03 tutor reads the posted VND value and handles unavailable balance separately (2885.134ms)
+✔ TUT-20 desktop preserves the active avatar after invalid input and revalidates header and profile across updates, tabs and deletion (6286.121ms)
+✔ TUT-12 desktop class tab counts remain consistent across scoped views (2149.2296ms)
+✔ TUT-12 desktop dashboard and timetable keep pending requests out of official lessons (3131.9907ms)
+TUT-03 unverified confirmed from scoped read; activation/publish/apply/timetable blocked
+✔ TUT-03 desktop unverified remains onboarding and cannot activate, publish, apply or enter timetable (3015.9493ms)
+TUT-03 pending review confirmed from scoped read; activation/publish/apply/timetable blocked
+✔ TUT-03 desktop pending review remains onboarding and cannot activate, publish, apply or enter timetable (2116.5514ms)
+TUT-03 verified activation required new login; fresh business grant scopes publication, actual class application and existing timetable
+✔ TUT-03 desktop verified Tutor activates and uses the fresh business grant for profile, publication, application and official lesson (4837.7081ms)
+TUT-03 limited scope redirects to allowed appeals; business lesson data not granted or displayed
+✔ TUT-03 desktop limited Tutor cannot enter profile, publication, application or timetable and retains scoped appeals (1712.257ms)
+TUT-08 desktop HTTP fixture PASS. Exact page 1→2→1; HERE available 7.4 km / 23 min, missing and outage rows unknown; correct class reviewed and application joined by server IDs
+✔ TUT-08 desktop scopes exact filters, resets paging, shows HERE values and binds the reviewed class and Tutor application (2875.199ms)
+TUT-08 desktop HTTP fixture PASS. HERE radius 503 exposes source error; remove radius and recover, with no fabricated route
+✔ TUT-08 desktop reports unavailable HERE radius source and recovers after removing radius (1275.6168ms)
+✔ TUT-07 Offering modal light desktop preserves drafts and reaches 24:00, validation and Save (3002.755ms)
+✔ TUT-07 Offering modal dark desktop preserves drafts and reaches 24:00, validation and Save (2608.7123ms)
+TUT-21 desktop alias/role/F5, own official lesson week, explicit marketplace read, retired 410 canary calls=0
+✔ TUT-21 desktop old schedule alias keeps role and reads own official lessons; class search reads on submit (4843.1803ms)
+TUT-21 desktop trial local rejection with writes=0; ordinary Offering POST 501 retains draft, success redirects=0
+✔ TUT-21 desktop trial remains explicitly unsupported; a 501 from the new post path never reports success (1716.8524ms)
+✔ TUT-13 desktop Tutor timetable distinguishes source failure from an empty official week (3356.7272ms)
+TUT-14 1440×900 light {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":15,"writes":0,"openedLessons":3,"missingLinks":0}
+TUT-14 1024×900 dark {"geometry":{"maximumOffset":0,"sameLeadHeight":true,"sameLeadEnd":true,"titleSizes":[12,12,12]},"aliases":3,"scopedReads":15,"writes":0,"openedLessons":3,"missingLinks":0}
+✔ TUT-14 desktop Tutor has a read-only seven-day schedule and keyboard class-detail navigation (17702.1767ms)
+✔ TUT-17 verified certificate retains its pending state after a hard desktop reload (4684.969ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263555.8506

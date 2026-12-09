@@ -1,0 +1,3 @@
+✔ TUT-19 TF-MEDIA-01 TF-MEDIA-03 Desktop MOV upload, real transcode, blind review, Owner and Learner seek and withdrawal (42412.4835ms)
+✔ TUT-19 TF-MEDIA-02 TF-MEDIA-03 Desktop rejects oversized and invalid video and enforces the ten-video cap (6922.1121ms)
+✔ TF-MEDIA-04 Tutor, blind Admin and Learner view valid PNG/JPEG/PDF with distinct authenticity and content labels (21131.9921ms)

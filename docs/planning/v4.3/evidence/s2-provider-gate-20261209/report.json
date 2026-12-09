@@ -1,0 +1,23 @@
+{
+  "runId": "s2-provider-gate-20261209",
+  "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+  "status": "PASS",
+  "tests": {
+    "TF-FIND-01": "PASS",
+    "TF-FIND-02": "PASS",
+    "TF-FIND-03": "PASS",
+    "TF-FIND-04": "PASS",
+    "TF-MEDIA-01": "PASS",
+    "TF-MEDIA-02": "PASS",
+    "TF-MEDIA-03": "PASS",
+    "TF-MEDIA-04": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-provider-gate-20261209/providers.txt",
+    "docs/planning/v4.3/evidence/s2-provider-gate-20261209/e03-e04.txt",
+    "docs/planning/v4.3/evidence/s2-provider-gate-20261209/find-privacy.txt",
+    "docs/planning/v4.3/evidence/s2-provider-gate-20261209/extra-fixtures.txt",
+    "docs/planning/v4.3/evidence/s2-provider-gate-20261209/media.txt",
+    "docs/planning/v4.3/evidence/s2-provider-gate-20261209/search.txt"
+  ]
+}

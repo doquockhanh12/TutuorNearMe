@@ -6627,8 +6627,15 @@
             "TF-MEDIA-03",
             "TF-MEDIA-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-provider-gate-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-provider-gate-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "C-14",
@@ -8418,10 +8425,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-desktop-42be81a04afe001fb8214c379b73112f6c8729703eda65d62f80f22e2be83430",
-            "criteria": "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-provider-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-integrated-desktop-20261208/report.json"
+              "docs/planning/v4.3/evidence/s2-provider-gate-20261209/report.json"
             ]
           }
         },
@@ -8502,10 +8509,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s2-blind-media-93a4430f09a374b388f9d3cfa2c43e10be52115dfb70c208fd7c3f9e7fd620e9",
-            "criteria": "docs/planning/v4.3/evidence/s2-media-avatar-20261209/phase3.md",
+            "build": "s2-desktop-79b2283df82ea2e38763028019884a80de03bea5078b92bed013a024e0cc30f9",
+            "criteria": "docs/planning/v4.3/evidence/s2-provider-gate-20261209/phase3.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s2-media-avatar-20261209/report.json"
+              "docs/planning/v4.3/evidence/s2-provider-gate-20261209/report.json"
             ]
           }
         },

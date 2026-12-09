@@ -1,0 +1,3 @@
+✔ LRN-04 WEB-030 desktop map without a public location source falls back to working search and renders server distance labels (9819.1149ms)
+✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (3412.0847ms)
+✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (3098.9078ms)
