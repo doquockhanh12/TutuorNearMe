@@ -14274,8 +14274,18 @@
             "T-API-117-AUTH-RBAC",
             "T-API-117-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "API-118",
@@ -14844,8 +14854,18 @@
           "tests": [
             "WEB-036"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "WEB-051",
@@ -14875,8 +14895,18 @@
           "tests": [
             "WEB-064"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "WEB-067",
@@ -14886,8 +14916,18 @@
           "tests": [
             "WEB-067"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "DV-22",
@@ -14954,8 +14994,18 @@
           "tests": [
             "DV-25"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "FIN-01",
@@ -15016,8 +15066,18 @@
           "tests": [
             "FIN-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "FIN-06",
@@ -15242,8 +15302,18 @@
           "tests": [
             "FIN-24"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-01-guard-network-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-02-wallet-e07-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-03-s4-desktop-faults-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/report-04-fee-change-01-tap.json"
+            ]
+          }
         },
         {
           "id": "FIN-25",

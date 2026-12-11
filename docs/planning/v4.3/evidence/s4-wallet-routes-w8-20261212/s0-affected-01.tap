@@ -1,0 +1,22 @@
+ok 1 - BASE-01 — current Website routes and V4.3 requirements have owners and testcase references
+ok 2 - BASE-03 — every Web Core operation has a contract case and a boundary case
+ok 3 - [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation
+ok 4 - [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266)
+ok 5 - [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303)
+ok 6 - [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body
+ok 7 - [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports)
+ok 8 - [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk
+ok 9 - [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row)
+ok 10 - [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files
+ok 11 - [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id
+ok 12 - [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback)
+ok 13 - S0 real PostgreSQL protocol, Nest readiness and Vite proxy on the candidate
+# PASS T-API-012-OK T-API-080-OK T-API-081-OK — authenticated Nest + actual isolated PostgreSQL over the Vite proxy
+# PASS TF-OPS-03 — 20 concurrent DB health requests, migration fixture, SPA reloads and pool drained
+# PASS T-API-012-DB-FAIL T-API-080-DB-FAIL T-API-081-DB-FAIL — liveness 200, readiness 503, valid request IDs and sanitized JSON
+# tests 13
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 14456.2996

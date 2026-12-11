@@ -1,0 +1,32 @@
+ok 1 - TE-E07-01 + TF-WALLET-01: desktop sandbox deposit, class HOLD, clean settlement, fee snapshot, payout cancel and valid payout (FIN-08/12/16)
+    ok 1 - [API-101, API-102, API-265, API-266][FIN-01, FIN-04, FIN-07] UI /learner/wallet staging sandbox topup via /process, list/detail, history, amountExact, independent ledger, and reload consistency
+    ok 2 - [API-101, API-264, API-265, API-266][FIN-01, FIN-05, FIN-06] UI lost-response recovery via Xử lý sandbox and sandbox refund-request ledger reversal
+    ok 3 - [API-101, API-102, API-264, API-266][FIN-05, FIN-06, FIN-07] API idempotency, lost-response retry without double credit, and operationId payload conflict
+    ok 4 - [API-101, API-102, API-264, API-265, API-266][FIN-04, FIN-05] API input, state, and query rejections leave ledger unchanged
+    ok 5 - [API-101, API-264, API-266][FIN-04, FIN-05, FIN-06] Concurrency: parallel intent creation, parallel /process, and parallel /refund-request preserve single-post ledger parity
+    ok 6 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-24] Ownership, sandbox eligibility, and role boundaries across unauthenticated, ineligible learner, second learner, and tutor
+ok 2 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery
+ok 3 - API-117 Tutor reward status: auth, role, query and private read
+ok 4 - API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+ok 5 - API-050 Admin review queue: auth, role, query and private read
+ok 6 - API-051 Admin tutor detail: auth, role, UUID and private read
+ok 7 - API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+ok 8 - TE-E07-04 Tutor desktop requests the Tutor Rewards API
+ok 9 - TE-E11-04 Admin rewards tab requests the Admin Rewards API
+ok 10 - S4 [simulated] API-297/298 WEB-0CALL browser funding skips legacy escrow POST endpoints
+ok 11 - S4 [simulated] API-264/265/266/269/270 POST guards return 401 guest, 403 missing CSRF, 400 ApiError
+ok 12 - T-API-101-WEB-LIVE: learner payment detail GET and 500 requestId
+ok 13 - T-API-101-WEB-LIVE: tutor payment detail GET and 500 requestId
+ok 14 - API-103,146-150: guest 401 and role restrictions
+ok 15 - API-146,149,150: posted balance, ownership, pagination and time boundaries
+ok 16 - API-103,147,148: list pagination and query validation
+ok 17 - API-297/298: direct legacy mutation guards
+ok 18 - WEB-036 FIN-02/03/15: learner wallet, detail, escrow tab and reload
+ok 19 - WEB-067 FIN-02/03/15: tutor wallet, detail, income and reload
+ok 20 - FIN-01/24: 503 wallet read shows error without fixture or demo balance
+# tests 25
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 306970.6093

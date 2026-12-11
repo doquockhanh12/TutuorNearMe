@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "build": "s4-w8:35fe358ef8a6863ebc4b1e11a0aaa9c544ff9f2de19dd04c2698b2ed0602e6f4",
+  "runId": "s4-wallet-routes-w8-20261212-wallet-e07-01.tap",
+  "tests": {
+    "T-API-117-AUTH-RBAC": "PASS",
+    "FIN-05": "PASS",
+    "FIN-24": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-wallet-routes-w8-20261212/wallet-e07-01.tap"
+}
