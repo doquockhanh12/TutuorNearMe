@@ -1,0 +1,26 @@
+✔ LES-07 online attendance uploads a fresh image and finalizes without location (10604.6766ms)
+✔ TE-E05-03 a checkout with the displayed revision updates both lesson views without duplicating events (13185.2825ms)
+✔ LES-07 Tutor can open and submit online attendance from the desktop lesson detail (8899.6258ms)
+✔ LES-03 Tutor timetable deep link and switching retain lesson-scoped data (23645.9215ms)
+✔ LES-03 Learner timetable opens lesson two and preserves homework/completion across switching and reload (20751.1803ms)
+✔ LES online room follows the server-provided lesson link on desktop (21969.3884ms)
+✔ E05-03 actual SQL groups adjacent lessons and permits check-in only at first boundary (6596.7177ms)
+✔ E05-03 both desktop timetables render adjacent and next-day lessons from the same API rows (10690.3658ms)
+✔ E05-03 learner desktop shows the 05:00 lead-in without splitting 06:00 lessons (6083.7405ms)
+✔ E05-03 tutor desktop shows the 05:00 lead-in without splitting 06:00 lessons (4855.1592ms)
+✔ LES-26 learner aborts both reads for the previous lesson and recovers each panel independently (14463.9379ms)
+✔ LES-26 tutor aborts both reads for the previous lesson and recovers each panel independently (13196.1749ms)
+✔ LES-26 a late note save for the first lesson cannot change the second lesson revision (4660.9059ms)
+✔ DV-05 DV-06 fixed scheduling window and lease boundaries (4551.0185ms)
+✔ Tutor updates the selected online lesson room and sees the saved link after reload (5791.8818ms)
+✔ LES-04 desktop uses the server note and revision, then reads the saved note after reload (6911.1756ms)
+✔ TF-MATCH-03 TF-MATCH-05 MAT-04 optimizer matches independent subset oracle (11.0859ms)
+✔ DV-08 synthetic directional home route exceeds gap without losing existing lessons (14.7284ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190843.5465

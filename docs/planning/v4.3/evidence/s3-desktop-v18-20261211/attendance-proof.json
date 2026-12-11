@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-report.json"
+  ]
+}

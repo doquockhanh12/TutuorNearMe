@@ -1,0 +1,18 @@
+(node:33080) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-02 online check-in rejects GPS, early checkout, and incomplete capture (49240.5558ms)
+(node:16824) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ATTENDANCE_QUEUE_BASELINE {"guest":401,"learner":403,"tutor":403,"adminStatus":200,"adminBody":{"data":[{"lessonId":"[fixture-id]","eventId":"[fixture-id]","eventType":"check_in","recordedAt":"2026-12-11T17:11:09.225Z","title":"Đại số kiểm tra yêu cầu"}],"meta":{"page":1,"limit":20,"hasMore":false}},"invalidPage":400,"pagePath":"/admin/finance","tab":true,"afterStatus":200,"afterBody":{"data":[],"meta":{"page":1,"limit":20,"hasMore":false}}}
+✔ TF-ATT three failed GPS attempts and Admin decision (60787.5035ms)
+(node:32544) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ desktop in-person attendance retries GPS and hides internal status and anomaly codes (54934.7968ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205962.5718

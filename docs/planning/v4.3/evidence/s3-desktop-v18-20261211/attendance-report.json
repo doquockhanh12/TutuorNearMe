@@ -1,0 +1,27 @@
+{
+  "runId": "s3-v18-attendance-20261211",
+  "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-original-confirmations.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-retry.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-sql.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy-and-boundaries.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt"
+  ],
+  "tests": {
+    "TF-ATT-01": "PASS",
+    "TF-ATT-02": "PASS",
+    "TF-ATT-03": "PASS",
+    "TF-ATT-04": "PASS",
+    "TF-ATT-05": "PASS",
+    "TE-E05-02": "PASS",
+    "TE-E05-03": "PASS",
+    "CC-429-04": "PASS",
+    "LES-06": "PASS",
+    "LES-07": "PASS",
+    "LES-08": "PASS",
+    "LES-09": "PASS",
+    "LES-10": "PASS"
+  }
+}
