@@ -1,0 +1,26 @@
+{
+  "build": "s3-desktop-fb0de3b5f284f1e56e82f6f686bdbe880387bfe37ce87e861fbdc4b7a55ddf55",
+  "runId": "s3-v10-attendance-reads-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/attendance-watermark.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/tutor-cutoff.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/attendance-image.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v9-20261209/openapi.txt"
+  ],
+  "tests": {
+    "T-API-090-CONTRACT": "PASS",
+    "T-API-090-AUTH-RBAC": "PASS",
+    "T-API-090-SCOPE-ID": "PASS",
+    "T-API-090-WEB-LIVE": "PASS",
+    "T-API-091-CONTRACT": "PASS",
+    "T-API-091-AUTH-RBAC": "PASS",
+    "T-API-091-SCOPE-ID": "PASS",
+    "T-API-091-WEB-LIVE": "PASS",
+    "T-API-093-CONTRACT": "PASS",
+    "T-API-093-AUTH-RBAC": "PASS",
+    "T-API-093-SCOPE-ID": "PASS",
+    "T-API-093-QUERY-EDGE": "PASS",
+    "T-API-093-WEB-LIVE": "PASS"
+  }
+}

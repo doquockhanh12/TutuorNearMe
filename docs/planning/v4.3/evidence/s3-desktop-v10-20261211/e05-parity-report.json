@@ -1,0 +1,11 @@
+{
+  "build": "s3-desktop-fb0de3b5f284f1e56e82f6f686bdbe880387bfe37ce87e861fbdc4b7a55ddf55",
+  "runId": "s3-v10-e05-parity-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/parity-rollback.txt"
+  ],
+  "tests": {
+    "TE-E05-04": "PASS"
+  }
+}

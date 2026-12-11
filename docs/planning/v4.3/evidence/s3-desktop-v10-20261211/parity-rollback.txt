@@ -1,0 +1,19 @@
+(node:33504) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-CAL-02 a separate Tutor account on the same identity cannot read or edit the Learner class (31736.0784ms)
+✔ TF-CAL-03 tutor cancels a superseded week read and renders each boundary lesson once (2197.6232ms)
+✔ TF-CAL-03 learner cancels a superseded week read and renders each boundary lesson once (2174.8326ms)
+(node:30952) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-04 both roles compare completion, rating and all lesson dates across screens (33931.7992ms)
+(node:28808) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-09 DV-10 actual BIND rolls back all rows on late failure and retries exactly once (24668.6743ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103326.3153

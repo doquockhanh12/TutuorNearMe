@@ -1,0 +1,15 @@
+{
+  "build": "s3-desktop-fb0de3b5f284f1e56e82f6f686bdbe880387bfe37ce87e861fbdc4b7a55ddf55",
+  "runId": "s3-v10-cutoffs-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/attendance-ttl.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/attendance-watermark.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/tutor-cutoff.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/completion-guards.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v10-20261211/lesson-db.txt"
+  ],
+  "tests": {
+    "TE-E05-02": "PASS"
+  }
+}

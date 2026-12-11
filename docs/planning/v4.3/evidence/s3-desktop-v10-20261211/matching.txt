@@ -1,0 +1,20 @@
+(node:13172) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (61095.7344ms)
+(node:33680) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-277 fund guards, concurrent replay and desktop persisted state (42815.1284ms)
+(node:40924) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-MATCH-05 native two windows preserve a prebound class and reconcile twelve lessons (35899.1648ms)
+✔ DV-05 DV-06 fixed scheduling window and lease boundaries (3445.6859ms)
+✔ TF-MATCH-03 TF-MATCH-05 MAT-04 optimizer matches independent subset oracle (7.646ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156195.5516
