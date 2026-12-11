@@ -1,0 +1,32 @@
+{
+  "runId": "api306-staging-20261212-043321",
+  "head": "f5312a1266daf46bda7c76c7ef71ce141f25e238",
+  "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+  "exitCode": 0,
+  "steps": [
+    {
+      "step": "IDENTITY_READ",
+      "status": "PASS"
+    },
+    {
+      "step": "GUEST",
+      "status": "PASS"
+    },
+    {
+      "step": "RECOVER",
+      "status": "PASS"
+    },
+    {
+      "step": "SESSION_ME",
+      "status": "PASS"
+    },
+    {
+      "step": "CHARITY_READ",
+      "status": "PASS"
+    },
+    {
+      "step": "DESKTOP",
+      "status": "PASS"
+    }
+  ]
+}

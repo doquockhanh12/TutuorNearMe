@@ -1,0 +1,17 @@
+{
+  "runId": "s4-charity-auth-02",
+  "profile": "loopback simulated; PayOS disabled",
+  "exitCode": 0,
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='authenticated learner and tutor read exact' apps/web/tests/v4/s4-charity.live.test.mjs",
+  "filtered": [
+    "ok 1 - API-306 / FIN-22: authenticated learner and tutor read exact 0.00 VND from isolated ledger with private, no-store and strict context/query rejection",
+    "# tests 1",
+    "# suites 0",
+    "# pass 1",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 31540.9559"
+  ]
+}

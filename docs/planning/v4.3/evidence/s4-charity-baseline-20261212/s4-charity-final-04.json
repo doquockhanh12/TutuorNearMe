@@ -1,0 +1,28 @@
+{
+  "runId": "s4-charity-final-04",
+  "head": "791f5bb5802ce8493b7d983e8e78a9f0b6a90157",
+  "sha256": "efabaa6e762518bff6228da1f04f66bb4c83c985adcf2db98297202198876fe9",
+  "exitCode": 0,
+  "profile": "loopback simulated; PayOS disabled",
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-charity.live.test.mjs",
+  "env": {
+    "TNM_S4_SIMULATED": "1",
+    "S1_API_DIST": "tmp/s3-integrated/apps/api/dist-v16",
+    "S1_WEB_DIST": "tmp/s3-integrated/v18-web-dist"
+  },
+  "filtered": [
+    "ok 1 - WEB-021 / WEB-027 / WEB-051 / API-306: guest /charity shows intro and login CTA with zero balance requests; guest API returns 401 and legacy path 404",
+    "ok 2 - API-306 / FIN-22: authenticated learner and tutor read exact 0.00 VND from isolated ledger with private, no-store and strict context/query rejection",
+    "ok 3 - WEB-021 / WEB-027 / WEB-051: authenticated desktop routes render live 0.00 VND balance without demo fallback and enforce role guards",
+    "ok 4 - WEB-021 / WEB-027 [controlled fault]: desktop 503 unavailable state renders explicit status error and never fabricates 0 đ or demo data",
+    "ok 5 - WEB-021 / WEB-027 / WEB-051: controlled 125000.50 VND response renders exact decimals for learner and tutor",
+    "# tests 5",
+    "# suites 0",
+    "# pass 5",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 34903.7976"
+  ]
+}

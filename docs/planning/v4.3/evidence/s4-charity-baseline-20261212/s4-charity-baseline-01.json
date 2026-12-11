@@ -1,0 +1,26 @@
+{
+  "runId": "s4-charity-baseline-01",
+  "profile": "loopback simulated; PayOS disabled",
+  "exitCode": 1,
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-charity.live.test.mjs",
+  "filtered": [
+    "ok 1 - WEB-021 / WEB-027 / WEB-051 / API-306: guest /charity shows intro and login CTA with zero balance requests; guest API returns 401 and legacy path 404",
+    "not ok 2 - API-306 / FIN-22: authenticated learner and tutor read exact 0.00 VND from isolated ledger with private, no-store and strict context/query rejection",
+    "  error: |-",
+    "    Expected 401 for stale X-Account-Context UUID, got 409",
+    "    409 !== 401",
+    "ok 3 - WEB-021 / WEB-027 / WEB-051: authenticated desktop routes render live 0.00 VND balance without demo fallback and enforce role guards",
+    "ok 4 - WEB-021 / WEB-027 [controlled fault]: desktop 503 unavailable state renders explicit status error and never fabricates 0 đ or demo data",
+    "not ok 5 - API-306 / FIN-22 / WEB-021 / WEB-027 / WEB-051: nonzero synthetic posted VND entries reflect exact decimals and exclude pending and non-charity rows live",
+    "  error: 'new row for relation \"ledger_transactions\" violates check constraint \"ledger_transactions_transaction_type_check\"'",
+    "  code: '23514'",
+    "# tests 5",
+    "# suites 0",
+    "# pass 3",
+    "# fail 2",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 44405.0225"
+  ]
+}
