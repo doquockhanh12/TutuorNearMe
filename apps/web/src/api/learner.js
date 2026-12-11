@@ -167,19 +167,26 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
   }
   if (path.startsWith('/learner/classes/')) {
     const id = path.split('/').at(-1);
-    const row = await learnerRead(`/classes/${encodeURIComponent(id)}`).catch(error => {
+    const readOptional = target => learnerRead(target).catch(error => {
       if (error.status !== 404) throw error;
       return null;
     });
+    const row = await readOptional(`/classes/${encodeURIComponent(id)}`);
     if (row) state.classPosts = [mapClass(row, user)];
     const requestId = row ? row.request_id : id;
-    if (requestId) {
+    if (row && requestId) {
       const [request, lessons] = await Promise.all([
         learnerRead(`/requests/${encodeURIComponent(requestId)}`),
-        learnerClassLessons(requestId, row?.id),
+        learnerClassLessons(requestId, row.id),
       ]);
       state.requests = [mapRequest(request)];
       state.lessons = lessons;
+    } else if (!row && requestId) {
+      const request = await readOptional(`/requests/${encodeURIComponent(requestId)}`);
+      if (request) {
+        state.requests = [mapRequest(request)];
+        state.lessons = await learnerClassLessons(requestId);
+      }
     }
   }
   if (path === '/requests' || /^\/requests\/(?!new$)/.test(path)) {
