@@ -1,0 +1,10 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/release.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/sdd-2-report.json",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-gates-report.json",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
+  ]
+}
