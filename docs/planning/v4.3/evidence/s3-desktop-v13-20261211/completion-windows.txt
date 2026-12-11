@@ -1,0 +1,16 @@
+(node:33644) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-01 desktop confirms an ended lesson without a check-in and keeps the exact escrow (34256.406ms)
+(node:33680) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"instant":"2026-12-21T11:00:00.000Z","deadline":"2026-12-21T11:00:00.000Z","status":409,"code":"FINANCIAL_STATE_CONFLICT","reportCount":0,"ledgerUnchanged":true,"escrowUnchanged":true}
+{"instant":"2026-12-21T11:00:00.001Z","deadline":"2026-12-21T11:00:00.000Z","status":409,"code":"FINANCIAL_STATE_CONFLICT","reportCount":0,"ledgerUnchanged":true,"escrowUnchanged":true}
+✔ Tutor completion submission is rejected after its established deadline (37399.8978ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42075.6086

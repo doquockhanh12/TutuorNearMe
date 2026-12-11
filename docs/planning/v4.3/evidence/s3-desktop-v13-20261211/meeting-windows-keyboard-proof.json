@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/meeting-windows-keyboard-report.json"
+  ]
+}

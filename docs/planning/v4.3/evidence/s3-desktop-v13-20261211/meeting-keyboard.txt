@@ -1,0 +1,25 @@
+(node:20836) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ native schedule homework mirrors learner and tutor lesson panels (28842.417ms)
+(node:28124) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LES25_TEXT {"label":"1440 light lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":179.328125,"scrollWidth":140,"clientWidth":140}
+LES25_REFLOW {"width":1440,"theme":"light","zoom":1.25,"scroll":1440,"focus":179.328125}
+LES25_TEXT {"label":"1024 dark lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":162.328125,"scrollWidth":127,"clientWidth":127}
+LES25_REFLOW {"width":1024,"theme":"dark","zoom":1.25,"scroll":1024,"focus":162.328125}
+✔ LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus (28325.7393ms)
+(node:5732) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LES05_API: scoped address and room; cancelled mutation rejected
+✔ LES-05 native learner meeting and private in-person location on desktop (22024.8599ms)
+(node:12088) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-160 tutor updates a bound online lesson and guards ownership, CSRF and replay (24201.5055ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115420.606
