@@ -1,0 +1,31 @@
+(node:33692) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+HOME_CUTOFF {"beforeClock":"DB clock","exactClock":"fixture injected equality","afterClock":"DB clock","readyAfterCutoff":true,"rejectedCleanup":2,"acceptedReceipts":1}
+✔ native homework Storage before, exactly at, and after cutoff; replay and cleanup (50587.1173ms)
+(node:5588) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-005, 159, 258–260 native homework mutations preserve the authorized revision and held tuition (40811.5334ms)
+(node:27748) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-13 DV-17 Storage cutoff and PostgreSQL download versus replacement commit orders (52169.4585ms)
+(node:3912) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+HOME_WEB_FAILURES [{"path":"/api/lessons/[fixture-id]/materials/[fixture-id]/download","reference":"HOME-095-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-095-REQUEST"},{"path":"/api/lessons/[fixture-id]/materials/[fixture-id]/submissions/[fixture-id]/download","reference":"HOME-097-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-097-REQUEST"},{"path":"/api/lessons/[fixture-id]/materials/[fixture-id]/submissions","reference":"HOME-096-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-096-REQUEST Tải lại"},{"path":"/api/lessons/[fixture-id]/materials","reference":"HOME-094-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-094-REQUEST Tải lại"}]
+✔ API-094..097 native HOME read scope, bytes, versions, pagination and desktop CTA (49206.4389ms)
+(node:34592) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ native schedule homework mirrors learner and tutor lesson panels (46123.8862ms)
+(node:28684) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-HOME-02 tutor amends the exact grade after posted class settlement (35028.7382ms)
+(node:28436) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ desktop homework writes use native APIs, retry safely, and refresh across roles (52065.2124ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208243.1134
