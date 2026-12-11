@@ -43,6 +43,7 @@ import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { timeLabel } from '../../data/tutorSchedule.js';
 import { isApiMode } from '../../api/mode.js';
 import { tutorMoney } from '../../api/tutor.js';
+import { financialHundredths } from '../../api/payments.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorOnboarding, { onboardingSteps } from './TutorOnboarding.jsx';
@@ -281,7 +282,8 @@ export default function TutorDashboard() {
   const eligibleCount = isApiMode()
     ? incomeSummary?.stats?.eligibleLessons ?? 0
     : lessons.filter((l) => l.status !== 'cancelled').length;
-  const ratingValue = Number.isFinite(profile?.rating) ? profile.rating : '—';
+  const rating = isApiMode() ? incomeSummary?.stats?.ratingAverage : profile?.rating;
+  const ratingValue = Number.isFinite(rating) ? rating : '—';
   const completionRate = isApiMode()
     ? incomeSummary?.stats?.completionRate ?? null
     : eligibleCount
@@ -963,10 +965,10 @@ export default function TutorDashboard() {
               {/* Bottom Row: Monthly 3-Color Earnings Bars + Tracked Classes */}
               <div className="tutor-3col-bottom-grid">
                 {/* 1. Monthly Earnings Card (#tutor-income preserved for e2e) */}
-                <section id="tutor-income" className="tutor-3col-card tutor-3col-income-card" aria-label="Thu nhập theo tháng">
+                <section id="tutor-income" className="tutor-3col-card tutor-3col-income-card" aria-label={isApiMode() ? 'Học phí buổi hoàn tất theo tháng' : 'Thu nhập theo tháng'}>
                   <div className="tutor-3col-card__head">
                     <div>
-                      <h3 className="tutor-3col-card__title">Thu nhập theo tháng (6 tháng gần nhất)</h3>
+                      <h3 className="tutor-3col-card__title">{isApiMode() ? 'Học phí buổi hoàn tất (6 tháng gần nhất)' : 'Thu nhập theo tháng (6 tháng gần nhất)'}</h3>
                       <p className="tutor-3col-card__desc">
                         Tháng {monthLabel}{isApiMode() ? '' : ` · Sau phí sàn ${income?.feePercent ?? 10}%`}
                       </p>
@@ -983,7 +985,13 @@ export default function TutorDashboard() {
                     </span>
                   </div>
 
-                  <div className="tutor-3col-bars" role="img" aria-label="Biểu đồ cột thu nhập 6 tháng gần nhất">
+                  {isApiMode() && <section aria-label="Thu nhập dự kiến">
+                    <span>Thu nhập dự kiến</span>{' '}
+                    <strong>{financialHundredths(incomeSummary?.expectedTeachingIncomeHundredths)}</strong>
+                    <p>Sau phí và nghĩa vụ, trước quyết toán.</p>
+                  </section>}
+
+                  <div className="tutor-3col-bars" role="img" aria-label={isApiMode() ? 'Biểu đồ học phí buổi hoàn tất 6 tháng gần nhất' : 'Biểu đồ cột thu nhập 6 tháng gần nhất'}>
                     {monthlyIncomeBars.map((bar) => (
                       <div
                         key={bar.key}
@@ -1002,7 +1010,7 @@ export default function TutorDashboard() {
                     ))}
                   </div>
 
-                  <div className="tutor-3col-income-legend" aria-label="Chú giải mức thu nhập theo tháng">
+                  <div className="tutor-3col-income-legend" aria-label={isApiMode() ? 'Chú giải mức học phí theo tháng' : 'Chú giải mức thu nhập theo tháng'}>
                     <span className="tutor-3col-legend-item">
                       <i className="tutor-3col-legend-dot is-tier-high" aria-hidden="true" />
                       Cao · Cam
@@ -1136,14 +1144,14 @@ export default function TutorDashboard() {
                         : profile?.fee
                         ? `${formatFee(Number(profile.fee))} / buổi`
                         : 'Chưa cập nhật'}
-                      {!Number.isFinite(profile?.rating) ? ' · Chưa có đánh giá' : ''}
+                      {!Number.isFinite(rating) ? ' · Chưa có đánh giá' : ''}
                     </span>
                   </div>
                 </div>
 
                 <div className="tutor-3col-stat-tiles">
                   <Link to="/tutor/wallet?tab=income" className="tutor-3col-stat-tile tutor-3col-stat-tile--purple">
-                    <span>Thu nhập ròng tháng này</span>
+                    <span>{isApiMode() ? 'Học phí buổi hoàn tất tháng này' : 'Thu nhập ròng tháng này'}</span>
                     <strong>{formatFee(monthlyTotal)}</strong>
                   </Link>
                   <Link to="/tutor/classes" className="tutor-3col-stat-tile tutor-3col-stat-tile--sun">

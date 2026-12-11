@@ -30,6 +30,8 @@ import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { groupTutorLessons, isSpecificAddress } from './TutorClasses.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { tutorMoney } from '../../api/tutor.js';
+import { fetchLessonDetail } from '../../api/lessons.js';
+import { financialHundredths } from '../../api/payments.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import LessonHomework from '../domain/LessonHomework.jsx';
 import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
@@ -351,6 +353,20 @@ export default function TutorClassDetail() {
 
   const safeLessonIndex = Math.min(Math.max(0, selectedLessonIndex), Math.max(0, customLessons.length - 1));
   const currentLesson = customLessons[safeLessonIndex] || customLessons[0] || null;
+  const [projection, setProjection] = useState(null);
+  useEffect(() => {
+    const lessonId = currentLesson?.id;
+    if (!apiMode || !lessonId) return;
+    const controller = new AbortController();
+    let active = true;
+    setProjection(null);
+    fetchLessonDetail(lessonId, controller.signal).then(result => {
+      if (active) setProjection({ lessonId, accountId: user?.id, context: user?.context, value: result.ok ? result.data?.expectedTeachingIncomeHundredths : null });
+    }).catch(() => { if (active) setProjection(null); });
+    return () => { active = false; controller.abort(); };
+  }, [apiMode, currentLesson?.id, user?.id, user?.context]);
+  const projectedIncome = projection?.lessonId === currentLesson?.id
+    && projection?.accountId === user?.id && projection?.context === user?.context ? projection?.value : null;
 
   // Sync title input, draft notes and load server lesson notes when switching lessons
   useEffect(() => {
@@ -908,6 +924,11 @@ export default function TutorClassDetail() {
                   : 'Theo từng buổi'}
             </strong>
             <small>Học phí đã chốt trong thỏa thuận</small>
+            {apiMode && <section aria-label="Thu nhập dự kiến của lớp" style={{ marginTop: 8 }}>
+              <span>Thu nhập dự kiến của lớp</span>
+              <strong>{financialHundredths(projectedIncome)}</strong>
+              <small>Sau phí và nghĩa vụ, trước quyết toán</small>
+            </section>}
           </StaggerItem>
           <StaggerItem as="article">
             <span>Buổi đang chọn</span>

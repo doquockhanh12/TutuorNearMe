@@ -9,6 +9,7 @@ import { lockActiveActor } from '../common/active-actor.js';
 import { lockVerifiedUser } from '../authorization/identity-verification.policy.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { databaseErrorCode } from '../common/database-error.js';
+import { calculateClassCloseout, type CloseoutLesson } from '../payments/class-closeout.js';
 
 const lessonSelect = {
   id: true, request_id: true, tutor_id: true, learner_id: true, discipline_id: true,
@@ -24,6 +25,14 @@ const lessonSelect = {
 } satisfies Prisma.lessonsSelect;
 
 type SelectedLesson = Prisma.lessonsGetPayload<{ select: typeof lessonSelect }>;
+type TutorCloseoutFacts = {
+  request_id: string;
+  expected_count: number;
+  reserved_hundredths: string;
+  platform_fee_bps: number;
+  chargeable_termination_role: 'learner' | 'tutor' | null;
+  lessons: Array<Omit<CloseoutLesson, 'feeHundredths'> & { feeHundredths: string }>;
+};
 type LessonStatus = { id: string; status: string; outcome: 'completed' | 'not_completed' | null;
   outcome_at: Date | null; completed_at: Date | null; join_allowed: boolean };
 const present = (row: SelectedLesson, status: LessonStatus, user: AuthPrincipal) => ({
@@ -182,6 +191,31 @@ export class LessonsService {
     }, { isolationLevel: 'RepeatableRead' });
   }
 
+  private async expectedTeachingIncome(tx: Prisma.TransactionClient, userId: string, requestId: string | null = null) {
+    const classes = await tx.$queryRaw<TutorCloseoutFacts[]>`
+      SELECT * FROM tnm_private.tutor_class_closeout_facts(${userId}::uuid,${requestId}::uuid)`;
+    if (!classes.length) return null;
+
+    let total = 0n;
+    try {
+      for (const facts of classes) {
+        const amount = calculateClassCloseout({
+          requestId: facts.request_id,
+          expectedCount: facts.expected_count,
+          reservedHundredths: BigInt(facts.reserved_hundredths),
+          platformFeeBps: facts.platform_fee_bps,
+          chargeableTerminationBy: facts.chargeable_termination_role,
+          lessons: facts.lessons.map(lesson => ({ ...lesson, feeHundredths: BigInt(lesson.feeHundredths) })),
+        });
+        total += amount.teachingIncome;
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === 'CLASS_CLOSEOUT_RECONCILIATION_REQUIRED') return null;
+      throw error;
+    }
+    return total.toString();
+  }
+
   private async income(tx: Prisma.TransactionClient,userId: string) {
     const groups = await tx.$queryRaw<Array<{ key: string; subject: string | null; total: string; count: number }>>`
       SELECT to_char(l.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM') AS key,
@@ -192,13 +226,19 @@ export class LessonsService {
         AND l.starts_at >= (date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')-interval '5 months') AT TIME ZONE 'Asia/Ho_Chi_Minh'
         AND l.starts_at < (date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')+interval '1 month') AT TIME ZONE 'Asia/Ho_Chi_Minh'
       GROUP BY key,coalesce(d.name,s.name,l.learning_title_snapshot) ORDER BY key,subject`;
-    const clock = await tx.$queryRaw<Array<{ month: string; activeLessons: number; completedLessons: number; eligibleLessons: number; pendingCount: number }>>`
+    const clock = await tx.$queryRaw<Array<{ month: string; activeLessons: number; completedLessons: number; eligibleLessons: number; pendingCount: number; ratingAverage: number | null }>>`
       SELECT to_char(now() AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM') AS month,
         count(*) FILTER(WHERE effective.status NOT IN ('completed','cancelled'))::int AS "activeLessons",
         count(*) FILTER(WHERE effective.status='completed')::int AS "completedLessons",
         count(*) FILTER(WHERE NOT effective.physically_cancelled)::int AS "eligibleLessons",
         (SELECT count(*)::int FROM public.tutoring_requests r JOIN public.tutor_profiles tr ON tr.id=r.tutor_id
-          WHERE tr.user_id=${userId}::uuid AND r.status='pending') AS "pendingCount"
+          WHERE tr.user_id=${userId}::uuid AND r.status='pending') AS "pendingCount",
+        (SELECT round(avg(review.rating),2)::double precision
+          FROM public.lesson_reviews review JOIN public.lessons rated ON rated.id=review.lesson_id
+          JOIN public.tutor_profiles owner ON owner.id=rated.tutor_id
+          JOIN LATERAL tnm_private.lesson_participant_status(${userId}::uuid,rated.id) lesson_status ON true
+          WHERE owner.user_id=${userId}::uuid AND review.reviewee_id=${userId}::uuid AND review.reviewer_id=rated.learner_id
+            AND review.direction='learner_to_tutor' AND review.moderation_status='approved' AND lesson_status.status='completed') AS "ratingAverage"
       FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
       JOIN LATERAL tnm_private.lesson_participant_status(${userId}::uuid,l.id) effective ON true
       WHERE t.user_id=${userId}::uuid`;
@@ -212,7 +252,9 @@ export class LessonsService {
         lessonCount: bySubject.reduce((sum,row)=>sum+row.lessonCount,0), bySubject, topSubject: bySubject[0] ?? null };
     });
     const { month: _month, ...stats } = clock[0];
-    return { months, currentMonth: months[5], stats: { ...stats, completionRate: stats.eligibleLessons ? Math.round(stats.completedLessons/stats.eligibleLessons*100) : null } };
+    const expectedTeachingIncomeHundredths = await this.expectedTeachingIncome(tx, userId);
+    return { months, currentMonth: months[5], expectedTeachingIncomeHundredths,
+      stats: { ...stats, completionRate: stats.eligibleLessons ? Math.round(stats.completedLessons/stats.eligibleLessons*100) : null } };
   }
 
   async detail(user: AuthPrincipal, id: string) {
@@ -232,7 +274,10 @@ export class LessonsService {
         SELECT lesson_ids AS "groupLessonIds", revision AS "groupRevision",
           starts_at AS "startsAt", ends_at AS "endsAt"
         FROM tnm_private.lesson_attendance_group(${user.userId}::uuid,${id}::uuid)`;
-      return { ...present(row, status, user), attendanceGroup: group ?? null };
+      const result = { ...present(row, status, user), attendanceGroup: group ?? null };
+      if (user.role !== 'tutor') return result;
+      const expectedTeachingIncomeHundredths = row.request_id ? await this.expectedTeachingIncome(tx, user.userId, row.request_id) : null;
+      return { ...result, expectedTeachingIncomeHundredths };
     }, { isolationLevel: 'RepeatableRead' });
   }
 }

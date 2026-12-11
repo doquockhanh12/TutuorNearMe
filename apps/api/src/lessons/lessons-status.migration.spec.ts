@@ -25,6 +25,7 @@ describe('participant Lesson status projection', () => {
         starts_at timestamptz,created_at timestamptz,completed_at timestamptz,fee_per_session_minor bigint,
         discipline_id uuid,subject_id uuid,learning_title_snapshot text,format text DEFAULT 'online',meeting_url text DEFAULT 'https://local.invalid/lesson');
       CREATE TABLE public.tutor_profiles(id uuid PRIMARY KEY,user_id uuid);
+      CREATE TABLE public.lesson_reviews(lesson_id uuid,reviewer_id uuid,reviewee_id uuid,direction text,moderation_status text,rating smallint);
       CREATE TABLE public.disciplines(id uuid PRIMARY KEY,name text);
       CREATE TABLE public.subjects(id uuid PRIMARY KEY,name text);
       CREATE TABLE public.tutoring_requests(id uuid PRIMARY KEY,tutor_id uuid,status text);
@@ -36,6 +37,10 @@ describe('participant Lesson status projection', () => {
       CREATE FUNCTION tnm_private.lesson_attendance_group(uuid,uuid)
         RETURNS TABLE(lesson_ids uuid[],revision text,starts_at timestamptz,ends_at timestamptz) LANGUAGE sql AS
         $$ SELECT ARRAY[$2],'fixture-revision',NULL::timestamptz,NULL::timestamptz $$;
+      CREATE FUNCTION tnm_private.tutor_class_closeout_facts(uuid,uuid)
+        RETURNS TABLE(request_id uuid,expected_count integer,reserved_hundredths text,platform_fee_bps integer,
+          chargeable_termination_role text,lessons jsonb) LANGUAGE sql AS
+        $$ SELECT NULL::uuid,NULL::integer,NULL::text,NULL::integer,NULL::text,NULL::jsonb WHERE false $$;
     `);
     const source = readFileSync(new URL('../../../../supabase/migrations/20261128107000_project_lesson_terminal_outcomes.sql',import.meta.url),'utf8');
     await db.exec(source);
@@ -55,6 +60,9 @@ describe('participant Lesson status projection', () => {
     }
     await db.query("INSERT INTO tnm_private.lesson_teaching_outcomes VALUES ($1,'completed',$4),($2,'not_completed',$4),($3,'completed',$4)",
       [id(11),id(12),id(13),confirmed]);
+    await db.query(`INSERT INTO public.lesson_reviews VALUES
+      ($1,$4,$5,'learner_to_tutor','approved',9),($2,$4,$5,'learner_to_tutor','approved',1),
+      ($3,$4,$5,'learner_to_tutor','pending',10)`,[id(11),id(13),id(15),learner,tutor]);
     await db.query("INSERT INTO tnm_private.class_appeal_cases VALUES ($1,$2,'teaching_outcome',$3,$3,NULL,NULL,NULL)",[id(30),request,id(12)]);
     await db.query("INSERT INTO tnm_private.class_appeal_decisions VALUES ($1,'initial','completed')",[id(30)]);
 
@@ -105,7 +113,8 @@ describe('participant Lesson status projection', () => {
 
   it('counts terminal outcomes consistently and keeps the new reader private to the backend',async () => {
     const tutorList=await service.list(actor(tutor,'tutor'),options({summary:'income'}));
-    expect(tutorList.summary?.stats).toMatchObject({activeLessons:2,completedLessons:2,eligibleLessons:5,completionRate:40});
+    expect(tutorList.summary?.stats).toMatchObject({activeLessons:2,completedLessons:2,eligibleLessons:5,completionRate:40,ratingAverage:9});
+    expect(tutorList.summary?.expectedTeachingIncomeHundredths).toBeNull();
     const grants=await db.query(`SELECT role,has_function_privilege(role,'tnm_private.lesson_participant_status(uuid,uuid)','execute') allowed
       FROM unnest(ARRAY['anon','authenticated','service_role','tnm_backend']) roles(role)`);
     expect(grants.rows).toEqual([{role:'anon',allowed:false},{role:'authenticated',allowed:false},

@@ -2,6 +2,13 @@ import { apiClient } from './client.js';
 
 export const financialMoney = value => value == null ? 'Chưa có dữ liệu' : `${BigInt(value).toLocaleString('vi-VN')} đ`;
 
+export function financialHundredths(value) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return 'Chưa có dữ liệu';
+  const amount = BigInt(value);
+  const fraction = (amount % 100n).toString().padStart(2, '0').replace(/0+$/, '');
+  return `${(amount / 100n).toLocaleString('vi-VN')}${fraction ? `,${fraction}` : ''} đ`;
+}
+
 export function financialError(result) {
   const messages = {
     ATTENDANCE_REVIEW_REQUIRED: 'Minh chứng điểm danh cần được xem xét trước khi xác nhận hoàn thành.',

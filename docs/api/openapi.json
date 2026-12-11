@@ -69502,6 +69502,13 @@
                   "completionRate": {
                     "type": "integer",
                     "nullable": true
+                  },
+                  "ratingAverage": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "nullable": true,
+                    "description": "Average approved Learner review for the Tutor's completed lessons. Null when no eligible review exists."
                   }
                 },
                 "required": [
@@ -69512,6 +69519,12 @@
                   "completionRate"
                 ],
                 "additionalProperties": false
+              },
+              "expectedTeachingIncomeHundredths": {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "nullable": true,
+                "description": "Exact total teaching income forecast in hundredths of VND across the Tutor's reconciled classes waiting for settlement. Null when no amount can be determined."
               }
             },
             "required": [
@@ -69740,6 +69753,12 @@
             ],
             "additionalProperties": false,
             "nullable": true
+          },
+          "expectedTeachingIncomeHundredths": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "nullable": true,
+            "description": "Shown only in lesson detail for the Tutor who owns the class. Forecast teaching income in hundredths of VND after the captured fee and verified obligations. Null when pending inputs are uncertain or no amount is waiting for settlement."
           }
         },
         "required": [
