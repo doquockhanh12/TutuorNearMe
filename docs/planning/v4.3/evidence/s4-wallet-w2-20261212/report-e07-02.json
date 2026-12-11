@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "build": "s4-w2:e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec",
+  "runId": "s4-e07-02-w2-20261212-044345",
+  "tests": {
+    "TE-E07-02": "PASS",
+    "T-API-268-PROFILE": "PASS",
+    "T-API-268-REPLAY": "PASS",
+    "DV-22": "PASS"
+  },
+  "profile": "isolated local simulator",
+  "evidence": "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/s4-e07-02-w2-20261212-044345.tap"
+}

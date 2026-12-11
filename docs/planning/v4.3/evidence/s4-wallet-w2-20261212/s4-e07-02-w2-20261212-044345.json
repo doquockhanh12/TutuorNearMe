@@ -1,0 +1,12 @@
+{
+  "runId": "s4-e07-02-w2-20261212-044345",
+  "exit": 0,
+  "log": "s4-e07-02-w2-20261212-044345.tap",
+  "shaBefore": "F18DE6D39B083C8253845C451062327FC424DB70059CF49F875FDCB797AFA80A",
+  "shaAfter": "F18DE6D39B083C8253845C451062327FC424DB70059CF49F875FDCB797AFA80A",
+  "head": "791f5bb5802ce8493b7d983e8e78a9f0b6a90157",
+  "api": "s3-v18",
+  "web": "s4-w2",
+  "webSha256": "e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec",
+  "profile": "simulated"
+}

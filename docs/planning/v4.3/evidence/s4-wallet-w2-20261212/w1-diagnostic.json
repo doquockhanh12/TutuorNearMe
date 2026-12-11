@@ -1,0 +1,13 @@
+{
+  "id": "s4-w1-diag-01",
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap tmp/s4-build/diag-wallet.mjs",
+  "exitCode": 0,
+  "filtered": [
+    "# S4DIAG {\"case\":\"wallet-read-503\",\"hits\":1,\"path\":\"/learner/wallet\",\"alerts\":1,\"requestIdVisible\":0,\"errorVisible\":2}",
+    "# S4DIAG {\"case\":\"process-503\",\"hits\":1,\"alertEver\":true,\"alertNow\":0}",
+    "ok 1 - diagnose 503 rendering without secrets",
+    "# tests 1",
+    "# pass 1",
+    "# fail 0"
+  ]
+}

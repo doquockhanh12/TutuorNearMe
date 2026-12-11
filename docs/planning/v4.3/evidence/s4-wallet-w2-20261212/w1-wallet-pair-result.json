@@ -1,0 +1,50 @@
+{
+  "id": "s4-w1",
+  "head": "bb286d72f6c8708dea5386a6ae5d75d971b41a45",
+  "buildFingerprint": {
+    "count": 404,
+    "sha256": "5094a26e186e63a47cc37757b0862aa61a89ddfce8166b542b0c7b7c6b204efd"
+  },
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-wallet-reads.live.test.mjs apps/web/tests/v4/s4-payments.live.test.mjs",
+  "exitCode": 1,
+  "signal": null,
+  "diagnosis": [
+    "expect(locator).toContainText(expected) failed",
+    "Locator: locator('.wallet-sandbox [role=\"alert\"]')",
+    "Error: element(s) not found",
+    "- Expect \"toContainText\" locator('.wallet-sandbox [role=\"alert\"]') with timeout 5000ms",
+    "- waiting for locator('.wallet-sandbox [role=\"alert\"]')",
+    "Object.toContainText (D:\\TutuorNearMe\\apps\\web\\node_modules\\playwright\\lib\\matchers\\expect.js:13302:23)",
+    "expect(locator).toContainText(expected) failed",
+    "Locator: getByRole('alert')",
+    "- Expect \"toContainText\" getByRole('alert') with timeout 5000ms",
+    "- waiting for getByRole('alert')",
+    "Object.toContainText (D:\\TutuorNearMe\\apps\\web\\node_modules\\playwright\\lib\\matchers\\expect.js:13302:23)"
+  ],
+  "filtered": [
+    "not ok 1 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery",
+    "  location: 'D:\\\\TutuorNearMe\\\\apps\\\\web\\\\tests\\\\v4\\\\s4-payments.live.test.mjs:98:1'",
+    "  failureType: 'subtestsFailed'",
+    "  error: '1 subtest failed'",
+    "  code: 'ERR_TEST_FAILURE'",
+    "ok 2 - API-103,146-150: guest 401 and role restrictions",
+    "ok 3 - API-146,149,150: posted balance, ownership, pagination and time boundaries",
+    "ok 4 - API-103,147,148: list pagination and query validation",
+    "ok 5 - API-297/298: direct legacy mutation guards",
+    "ok 6 - WEB-036 FIN-02/03/15: learner wallet, detail, escrow tab and reload",
+    "ok 7 - WEB-067 FIN-02/03/15: tutor wallet, detail, income and reload",
+    "not ok 8 - FIN-01/24: 503 wallet read shows error without fixture or demo balance",
+    "  location: 'D:\\\\TutuorNearMe\\\\apps\\\\web\\\\tests\\\\v4\\\\s4-wallet-reads.live.test.mjs:114:1'",
+    "  failureType: 'testCodeFailure'",
+    "  error: |-",
+    "  code: 'ERR_TEST_FAILURE'",
+    "# tests 13",
+    "# suites 1",
+    "# pass 11",
+    "# fail 2",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 95924.0517"
+  ]
+}

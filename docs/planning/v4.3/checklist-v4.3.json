@@ -14345,8 +14345,16 @@
             "T-API-268-PROFILE",
             "T-API-268-REPLAY"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w2:e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/tracker-proof.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-02.json"
+            ]
+          }
         },
         {
           "id": "API-269",
@@ -14466,8 +14474,16 @@
           "tests": [
             "TE-E07-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w2:e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/tracker-proof.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-02.json"
+            ]
+          }
         },
         {
           "id": "TE-E07-02",
@@ -14477,8 +14493,16 @@
           "tests": [
             "TE-E07-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w2:e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/tracker-proof.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-02.json"
+            ]
+          }
         },
         {
           "id": "TE-E07-04",
@@ -14609,8 +14633,16 @@
           "tests": [
             "DV-22"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w2:e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/tracker-proof.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-w2-20261212/report-e07-02.json"
+            ]
+          }
         },
         {
           "id": "DV-23",

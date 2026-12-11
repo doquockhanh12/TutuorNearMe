@@ -1,0 +1,27 @@
+{
+  "baseline": "45ec59f868d636bdd58bd209a51ab3e7e935a3bd",
+  "head": "791f5bb5802ce8493b7d983e8e78a9f0b6a90157",
+  "id": "s4-w2",
+  "cwd": "D:\\TutuorNearMe\\tmp\\s4-build\\s4-w2\\apps\\web",
+  "command": "node node_modules/vite/bin/vite.js build --outDir D:\\TutuorNearMe\\tmp\\s4-build\\s4-w2\\web-dist",
+  "approvedFiles": [
+    {
+      "path": "apps/web/src/features/wallet/WalletSandboxPanel.jsx",
+      "sha256": "19d26921ee370b8d4efb509306869dee381d9fc76f9d4da65e68db785fa0658d"
+    },
+    {
+      "path": "apps/web/src/features/domain/LiveDomainContext.jsx",
+      "sha256": "d07fe1e688c4dd8f445c78fe560d00198e4690d53a995168c0c9523720307858"
+    },
+    {
+      "path": "apps/web/src/features/admin/AdminApiWorkspace.jsx",
+      "sha256": "de8572f6a75c4317d8cd1474177feeb013edc6a22165622161137cc065bd7fe0"
+    }
+  ],
+  "exitCode": 0,
+  "signal": null,
+  "output": {
+    "count": 404,
+    "sha256": "e35d12f5429f18ac9e7a39d3f82854c75aef65bca6b7bbddd5eb29143af720ec"
+  }
+}
