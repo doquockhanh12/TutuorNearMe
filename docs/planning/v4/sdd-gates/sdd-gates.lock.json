@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T22:32:43.312Z",
-  "baseHeadSha": "04d458634e78aeb5b0af44e2a276f063ac74a273",
+  "lockedAt": "2026-12-11T22:36:42.398Z",
+  "baseHeadSha": "8a83230c2bca5490ed6f612f3cbe2f02f91c6da9",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -220,6 +220,7 @@
     "apps/web/tests/v4/s3-zero-demo-fallback.test.mjs": "91355a628f7f61f2b9745ef80c67d1111e21586fc07b42d57e72cd9c799015c9",
     "apps/web/tests/v4/s4-admin-finance.live.test.mjs": "2e4e9fcd3655089c17e9cdb49b6fe592997aff50d64ba5258028b83938ff0448",
     "apps/web/tests/v4/s4-charity.live.test.mjs": "efabaa6e762518bff6228da1f04f66bb4c83c985adcf2db98297202198876fe9",
+    "apps/web/tests/v4/s4-deposit-limits.live.test.mjs": "701a6a11a96af40be64734360b6c5c8c6589a92c190e94932f3b903e616ba0bf",
     "apps/web/tests/v4/s4-e07-01.live.test.mjs": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40",
     "apps/web/tests/v4/s4-e07-02.live.test.mjs": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a",
     "apps/web/tests/v4/s4-e07-fixture.mjs": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6",
