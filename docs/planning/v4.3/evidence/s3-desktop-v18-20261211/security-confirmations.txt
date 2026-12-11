@@ -1,0 +1,4 @@
+attendance-retry-host | ✔ TF-ATT three failed GPS attempts and Admin decision (60787.5035ms)
+s1-e01-e02 | ok  5 tests\e2e\live-v4-e02.spec.js:154:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (10.0s)
+s1-e01-e02 | ok  6 tests\e2e\live-v4-e02.spec.js:196:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (4.4s)
+s1-e01-e02 | ok  9 tests\e2e\live-v4-e02.spec.js:371:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (46.6s)

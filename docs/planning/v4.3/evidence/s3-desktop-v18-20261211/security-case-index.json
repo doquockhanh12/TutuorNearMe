@@ -1,0 +1,409 @@
+{
+  "API-005": {
+    "testIds": [
+      "T-API-005-AUTH-CSRF",
+      "T-API-005-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      }
+    ]
+  },
+  "API-159": {
+    "testIds": [
+      "T-API-159-AUTH-CSRF",
+      "T-API-159-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      }
+    ]
+  },
+  "API-258": {
+    "testIds": [
+      "T-API-258-AUTH-CSRF",
+      "T-API-258-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      }
+    ]
+  },
+  "API-259": {
+    "testIds": [
+      "T-API-259-AUTH-CSRF",
+      "T-API-259-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      }
+    ]
+  },
+  "API-260": {
+    "testIds": [
+      "T-API-260-AUTH-CSRF",
+      "T-API-260-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      }
+    ]
+  },
+  "API-036": {
+    "testIds": [
+      "T-API-036-AUTH-RBAC",
+      "T-API-036-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/security-confirmations.txt",
+        "caseName": "TF-ATT three failed GPS attempts"
+      }
+    ]
+  },
+  "API-037": {
+    "testIds": [
+      "T-API-037-AUTH-RBAC",
+      "T-API-037-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/security-confirmations.txt",
+        "caseName": "TF-ATT three failed GPS attempts"
+      }
+    ]
+  },
+  "API-178": {
+    "testIds": [
+      "T-API-178-AUTH-CSRF",
+      "T-API-178-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/security-confirmations.txt",
+        "caseName": "TF-ATT three failed GPS attempts"
+      }
+    ]
+  },
+  "API-087": {
+    "testIds": [
+      "T-API-087-AUTH-RBAC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/calendar-integration.txt",
+        "caseName": "API-087 API-088 participant lesson list and detail"
+      }
+    ]
+  },
+  "API-088": {
+    "testIds": [
+      "T-API-088-AUTH-RBAC",
+      "T-API-088-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/calendar-integration.txt",
+        "caseName": "API-087 API-088 participant lesson list and detail"
+      }
+    ]
+  },
+  "API-090": {
+    "testIds": [
+      "T-API-090-AUTH-RBAC",
+      "T-API-090-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-090/091/093 capture"
+      }
+    ]
+  },
+  "API-091": {
+    "testIds": [
+      "T-API-091-AUTH-RBAC",
+      "T-API-091-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-090/091/093 capture"
+      }
+    ]
+  },
+  "API-093": {
+    "testIds": [
+      "T-API-093-AUTH-RBAC",
+      "T-API-093-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-090/091/093 capture"
+      }
+    ]
+  },
+  "API-094": {
+    "testIds": [
+      "T-API-094-AUTH-RBAC",
+      "T-API-094-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-095": {
+    "testIds": [
+      "T-API-095-AUTH-RBAC",
+      "T-API-095-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-096": {
+    "testIds": [
+      "T-API-096-AUTH-RBAC",
+      "T-API-096-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-097": {
+    "testIds": [
+      "T-API-097-AUTH-RBAC",
+      "T-API-097-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-099": {
+    "testIds": [
+      "T-API-099-AUTH-RBAC",
+      "T-API-099-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-099 API-161 desktop notes"
+      }
+    ]
+  },
+  "API-161": {
+    "testIds": [
+      "T-API-161-AUTH-CSRF",
+      "T-API-161-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-099 API-161 desktop notes"
+      }
+    ]
+  },
+  "API-111": {
+    "testIds": [
+      "T-API-111-AUTH-RBAC",
+      "T-API-111-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-111 desktop reads the scoped scheduling receipt"
+      }
+    ]
+  },
+  "API-116": {
+    "testIds": [
+      "T-API-116-AUTH-RBAC",
+      "T-API-116-SCOPE-ID"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "class evaluation remains provisional before settlement"
+      }
+    ]
+  },
+  "API-160": {
+    "testIds": [
+      "T-API-160-AUTH-CSRF",
+      "T-API-160-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-160 tutor updates a bound online lesson"
+      }
+    ]
+  },
+  "API-187": {
+    "testIds": [
+      "T-API-187-AUTH-CSRF",
+      "T-API-187-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-187 Admin Finance dispatches real class evaluation"
+      }
+    ]
+  },
+  "API-247": {
+    "testIds": [
+      "T-API-247-AUTH-CSRF",
+      "T-API-247-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-247/249/250 native authorization"
+      }
+    ]
+  },
+  "API-249": {
+    "testIds": [
+      "T-API-249-AUTH-CSRF",
+      "T-API-249-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-247/249/250 native authorization"
+      }
+    ]
+  },
+  "API-250": {
+    "testIds": [
+      "T-API-250-AUTH-CSRF",
+      "T-API-250-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-247/249/250 native authorization"
+      }
+    ]
+  },
+  "API-248": {
+    "testIds": [
+      "T-API-248-AUTH-CSRF",
+      "T-API-248-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-248 attendance appeal on real review-required evidence"
+      }
+    ]
+  },
+  "API-251": {
+    "testIds": [
+      "T-API-251-AUTH-CSRF",
+      "T-API-251-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "Tutor completion submission is rejected after its established deadline"
+      }
+    ]
+  },
+  "API-252": {
+    "testIds": [
+      "T-API-252-AUTH-CSRF",
+      "T-API-252-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-252 completion review guards"
+      }
+    ]
+  },
+  "API-253": {
+    "testIds": [
+      "T-API-253-AUTH-CSRF",
+      "T-API-253-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-253 desktop report admission"
+      }
+    ]
+  },
+  "API-256": {
+    "testIds": [
+      "T-API-256-AUTH-CSRF",
+      "T-API-256-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-256/257 evidence intent and content ownership"
+      }
+    ]
+  },
+  "API-257": {
+    "testIds": [
+      "T-API-257-AUTH-CSRF",
+      "T-API-257-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-256/257 evidence intent and content ownership"
+      }
+    ]
+  },
+  "API-263": {
+    "testIds": [
+      "T-API-263-AUTH-CSRF",
+      "T-API-263-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-263 signed Learner rating"
+      }
+    ]
+  },
+  "API-277": {
+    "testIds": [
+      "T-API-277-AUTH-CSRF",
+      "T-API-277-SCOPE-OWN"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-277 fund guards"
+      }
+    ]
+  }
+}
