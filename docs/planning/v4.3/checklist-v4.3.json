@@ -14439,8 +14439,17 @@
             "T-API-264-RACE-STATE",
             "T-API-264-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "API-265",
@@ -14455,8 +14464,17 @@
             "T-API-265-RACE-STATE",
             "T-API-265-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "API-266",
@@ -14471,8 +14489,17 @@
             "T-API-266-RACE-STATE",
             "T-API-266-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "API-267",
@@ -14602,8 +14629,17 @@
             "T-API-306-ERROR",
             "T-API-306-WEB"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "FLOW-DONE",
@@ -14750,8 +14786,17 @@
           "tests": [
             "WEB-007"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "WEB-021",
@@ -14810,8 +14855,17 @@
           "tests": [
             "WEB-051"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "WEB-064",
@@ -15157,8 +15211,17 @@
           "tests": [
             "FIN-22"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+            "criteria": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-01-admin-rewards-fund-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-02-payment-reread-01-tap.json",
+              "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/report-03-fund-recovery-01-tap.json"
+            ]
+          }
         },
         {
           "id": "FIN-23",

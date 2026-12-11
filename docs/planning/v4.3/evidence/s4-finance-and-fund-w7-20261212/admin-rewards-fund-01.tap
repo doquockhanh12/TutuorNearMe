@@ -1,0 +1,25 @@
+ok 1 - S4 API-020,021,025,026,027,028,029: admin finance read contracts, authz, validation, pagination, and DB reconciliation
+ok 2 - S4 WEB-007: /admin/finance desktop 1440px drives real API tabs, detail/entries reconciliation, reload, and role isolation without demo fallback
+ok 3 - S4 WEB-007 (intended RED): /admin/finance exposes class-reconciliation tab and drives GET /api/admin/finance/class-reconciliation
+ok 4 - WEB-021 / WEB-027 / WEB-051 / API-306: guest /charity shows intro and login CTA with zero balance requests; guest API returns 401 and legacy path 404
+ok 5 - API-306 / FIN-22: authenticated learner and tutor read exact 0.00 VND from isolated ledger with private, no-store and strict context/query rejection
+ok 6 - WEB-021 / WEB-027 / WEB-051: authenticated desktop routes render live 0.00 VND balance without demo fallback and enforce role guards
+ok 7 - WEB-021 / WEB-027 [controlled fault]: desktop 503 unavailable state renders explicit status error and never fabricates 0 đ or demo data
+ok 8 - WEB-021 / WEB-027 / WEB-051: controlled 125000.50 VND response renders exact decimals for learner and tutor
+ok 9 - S4 signed Admin/SuperAdmin finance role boundaries
+# {"startupScriptBytes":1592400,"adminApiWorkspaceBytes":47491,"lazyPanelJsBytes":25033,"startupLoadMs":868,"clickToHeadingMs":541,"lcpMs":868,"cls":0.0074}
+ok 10 - A) admin/finance 1440 overview performance & lazy tutor-rewards JS
+ok 11 - B) API-050 and API-117 GET 500 errors render requestId without demo data
+ok 12 - API-117 Tutor reward status: auth, role, query and private read
+ok 13 - API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+ok 14 - API-050 Admin review queue: auth, role, query and private read
+ok 15 - API-051 Admin tutor detail: auth, role, UUID and private read
+ok 16 - API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+ok 17 - TE-E07-04 Tutor desktop requests the Tutor Rewards API
+ok 18 - TE-E11-04 Admin rewards tab requests the Admin Rewards API
+# tests 18
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 203980.3407

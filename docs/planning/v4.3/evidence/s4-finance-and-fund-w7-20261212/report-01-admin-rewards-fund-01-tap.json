@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+  "runId": "s4-finance-and-fund-w7-20261212-admin-rewards-fund-01.tap",
+  "tests": {
+    "FIN-22": "PASS",
+    "WEB-051": "PASS",
+    "WEB-007": "PASS",
+    "T-API-306-AUTH": "PASS",
+    "T-API-306-BALANCE": "PASS",
+    "T-API-306-EMPTY": "PASS",
+    "T-API-306-ERROR": "PASS",
+    "T-API-306-WEB": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-finance-and-fund-w7-20261212/admin-rewards-fund-01.tap"
+}
