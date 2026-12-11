@@ -1,0 +1,25 @@
+(node:11964) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ API-187 Finance opens a settled class and records the official assessment (33855.1871ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36910.3515
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-class-evaluation-settled-ui.draft.mjs:34:1
+✖ API-187 Finance opens a settled class and records the official assessment (33855.1871ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('button', { name: 'Tính và lưu đánh giá lớp', exact: true })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByRole('button', { name: 'Tính và lưu đánh giá lớp', exact: true }) with timeout 5000ms

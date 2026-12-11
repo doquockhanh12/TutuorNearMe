@@ -18,10 +18,10 @@ API §4.6 quy định Gia sư gửi báo cáo qua `POST /api/lessons/:id/complet
 
 API-251 giữ `done=false` cho đến khi có quyết định về tiêu chí network trace. Có thể tiếp tục kiểm hợp đồng backend của `/complete` và toàn bộ luồng gửi báo cáo chính thức qua `/completion-submit`. Khoảng trống này ảnh hưởng API-251, FLOW-DONE và các cổng phụ thuộc vào toàn bộ ca API S3.
 
-## OPEN · Phạm vi đồng bộ điểm và thu nhập dự kiến
+## Đã chốt · Phạm vi đồng bộ điểm và thu nhập dự kiến
 
-TF-DONE-04 đối chiếu số buổi, điểm đánh giá và thu nhập dự kiến trên `/learner/classes/:id`, `/tutor/classes/:id` và `/tutor/dashboard`. Đặc tả Drive §4.7 dùng đánh giá giảng dạy từ Lesson hợp lệ. §4.14 phân biệt học phí gốc, thu nhập dự kiến sau phí và nghĩa vụ, escrow, khoản đã quyết toán và quyền của chủ ví. [Đặc tả API](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) · [TF-DONE-04](../integration-manifest.json)
+TF-DONE-04 đối chiếu số buổi, điểm đánh giá và thu nhập dự kiến trên `/learner/classes/:id`, `/tutor/classes/:id` và `/tutor/dashboard`. Đặc tả Drive §4.7 dùng đánh giá giảng dạy từ Lesson hợp lệ. §4.13 và §4.14 phân biệt học phí gốc, thu nhập dự kiến sau phí và nghĩa vụ, escrow, khoản đã quyết toán và quyền của chủ ví. [Đặc tả API](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) · [TF-DONE-04](../integration-manifest.json)
 
 TE-E05-04 đã đối chiếu số buổi và kết quả xác nhận. Dashboard hiện cộng học phí gốc theo tháng từ trạng thái `completed` trong DB, trong khi số buổi hoàn tất dùng trạng thái hiệu lực. Hai chi tiết lớp đọc học phí và escrow. Điểm xác nhận của buổi và đánh giá giảng dạy có nguồn riêng. [Hồi quy V13](s3-desktop-v13-20261211/flow-sync.txt)
 
-Đang chờ người dùng chốt tiêu chí đối chiếu theo quyền của mỗi vai trò. Chưa dùng học phí gốc làm thu nhập dự kiến hoặc bổ sung quyền đọc số thu nhập Gia sư cho Học viên. TF-DONE-04, FLOW-DONE và các cổng đồng bộ liên quan giữ trạng thái chưa đạt.
+Ngày 11/12/2026, người dùng chọn đối chiếu trạng thái buổi và đánh giá theo quyền từng vai trò. Thu nhập dự kiến chỉ hiện cho Gia sư trong phạm vi dữ liệu của chính mình, tách rõ học phí gốc, escrow và tiền đã quyết toán. Các mục phụ thuộc cập nhật bằng chứng sau khi chạy lại luồng desktop.

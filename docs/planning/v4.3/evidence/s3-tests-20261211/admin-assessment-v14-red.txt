@@ -1,0 +1,18 @@
+EVALUATION_REJECTION {"status":409,"code":"FINANCIAL_STATE_CONFLICT","requestId":"09b3ebbe-5cb4-40c2-a491-bafba42a37ef"}
+✖ API-187 Admin Finance dispatches real class evaluation and displays its rejection (42245.6893ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46747.9296
+✖ failing tests:
+✖ API-187 Admin Finance dispatches real class evaluation and displays its rejection (42245.6893ms)
+  Locator: getByRole('region', { name: 'Điểm danh, vắng mặt và phản hồi' }).getByRole('alert')
+  Expected substring: "e6fd21f5-4275-4dc9-b1c8-3e287521092d"
+  Received string:    "Hồ sơ đã thay đổi hoặc chưa cho phép thao tác. Tải lại và kiểm tra trước khi gửi tiếp."
+  Timeout: 5000ms
+    - Expect "toContainText" getByRole('region', { name: 'Điểm danh, vắng mặt và phản hồi' }).getByRole('alert') with timeout 5000ms
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-class-evaluation-admin-ui.draft.mjs:63:44) {
