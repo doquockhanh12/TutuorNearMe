@@ -1,0 +1,21 @@
+(node:26328) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"instant":"2026-12-21T11:00:00.000Z","deadline":"2026-12-21T11:00:00.000Z","status":200,"code":null,"reportCount":1,"ledgerUnchanged":true,"escrowUnchanged":true}
+✖ Tutor completion submission is rejected after its established deadline (23820.5744ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26686.6895
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-completion-tutor-cutoff.draft.mjs:11:1
+✖ Tutor completion submission is rejected after its established deadline (23820.5744ms)
+  Error: expect(received).toBe(expected) // Object.is equality
+
+  Expected: 409
+  Received: 200

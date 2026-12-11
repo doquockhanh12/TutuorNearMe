@@ -7,9 +7,19 @@ process.env.TNM_S3_LESSON_WORKFLOW_FIXTURE = '1';
 const direct = await import('./s2-learner-direct-fixture.mjs');
 delete process.env.TNM_S3_LESSON_WORKFLOW_FIXTURE;
 
-test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { timeout: 150_000 }, async () => {
+const modality = process.env.TNM_S3_E05_MODALITY || 'online';
+if (!['online','in_person'].includes(modality)) throw new Error('Unsupported E05 modality');
+
+test(`TE-E05-01 ${modality} attendance, report and learner confirmation retain HOLD`, { timeout: 150_000 }, async () => {
   const { approve, booking, create, db, deposit, expectBound, hold, launchedOfferings, learner, pathFor, post, responseFor, total, tutor } = direct;
-  const id = await create(launchedOfferings[0], 'Kiểm tra báo cáo sau buổi học và học phí tạm giữ.');
+  const offering=launchedOfferings[0];
+  let id;
+  if(modality==='in_person') {
+    await db.query("INSERT INTO public.tutor_offering_formats(offering_id,format) VALUES($1,'in_person')",[offering.id]);
+    const {rows:[address]}=await db.query("INSERT INTO public.user_addresses(user_id,address_line,latitude,longitude) VALUES($1,'Địa chỉ thử tổng hợp',0,0) RETURNING id",[learner.id]);
+    const created=await post(learner,'/api/requests',{operationId:randomUUID(),offeringId:offering.id,scheduleSlotIds:[offering.slot],format:'in_person',addressId:address.id,goal:'Kiểm tra báo cáo và điểm danh tại nhà.'},201);
+    id=created.id;
+  } else id=await create(offering,'Kiểm tra báo cáo sau buổi học và học phí tạm giữ.');
   await approve(id); await deposit(total);
   await post(learner, pathFor(id, 'fund'), { operationId: randomUUID() }, 200);
   const { lessons } = await expectBound(id);
@@ -57,7 +67,11 @@ test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { time
     try {
       for (const [eventType,color] of [['check_in','#718c68'],['check_out','#aabbaa']]) {
         const intent=await post(tutor,`${path}/attendance/evidence/upload-intent`,{operationId:randomUUID(),eventType},201);
-        expect(intent.gpsRequired).toBe(false);
+        expect(intent.gpsRequired).toBe(modality==='in_person');
+        if(modality==='in_person') {
+          const gps=await post(tutor,`${path}/attendance/gps-attempts`,{operationId:randomUUID(),captureId:intent.captureId,captureNonce:intent.captureNonce,outcome:'measured',latitude:0,longitude:0,accuracyM:5},200);
+          expect(gps.attemptCount).toBe(1);
+        }
         const png=await sharp({create:{width:128,height:64,channels:3,background:color}}).png().toBuffer();
         const csrf=await tutor.page.request.get('/api/auth/csrf/session',{headers:tutor.headers});
         const upload=await tutor.page.request.post(`${path}/evidence/${intent.evidenceId}/content`,{headers:{...tutor.headers,Origin:direct.live.origin,'X-CSRF-Token':(await csrf.json()).csrfToken,'X-Capture-Nonce':intent.captureNonce},multipart:{file:{name:'camera.png',mimeType:'image/png',buffer:png}}});
@@ -68,6 +82,10 @@ test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { time
     } finally {await db.query(sql);}
     const events=await db.query('SELECT event_type,verification_result FROM tnm_private.lesson_attendance_events WHERE lesson_id=$1 ORDER BY event_type',[first.id]);
     expect(events.rows).toEqual([{event_type:'check_in',verification_result:'verified'},{event_type:'check_out',verification_result:'verified'}]);
+    if(modality==='in_person') {
+      const gps=await db.query('SELECT latitude::float8 AS latitude,longitude::float8 AS longitude,accuracy_m::float8 AS accuracy FROM tnm_private.lesson_attendance_events WHERE lesson_id=$1 ORDER BY event_type',[first.id]);
+      expect(gps.rows).toEqual([{latitude:0,longitude:0,accuracy:5},{latitude:0,longitude:0,accuracy:5}]);
+    }
     const materialBase=`${path}/materials`;
     const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
     async function upload(actor,method,url,fields,status) {
@@ -124,6 +142,17 @@ test('TE-E05-01 attendance, report and learner confirmation retain HOLD', { time
     const confirmed = await confirming; expect(confirmed.status(), JSON.stringify(await confirmed.json())).toBe(200);
     const { rows: outcome } = await db.query('SELECT outcome,rating FROM tnm_private.lesson_teaching_outcomes WHERE lesson_id=$1', [first.id]);
     expect(outcome).toEqual([{ outcome: 'completed', rating: 9 }]);
+    for (const [actor, completionPanel] of [[learner, review], [tutor, panel]]) {
+      const refreshed = responseFor(actor.page, 'GET', `${path}/completion`);
+      await actor.page.reload();
+      const reply = await refreshed;
+      expect(reply.status()).toBe(200);
+      const completion = await reply.json();
+      expect(completion).toMatchObject({ teachingOutcome: { outcome: 'completed', rating: 9 }, escrow: { status: 'held' } });
+      expect(completion.lessonRating?.review ?? null).toBeNull();
+      await expect(completionPanel).toContainText('Đã xác nhận hoàn thành');
+      await expect(completionPanel).toContainText('Đang giữ');
+    }
     expect((await booking(id)).ledger).toEqual([hold]);
     const { rows: escrows } = await db.query(`SELECT o.status,o.final_transaction_id FROM tnm_private.wallet_sandbox_operations o JOIN tnm_private.request_tuition_allocations a ON a.escrow_id=o.id WHERE a.request_id=$1`, [id]);
     expect(escrows).toHaveLength(4); expect(escrows.every(x => x.status === 'held' && x.final_transaction_id === null)).toBe(true);

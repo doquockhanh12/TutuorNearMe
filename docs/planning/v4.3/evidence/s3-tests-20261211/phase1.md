@@ -1,0 +1,10 @@
+# Khóa ca kiểm bổ sung cho S3 desktop
+
+Bản dựng V9 lấy source `7944dcb`, với Nest, Website ở chế độ API và PostgreSQL cô lập. Tài khoản, lịch, bài nộp và ảnh đều là dữ liệu tổng hợp. Storage được mô phỏng cục bộ. [Định danh bản dựng](../s3-desktop-v9-20261209/build.json)
+
+- TE-E05-01 đi qua hai lớp riêng tại nhà và trực tuyến, từ điểm danh đến giao bài, thay bài, tải để khóa đúng phiên bản, chấm, báo cáo và Học viên xác nhận. Hai trang tải lại đều đọc outcome `completed`, điểm đánh giá tạm 9 và escrow `held`. Bốn khoản giữ chỉ có bút toán HOLD. Ca riêng dùng đồng hồ PostgreSQL cô lập để kiểm Học viên xác nhận thiếu báo cáo và check-in với đúng hai câu bắt buộc. [Lớp tại nhà](lifecycle-at-home.txt) · [Lớp trực tuyến](lifecycle-online.txt) · [Nhánh xác nhận độc lập](completion-calendar.txt)
+- TF-CAL-02 mở phiên xác thực của hai vai trò cùng Auth UID. Phiên Học viên đọc đủ bốn buổi, phiên Gia sư ngoài lớp đọc danh sách rỗng và bị từ chối khi đọc buổi, đọc ghi chú hoặc sửa link. DB giữ nguyên lịch và tiền. [Ma trận cùng UID](calendar-shared-identity.txt)
+- API-005, 159 và 258–260 kiểm phiên khách, CSRF, vai trò, chủ lớp, DTO, revision và race/replay trên API thật. GET đọc lại đúng bản ghi, bytes và điểm 0. Khoản giữ học phí được so sánh trước và sau. Chứng cứ này thuộc tầng API. Các thao tác Web còn được đối chiếu qua CTA riêng trước khi cập nhật checklist API. [Ma trận ghi bài tập](homework-mutations.txt)
+
+- TE-E05-02 và TF-DONE-03 có ca đỏ tại đúng `completionDeadlineAt`. Gia sư dùng phiên và ảnh hợp lệ nhưng API trả 200 và ghi một báo cáo. Kỳ vọng trả 409, với báo cáo, outcome, ledger và attendance giữ nguyên. Ca kiểm dùng cùng cửa sổ đã xác lập cho hai vai trò theo API §4.6. [Baseline cutoff](tutor-cutoff-red.txt) · [Đặc tả API](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit)
+- TF-ATT-04 có ca đỏ ở Chi tiết lớp của Học viên. API completion trả sự kiện check-in đã xác minh có ID chứng cứ, API ký URL chấp nhận phiên đó, nhưng trang có 0 nút xem ảnh đóng dấu. Cùng sự kiện cho Gia sư đến được thao tác tải ảnh và làm mới URL ký. [Baseline ảnh điểm danh](attendance-watermark-red.txt)

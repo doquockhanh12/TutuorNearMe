@@ -1,0 +1,22 @@
+(node:22284) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ API-090/091/093 capture, completion and evidence reads (35493.1594ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38188.4771
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-lesson-attendance-reads.draft.mjs:11:1
+✖ API-090/091/093 capture, completion and evidence reads (35493.1594ms)
+  Error: expect(locator).toHaveCount(expected) failed
+
+  Locator:  getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' }).getByRole('button', { name: /Xem ảnh điểm danh đóng dấu/ })
+  Expected: 1
+  Received: 0
+  Timeout:  5000ms
