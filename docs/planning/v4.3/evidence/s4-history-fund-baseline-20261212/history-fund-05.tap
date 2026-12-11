@@ -1,0 +1,29 @@
+ok 1 - WEB-051: Tutor /tutor/charity desktop shows live 0.00 balance, explicit 503 unavailable state, and restores 0 after unroute
+not ok 2 - WEB-036 FIN-02/03: learner wallet history pagination, detail, isolation and reload
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-wallet-history.live.test.mjs:167:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    + actual - expected
+    + [
+    +   'Failed to load resource: net::ERR_FAILED'
+    + ]
+    - []
+  expected:
+    verifyRoleHistory (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-wallet-history.live.test.mjs:101:12)
+not ok 3 - WEB-067 FIN-02/03: tutor wallet history pagination, detail, isolation and reload
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-wallet-history.live.test.mjs:178:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    + actual - expected
+    + [
+    +   'Failed to load resource: net::ERR_FAILED'
+    + ]
+    - []
+  expected:
+    verifyRoleHistory (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-wallet-history.live.test.mjs:101:12)
+# tests 3
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# duration_ms 69287.3111

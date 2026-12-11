@@ -1,0 +1,8 @@
+ok 1 - WEB-036 FIN-02/03: learner wallet history pagination, detail, isolation and reload
+ok 2 - WEB-067 FIN-02/03: tutor wallet history pagination, detail, isolation and reload
+# tests 2
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 42119.2427

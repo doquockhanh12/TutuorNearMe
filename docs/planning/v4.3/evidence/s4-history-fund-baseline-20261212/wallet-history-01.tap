@@ -1,0 +1,12 @@
+not ok 1 - WEB-036 FIN-02/03: learner wallet history pagination, detail, isolation and reload
+  failureType: 'hookFailed'
+  error: "Cannot read properties of undefined (reading 'origin')"
+not ok 2 - WEB-067 FIN-02/03: tutor wallet history pagination, detail, isolation and reload
+  failureType: 'hookFailed'
+  error: "Cannot read properties of undefined (reading 'origin')"
+# tests 2
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# duration_ms 27086.964
