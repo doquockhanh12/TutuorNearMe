@@ -12,6 +12,7 @@ V4.3 là bộ nghiệm thu hiện hành cho S0–S6. V4.2 vẫn đối chiếu �
 - [Đính chính địa chỉ học mặc định của Learner S2](learner-address-errata.md)
 - [Bán kính di chuyển trong hồ sơ Gia sư S2](tutor-travel-radius-errata.md)
 - [API môn tương thích và quyền đọc ảnh đại diện S2](tutor-subject-avatar-errata.md)
+- [Đính chính API gửi báo cáo hoàn thành S3](lesson-completion-compat-errata.md)
 
 SHA-256 của biên bản đính chính sau khi chuẩn hóa xuống dòng LF là `15b4780178f593e21095dfcbd46574c191c17c77d670d997d5ddf30b24fb0715`.
 
@@ -22,6 +23,8 @@ SHA-256 của biên bản bookmark Offering sau khi chuẩn hóa xuống dòng L
 SHA-256 của biên bản kiểm mã hóa đầu ra sau khi chuẩn hóa xuống dòng LF là `10efad860173a995a298e628908a318d4b47d3373507232c838d17c7c481d84a`.
 
 SHA-256 của biên bản địa chỉ học mặc định sau khi chuẩn hóa xuống dòng LF là `aceb2492273b731887fe4cd0d65f12c78a9f4ea33ace3ed12594f9b2932a8c22`.
+
+SHA-256 của biên bản API gửi báo cáo hoàn thành sau khi chuẩn hóa xuống dòng LF là `17c8b12f6dbe4b131cd32b092a09d160783d7cbfe3519af33cf00077cd1b2055`.
 
 Các mục có tiêu chí hoặc ca bắt buộc thay đổi cần bằng chứng V4.3. Kết quả cũ còn hiệu lực nếu tiêu chí giữ nguyên. Khi đóng lát, tất cả mục của lát phải có bằng chứng đồng nhất trên một bản dựng.
 
