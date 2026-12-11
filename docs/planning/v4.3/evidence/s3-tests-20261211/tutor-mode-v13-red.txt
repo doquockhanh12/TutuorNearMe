@@ -1,0 +1,22 @@
+(node:34920) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries (26024.8022ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28505.4284
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-tutor-mode-parity.draft.mjs:12:1
+✖ LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries (26024.8022ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first()
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found

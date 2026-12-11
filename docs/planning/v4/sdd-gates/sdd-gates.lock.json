@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T10:24:36.205Z",
-  "baseHeadSha": "0769d8e319fbeac68dfd8ab21b67ebb7e4430022",
+  "lockedAt": "2026-12-11T10:32:56.172Z",
+  "baseHeadSha": "2b8bd9941e7bc9bec9699ef2640df517bc4a746c",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -179,6 +179,7 @@
     "apps/web/tests/v4/s3-homework-race.live.test.mjs": "233f655f3ef222f8491d93b170e8945df674f6cc25f1ec32adcc4c02fbc063ae",
     "apps/web/tests/v4/s3-homework-read-matrix.live.test.mjs": "cb908be6c59f0c380e7ac63094b98bd670e866b0898edfb30b9dbda4d35957f3",
     "apps/web/tests/v4/s3-homework-schedule-parity.live.test.mjs": "189c874fc87d92552b21721ef96f06de4e9a4795e4396c62a3bc753fea7ab70b",
+    "apps/web/tests/v4/s3-homework-settled-grade.live.test.mjs": "10ecfd821de1cac4245e2ced88b64719ea251e71a408c66fd9be8896f7a41280",
     "apps/web/tests/v4/s3-homework-write-ui.live.test.mjs": "5f0197fccebb9caac7c8dbb2fd306e65efec4cabbca82981e5bb6e1c03daaaca",
     "apps/web/tests/v4/s3-learner-overlap.live.test.mjs": "954e72256690a360ae90da55cc6cd17a7749c2a5247198a4e997d5fd088741b6",
     "apps/web/tests/v4/s3-lesson-attendance-reads.live.test.mjs": "33727a9960631bbaaa1648661cfc88a1ca6fc01adae0074dc000217f7156dbe0",
@@ -203,6 +204,7 @@
     "apps/web/tests/v4/s3-same-uid-matching.live.test.mjs": "2706b52988d8e88ae7b07343357dfb678563e106c210d8cd7b6a7284922feb50",
     "apps/web/tests/v4/s3-scheduling-native.live.test.mjs": "412393468b7d048a3356bdf760b264bfdf66d5633bc4ff2548953ac340edcec7",
     "apps/web/tests/v4/s3-travel-boundary.test.mjs": "1558a0f2f655a2b80e1ee964eb6e99d1a36f1dfc02ec70a8aa2902cf49f2b57c",
+    "apps/web/tests/v4/s3-tutor-mode-parity.live.test.mjs": "cb9dfa3ed7b7963f4f80a49fc5ccd3ff6c332d57d70791c6b55b5c78b88a2566",
     "apps/web/tests/v4/s3-two-slot-history.live.test.mjs": "2f0d21e847cfa3f942abf9f915b50adf59807360e1b81cff8a8fe8afe95cd95d",
     "apps/web/tests/weekly-schedule-contract.test.js": "b22d000a20e9aab112e8d46d818ff1009bba7b0499f28e54efffbdaf1ec452bd",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",
