@@ -1,0 +1,11 @@
+{
+  "runId": "s3-v18-sdd-1-20261211",
+  "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/sdd.txt"
+  ],
+  "tests": {
+    "SDD-LOCK": "PASS"
+  }
+}
