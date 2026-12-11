@@ -1174,7 +1174,7 @@ export default function TutorClassDetail() {
                   <TNMIcon name="trusted_support" size={36} animated />
                   <div>
                     <h2>Khiên An Toàn Gia Sư</h2>
-                    <p>Bảo vệ an toàn của bạn suốt hành trình giảng dạy.</p>
+                    <p>Chế độ dùng thử không hỗ trợ xác minh điểm danh, lưu minh chứng trên máy chủ hoặc xử lý học phí.</p>
                   </div>
                 </div>
                 {currentLesson.checkInStatus === 'checkin' && (
