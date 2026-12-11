@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T06:37:57.976Z",
-  "baseHeadSha": "52c938b059e16e5e57fb491734bd019299510781",
+  "lockedAt": "2026-12-11T06:39:20.096Z",
+  "baseHeadSha": "006ad72607a0037f08e784f984152e850ce77721",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -170,6 +170,7 @@
     "apps/web/tests/v4/s3-homework-guards.live.test.mjs": "024111c8d40088972fe971289a478da897e9162708f3b6d4839f1cca2b9b8e3a",
     "apps/web/tests/v4/s3-homework-race.live.test.mjs": "233f655f3ef222f8491d93b170e8945df674f6cc25f1ec32adcc4c02fbc063ae",
     "apps/web/tests/v4/s3-homework-read-matrix.live.test.mjs": "cb908be6c59f0c380e7ac63094b98bd670e866b0898edfb30b9dbda4d35957f3",
+    "apps/web/tests/v4/s3-homework-schedule-parity.live.test.mjs": "189c874fc87d92552b21721ef96f06de4e9a4795e4396c62a3bc753fea7ab70b",
     "apps/web/tests/v4/s3-homework-write-ui.live.test.mjs": "5f0197fccebb9caac7c8dbb2fd306e65efec4cabbca82981e5bb6e1c03daaaca",
     "apps/web/tests/v4/s3-learner-overlap.live.test.mjs": "954e72256690a360ae90da55cc6cd17a7749c2a5247198a4e997d5fd088741b6",
     "apps/web/tests/v4/s3-lesson-attendance-reads.live.test.mjs": "33727a9960631bbaaa1648661cfc88a1ca6fc01adae0074dc000217f7156dbe0",

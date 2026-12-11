@@ -1,0 +1,25 @@
+(node:4824) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+SCHEDULE_BASELINE: false empty materials message despite native homework assignment
+✖ native schedule homework mirrors learner and tutor lesson panels (27124.7913ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29664.2077
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-homework-schedule-parity.draft.mjs:6:1
+✖ native schedule homework mirrors learner and tutor lesson panels (27124.7913ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('dialog').getByRole('heading', { name: 'De-bai.txt', exact: true })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
