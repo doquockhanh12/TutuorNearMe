@@ -1,0 +1,19 @@
+ok 1 - S4 API-020,021,025,026,027,028,029: admin finance read contracts, authz, validation, pagination, and DB reconciliation
+ok 2 - S4 WEB-007: /admin/finance desktop 1440px drives real API tabs, detail/entries reconciliation, reload, and role isolation without demo fallback
+ok 3 - S4 WEB-007 (intended RED): /admin/finance exposes class-reconciliation tab and drives GET /api/admin/finance/class-reconciliation
+# {"startupScriptBytes":1592230,"adminApiWorkspaceBytes":47491,"lazyPanelJsBytes":25033,"startupLoadMs":950,"clickToHeadingMs":547,"lcpMs":948,"cls":0.0074}
+ok 4 - A) admin/finance 1440 overview performance & lazy tutor-rewards JS
+ok 5 - B) API-050 and API-117 GET 500 errors render requestId without demo data
+ok 6 - API-117 Tutor reward status: auth, role, query and private read
+ok 7 - API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+ok 8 - API-050 Admin review queue: auth, role, query and private read
+ok 9 - API-051 Admin tutor detail: auth, role, UUID and private read
+ok 10 - API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+ok 11 - TE-E07-04 Tutor desktop requests the Tutor Rewards API
+ok 12 - TE-E11-04 Admin rewards tab requests the Admin Rewards API
+# tests 12
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 110196.8952

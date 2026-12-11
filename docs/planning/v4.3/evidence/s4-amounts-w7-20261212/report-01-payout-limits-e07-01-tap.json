@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+  "runId": "s4-amounts-w7-20261212-payout-limits-e07-01.tap",
+  "tests": {
+    "FIN-01": "PASS",
+    "FIN-06": "PASS",
+    "FIN-17": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-amounts-w7-20261212/payout-limits-e07-01.tap"
+}
