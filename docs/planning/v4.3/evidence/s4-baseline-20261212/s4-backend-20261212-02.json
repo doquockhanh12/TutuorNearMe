@@ -1,0 +1,235 @@
+{
+  "runId": "s4-backend-20261212-02",
+  "head": "45ec59f868d636bdd58bd209a51ab3e7e935a3bd",
+  "command": "node node_modules/vitest/vitest.mjs run src/payments/payos-deposit.migration.spec.ts src/payments/class-settlement.migration.spec.ts src/tutor-rewards/qualified-weeks-pool.migration.spec.ts src/tutor-rewards/tutor-rewards-policy.migration.spec.ts src/tutor-rewards/tutor-rewards-runtime.migration.spec.ts --reporter=json --no-file-parallelism",
+  "exitCode": 1,
+  "signal": null,
+  "total": 48,
+  "passed": 42,
+  "failed": 6,
+  "pending": 0,
+  "suites": [
+    {
+      "name": "src/payments/class-settlement.migration.spec.ts",
+      "status": "failed",
+      "cases": [
+        {
+          "name": "class closeout SQL in an isolated fixture keeps a real unilateral cancellation held without its admin audit",
+          "status": "failed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts the 'learner' penalty from its own class escrow exactly once",
+          "status": "failed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts the 'tutor' penalty from its own class escrow exactly once",
+          "status": "failed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture honors an evidence-backed exemption and holds until an appeal reaches its final decision",
+          "status": "failed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture records only eligible closeout once, with no runtime access to private writer",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts one balanced exact transaction and returns its id on replay",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture splits clean taught and final not-completed allocations between Tutor, fee and Learner",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture accepts valid absence cancellation through the lesson end without manufacturing a teaching outcome",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture refunds the full interrupted lesson with teaching result null only after HOLD clears",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture refunds the full interrupted lesson with teaching result completed only after HOLD clears",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts weighted verified absence penalties and separate compensation after the fee base",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture includes every verified absence beyond five in the same weighted penalty",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture holds on appeal and missing fee without writing a transaction",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture holds even finalized non-teaching cases until their decisions are integrated",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture accepts only the matching finalized absence verdict for the responsible party",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture keeps an attendance HOLD until its matching case has a valid final verdict",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture blocks pending or effective termination, but not an expired never-effective request",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture refunds a proven agreed future termination without inventing a teaching outcome",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture puts conflicting verified absence in Admin reconciliation before closeout and resumes only after correction",
+          "status": "failed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture puts conflicting verified absence in Admin reconciliation after closeout and resumes only after correction",
+          "status": "failed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture does not post before the closeout appeal window ends",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture does not expose class earnings to another account",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture keeps allocations held if a required available account is frozen",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture rolls back all ledger and allocation changes if posting fails",
+          "status": "passed"
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture does not enable fractional postings for unrelated ledger types",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/payos-deposit.migration.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "payOS escrow admission and deposit posting SQL requires explicit capability and blocks copied Staging wallet data",
+          "status": "passed"
+        },
+        {
+          "name": "payOS escrow admission and deposit posting SQL keeps the same order and receipt on replay and credits a single balanced posting",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/tutor-rewards/qualified-weeks-pool.migration.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures keeps the 12-period balance after one exact consumption",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures keeps the 14-period balance after one exact consumption",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures keeps the 24-period balance after one exact consumption",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures keeps the 25-period balance after one exact consumption",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures accumulates periods while reserved, excludes ineligible courses, and preserves prior draw lineage after release",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures keeps historical and non-sandbox periods out of new sandbox reservations",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures stops reconciliation when one course appears in two candidate periods",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures retains history and reserved claims while Rank evidence requires reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "Qualified Weeks Pool SQL against isolated Rank and fee-evidence fixtures uses a proven legacy period without duplicating its history, then fences an unattributed historical entitlement",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/tutor-rewards/tutor-rewards-policy.migration.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Rewards V2 Vietnam review calendar and platform fee calculations finds the first review instant at or after qualification in Vietnam time",
+          "status": "passed"
+        },
+        {
+          "name": "Rewards V2 Vietnam review calendar and platform fee calculations preserves exact hundredths, handles 0 and the cap, and reserves the maximum combined allocation",
+          "status": "passed"
+        },
+        {
+          "name": "Rewards V2 Vietnam review calendar and platform fee calculations samples 50,000 actual SQL draws and checks group probability and within-group bins",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/tutor-rewards/tutor-rewards-runtime.migration.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger qualifies only an explicitly enabled sandbox Tutor and reserves the oldest 12 canonically evidenced periods",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger queues nonempty v1 rank periods but blocks qualification if there is a legacy entitlement without attribution",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger qualifies revalidated v1 evidence using the existing Staging onboarding capability",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger reserves maximum exposure, then credits a segregated Tutor liability once and consumes 48 weeks atomically",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger closes zero without a fabricated payout, random rate or posted allocation",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger preserves a streak reset but revokes on an official demotion before credit without consuming weeks",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger keeps an unresolved external outcome on hold even after demotion, without another draw or posting",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger holds a disputed course, then revokes before posting and preserves the draw across replacement periods",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards V2 sandbox SQL with an isolated PostgreSQL Ledger rotates beyond a full batch of failed ticks after their financial transactions roll back",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

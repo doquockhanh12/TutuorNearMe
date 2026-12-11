@@ -1,0 +1,463 @@
+{
+  "runId": "s4-backend-20261212-01",
+  "head": "45ec59f868d636bdd58bd209a51ab3e7e935a3bd",
+  "command": "node node_modules/vitest/vitest.mjs run src/payments/sandbox-provider.spec.ts src/payments/sandbox-provider-dispatch.spec.ts src/payments/payos-provider.spec.ts src/payments/payout-remainder.spec.ts src/payments/payout-remainder.http.spec.ts src/payments/payments-summary.spec.ts src/payments/payment-validation.spec.ts src/wallet/wallet-summary.spec.ts src/tutor-rewards/charity-fund.spec.ts src/tutor-rewards/tutor-rewards-independent.spec.ts src/admin/finance/admin-finance.service.spec.ts src/lessons/tutor-rank.migration.spec.ts test/admin-finance-fee-snapshot.qa.spec.ts --reporter=json --no-file-parallelism",
+  "exitCode": 0,
+  "signal": null,
+  "total": 93,
+  "passed": 93,
+  "failed": 0,
+  "pending": 0,
+  "suites": [
+    {
+      "name": "test/admin-finance-fee-snapshot.qa.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "SA-09 joins the frozen fees on the authorized Admin Finance reconciliation page",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/lessons/tutor-rank.migration.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL groups equal starts together and Jan 1/Jan 5 into first/second maturity windows",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL waits for every cohort course evaluation and replays chronologically regardless of evaluation order",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL requires all three badges on every same-period course and applies only one failure to the period",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL adds each period once and ignores identical evaluation revisions while flagging corrected facts",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL requires reconciliation when authoritative current badges change without a new saved evaluation",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL blocks initial credit when current numeric evidence differs even with unchanged saved badge flags",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL compares average rating at the immutable evaluation column precision",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL resets progress without demotion, then demotes one tier on another zero-progress failure",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL requires 8 then 16 then 24 weeks and blocks monetary reward despite 48 qualified teaching weeks",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL does not credit empty inactive periods or an unfinished/short contract",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL uses proposal history and local calendar weeks across DST, failing closed for missing timezone",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL fails closed on ambiguous historical calendars instead of choosing a timezone",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL groups equal first instants together across different calendars and DST maturity offsets",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL rejects a missing entire weekly slot group against the immutable requested schedule",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL requires a taught-course anchor and does not let an earlier wholly-cancelled course move it",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL requires full 28 local calendar days even when all four official weekly lessons ended early",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL flags a newly discovered earlier course for reconciliation without altering stored events",
+          "status": "passed"
+        },
+        {
+          "name": "Persistent chronological four-week Tutor rank SQL checks active role, class ownership, tenant context and allows backend function execution without table access",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/payment-validation.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Wallet DTO trust boundaries rejects noncanonical integer money 0",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries rejects noncanonical integer money -1",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries rejects noncanonical integer money 1.5",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries rejects noncanonical integer money 1e5",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries rejects noncanonical integer money 01",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries does not accept monetary floats, client-assigned states or an arbitrary currency",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries bounds pagination and requires a complete signed-event DTO independently of HMAC validation",
+          "status": "passed"
+        },
+        {
+          "name": "Wallet DTO trust boundaries rejects a callback port that could turn a loopback URL into an external host",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/payments-summary.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "PaymentsService summary ownership and read snapshot reports a closed or expired transaction as temporarily unavailable without replaying work",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot scopes pending payouts to their owner, not every RLS-visible beneficiary row",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot keeps held escrow owner-scoped and incoming escrow beneficiary-scoped, including disputes only",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot binds the actor locally before reads and requests a standalone repeatable-read snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot reuses a supplied wallet transaction for totals, role and tutor earnings without nesting",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot does no reads when the sandbox is disabled, even with a supplied transaction",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot does not return a partial summary after a read fails",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsService summary ownership and read snapshot adds only unbound request reservations to held escrow using exact decimal arithmetic",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/payos-provider.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "payOS boundary with isolated provider responses blocks the designated Staging binding before making a provider call",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses requires the SDK-verified GET response and pins merchant origin",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses reconciles a lost checkout response using the original order code",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses uses 'https://test.invalid/learner/wallet' for 'learner' and preserves the fixed deadline and link identity",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses uses 'https://test.invalid/tutor/wallet' for 'tutor' and preserves the fixed deadline and link identity",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses uses 'https://test.invalid/learner/wallet' for 'tutor' and preserves the fixed deadline and link identity",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses validates the Tutor return URL when preparing a Tutor checkout",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses authenticates callbacks and rejects altered evidence",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses requires exact paid totals, no remaining amount, and distinct bank references",
+          "status": "passed"
+        },
+        {
+          "name": "payOS boundary with isolated provider responses requires payout bank success and preserves UNKNOWN after missing or mismatched readback",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/payout-remainder.http.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "payout HTTP contract with isolated payment service shows the amount and asks the owner about a donation before a write",
+          "status": "passed"
+        },
+        {
+          "name": "payout HTTP contract with isolated payment service returns 200 for a declined standalone fraction without calling the payment service",
+          "status": "passed"
+        },
+        {
+          "name": "payout HTTP contract with isolated payment service keeps the decimal request and the explicit refusal when starting a whole-VND payout",
+          "status": "passed"
+        },
+        {
+          "name": "payout HTTP contract with isolated payment service holds external payout disabled when the environment has no sandbox",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/payout-remainder.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 0",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 0.00",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 0.0",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 1e4",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money -0.50",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 1.001",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 01.50",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 100000000",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary rejects invalid or unsupported money 1.0 ",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary requires an actual boolean decision (null)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary requires an actual boolean decision (false)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary requires an actual boolean decision (true)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary requires an actual boolean decision (0)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary requires an actual boolean decision (1)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary preserves whole VND for existing requests (10000)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary preserves whole VND for existing requests (10000.00)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary preserves whole VND for existing requests (10000.0)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary asks for an explicit choice about the requested fraction (10000.5)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary asks for an explicit choice about the requested fraction (0.50)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary asks for an explicit choice about the requested fraction (99999999.01)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary returns no payout after the owner declines a standalone remainder",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary sends only the whole portion to payout when the owner keeps the remainder",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary never reports an unposted fractional payment or donation (0.50, true)",
+          "status": "passed"
+        },
+        {
+          "name": "fractional VND at the payout boundary never reports an unposted fractional payment or donation (10000.50, true)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/sandbox-provider-dispatch.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "local sandbox provider dispatch scheduling claims at most ten aged operations and lets a later operation progress while previous leases wait",
+          "status": "passed"
+        },
+        {
+          "name": "local sandbox provider dispatch scheduling continues to deliver the next claimed operation after an uncertain result",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/payments/sandbox-provider.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Staging sandbox trust boundary cannot activate on production or mismatched Auth/database project",
+          "status": "passed"
+        },
+        {
+          "name": "Staging sandbox trust boundary verifies exact bytes and timestamp; rejects replay outside the signature window",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/tutor-rewards/charity-fund.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Authenticated charity-fund balance in an isolated Ledger rejects guest, stale context and limited sessions before querying the balance",
+          "status": "passed"
+        },
+        {
+          "name": "Authenticated charity-fund balance in an isolated Ledger returns the exact net posted VND balance to a business session without other account data",
+          "status": "passed"
+        },
+        {
+          "name": "Authenticated charity-fund balance in an isolated Ledger returns a true zero for an empty staging Ledger and 503 if the read fails",
+          "status": "passed"
+        },
+        {
+          "name": "Authenticated charity-fund balance in an isolated Ledger never reads the sandbox bucket outside the staging project",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/tutor-rewards/tutor-rewards-independent.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Tutor Rewards HTTP contract with isolated sessions and service doubles reads only the signed-in Tutor account and sends a private response",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards HTTP contract with isolated sessions and service doubles uses the authenticated Tutor account for cycle detail and validates the cycle identifier",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards HTTP contract with isolated sessions and service doubles limits Admin queue and account review to the Admin role and applies the requested page",
+          "status": "passed"
+        },
+        {
+          "name": "Tutor Rewards HTTP contract with isolated sessions and service doubles accepts an auditable Admin course decision and validates the mutation contract",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/wallet/wallet-summary.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "WalletService consistent wallet reads reads posted ledger and sandbox summary through the same repeatable-read transaction",
+          "status": "passed"
+        },
+        {
+          "name": "WalletService consistent wallet reads binds the actor before the security-invoker ledger read and retains explicit owner scope",
+          "status": "passed"
+        },
+        {
+          "name": "WalletService consistent wallet reads keeps empty accounts and unattributable balances when summary is null",
+          "status": "passed"
+        },
+        {
+          "name": "WalletService consistent wallet reads keeps empty accounts and unattributable balances when summary is undefined",
+          "status": "passed"
+        },
+        {
+          "name": "WalletService consistent wallet reads supports installations without the optional payments provider",
+          "status": "passed"
+        },
+        {
+          "name": "WalletService consistent wallet reads fails the whole wallet response rather than mixing ledger data with a failed summary",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "src/admin/finance/admin-finance.service.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Admin ledger entry filtering rejects unsupported from instead of returning unfiltered entries",
+          "status": "passed"
+        },
+        {
+          "name": "Admin ledger entry filtering rejects unsupported to instead of returning unfiltered entries",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

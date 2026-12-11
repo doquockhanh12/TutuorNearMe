@@ -1,0 +1,168 @@
+{
+  "runId": "s4-backend-20261212-04",
+  "head": "45ec59f868d636bdd58bd209a51ab3e7e935a3bd",
+  "command": "node node_modules/vitest/vitest.mjs run src/payments/class-settlement.migration.spec.ts --reporter=json --no-file-parallelism",
+  "exitCode": 1,
+  "signal": null,
+  "total": 25,
+  "passed": 19,
+  "failed": 6,
+  "pending": 0,
+  "suites": [
+    {
+      "name": "src/payments/class-settlement.migration.spec.ts",
+      "status": "failed",
+      "cases": [
+        {
+          "name": "class closeout SQL in an isolated fixture keeps a real unilateral cancellation held without its admin audit",
+          "status": "failed",
+          "failureTypes": [
+            [
+              "error: Termination contract does not match tnm_private.class_settlement_post_clean(uuid):         OR (k.effective_at IS NOT NULL AND (k.agreed IS DISTINCT FROM true OR NOT EXISTS ("
+            ]
+          ]
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts the 'learner' penalty from its own class escrow exactly once",
+          "status": "failed",
+          "failureTypes": [
+            [
+              "error: Termination contract does not match tnm_private.class_settlement_post_clean(uuid):         OR (k.effective_at IS NOT NULL AND (k.agreed IS DISTINCT FROM true OR NOT EXISTS ("
+            ]
+          ]
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts the 'tutor' penalty from its own class escrow exactly once",
+          "status": "failed",
+          "failureTypes": [
+            [
+              "error: Termination contract does not match tnm_private.class_settlement_post_clean(uuid):         OR (k.effective_at IS NOT NULL AND (k.agreed IS DISTINCT FROM true OR NOT EXISTS ("
+            ]
+          ]
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture honors an evidence-backed exemption and holds until an appeal reaches its final decision",
+          "status": "failed",
+          "failureTypes": [
+            [
+              "error: Termination contract does not match tnm_private.class_settlement_post_clean(uuid):         OR (k.effective_at IS NOT NULL AND (k.agreed IS DISTINCT FROM true OR NOT EXISTS ("
+            ]
+          ]
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture records only eligible closeout once, with no runtime access to private writer",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts one balanced exact transaction and returns its id on replay",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture splits clean taught and final not-completed allocations between Tutor, fee and Learner",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture accepts valid absence cancellation through the lesson end without manufacturing a teaching outcome",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture refunds the full interrupted lesson with teaching result null only after HOLD clears",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture refunds the full interrupted lesson with teaching result completed only after HOLD clears",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture posts weighted verified absence penalties and separate compensation after the fee base",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture includes every verified absence beyond five in the same weighted penalty",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture holds on appeal and missing fee without writing a transaction",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture holds even finalized non-teaching cases until their decisions are integrated",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture accepts only the matching finalized absence verdict for the responsible party",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture keeps an attendance HOLD until its matching case has a valid final verdict",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture blocks pending or effective termination, but not an expired never-effective request",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture refunds a proven agreed future termination without inventing a teaching outcome",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture puts conflicting verified absence in Admin reconciliation before closeout and resumes only after correction",
+          "status": "failed",
+          "failureTypes": [
+            [
+              "error: Unexpected class reconciliation contract for tnm_private.finalize_due_class_closeout_marker()"
+            ]
+          ]
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture puts conflicting verified absence in Admin reconciliation after closeout and resumes only after correction",
+          "status": "failed",
+          "failureTypes": [
+            [
+              "error: Unexpected class reconciliation contract for tnm_private.finalize_due_class_closeout_marker()"
+            ]
+          ]
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture does not post before the closeout appeal window ends",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture does not expose class earnings to another account",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture keeps allocations held if a required available account is frozen",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture rolls back all ledger and allocation changes if posting fails",
+          "status": "passed",
+          "failureTypes": []
+        },
+        {
+          "name": "class closeout SQL in an isolated fixture does not enable fractional postings for unrelated ledger types",
+          "status": "passed",
+          "failureTypes": []
+        }
+      ]
+    }
+  ]
+}

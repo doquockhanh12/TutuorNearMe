@@ -1,0 +1,24 @@
+{
+  "runId": "s4-e07-02-local-03",
+  "head": "45ec59f868d636bdd58bd209a51ab3e7e935a3bd",
+  "cwd": "D:/TutuorNearMe",
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-e07-02.live.test.mjs",
+  "profile": "loopback simulated; PayOS disabled",
+  "artifacts": {
+    "api": "tmp/s3-integrated/apps/api/dist-v16",
+    "web": "tmp/s3-integrated/v18-web-dist"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "filtered": [
+    "ok 1 - TE-E07-02: signed simulator replay and disabled PayOS preserve one credit",
+    "# tests 1",
+    "# suites 0",
+    "# pass 1",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 35425.0344"
+  ]
+}

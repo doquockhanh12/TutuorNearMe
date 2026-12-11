@@ -1,0 +1,15 @@
+file:///D:/TutuorNearMe/docs/planning/v4/sdd-gates/verify-sdd-lock.mjs:135
+    throw new Error(
+          ^
+
+Error: Locked test set mismatch across approved SDD scopes.
+  Missing: []
+  Unapproved extra: [apps/web/tests/v4/s4-e07-02.live.test.mjs, apps/web/tests/v4/s4-profile-health.test.mjs]
+    at main (file:///D:/TutuorNearMe/docs/planning/v4/sdd-gates/verify-sdd-lock.mjs:135:11)
+    at file:///D:/TutuorNearMe/docs/planning/v4/sdd-gates/verify-sdd-lock.mjs:164:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.24.0
+
