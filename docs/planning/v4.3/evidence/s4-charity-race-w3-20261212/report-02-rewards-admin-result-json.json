@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "build": "s4-w3:3b0c3bf1c6cd422bbeaa9805bab855870dcb64cfb27495de0f55cf6ea45020ea",
+  "runId": "s4-charity-race-w3-20261212-rewards-admin-result.json",
+  "tests": {
+    "WEB-021": "PASS",
+    "WEB-027": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/rewards-admin-result.json"
+}

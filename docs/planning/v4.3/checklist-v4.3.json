@@ -14567,8 +14567,16 @@
           "tests": [
             "WEB-021"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w3:3b0c3bf1c6cd422bbeaa9805bab855870dcb64cfb27495de0f55cf6ea45020ea",
+            "criteria": "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/report-01-dv24-tap.json",
+              "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/report-02-rewards-admin-result-json.json"
+            ]
+          }
         },
         {
           "id": "WEB-027",
@@ -14578,8 +14586,16 @@
           "tests": [
             "WEB-027"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w3:3b0c3bf1c6cd422bbeaa9805bab855870dcb64cfb27495de0f55cf6ea45020ea",
+            "criteria": "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/report-01-dv24-tap.json",
+              "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/report-02-rewards-admin-result-json.json"
+            ]
+          }
         },
         {
           "id": "WEB-036",
@@ -14663,8 +14679,16 @@
           "tests": [
             "DV-24"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w3:3b0c3bf1c6cd422bbeaa9805bab855870dcb64cfb27495de0f55cf6ea45020ea",
+            "criteria": "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/report-01-dv24-tap.json",
+              "docs/planning/v4.3/evidence/s4-charity-race-w3-20261212/report-02-rewards-admin-result-json.json"
+            ]
+          }
         },
         {
           "id": "DV-25",
@@ -14927,8 +14951,15 @@
           "tests": [
             "FIN-25"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w5:b38665b962195aadc41790d9cb5726a7ce42c2005232a1e97281693e778132f7",
+            "criteria": "docs/planning/v4.3/evidence/s4-notice-w5-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-notice-w5-20261212/report-01-notice-standalone-01-tap.json"
+            ]
+          }
         }
       ],
       "done": false,

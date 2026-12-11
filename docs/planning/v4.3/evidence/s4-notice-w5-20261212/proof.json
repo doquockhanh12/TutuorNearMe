@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s4-w5:b38665b962195aadc41790d9cb5726a7ce42c2005232a1e97281693e778132f7",
+  "criteria": "docs/planning/v4.3/evidence/s4-notice-w5-20261212/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s4-notice-w5-20261212/report-01-notice-standalone-01-tap.json"
+  ]
+}
