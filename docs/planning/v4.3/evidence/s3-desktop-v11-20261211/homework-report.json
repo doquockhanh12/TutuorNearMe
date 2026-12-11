@@ -1,0 +1,42 @@
+{
+  "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+  "runId": "s3-v11-homework-20261211",
+  "status": "PASS",
+  "tests": {
+    "T-API-005-MUTATION": "PASS",
+    "T-API-005-AUTH-CSRF": "PASS",
+    "T-API-005-DTO-400": "PASS",
+    "T-API-005-SCOPE-OWN": "PASS",
+    "T-API-005-RACE-STATE": "PASS",
+    "T-API-005-WEB-SYNC": "PASS",
+    "T-API-159-MUTATION": "PASS",
+    "T-API-159-AUTH-CSRF": "PASS",
+    "T-API-159-DTO-400": "PASS",
+    "T-API-159-SCOPE-OWN": "PASS",
+    "T-API-159-RACE-STATE": "PASS",
+    "T-API-159-WEB-SYNC": "PASS",
+    "T-API-258-MUTATION": "PASS",
+    "T-API-258-AUTH-CSRF": "PASS",
+    "T-API-258-DTO-400": "PASS",
+    "T-API-258-SCOPE-OWN": "PASS",
+    "T-API-258-RACE-STATE": "PASS",
+    "T-API-258-WEB-SYNC": "PASS",
+    "T-API-259-MUTATION": "PASS",
+    "T-API-259-AUTH-CSRF": "PASS",
+    "T-API-259-DTO-400": "PASS",
+    "T-API-259-SCOPE-OWN": "PASS",
+    "T-API-259-RACE-STATE": "PASS",
+    "T-API-259-WEB-SYNC": "PASS",
+    "T-API-260-MUTATION": "PASS",
+    "T-API-260-AUTH-CSRF": "PASS",
+    "T-API-260-DTO-400": "PASS",
+    "T-API-260-SCOPE-OWN": "PASS",
+    "T-API-260-RACE-STATE": "PASS",
+    "T-API-260-WEB-SYNC": "PASS",
+    "LES-11": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-ui.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-regression.txt"
+  ]
+}

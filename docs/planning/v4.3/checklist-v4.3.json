@@ -11378,8 +11378,15 @@
             "T-API-005-RACE-STATE",
             "T-API-005-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-report.json"
+            ]
+          }
         },
         {
           "id": "API-036",
@@ -11684,8 +11691,15 @@
             "T-API-159-RACE-STATE",
             "T-API-159-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-report.json"
+            ]
+          }
         },
         {
           "id": "API-160",
@@ -11943,8 +11957,15 @@
             "T-API-258-RACE-STATE",
             "T-API-258-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-report.json"
+            ]
+          }
         },
         {
           "id": "API-259",
@@ -11959,8 +11980,15 @@
             "T-API-259-RACE-STATE",
             "T-API-259-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-report.json"
+            ]
+          }
         },
         {
           "id": "API-260",
@@ -11975,8 +12003,15 @@
             "T-API-260-RACE-STATE",
             "T-API-260-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-report.json"
+            ]
+          }
         },
         {
           "id": "API-263",
@@ -12835,8 +12870,15 @@
           "tests": [
             "LES-11"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-report.json"
+            ]
+          }
         },
         {
           "id": "LES-12",

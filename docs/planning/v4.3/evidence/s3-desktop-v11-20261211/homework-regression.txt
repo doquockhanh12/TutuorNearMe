@@ -1,0 +1,30 @@
+✔ transport preserves support request ID from headers even on invalid JSON (21.4014ms)
+✔ transport rejects external and normalized non-API paths before network access (0.2234ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (2.4466ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (0.8455ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (19.4537ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (0.8636ms)
+✔ network, invalid JSON and server failures fail closed without demo data (0.4983ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (0.5108ms)
+✔ HW Web Chromium contract fixture · both roles, refreshed tab and score zero (15724.801ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (8.9561ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.4262ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.1754ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.3558ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.4427ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (32.9106ms)
+(node:29640) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-005, 159, 258–260 native homework mutations preserve the authorized revision and held tuition (33273.6705ms)
+(node:35940) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+HOME_WEB_FAILURES [{"path":"/api/lessons/cad19ace-4187-4763-9c72-70150579a4ab/materials/179f7faa-15d0-4e16-835d-f2f39fb4be08/download","reference":"HOME-095-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-095-REQUEST"},{"path":"/api/lessons/cad19ace-4187-4763-9c72-70150579a4ab/materials/179f7faa-15d0-4e16-835d-f2f39fb4be08/submissions/61aa9614-9239-4a66-8447-3092f7e4ef42/download","reference":"HOME-097-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-097-REQUEST"},{"path":"/api/lessons/cad19ace-4187-4763-9c72-70150579a4ab/materials/179f7faa-15d0-4e16-835d-f2f39fb4be08/submissions","reference":"HOME-096-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-096-REQUEST Tải lại"},{"path":"/api/lessons/cad19ace-4187-4763-9c72-70150579a4ab/materials","reference":"HOME-094-REQUEST","text":"Nguồn bài tập tạm thời không phản hồi. Mã yêu cầu: HOME-094-REQUEST Tải lại"}]
+✔ API-094..097 native HOME read scope, bytes, versions, pagination and desktop CTA (39653.2058ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58754.4773
