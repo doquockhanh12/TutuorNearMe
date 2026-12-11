@@ -1,0 +1,146 @@
+(node:18388) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LES-06/08 desktop physical attendance verified, permission denied and cancelled (74424.7572ms)
+(node:31536) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LES-10 native browser recovers a committed attendance after a lost response (51759.26ms)
+(node:28576) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-03 native grouped adjacent lessons preserve first and last attendance (67098.0501ms)
+(node:30420) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-02 in-person check-in GPS attempts and held tuition (57571.5671ms)
+(node:31112) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ TE-E05-02 online check-in rejects GPS, early checkout, and incomplete capture (51381.2904ms)
+(node:14184) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-02 native timeout, unavailable, nonce and capture expiry (60781.1366ms)
+(node:24344) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ FLOW-ATT physical receipts, distinct lessons and GPS labels match both desktop views (92868.9127ms)
+(node:16360) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ TF-ATT three failed GPS attempts and Admin decision (54291.3928ms)
+(node:8380) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ desktop in-person attendance retries GPS and hides internal status and anomaly codes (86700.7187ms)
+(node:32796) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards (90839.2618ms)
+(node:34944) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ rating edits stay attached to their lesson and settlement enables one official assessment (95306.0795ms)
+(node:19960) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-01 desktop confirms an ended lesson without a check-in and keeps the exact escrow (53832.5578ms)
+(node:28952) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (61654.4627ms)
+(node:27560) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-01 online attendance, report and learner confirmation retain HOLD (71146.3122ms)
+(node:9360) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-04 both roles compare completion, rating and all lesson dates across screens (85005.1136ms)
+(node:3692) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ E05 homework survives a desktop reload through the real API and local database (49733.4284ms)
+(node:25104) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ native schedule homework mirrors learner and tutor lesson panels (51389.5501ms)
+(node:4056) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ desktop homework writes use native APIs, retry safely, and refresh across roles (55003.299ms)
+(node:14996) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-DONE-04 Tutor projected income follows captured fee and class closeout (42090.6383ms)
+(node:14384) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries (44723.5282ms)
+✔ LES-22 Tutor DEMO timetable opens each booked lesson and excludes pending (8011.9197ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 16
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1492374.5752
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-attendance-native.live.test.mjs:10:1
+✖ TE-E05-02 online check-in rejects GPS, early checkout, and incomplete capture (51381.2904ms)
+  Error: {"statusCode":503,"error":"Service Unavailable","message":"Service temporarily unavailable","code":"SERVICE_UNAVAILABLE","requestId":"[fixture-id]"}
+
+  expect(received).toBe(expected) // Object.is equality
+
+  Expected: 201
+  Received: 503
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-native.live.test.mjs:57:70) {
+    matcherResult: { actual: 503, expected: 201, message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: 201\nReceived: 503', name: 'toBe', pass: false }
+  }
+
+test at apps\web\tests\v4\s3-attendance-review.live.test.mjs:12:1
+✖ TF-ATT three failed GPS attempts and Admin decision (54291.3928ms)
+  Error: {"statusCode":503,"error":"Service Unavailable","message":"Service temporarily unavailable","code":"SERVICE_UNAVAILABLE","requestId":"[fixture-id]"}
+
+  expect(received).toBe(expected) // Object.is equality
+
+  Expected: 201
+  Received: 503
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-review.live.test.mjs:75:70) {
+    matcherResult: { actual: 503, expected: 201, message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: 201\nReceived: 503', name: 'toBe', pass: false }
+  }
+
+test at apps\web\tests\v4\s3-attendance-write-ui.live.test.mjs:10:1
+✖ desktop in-person attendance retries GPS and hides internal status and anomaly codes (86700.7187ms)
+  page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-write-ui.live.test.mjs:41:22) {
+    name: 'TimeoutError',
+    log: []
+  }
+
+test at apps\web\tests\v4\s3-class-settlement-clock.live.test.mjs:34:1
+✖ rating edits stay attached to their lesson and settlement enables one official assessment (95306.0795ms)
+  Error: POST /api/admin/tutor-evaluations/classes/:id/evaluate SERVICE_UNAVAILABLE
+
+  expect(received).toBe(expected) // Object.is equality
+
+  Expected: 200
+  Received: 503
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at post (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-direct-fixture.mjs:47:103)
+      at async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-class-settlement-clock.live.test.mjs:153:33) {
+    matcherResult: { actual: 503, expected: 200, message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: 200\nReceived: 503', name: 'toBe', pass: false }
+  }
+
+test at apps\web\tests\v4\s3-tutor-mode-parity.live.test.mjs:12:1
+✖ LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries (44723.5282ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first()
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first() with timeout 5000ms
+    - waiting for getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first()
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-tutor-mode-parity.live.test.mjs:77:136) {
+    matcherResult: { message: 'expect(locator).toBeVisible() failed\n\nLocator: getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toBeVisible" getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first() with timeout 5000ms\n  - waiting for getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first()\n', pass: false, actual: undefined, name: 'toBeVisible', expected: 'visible', log: [ '  - Expect "toBeVisible" getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first() with timeout 5000ms', '  - waiting for getByText(/không hỗ trợ.*(minh chứng|điểm danh|học phí)|(minh chứng|điểm danh|học phí).*không hỗ trợ/i).first()' ], timeout: 5000, ariaSnapshot: `- complementary "Điều hướng cổng gia sư":\n  - link "TutorNearMe Cổng Gia Sư":\n    - /url: /tutor/dashboard\n    - strong: TutorNearMe\n    - text: Cổng Gia Sư\n  - link "Tạo lớp dạy mới":\n    - /url: /tutor/post-class\n  - navigation "Điều hướng chính cổng gia sư":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Lớp dạy":\n      - /url: /tutor/classes\n    - link "Thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Ví thu nhập":\n      - /url: /tutor/wallet\n    - link "Xét thưởng":\n      - /url: /tutor/rewards\n    - link "Quỹ từ thiện":\n      - /url: /tutor/charity\n    - link "Hồ sơ & Xác minh":\n      - /url: /tutor/profile\n    - link "Kháng cáo":\n      - /url: /appeals\n  - link "Trần Gia Bảo":\n    - /url: /tutor/profile\n    - img "Ảnh đại diện của Trần Gia Bảo"\n    - strong: Trần Gia Bảo\n    - text: Tài khoản Gia sư\n  - button "Đăng xuất"\n  - button "Thu gọn thanh bên" [expanded]\n- banner:\n  - text: Không gian gia sư\n  - link "Đăng tin mở lớp":\n    - /url: /tutor/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo": "1"\n  - button "Tài khoản Trần Gia Bảo":\n    - img "Ảnh đại diện của Trần Gia Bảo"\n- main:\n  - navigation "Đường dẫn trang":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - text: Toán · Lớp 9 (Luyện đề trọng tâm)\n  - heading "Toán · Lớp 9 (Luyện đề trọng tâm)" [level=1]\n  - paragraph: Lớp của Nguyễn Minh Anh · Theo dõi nội dung, tài liệu, bài tập và khiên an toàn.\n  - link "← Quản lý lớp dạy":\n    - /url: /tutor/classes\n  - article:\n    - text: Tiến độ khóa học\n    - strong: 0/4 buổi\n    - progressbar "Tiến độ lớp học"\n  - article:\n    - text: Hình thức học\n    - strong: Trực tiếp\n    - text: 123 Điện Biên Phủ, P.15, Bình Thạnh\n  - article:\n    - text: Học phí buổi học\n    - strong: 220.000đ\n    - text: Học phí đã chốt trong thỏa thuận\n  - article:\n    - text: Buổi đang chọn\n    - strong: Buổi 1\n    - text: Đã xác nhận\n  - text: Tiến độ buổi học khóa học\n  - 'heading "Buổi 1 / 4: Ôn tập phương trình & hàm số bậc hai" [level=2]'\n  - text: Đã xác nhận\n  - slider "Thanh tiến độ buổi học": "1"\n  - tablist:\n    - tab "Buổi 1" [selected]:\n      - text: "1"\n      - strong: Buổi 1\n      - text: Đã xác nhận\n    - tab "Buổi 2":\n      - text: "2"\n      - strong: Buổi 2\n      - text: Đã xác nhận\n    - tab "Buổi 3":\n      - text: "3"\n      - strong: Buổi 3\n      - text: Sắp diễn ra\n    - tab "Buổi 4":\n      - text: "4"\n      - strong: Buổi 4\n      - text: Sắp diễn ra\n  - text: Đã xác nhận\n  - 'heading "Buổi 1 / 4: Ôn tập phương trình & hàm số bậc hai" [level=2]'\n  - paragraph: Thứ Hai, 14/12/2026 · 15:00–15:45 · 123 Điện Biên Phủ, P.15, Bình Thạnh\n  - button "Chỉnh sửa tên tiêu đề buổi học"\n  - heading "Khiên An Toàn Gia Sư" [level=2]\n  - paragraph: Bảo vệ an toàn của bạn suốt hành trình giảng dạy.\n  - button "Bắt đầu di chuyển"\n  - button "Check-in an toàn"\n  - button "Check-out ra về"\n  - button "Chia sẻ buổi dạy"\n  - button "SOS KHẨN CẤP"\n  - region "Xác nhận hoàn tất và đánh giá buổi học":\n    - heading "Xác nhận hoàn tất & Đánh giá buổi học" [level=2]\n    - paragraph: Đối chiếu xác nhận hai chiều giữa gia sư và học viên, đồng thời theo dõi đánh giá cho từng buổi dạy.\n    - text: Gia sư xác nhận\n    - strong: Chưa xác nhận\n    - text: Học viên xác nhận\n    - strong: Chờ xác nhận\n    - button "Xác nhận đã hoàn tất buổi dạy"\n    - paragraph: Sau khi xác nhận hoàn tất buổi dạy, bạn có thể gửi đánh giá cho học viên.\n  - region "Báo vắng buổi học":\n    - heading "Báo vắng buổi học" [level=2]\n    - paragraph: Gửi thông báo báo vắng trực tiếp cho riêng buổi học này.\n    - strong: Báo vắng · Gia sư đã gửi\n    - text: Đang chờ phản hồi\n    - paragraph: Có việc cá nhân cần điều chỉnh lịch học.\n  - heading "Tài liệu học tập & Bài giảng buổi học" [level=2]\n  - paragraph: Kho tài liệu bài giảng và tham khảo đã cung cấp cho học viên.\n  - text: Tải lên tài liệu học tập mới\n  - button "Tải lên tài liệu học tập mới"\n  - text: Hỗ trợ PDF, DOCX, TXT, hình ảnh (tối đa 500 KB)\n  - article:\n    - strong: DeCuong_Toan9_HamSo.pdf\n    - text: Tài liệu bài giảng\n    - link "Tải về":\n      - /url: data:application/pdf;base64,…\n    - button "Xóa tài liệu DeCuong_Toan9_HamSo.pdf"\n  - heading "Quản lý & Chấm bài tập về nhà" [level=2]\n  - paragraph: Tạo nhiều bài tập với lịch hẹn deadline riêng và chấm điểm cho từng bài nộp của học viên.\n  - button "Tạo bài tập mới"\n  - article:\n    - heading "Phiếu bài tập Hàm số bậc hai" [level=3]\n    - text: "Hạn nộp: Thứ Hai, 14/12/2026 → Thứ Năm, 17/12/2026 Đã giao — nội dung, tệp và hạn nộp được khóa. Tạo bài tập mới nếu cần điều chỉnh."\n    - paragraph: Giải 5 bài tập ứng dụng đồ thị và tìm giao điểm đường thẳng với parabol.\n    - heading "Bài làm của học viên" [level=4]\n    - paragraph: Chưa có bài làm nào được nộp cho bài tập này.\n  - heading "Nhật ký & Đánh giá từng buổi học" [level=2]\n  - paragraph: Lưu ý riêng tư để gia sư chuẩn bị bài giảng và theo dõi tiến độ học tập.\n  - textbox "Ghi chú kế hoạch bài dạy, nội dung cần củng cố buổi sau...": Củng cố bài tập tổng hợp ở buổi tiếp theo.\n  - paragraph:\n    - strong: "Ghi chú đã lưu:"\n    - text: Củng cố bài tập tổng hợp ở buổi tiếp theo.\n  - button "Lưu ghi chú riêng"\n  - button "Mở chi tiết buổi học"\n  - complementary:\n    - text: Học viên của lớp\n    - heading "Nguyễn Minh Anh" [level=3]\n    - paragraph: Lớp 9 (Luyện đề trọng tâm)\n    - paragraph: 123 Điện Biên Phủ, P.15, Bình Thạnh\n    - heading "Lịch dạy cố định" [level=2]\n    - strong: Thứ Hai, 14/12/2026\n    - text: 15:00–15:45\n    - link "Xem toàn bộ thời khóa biểu":\n      - /url: /tutor/timetable\n    - heading "Tác vụ & Trợ giúp nhanh" [level=2]\n    - link "Xem ví thu nhập →":\n      - /url: /tutor/wallet\n    - link "Hỗ trợ & Kháng cáo →":\n      - /url: /appeals\n    - link "Trung tâm trợ giúp →":\n      - /url: /help\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /tutor/dashboard\n  - paragraph: Nền tảng kết nối học viên và gia sư.\n  - navigation "Liên kết hỗ trợ gia sư":\n    - link "Trợ giúp & an toàn":\n      - /url: /help\n    - link "Hồ sơ gia sư":\n      - /url: /tutor/profile\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Thu nhập":\n      - /url: /tutor/wallet?tab=income\n  - text: © 2026 TutorNearMe · Nền tảng kết nối gia sư minh bạch` }
+  }

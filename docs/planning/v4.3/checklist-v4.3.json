@@ -11269,8 +11269,15 @@
             "TE-E05-03",
             "TE-E05-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
+            ]
+          }
         },
         {
           "id": "C-07",
@@ -11389,10 +11396,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/c14.md",
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/c14-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12186,9 +12193,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/domain.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/desktop-domain-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12208,9 +12215,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12230,9 +12237,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12252,9 +12259,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12272,10 +12279,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow.md",
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12345,9 +12352,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12362,10 +12369,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow.md",
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12381,9 +12388,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12399,9 +12406,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -12417,9 +12424,9 @@
           "evidence": {
             "accepted": true,
             "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/domain.md",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/desktop-domain-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -13208,10 +13215,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3-domain.md",
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -13226,10 +13233,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3.md",
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/meeting-windows-keyboard-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
@@ -13244,10 +13251,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3-domain.md",
+            "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/evaluation-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/flow-gates-report.json"
             ]
           }
         },
