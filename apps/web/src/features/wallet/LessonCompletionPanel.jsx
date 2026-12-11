@@ -192,16 +192,26 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
     }
   };
 
-  const showImage = async (id, variant) => {
+  const showImage = async (id, variant, evidenceLessonId = lessonId) => {
+    setError('');
     const r = adminDisputeId
       ? await fetchAdminDisputeEvidence(adminDisputeId, id)
-      : await fetchLessonEvidence(lessonId, id, variant);
+      : await fetchLessonEvidence(evidenceLessonId, id, variant);
     const cacheKey = variant ? `${id}:${variant}` : id;
     if (!r.ok) setError(financialError(r));
     else setImages(prev => ({ ...prev, [cacheKey]: r.data.url }));
   };
 
   const readyCompletionEvidence = (data?.evidence || []).filter(e => e.status === 'ready' && e.purpose === 'completion');
+  const readyEvidence = new Map((data?.evidence ?? []).filter(item => item.status === 'ready').map(item => [item.id, item]));
+  if (!adminDisputeId) {
+    const events = attendanceState?.attendance?.events ?? data?.attendance?.events ?? [];
+    for (const event of events) {
+      if (event.evidenceId && !readyEvidence.has(event.evidenceId)) {
+        readyEvidence.set(event.evidenceId, { id: event.evidenceId, purpose: 'attendance', lessonId: event.lessonId });
+      }
+    }
+  }
   const disputeWindowClosed = Number.isFinite(disputeDeadline) && now >= disputeDeadline;
   const teachingOpen = Boolean(completionWindow) && now >= opensAt && now < completionDeadline;
   const outcome = data?.teachingOutcome?.outcome;
@@ -290,18 +300,18 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
 
             <ul>
-              {data.evidence.filter(e => e.status === 'ready').map(e => {
+              {Array.from(readyEvidence.values(), e => {
                 const isAttendance = e.purpose === 'attendance' && !adminDisputeId;
                 const defaultKey = isAttendance ? `${e.id}:watermark` : e.id;
                 const originalKey = `${e.id}:original`;
                 return (
                   <li key={e.id} style={{ marginBottom: 8 }}>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <Button variant="secondary" onClick={() => showImage(e.id, isAttendance ? 'watermark' : undefined)}>
+                      <Button variant="secondary" onClick={() => showImage(e.id, isAttendance ? 'watermark' : undefined, e.lessonId)}>
                         {isAttendance ? `Xem ảnh điểm danh đóng dấu ${e.id.slice(0, 8)}` : `Xem ảnh minh chứng ${e.id.slice(0, 8)}`}
                       </Button>
                       {isAttendance && (
-                        <Button variant="quiet" onClick={() => showImage(e.id, 'original')}>
+                        <Button variant="quiet" onClick={() => showImage(e.id, 'original', e.lessonId)}>
                           Xem ảnh gốc {e.id.slice(0, 8)}
                         </Button>
                       )}
