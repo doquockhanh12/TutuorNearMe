@@ -313,6 +313,8 @@ test('TRW-09: Charity Fund is separated into public/learner/tutor screens with g
   const webSrc = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
   const rewardsSrc = fs.readFileSync(path.join(webSrc, 'features/tutor/TutorRewardsPage.jsx'), 'utf8');
   const charitySrc = fs.readFileSync(path.join(webSrc, 'features/charity/CharityFundPage.jsx'), 'utf8');
+  const legalSrc = fs.readFileSync(path.join(webSrc, 'features/public/LegalPoliciesPage.jsx'), 'utf8');
+  const { REWARDS_V2_ARTICLES } = await import('../src/data/legalPolicyDocuments.js');
   const giftBoxSrc = fs.readFileSync(path.join(webSrc, 'features/charity/GiantToyGiftBox.jsx'), 'utf8');
   const appSrc = fs.readFileSync(path.join(webSrc, 'App.jsx'), 'utf8');
   const learnerNavSrc = fs.readFileSync(path.join(webSrc, 'features/learner/LearnerHeader.jsx'), 'utf8');
@@ -327,9 +329,16 @@ test('TRW-09: Charity Fund is separated into public/learner/tutor screens with g
 
   // 2. CharityFundPage renders system contribution total -> GiantToyGiftBox -> Gratitude -> Regulations ONLY (no ledger/KPIs)
   assert.match(charitySrc, /summarizeCharityFundPool/);
-  assert.match(charitySrc, /REWARDS_V2_ARTICLES/);
+  assert.doesNotMatch(charitySrc, /REWARDS_V2_ARTICLES/);
+  assert.equal((charitySrc.match(/to="\/policies\?tab=rewards"/g) || []).length, 1);
+  assert.equal(REWARDS_V2_ARTICLES.length, 15);
+  assert.ok(REWARDS_V2_ARTICLES.every(article => article.number && article.title && article.body));
+  assert.match(legalSrc, /activeTab === 'rewards'[\s\S]*?REWARDS_V2_ARTICLES\.map\([\s\S]*?article\.number[\s\S]*?article\.title[\s\S]*?article\.body/);
   assert.match(charitySrc, /GiantToyGiftBox/);
-  assert.match(charitySrc, /role === 'guest' \? \([\s\S]*?<AuthLink to="\/charity"[^>]*>[\s\S]*?Đăng nhập để xem số dư quỹ[\s\S]*?\) : <div[\s\S]*?charity-total-allocated/);
+  assert.match(charitySrc, /apiMode && canReadBalance && <LedgerBalance key=\{user\.context\} \/>/);
+  assert.match(charitySrc, /!authenticated && \([\s\S]*?<AuthLink to="\/charity"[^>]*>[\s\S]*?Đăng nhập để xem số dư quỹ[\s\S]*?\)\}/);
+  assert.match(charitySrc, /!apiMode && authenticated && role !== 'guest' && <div[\s\S]*?charity-total-allocated/);
+  assert.match(charitySrc, /function LedgerBalance\(\)[\s\S]*?apiClient\('\/api\/charity-fund\/balance'[\s\S]*?charity-total-allocated/);
   assert.match(charitySrc, /charity-total-allocated/);
   assert.match(charitySrc, /charity-gratitude-message/);
   assert.match(charitySrc, /charity-policy-section/);

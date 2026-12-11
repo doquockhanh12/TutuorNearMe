@@ -1,0 +1,19 @@
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (39.2525ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.9347ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.32ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (2.1078ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.9773ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (53.5391ms)
+✔ TRW-01: verbatim copy strings & V2.0 constants match requirements exactly (2.1714ms)
+✔ TRW-02: locked state blocks non tutor_of_the_year tutors (inspiring/elite/standard) (28.2667ms)
+✔ TRW-03: V2.0 snapshot uses settled platform fee F (NOT tutor income) and NEVER shows fake pre-draw R/T (7.4539ms)
+✔ TRW-04: V2.0 two-tier draw (95%/5%), 40M cap, D before cap, and exact T + D + P === F (0.7877ms)
+✔ TRW-05: valve release credits Tutor wallet (T), appends Charity Fund tank (D), preserves 8w & is idempotent (11.3593ms)
+✔ TRW-06: Điều 12 zero-reconciliation (F = 0) closes cleanly without fake payout receipt or wallet credit (9.1203ms)
+✔ TRW-07: LC-AUD-07 demotion revokes open snapshot (preserving periods & total history), while streak_reset does NOT revoke (9.0153ms)
+✔ TRW-08: review date helper, ROUND_HALF_UP, and Gate 10 legacy V1.0 -> V2.0 storage migration (17.9479ms)
+✔ TRW-09: Charity Fund is separated into public/learner/tutor screens with giant toy gift box & full policy (13.2198ms)
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+ℹ duration_ms 449.6947
