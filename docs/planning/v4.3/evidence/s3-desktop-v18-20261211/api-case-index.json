@@ -1,0 +1,581 @@
+{
+  "API-005": {
+    "testIds": [
+      "T-API-005-MUTATION",
+      "T-API-005-AUTH-CSRF",
+      "T-API-005-DTO-400",
+      "T-API-005-SCOPE-OWN",
+      "T-API-005-RACE-STATE",
+      "T-API-005-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop homework writes use native APIs"
+      }
+    ]
+  },
+  "API-159": {
+    "testIds": [
+      "T-API-159-MUTATION",
+      "T-API-159-AUTH-CSRF",
+      "T-API-159-DTO-400",
+      "T-API-159-SCOPE-OWN",
+      "T-API-159-RACE-STATE",
+      "T-API-159-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop homework writes use native APIs"
+      }
+    ]
+  },
+  "API-258": {
+    "testIds": [
+      "T-API-258-MUTATION",
+      "T-API-258-AUTH-CSRF",
+      "T-API-258-DTO-400",
+      "T-API-258-SCOPE-OWN",
+      "T-API-258-RACE-STATE",
+      "T-API-258-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop homework writes use native APIs"
+      }
+    ]
+  },
+  "API-259": {
+    "testIds": [
+      "T-API-259-MUTATION",
+      "T-API-259-AUTH-CSRF",
+      "T-API-259-DTO-400",
+      "T-API-259-SCOPE-OWN",
+      "T-API-259-RACE-STATE",
+      "T-API-259-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop homework writes use native APIs"
+      }
+    ]
+  },
+  "API-260": {
+    "testIds": [
+      "T-API-260-MUTATION",
+      "T-API-260-AUTH-CSRF",
+      "T-API-260-DTO-400",
+      "T-API-260-SCOPE-OWN",
+      "T-API-260-RACE-STATE",
+      "T-API-260-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-005, 159, 258–260"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop homework writes use native APIs"
+      }
+    ]
+  },
+  "API-036": {
+    "testIds": [
+      "T-API-036-CONTRACT",
+      "T-API-036-AUTH-RBAC",
+      "T-API-036-SCOPE-ID",
+      "T-API-036-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "TF-ATT three failed GPS attempts"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "S3 signed Admin/SuperAdmin cannot read"
+      }
+    ]
+  },
+  "API-037": {
+    "testIds": [
+      "T-API-037-CONTRACT",
+      "T-API-037-AUTH-RBAC",
+      "T-API-037-SCOPE-ID",
+      "T-API-037-QUERY-EDGE",
+      "T-API-037-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "TF-ATT three failed GPS attempts"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "S3 signed Admin/SuperAdmin cannot read"
+      }
+    ]
+  },
+  "API-178": {
+    "testIds": [
+      "T-API-178-MUTATION",
+      "T-API-178-AUTH-CSRF",
+      "T-API-178-DTO-400",
+      "T-API-178-SCOPE-OWN",
+      "T-API-178-RACE-STATE",
+      "T-API-178-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "TF-ATT three failed GPS attempts"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "S3 signed Admin/SuperAdmin cannot read"
+      }
+    ]
+  },
+  "API-087": {
+    "testIds": [
+      "T-API-087-CONTRACT",
+      "T-API-087-AUTH-RBAC",
+      "T-API-087-QUERY-EDGE",
+      "T-API-087-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/calendar-integration.txt",
+        "caseName": "API-087 API-088 participant lesson list and detail"
+      }
+    ]
+  },
+  "API-088": {
+    "testIds": [
+      "T-API-088-CONTRACT",
+      "T-API-088-AUTH-RBAC",
+      "T-API-088-SCOPE-ID",
+      "T-API-088-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/calendar-integration.txt",
+        "caseName": "API-087 API-088 participant lesson list and detail"
+      }
+    ]
+  },
+  "API-090": {
+    "testIds": [
+      "T-API-090-CONTRACT",
+      "T-API-090-AUTH-RBAC",
+      "T-API-090-SCOPE-ID",
+      "T-API-090-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-090/091/093 capture"
+      }
+    ]
+  },
+  "API-091": {
+    "testIds": [
+      "T-API-091-CONTRACT",
+      "T-API-091-AUTH-RBAC",
+      "T-API-091-SCOPE-ID",
+      "T-API-091-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-090/091/093 capture"
+      }
+    ]
+  },
+  "API-093": {
+    "testIds": [
+      "T-API-093-CONTRACT",
+      "T-API-093-AUTH-RBAC",
+      "T-API-093-SCOPE-ID",
+      "T-API-093-QUERY-EDGE",
+      "T-API-093-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-090/091/093 capture"
+      }
+    ]
+  },
+  "API-094": {
+    "testIds": [
+      "T-API-094-CONTRACT",
+      "T-API-094-AUTH-RBAC",
+      "T-API-094-SCOPE-ID",
+      "T-API-094-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-095": {
+    "testIds": [
+      "T-API-095-CONTRACT",
+      "T-API-095-AUTH-RBAC",
+      "T-API-095-SCOPE-ID",
+      "T-API-095-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-096": {
+    "testIds": [
+      "T-API-096-CONTRACT",
+      "T-API-096-AUTH-RBAC",
+      "T-API-096-SCOPE-ID",
+      "T-API-096-QUERY-EDGE",
+      "T-API-096-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-097": {
+    "testIds": [
+      "T-API-097-CONTRACT",
+      "T-API-097-AUTH-RBAC",
+      "T-API-097-SCOPE-ID",
+      "T-API-097-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-094..097 native HOME read scope"
+      }
+    ]
+  },
+  "API-099": {
+    "testIds": [
+      "T-API-099-CONTRACT",
+      "T-API-099-AUTH-RBAC",
+      "T-API-099-SCOPE-ID",
+      "T-API-099-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-099 API-161 desktop notes"
+      }
+    ]
+  },
+  "API-161": {
+    "testIds": [
+      "T-API-161-MUTATION",
+      "T-API-161-AUTH-CSRF",
+      "T-API-161-DTO-400",
+      "T-API-161-SCOPE-OWN",
+      "T-API-161-RACE-STATE",
+      "T-API-161-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-099 API-161 desktop notes"
+      }
+    ]
+  },
+  "API-111": {
+    "testIds": [
+      "T-API-111-CONTRACT",
+      "T-API-111-AUTH-RBAC",
+      "T-API-111-SCOPE-ID",
+      "T-API-111-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-111 desktop reads the scoped scheduling receipt"
+      }
+    ]
+  },
+  "API-116": {
+    "testIds": [
+      "T-API-116-CONTRACT",
+      "T-API-116-AUTH-RBAC",
+      "T-API-116-SCOPE-ID",
+      "T-API-116-WEB-LIVE"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "class evaluation remains provisional before settlement"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-187 Finance opens a settled class"
+      }
+    ]
+  },
+  "API-160": {
+    "testIds": [
+      "T-API-160-MUTATION",
+      "T-API-160-AUTH-CSRF",
+      "T-API-160-DTO-400",
+      "T-API-160-SCOPE-OWN",
+      "T-API-160-RACE-STATE",
+      "T-API-160-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-160 tutor updates a bound online lesson"
+      }
+    ]
+  },
+  "API-187": {
+    "testIds": [
+      "T-API-187-MUTATION",
+      "T-API-187-AUTH-CSRF",
+      "T-API-187-DTO-400",
+      "T-API-187-SCOPE-OWN",
+      "T-API-187-RACE-STATE",
+      "T-API-187-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-187 Admin Finance dispatches real class evaluation"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-187 Finance opens a settled class"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "rating edits stay attached to their lesson and settlement enables one official assessment"
+      }
+    ]
+  },
+  "API-247": {
+    "testIds": [
+      "T-API-247-MUTATION",
+      "T-API-247-AUTH-CSRF",
+      "T-API-247-DTO-400",
+      "T-API-247-SCOPE-OWN",
+      "T-API-247-RACE-STATE",
+      "T-API-247-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-247/249/250 native authorization"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop in-person attendance retries GPS"
+      }
+    ]
+  },
+  "API-249": {
+    "testIds": [
+      "T-API-249-MUTATION",
+      "T-API-249-AUTH-CSRF",
+      "T-API-249-DTO-400",
+      "T-API-249-SCOPE-OWN",
+      "T-API-249-RACE-STATE",
+      "T-API-249-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-247/249/250 native authorization"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop in-person attendance retries GPS"
+      }
+    ]
+  },
+  "API-250": {
+    "testIds": [
+      "T-API-250-MUTATION",
+      "T-API-250-AUTH-CSRF",
+      "T-API-250-DTO-400",
+      "T-API-250-SCOPE-OWN",
+      "T-API-250-RACE-STATE",
+      "T-API-250-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-247/249/250 native authorization"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-web-confirmations.txt",
+        "caseName": "desktop in-person attendance retries GPS"
+      }
+    ]
+  },
+  "API-248": {
+    "testIds": [
+      "T-API-248-MUTATION",
+      "T-API-248-AUTH-CSRF",
+      "T-API-248-DTO-400",
+      "T-API-248-SCOPE-OWN",
+      "T-API-248-RACE-STATE",
+      "T-API-248-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-248 attendance appeal on real review-required evidence"
+      }
+    ]
+  },
+  "API-251": {
+    "testIds": [
+      "T-API-251-MUTATION",
+      "T-API-251-AUTH-CSRF",
+      "T-API-251-DTO-400",
+      "T-API-251-SCOPE-OWN",
+      "T-API-251-RACE-STATE",
+      "T-API-251-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "Tutor completion submission is rejected after its established deadline"
+      },
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-253 desktop report admission"
+      }
+    ]
+  },
+  "API-252": {
+    "testIds": [
+      "T-API-252-MUTATION",
+      "T-API-252-AUTH-CSRF",
+      "T-API-252-DTO-400",
+      "T-API-252-SCOPE-OWN",
+      "T-API-252-RACE-STATE",
+      "T-API-252-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-252 completion review guards"
+      }
+    ]
+  },
+  "API-253": {
+    "testIds": [
+      "T-API-253-MUTATION",
+      "T-API-253-AUTH-CSRF",
+      "T-API-253-DTO-400",
+      "T-API-253-SCOPE-OWN",
+      "T-API-253-RACE-STATE",
+      "T-API-253-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-253 desktop report admission"
+      }
+    ]
+  },
+  "API-256": {
+    "testIds": [
+      "T-API-256-MUTATION",
+      "T-API-256-AUTH-CSRF",
+      "T-API-256-DTO-400",
+      "T-API-256-SCOPE-OWN",
+      "T-API-256-RACE-STATE",
+      "T-API-256-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-256/257 evidence intent and content ownership"
+      }
+    ]
+  },
+  "API-257": {
+    "testIds": [
+      "T-API-257-MUTATION",
+      "T-API-257-AUTH-CSRF",
+      "T-API-257-DTO-400",
+      "T-API-257-SCOPE-OWN",
+      "T-API-257-RACE-STATE",
+      "T-API-257-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-256/257 evidence intent and content ownership"
+      }
+    ]
+  },
+  "API-263": {
+    "testIds": [
+      "T-API-263-MUTATION",
+      "T-API-263-AUTH-CSRF",
+      "T-API-263-DTO-400",
+      "T-API-263-SCOPE-OWN",
+      "T-API-263-RACE-STATE",
+      "T-API-263-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-263 signed Learner rating"
+      }
+    ]
+  },
+  "API-277": {
+    "testIds": [
+      "T-API-277-MUTATION",
+      "T-API-277-AUTH-CSRF",
+      "T-API-277-DTO-400",
+      "T-API-277-SCOPE-OWN",
+      "T-API-277-RACE-STATE",
+      "T-API-277-WEB-SYNC"
+    ],
+    "assertions": [
+      {
+        "log": "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+        "caseName": "API-277 fund guards"
+      }
+    ]
+  }
+}

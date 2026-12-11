@@ -1,0 +1,4 @@
+flow-regression-host | ✔ desktop homework writes use native APIs, retry safely, and refresh across roles (55003.299ms)
+attendance-retry-host | ✔ TF-ATT three failed GPS attempts and Admin decision (60787.5035ms)
+settlement-isolated | ✔ rating edits stay attached to their lesson and settlement enables one official assessment (51675.5612ms)
+attendance-retry-host | ✔ desktop in-person attendance retries GPS and hides internal status and anomaly codes (54934.7968ms)
