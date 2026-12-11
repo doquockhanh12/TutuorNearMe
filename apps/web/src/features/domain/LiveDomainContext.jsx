@@ -23,6 +23,7 @@ const unavailable = ['updateLearnerRequests','setClassPostStatus','saveTutorVeri
 async function commonData(user, { path, search, queries }) {
   const result = { listMeta: {} };
   if(user.role==='admin'||user.role==='super_admin')return result;
+  if ((path.startsWith('/learner/') && user.role !== 'learner') || (path.startsWith('/tutor/') && user.role !== 'tutor')) return result;
   if (financeView(path, search) === 'wallet' || path.endsWith('/dashboard')) {
     const wallet = await apiClient('/api/wallet/me');
     if (!wallet.ok) throw Object.assign(new Error(wallet.error), { status: wallet.status, requestId: wallet.requestId });
