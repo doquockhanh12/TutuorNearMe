@@ -1,0 +1,24 @@
+(node:19712) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-35 native desktop reports absence for its scheduled lesson through the real API (32610.8095ms)
+✔ LRN-33 LRN-34 desktop has no assessment, rating or dispute action for an unrelated lesson (1874.8083ms)
+✔ LRN-34 desktop class-derived completed lesson creates and updates its review (2884.6224ms)
+✔ LRN-35 desktop keeps upcoming absence notice separate from the teaching appeal (2636.0451ms)
+✔ LRN-35 desktop carries the incident Lesson into a scoped canonical appeal lookup (2518.5329ms)
+✔ LRN-35 desktop routes an incident after the lesson ends to appeal instead of absence notice (1920.7609ms)
+(node:15240) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-CAL-02 a separate Tutor account on the same identity cannot read or edit the Learner class (32382.5349ms)
+✔ TF-CAL-03 tutor cancels a superseded week read and renders each boundary lesson once (2450.6851ms)
+✔ TF-CAL-03 learner cancels a superseded week read and renders each boundary lesson once (2077.1536ms)
+(node:1248) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-160 tutor updates a bound online lesson and guards ownership, CSRF and replay (26574.9796ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121822.4304

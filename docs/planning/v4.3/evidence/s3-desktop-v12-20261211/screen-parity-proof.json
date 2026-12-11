@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-8b341e376a603d03384d4c7116358b1c6be0803722c2da42d0e81818f8a59c0d",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/screen-parity-report.json"
+  ]
+}

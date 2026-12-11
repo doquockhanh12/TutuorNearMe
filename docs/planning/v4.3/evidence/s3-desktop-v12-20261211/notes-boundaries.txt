@@ -1,0 +1,17 @@
+✔ E05-03 actual SQL groups adjacent lessons and permits check-in only at first boundary (1638.2927ms)
+✔ E05-03 both desktop timetables render adjacent and next-day lessons from the same API rows (2405.0036ms)
+✔ E05-03 learner desktop shows the 05:00 lead-in without splitting 06:00 lessons (1831.5583ms)
+✔ E05-03 tutor desktop shows the 05:00 lead-in without splitting 06:00 lessons (1504.7772ms)
+✔ LES-26 a late note save for the first lesson cannot change the second lesson revision (2334.0589ms)
+✔ LES-04 desktop uses the server note and revision, then reads the saved note after reload (3179.6469ms)
+(node:39456) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-099 API-161 desktop notes preserve revisions, isolation and idempotency (24096.6309ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41260.9403

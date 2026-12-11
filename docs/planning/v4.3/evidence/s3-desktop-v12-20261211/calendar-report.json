@@ -1,0 +1,40 @@
+{
+  "build": "s3-desktop-8b341e376a603d03384d4c7116358b1c6be0803722c2da42d0e81818f8a59c0d",
+  "runId": "s3-v12-calendar-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/desktop.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/calendar-domain.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/notes-boundaries.txt"
+  ],
+  "tests": {
+    "TF-CAL-01": "PASS",
+    "TF-CAL-02": "PASS",
+    "TF-CAL-03": "PASS",
+    "TF-CAL-04": "PASS",
+    "T-API-087-CONTRACT": "PASS",
+    "T-API-087-AUTH-RBAC": "PASS",
+    "T-API-087-QUERY-EDGE": "PASS",
+    "T-API-087-WEB-LIVE": "PASS",
+    "T-API-088-CONTRACT": "PASS",
+    "T-API-088-AUTH-RBAC": "PASS",
+    "T-API-088-SCOPE-ID": "PASS",
+    "T-API-088-WEB-LIVE": "PASS",
+    "T-API-099-CONTRACT": "PASS",
+    "T-API-099-AUTH-RBAC": "PASS",
+    "T-API-099-SCOPE-ID": "PASS",
+    "T-API-099-WEB-LIVE": "PASS",
+    "T-API-160-MUTATION": "PASS",
+    "T-API-160-AUTH-CSRF": "PASS",
+    "T-API-160-DTO-400": "PASS",
+    "T-API-160-SCOPE-OWN": "PASS",
+    "T-API-160-RACE-STATE": "PASS",
+    "T-API-160-WEB-SYNC": "PASS",
+    "T-API-161-MUTATION": "PASS",
+    "T-API-161-AUTH-CSRF": "PASS",
+    "T-API-161-DTO-400": "PASS",
+    "T-API-161-SCOPE-OWN": "PASS",
+    "T-API-161-RACE-STATE": "PASS",
+    "T-API-161-WEB-SYNC": "PASS"
+  }
+}

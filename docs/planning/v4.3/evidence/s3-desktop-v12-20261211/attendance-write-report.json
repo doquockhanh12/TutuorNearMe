@@ -1,0 +1,36 @@
+{
+  "build": "s3-desktop-8b341e376a603d03384d4c7116358b1c6be0803722c2da42d0e81818f8a59c0d",
+  "runId": "s3-v12-attendance-write-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/attendance-homework.txt",
+    "docs/planning/v4.3/evidence/s3-tests-20261211/attendance-auth-v12.txt",
+    "docs/planning/v4.3/evidence/s3-tests-20261211/attendance-appeal-v12.txt"
+  ],
+  "tests": {
+    "T-API-247-MUTATION": "PASS",
+    "T-API-247-AUTH-CSRF": "PASS",
+    "T-API-247-DTO-400": "PASS",
+    "T-API-247-SCOPE-OWN": "PASS",
+    "T-API-247-RACE-STATE": "PASS",
+    "T-API-247-WEB-SYNC": "PASS",
+    "T-API-248-MUTATION": "PASS",
+    "T-API-248-AUTH-CSRF": "PASS",
+    "T-API-248-DTO-400": "PASS",
+    "T-API-248-SCOPE-OWN": "PASS",
+    "T-API-248-RACE-STATE": "PASS",
+    "T-API-248-WEB-SYNC": "PASS",
+    "T-API-249-MUTATION": "PASS",
+    "T-API-249-AUTH-CSRF": "PASS",
+    "T-API-249-DTO-400": "PASS",
+    "T-API-249-SCOPE-OWN": "PASS",
+    "T-API-249-RACE-STATE": "PASS",
+    "T-API-249-WEB-SYNC": "PASS",
+    "T-API-250-MUTATION": "PASS",
+    "T-API-250-AUTH-CSRF": "PASS",
+    "T-API-250-DTO-400": "PASS",
+    "T-API-250-SCOPE-OWN": "PASS",
+    "T-API-250-RACE-STATE": "PASS",
+    "T-API-250-WEB-SYNC": "PASS"
+  }
+}

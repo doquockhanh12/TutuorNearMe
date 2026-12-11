@@ -1,0 +1,16 @@
+{
+  "build": "s3-desktop-8b341e376a603d03384d4c7116358b1c6be0803722c2da42d0e81818f8a59c0d",
+  "runId": "s3-v12-routes-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/caller-scan.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/desktop.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v12-20261211/calendar-domain.txt"
+  ],
+  "tests": {
+    "WEB-034": "PASS",
+    "WEB-057": "PASS",
+    "WEB-065": "PASS",
+    "WEB-066": "PASS"
+  }
+}

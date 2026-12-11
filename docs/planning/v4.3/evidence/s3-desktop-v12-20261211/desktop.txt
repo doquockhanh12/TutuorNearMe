@@ -1,0 +1,40 @@
+✔ transport preserves support request ID from headers even on invalid JSON (22.7759ms)
+✔ transport rejects external and normalized non-API paths before network access (0.2482ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (2.7824ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (1.0597ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (10.5204ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (0.7543ms)
+✔ network, invalid JSON and server failures fail closed without demo data (0.4667ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (0.5131ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (9.304ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (0.8341ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.2443ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (0.4554ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.6138ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (23.0476ms)
+✔ LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts (1575.4001ms)
+(node:4032) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-27 native owner reads a closed class and its bound Lesson history (24193.2357ms)
+✔ LRN-27 DF-01 DF-06 desktop API contract matches open, matched and closed class cards to their detail (4643.667ms)
+✔ LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson IDs, dates and totals in class and calendar (4447.6549ms)
+✔ LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap (2104.0585ms)
+✔ LRN-38 DF-03 DF-04 DF-06 desktop API contract checks completion assessment and independent appeals (4164.3535ms)
+✔ LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence (7150.3921ms)
+(node:40936) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards (47777.4138ms)
+(node:27016) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-04 both roles compare completion, rating and all lesson dates across screens (43187.5126ms)
+(node:38620) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-087 API-088 participant lesson list and detail read with desktop error boundary (39817.6355ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96024.3967
