@@ -3,6 +3,7 @@ import {
   cancelPayoutRequest,
   createPaymentIntent,
   createPayoutRequest,
+  fetchPaymentIntent,
   fetchPaymentIntents,
   fetchPayoutRequests,
   financialError,
@@ -330,14 +331,22 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
   const [amount, setAmount] = useState('100000');
   const [reason, setReason] = useState('');
   const [refund, setRefund] = useState(null);
-  const [detail, setDetail] = useState(null);
+  const [txDetail, setTxDetail] = useState({ id: null, loading: false, data: null, error: '' });
+  const [paymentDetail, setPaymentDetail] = useState({ id: null, loading: false, data: null, error: '' });
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const operation = useRef(null);
   const formRef = useRef(null);
+  const txReqRef = useRef(0);
+  const paymentDetailReqRef = useRef(0);
   const kind = refund ? 'refund' : action;
+  const safeMoney = value => {
+    if (typeof value === 'string' && /^-?\d+$/.test(value)) return financialMoney(value);
+    if (typeof value === 'number' && Number.isSafeInteger(value)) return financialMoney(value);
+    return 'Chưa có dữ liệu';
+  };
 
   useEffect(() => {
     let active = true;
@@ -372,14 +381,92 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
     return () => { active = false; };
   }, [tab, page, status, version]);
 
+  const formatDetailFailure = (err, fallback) => (
+    err && typeof err === 'object' && !Array.isArray(err) && ('error' in err || 'code' in err || 'requestId' in err || 'status' in err)
+      ? financialError(err)
+      : fallback
+  );
+
+  const resetPaymentDetail = () => {
+    paymentDetailReqRef.current += 1;
+    setPaymentDetail({ id: null, loading: false, data: null, error: '' });
+  };
+
+  const openPaymentIntentDetail = intentId => {
+    if (!intentId) return;
+    const reqId = ++paymentDetailReqRef.current;
+    setPaymentDetail({ id: intentId, loading: true, data: null, error: '' });
+    Promise.resolve().then(() => fetchPaymentIntent(intentId)).then(r => {
+      if (paymentDetailReqRef.current !== reqId) return;
+      if (
+        r?.ok
+        && r.data
+        && String(r.data.id) === String(intentId)
+        && (!r.data.kind || r.data.kind === 'deposit')
+      ) {
+        setPaymentDetail({ id: intentId, loading: false, data: r.data, error: '' });
+      } else {
+        setPaymentDetail({
+          id: intentId,
+          loading: false,
+          data: null,
+          error: r && !r.ok ? financialError(r) : 'Không thể tải chi tiết lệnh nạp. Vui lòng thử lại.',
+        });
+      }
+    }).catch(err => {
+      if (paymentDetailReqRef.current !== reqId) return;
+      setPaymentDetail({
+        id: intentId,
+        loading: false,
+        data: null,
+        error: formatDetailFailure(err, 'Không thể tải chi tiết lệnh nạp. Vui lòng thử lại.'),
+      });
+    });
+  };
+
+  const closeTransactionDetail = () => {
+    txReqRef.current += 1;
+    setTxDetail({ id: null, loading: false, data: null, error: '' });
+    onCloseTransaction?.();
+  };
+
+  useEffect(() => () => {
+    txReqRef.current += 1;
+    paymentDetailReqRef.current += 1;
+  }, []);
+
   useEffect(() => {
-    setDetail(null);
-    if (!transactionId) return;
+    resetPaymentDetail();
+  }, [tab, page, status, version, user?.id, user?.role, user?.context]);
+
+  useEffect(() => {
+    const reqId = ++txReqRef.current;
+    if (!transactionId) {
+      setTxDetail({ id: null, loading: false, data: null, error: '' });
+      return;
+    }
     let active = true;
-    fetchWalletTransaction(transactionId).then(r => {
-      if (!active) return;
-      if (r.ok) setDetail(r.data);
-      else setListError(financialError(r));
+    setTxDetail({ id: transactionId, loading: true, data: null, error: '' });
+    Promise.resolve().then(() => fetchWalletTransaction(transactionId)).then(r => {
+      if (!active || txReqRef.current !== reqId) return;
+      if (r?.ok && r.data && (r.data.id == null || String(r.data.id) === String(transactionId))) {
+        setTxDetail({ id: transactionId, loading: false, data: r.data, error: '' });
+      } else {
+        setTxDetail({
+          id: transactionId,
+          loading: false,
+          data: null,
+          error: r && !r.ok ? financialError(r) : 'Không thể tải chi tiết giao dịch. Vui lòng thử lại.',
+        });
+      }
+    }).catch(err => {
+      if (!active || txReqRef.current !== reqId) return;
+      setTxDetail({
+        id: transactionId,
+        loading: false,
+        data: null,
+        error: formatDetailFailure(err, 'Không thể tải chi tiết giao dịch. Vui lòng thử lại.'),
+      });
     });
     return () => { active = false; };
   }, [transactionId]);
@@ -421,7 +508,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         }
         result = delivered;
       }
-      setMessage(`Máy chủ xác nhận: ${statusName[result.data.status] || result.data.status}.`);
+      setMessage(`Máy chủ xác nhận: ${statusName[result.data.status] || 'Chưa xác định'}.`);
       operation.current = null;
       setRefund(null);
       onClose?.();
@@ -535,9 +622,14 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
                 {rows.data.map(row => (
                   <tr key={row.id}>
                     <td>{row.id}</td>
-                    <td style={{ fontWeight: 700 }}>{financialMoney(row.amountMinor)}</td>
-                    <td>{statusName[row.status] || row.status}</td>
+                    <td style={{ fontWeight: 700 }}>{safeMoney(row.amountMinor)}</td>
+                    <td>{statusName[row.status] || 'Chưa xác định'}</td>
                     <td>
+                      {tab === 'payments' && row.kind === 'deposit' && (
+                        <Button type="button" disabled={busy} onClick={() => openPaymentIntentDetail(row.id)}>
+                          Chi tiết lệnh nạp
+                        </Button>
+                      )}
                       {['deposit', 'payout'].includes(row.kind) && row.status === 'pending' && (
                         <Button disabled={busy} onClick={() => run(`payments/${row.id}/process`, {})}>
                           Xử lý sandbox
@@ -559,7 +651,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
                             const res = await cancelPayoutRequest(row.id, crypto.randomUUID());
                             if (!res.ok) setActionError(financialError(res));
                             else {
-                              setMessage(`Máy chủ xác nhận: ${statusName[res.data.status] || res.data.status}.`);
+                              setMessage(`Máy chủ xác nhận: ${statusName[res.data.status] || 'Chưa xác định'}.`);
                               operation.current = null;
                               setVersion(v => v + 1);
                               await refresh();
@@ -626,22 +718,62 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         </form>
       )}
 
-      {transactionId && (
-        <section role="region" aria-label="Chi tiết giao dịch ví" style={{ marginTop: '20px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', borderRadius: '16px', border: '1px solid var(--coral-200, #fed7d7)' }}>
-          <h3 style={{ margin: '0 0 12px' }}>Chi tiết giao dịch</h3>
-          {!detail ? (
+      {paymentDetail.id && (
+        <section
+          role="region"
+          aria-label="Chi tiết lệnh nạp"
+          style={{ marginTop: '20px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', borderRadius: '16px', border: '1px solid var(--coral-200, #fed7d7)' }}
+        >
+          <h3 style={{ margin: '0 0 12px' }}>Chi tiết lệnh nạp</h3>
+          {paymentDetail.loading ? (
             <p>Đang tải…</p>
-          ) : (
+          ) : paymentDetail.error ? (
+            <p role="alert">{paymentDetail.error}</p>
+          ) : paymentDetail.data ? (
             <dl style={{ margin: '0 0 16px' }}>
-              <dt>Mã</dt><dd>{detail.id}</dd>
-              <dt>Loại</dt><dd>{detail.transaction_type}</dd>
-              <dt>Biến động</dt><dd style={{ fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>{financialMoney(detail.amount_minor)}</dd>
-              <dt>Ghi sổ</dt><dd>{new Date(detail.posted_at).toLocaleString('vi-VN')}</dd>
+              <dt>Mã</dt><dd>{paymentDetail.data.id}</dd>
+              {paymentDetail.data.kind && (
+                <>
+                  <dt>Loại</dt><dd>{names[paymentDetail.data.kind] || 'Giao dịch'}</dd>
+                </>
+              )}
+              <dt>Số tiền</dt><dd style={{ fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>{safeMoney(paymentDetail.data.amountMinor)}</dd>
+              <dt>Trạng thái</dt><dd>{statusName[paymentDetail.data.status] || 'Chưa xác định'}</dd>
+              {paymentDetail.data.currency && (
+                <>
+                  <dt>Tiền tệ</dt><dd>{paymentDetail.data.currency}</dd>
+                </>
+              )}
             </dl>
-          )}
-          <Button onClick={onCloseTransaction}>Đóng chi tiết</Button>
+          ) : null}
+          <Button type="button" onClick={resetPaymentDetail}>Đóng chi tiết</Button>
         </section>
       )}
+
+      {transactionId && (() => {
+        const txMatches = txDetail.id === transactionId;
+        const txLoading = !txMatches || txDetail.loading;
+        const txError = txMatches ? txDetail.error : '';
+        const txData = txMatches ? txDetail.data : null;
+        return (
+          <section role="region" aria-label="Chi tiết giao dịch ví" style={{ marginTop: '20px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', borderRadius: '16px', border: '1px solid var(--coral-200, #fed7d7)' }}>
+            <h3 style={{ margin: '0 0 12px' }}>Chi tiết giao dịch</h3>
+            {txLoading ? (
+              <p>Đang tải…</p>
+            ) : txError ? (
+              <p role="alert">{txError}</p>
+            ) : txData ? (
+              <dl style={{ margin: '0 0 16px' }}>
+                <dt>Mã</dt><dd>{txData.id}</dd>
+                <dt>Loại</dt><dd>{txData.transaction_type}</dd>
+                <dt>Biến động</dt><dd style={{ fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>{safeMoney(txData.amount_minor)}</dd>
+                <dt>Ghi sổ</dt><dd>{new Date(txData.posted_at).toLocaleString('vi-VN')}</dd>
+              </dl>
+            ) : null}
+            <Button type="button" onClick={closeTransactionDetail}>Đóng chi tiết</Button>
+          </section>
+        );
+      })()}
     </section>
   );
 }
