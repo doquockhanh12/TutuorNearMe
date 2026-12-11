@@ -1,0 +1,5 @@
+# Admin finance partial test-first baseline
+
+`s4-admin-finance-local-08`, exit 1, 2/3 cases pass; command and filtered case output in JSON. API admin read contracts, authorization, validation, pagination and DB reconciliation passed; desktop primary finance UI passed. The class-reconciliation tab CTA was not found, leaving that UI case RED; its subsequent data and controlled 500/request-ID assertions were not reached. This is a local simulated loopback profile with PayOS disabled, not Staging or full API-021 acceptance. The run used API dist-v16 and web v18 artifacts and reported HEAD `45ec59f868d636bdd58bd209a51ab3e7e935a3bd`; that HEAD is not a build provenance claim.
+
+Test SHA-256 `2e4e9fcd3655089c17e9cdb49b6fe592997aff50d64ba5258028b83938ff0448` confirmed by its author. The `--add` operation preserved every prior file hash. Candidate snapshot from HEAD `bb286d72f6c8708dea5386a6ae5d75d971b41a45` and this approved test/lock, with checkout byte form for clean preexisting locked files and Git parent discovery disabled, passed `verify-sdd-lock`: 219 files. This is a partial Pha 1 lock.
