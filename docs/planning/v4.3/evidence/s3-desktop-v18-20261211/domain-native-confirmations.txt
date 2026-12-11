@@ -1,0 +1,3 @@
+✔ WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards (90839.2618ms)
+✔ TE-E05-04 both roles compare completion, rating and all lesson dates across screens (85005.1136ms)
+✔ native schedule homework mirrors learner and tutor lesson panels (51389.5501ms)

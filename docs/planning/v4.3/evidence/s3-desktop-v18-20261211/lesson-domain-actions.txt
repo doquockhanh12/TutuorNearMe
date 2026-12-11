@@ -1,0 +1,16 @@
+(node:31724) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LRN-35 native desktop reports absence for its scheduled lesson through the real API (35505.6365ms)
+✔ LRN-33 LRN-34 desktop has no assessment, rating or dispute action for an unrelated lesson (2637.9027ms)
+✔ LRN-34 desktop class-derived completed lesson creates and updates its review (3771.8269ms)
+✔ LRN-35 desktop keeps upcoming absence notice separate from the teaching appeal (3350.1869ms)
+✔ LRN-35 desktop carries the incident Lesson into a scoped canonical appeal lookup (3540.4249ms)
+✔ LRN-35 desktop routes an incident after the lesson ends to appeal instead of absence notice (2582.5944ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57067.9481

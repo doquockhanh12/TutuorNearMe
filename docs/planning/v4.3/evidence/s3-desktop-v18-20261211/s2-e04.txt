@@ -1,0 +1,12 @@
+
+Running 4 tests using 1 worker
+
+(node:17012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17012) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed (1.2m)
+  ok 2 tests\e2e\live-v4-e04.spec.js:169:1 › TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding (55.7s)
+  ok 3 tests\e2e\live-v4-e04.spec.js:223:1 › API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persists the report without a legacy caller (43.3s)
+  ok 4 tests\e2e\live-v4-e04.spec.js:262:1 › T-API-226-MUTATION T-API-226-AUTH-CSRF T-API-226-DTO-400 T-API-226-SCOPE-OWN T-API-226-RACE-STATE enforces the public revision and isolates report writes (38.0s)
+
+  4 passed (3.5m)

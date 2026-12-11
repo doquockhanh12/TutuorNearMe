@@ -1,0 +1,9 @@
+✔ LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence (10745.4803ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11877.5634

@@ -1,0 +1,36 @@
+{
+  "runId": "s3-v18-desktop-domain-20261211",
+  "build": "s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/domain-native-confirmations.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/desktop-domain-parity.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/learner-demo-parity.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/tutor-demo-parity.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/lesson-domain-actions.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/baseline-lock.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/s1-e01-e02.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/s2-e04.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/calendar-integration.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/api-native.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v18-20261211/legacy-and-boundaries.txt"
+  ],
+  "tests": {
+    "WEB-034": "PASS",
+    "WEB-057": "PASS",
+    "WEB-065": "PASS",
+    "WEB-066": "PASS",
+    "V4-ARTIFACTS": "PASS",
+    "TE-E05-04": "PASS",
+    "TF-CAL-01": "PASS",
+    "TF-CAL-02": "PASS",
+    "TF-CAL-03": "PASS",
+    "TF-CAL-04": "PASS",
+    "LES-01": "PASS",
+    "LES-02": "PASS",
+    "LES-03": "PASS",
+    "LES-04": "PASS",
+    "LES-22": "PASS",
+    "LES-26": "PASS"
+  }
+}

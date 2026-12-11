@@ -1,0 +1,12 @@
+(node:30280) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries (60499.8885ms)
+✔ LES-22 Tutor DEMO timetable opens each booked lesson and excludes pending (14071.2323ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95396.0228
