@@ -151,6 +151,15 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
         payments.assertEnabled = () => {};
         completion.payments = payments;
       }
+      if (process.env.TNM_S3_EVALUATION_FIXTURE === '1') {
+        const { TutorEvaluationService } = await load('lessons/tutor-evaluation.service');
+        for (const evaluation of module.get(TutorEvaluationService, { each: true })) {
+          assert.equal(evaluation.payments.enabled, false, 'Evaluation fixture requires disabled payment provider');
+          const payments = Object.create(evaluation.payments);
+          payments.assertEnabled = () => {};
+          evaluation.payments = payments;
+        }
+      }
     }
     app = module.createNestApplication({ rawBody: true, logger: false });
     app.getHttpAdapter().getInstance().set('trust proxy', trustedProxyConfig(config));

@@ -172,6 +172,11 @@ test('desktop homework writes use native APIs, retry safely, and refresh across 
       expect.objectContaining({ id: second.id, attemptKind: 'initial', grade: expect.objectContaining({ score: 0, revision: 2 }) }),
       expect.objectContaining({ id: next.id, attemptKind: 'resubmission', attemptNumber: next.attemptNumber, grade: expect.objectContaining({ score: 8, revision: 1 }) }),
     ]));
+    const firstPage = await read(learner, `${subs}?page=1&limit=1`);
+    const secondPage = await read(learner, `${subs}?page=2&limit=1`);
+    expect(firstPage).toMatchObject({ page: 1, limit: 1, hasMore: true });
+    expect(secondPage).toMatchObject({ page: 2, limit: 1, hasMore: false });
+    expect([...firstPage.items, ...secondPage.items].map(item => item.id).sort()).toEqual([second.id, next.id].sort());
     await lp.reload(); await expect(article(lp)).toContainText('0/10'); await expect(article(lp)).toContainText('8/10');
     expect(await booking(id)).toEqual(held);
   } finally { globalThis.fetch = originalFetch; }

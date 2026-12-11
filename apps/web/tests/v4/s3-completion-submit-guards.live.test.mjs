@@ -70,6 +70,11 @@ test('API-253 desktop report admission, replay, and stale-state guards', { timeo
     expect(noCsrf.status()).toBe(403);
     expect(await booking(id)).toEqual(stateBefore);
     await panel.getByLabel('Báo cáo kết quả buổi học').fill(report);
+    const completionRequests = [];
+    page.on('request', request => {
+      const pathname = new URL(request.url()).pathname;
+      if (request.method() === 'POST' && [`${path}/completion-submit`, `${path}/complete`].includes(pathname)) completionRequests.push(pathname);
+    });
     const submitUrl = url => url.pathname === `${path}/completion-submit`;
     await page.route(submitUrl, route => route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), extraneous: true }) }), { times: 1 });
     const invalidWeb = responseFor(page, 'POST', `${path}/completion-submit`);
@@ -92,6 +97,7 @@ test('API-253 desktop report admission, replay, and stale-state guards', { timeo
     const receipt = submitted.request().postDataJSON();
     expect(receipt).toMatchObject({ report, evidenceIds: [evidenceId] });
     const result = await submitted.json();
+    expect(completionRequests).toEqual([`${path}/completion-submit`, `${path}/completion-submit`]);
     expect(duplicateResponses).toEqual([{ status: 200, value: result }, { status: 200, value: result }]);
     expect((await db.query('SELECT lesson_id,report FROM tnm_private.lesson_completions WHERE lesson_id=$1', [first.id])).rows).toEqual([{ lesson_id: first.id, report }]);
     const replay = await post(tutor, `${path}/completion-submit`, receipt, 200);

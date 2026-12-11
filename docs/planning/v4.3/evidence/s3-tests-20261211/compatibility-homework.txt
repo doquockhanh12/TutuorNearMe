@@ -1,0 +1,19 @@
+(node:28788) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-253 desktop report admission, replay, and stale-state guards (25628.8735ms)
+(node:40268) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"instant":"2026-12-21T11:00:00.000Z","deadline":"2026-12-21T11:00:00.000Z","status":409,"code":"FINANCIAL_STATE_CONFLICT","reportCount":0,"ledgerUnchanged":true,"escrowUnchanged":true}
+{"instant":"2026-12-21T11:00:00.001Z","deadline":"2026-12-21T11:00:00.000Z","status":409,"code":"FINANCIAL_STATE_CONFLICT","reportCount":0,"ledgerUnchanged":true,"escrowUnchanged":true}
+✔ Tutor completion submission is rejected after its established deadline (27819.1997ms)
+(node:27516) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ desktop homework writes use native APIs, retry safely, and refresh across roles (41405.0036ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106705.1063

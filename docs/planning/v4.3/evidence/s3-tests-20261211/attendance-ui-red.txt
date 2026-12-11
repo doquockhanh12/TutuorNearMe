@@ -1,0 +1,36 @@
+(node:20576) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ desktop in-person attendance retries GPS and hides internal status and anomaly codes (25649.9242ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28395.2921
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-attendance-write-ui.draft.mjs:10:1
+✖ desktop in-person attendance retries GPS and hides internal status and anomaly codes (25649.9242ms)
+  Error: expect(received).toEqual(expected) // deep equality
+
+  - Expected  -  3
+  + Received  + 11
+
+    Array [
+  -   Array [],
+  -   Array [],
+  -   Array [],
+  +   Array [
+  +     "review_required",
+  +   ],
+  +   Array [
+  +     "Cờ:",
+  +     "geofence_review_required",
+  +   ],
+  +   Array [
+  +     "Cờ:",
+  +     "geofence_review_required",
+  +   ],

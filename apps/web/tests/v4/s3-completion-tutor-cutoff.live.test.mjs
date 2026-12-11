@@ -96,9 +96,19 @@ test('Tutor completion submission is rejected after its established deadline', {
       }
       await freeze(new Date(deadline.getTime() - 1));
       const accepted = { ...input, operationId: randomUUID() };
-      const receipt = await post(tutor, `${path}/completion-submit`, accepted, 200);
+      const compatibilityPath = `${path}/complete`;
+      expect((await guest.post(compatibilityPath, { data: accepted })).status()).toBe(401);
+      await post(learner, compatibilityPath, accepted, 403);
+      await post(outsider, compatibilityPath, accepted, 404);
+      expect((await tutor.page.request.post(compatibilityPath, { headers: { ...tutor.headers, Origin: direct.live.origin }, data: accepted })).status()).toBe(403);
+      const invalid = await post(tutor, compatibilityPath, { ...accepted, evidenceIds: [] }, 400);
+      expect(invalid).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
+      const receipt = await post(tutor, compatibilityPath, accepted, 200);
+      expect(receipt).toMatchObject({ lessonId: first.id, status: 'awaiting_learner_confirmation' });
       await freeze(deadline);
       expect(await post(tutor, `${path}/completion-submit`, accepted, 200)).toEqual(receipt);
+      expect(await post(tutor, compatibilityPath, accepted, 200)).toEqual(receipt);
+      await post(tutor, compatibilityPath, { ...accepted, operationId: randomUUID() }, 409);
       expect((await db.query('SELECT report FROM tnm_private.lesson_completions WHERE lesson_id=$1', [first.id])).rows).toEqual([{ report }]);
       expect(await booking(id)).toEqual(before);
       expect(await escrow()).toEqual(beforeEscrow);
