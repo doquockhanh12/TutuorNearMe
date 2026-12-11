@@ -299,6 +299,22 @@ export default function WalletSandboxPanel({ providerMode = 'sandbox', action, o
   );
 }
 
+function normalizeSandboxWalletPage(result) {
+  if (!result || !result.ok) return null;
+  const payload = Array.isArray(result.data)
+    ? { data: result.data, meta: result.meta }
+    : result.data && typeof result.data === 'object'
+      ? { data: result.data.data, meta: result.data.meta }
+      : null;
+  if (!payload || !Array.isArray(payload.data)) return null;
+  const { meta } = payload;
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return null;
+  if (typeof meta.hasMore !== 'boolean') return null;
+  return result.summary !== undefined
+    ? { data: payload.data, meta, summary: result.summary }
+    : { data: payload.data, meta };
+}
+
 function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction }) {
   const { user } = useDemoAuth();
   const { refresh, setListQuery } = useDemoDomain();
@@ -306,7 +322,8 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
   const [rows, setRows] = useState(null);
-  const [error, setError] = useState('');
+  const [listError, setListError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [message, setMessage] = useState('');
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -325,7 +342,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setError('');
+    setListError('');
     setRows(null);
     const params = { page, limit: 20, ...(status ? { status } : {}) };
     const loader = tab === 'escrows'
@@ -335,8 +352,21 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         : fetchPayoutRequests(params);
     loader.then(result => {
       if (!active) return;
-      if (result.ok) setRows(result.data);
-      else setError(financialError(result));
+      if (result?.ok) {
+        const normalized = normalizeSandboxWalletPage(result);
+        if (normalized) setRows(normalized);
+        else {
+          setRows(null);
+          setListError('Dữ liệu danh sách giao dịch không hợp lệ. Vui lòng thử lại.');
+        }
+      } else {
+        setListError(result ? financialError(result) : 'Không thể tải danh sách giao dịch. Vui lòng thử lại.');
+      }
+      setLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setRows(null);
+      setListError('Không thể tải danh sách giao dịch. Vui lòng thử lại.');
       setLoading(false);
     });
     return () => { active = false; };
@@ -349,7 +379,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
     fetchWalletTransaction(transactionId).then(r => {
       if (!active) return;
       if (r.ok) setDetail(r.data);
-      else setError(financialError(r));
+      else setListError(financialError(r));
     });
     return () => { active = false; };
   }, [transactionId]);
@@ -362,34 +392,36 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
-    setError('');
+    setActionError('');
     setMessage('');
     const key = JSON.stringify([endpoint, payload]);
-    if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
+    if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID(), intentId: null };
     try {
       const processMatch = /^payments\/([^/]+)\/process$/.exec(endpoint);
-      let result = await (endpoint === 'payments/intents'
-        ? createPaymentIntent({ ...payload, operationId: operation.current.id })
-        : endpoint === 'payout-requests'
-          ? createPayoutRequest({ ...payload, operationId: operation.current.id })
-          : endpoint.endsWith('/refund-request')
-            ? requestSandboxRefund(refund.id, { ...payload, operationId: operation.current.id })
-            : processSandboxPayment(processMatch?.[1] || '', operation.current.id));
+      let result = process && operation.current.intentId
+        ? { ok: true, data: { id: operation.current.intentId } }
+        : await (endpoint === 'payments/intents'
+          ? createPaymentIntent({ ...payload, operationId: operation.current.id })
+          : endpoint === 'payout-requests'
+            ? createPayoutRequest({ ...payload, operationId: operation.current.id })
+            : endpoint.endsWith('/refund-request')
+              ? requestSandboxRefund(refund.id, { ...payload, operationId: operation.current.id })
+              : processSandboxPayment(processMatch?.[1] || '', operation.current.id));
       if (!result.ok) {
-        setError(financialError(result));
+        setActionError(financialError(result));
         return;
       }
       if (process) {
+        operation.current.intentId = result.data.id;
         const delivered = await processSandboxPayment(result.data.id, crypto.randomUUID());
         if (!delivered.ok) {
-          setError(financialError(delivered));
-          operation.current = null;
+          setActionError(financialError(delivered));
           setVersion(v => v + 1);
           return;
         }
         result = delivered;
       }
-      setMessage(`Máy chủ xác nhận: ${statusName[result.data.status] || result.data.status}. TEST MONEY — NO REAL VALUE.`);
+      setMessage(`Máy chủ xác nhận: ${statusName[result.data.status] || result.data.status}.`);
       operation.current = null;
       setRefund(null);
       onClose?.();
@@ -414,12 +446,12 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         <div>
           <h2 id="wallet-sandbox-title" style={{ margin: 0 }}>Giao dịch sandbox</h2>
           <p style={{ margin: '4px 0 0' }}>
-            TEST MONEY — NO REAL VALUE. Không kết nối ngân hàng. Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Các khoản giữ dưới đây do máy chủ xác nhận.
+            Không kết nối ngân hàng. Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Các khoản giữ dưới đây do máy chủ xác nhận.
           </p>
         </div>
       </div>
 
-      {error && <p role="alert">{error}</p>}
+      {(actionError || listError) && <p role="alert">{[actionError, listError].filter(Boolean).join(' · ')}</p>}
       {message && <p role="status">{message}</p>}
 
       <div className="wallet-sandbox__actions">
@@ -521,12 +553,14 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
                           if (inFlight.current) return;
                           inFlight.current = true;
                           setBusy(true);
-                          setError('');
+                          setActionError('');
+                          setMessage('');
                           try {
                             const res = await cancelPayoutRequest(row.id, crypto.randomUUID());
-                            if (!res.ok) setError(financialError(res));
+                            if (!res.ok) setActionError(financialError(res));
                             else {
-                              setMessage(`Máy chủ xác nhận: ${statusName[res.data.status] || res.data.status}. TEST MONEY — NO REAL VALUE.`);
+                              setMessage(`Máy chủ xác nhận: ${statusName[res.data.status] || res.data.status}.`);
+                              operation.current = null;
                               setVersion(v => v + 1);
                               await refresh();
                             }

@@ -25,12 +25,12 @@ async function commonData(user, { path, search, queries }) {
   if(user.role==='admin'||user.role==='super_admin')return result;
   if (financeView(path, search) === 'wallet' || path.endsWith('/dashboard')) {
     const wallet = await apiClient('/api/wallet/me');
-    if (!wallet.ok) throw Object.assign(new Error(wallet.error), { status: wallet.status });
+    if (!wallet.ok) throw Object.assign(new Error(wallet.error), { status: wallet.status, requestId: wallet.requestId });
     result.wallets = { [user.id]: { accountId: user.id, availableBalance: wallet.data.data.find(row => row.currency === 'VND')?.balance_minor ?? null,
       escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,topup:wallet.data.topup,ledger: [] } };
     if (financeView(path, search) === 'wallet') {
       const transactions = await apiPage('/api/wallet/me/transactions', { summary: 'income', ...queries.transactions });
-      if (!transactions.ok) throw new Error(transactions.error);
+      if (!transactions.ok) throw Object.assign(new Error(transactions.error), { status: transactions.status, requestId: transactions.requestId });
       result.wallets[user.id].ledger = transactions.data.map(row => ({ ...row, amount: row.amount_minor, type: row.transaction_type, description: row.transaction_type, createdAt: row.posted_at, date: row.posted_at }));
       result.wallets[user.id].incomeSummary = transactions.summary;
       result.listMeta.transactions = transactions.meta;
@@ -82,7 +82,13 @@ export function LiveDomainProvider({ children }) {
       stateRef.current = next; setState(next);
       setError(data.loadErrors?.map(item => `${item.status}: ${item.error}${item.requestId ? ` Mã yêu cầu: ${item.requestId}` : ''}`).join(' · ') || '');
       return { ok: !data.loadErrors?.length && !data.calendarLoadError };
-    } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
+    } catch (failure) {
+      if (revision === version.current) {
+        const requestIdSuffix = failure.requestId ? ` Mã yêu cầu: ${failure.requestId}` : '';
+        setError(`${failure.status || ''} ${failure.message}${requestIdSuffix}`.trim());
+      }
+      return { ok: false, error: failure.message, status: failure.status, requestId: failure.requestId };
+    }
     finally { if (revision === version.current) setLoading(false); }
   }, [user?.id, user?.context, route, workspaceRestricted, scope]);
   refreshRef.current = refresh;

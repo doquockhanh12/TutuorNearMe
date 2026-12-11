@@ -32,6 +32,7 @@ const labels = {
   action: 'Hành động', actor_user_id: 'Mã tác nhân', target_type: 'Loại đối tượng', target_id: 'Mã đối tượng',
   learner_id: 'Mã học viên', lesson_id: 'Mã buổi học', reviewer_id: 'Người đánh giá', reviewee_id: 'Người được đánh giá',
   issue_id: 'Mã sự cố', appellant_id: 'Người kháng cáo', reviewed_at: 'Ngày xem xét', updated_at: 'Cập nhật lúc',
+  request_id: 'Mã yêu cầu lớp', failure_count: 'Số lần lỗi', platform_fee_bps_snapshot: 'Phí nền tảng áp dụng',
   moderation_reason: 'Lý do kiểm duyệt',
   learners: 'Học viên', tutors: 'Gia sư', active: 'Đang hoạt động', suspended: 'Tạm khóa', pending_tutors: 'Gia sư chờ duyệt', pending_identity: 'Giấy tờ chờ xử lý',
   open_reports: 'Báo cáo đang mở', requests: 'Yêu cầu học', classes: 'Lớp học', lessons: 'Buổi học',
@@ -198,6 +199,7 @@ const FINANCE_LIST_BASES = {
   transactions: '/api/admin/finance/transactions',
   escrows: '/api/admin/finance/escrows',
   payouts: '/api/admin/finance/payouts',
+  'class-reconciliation': '/api/admin/finance/class-reconciliation',
   rewards: '/api/admin/finance/rewards',
 };
 
@@ -292,6 +294,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
   const detailRequest = useRef(0);
 
   const finance = kind === 'finance';
+  const isClassReconciliation = finance && tab === 'class-reconciliation';
   const path = finance && tab !== 'summary' ? `finance/${tab}` : screen.path;
   const statuses = finance
     ? (tab === 'transactions'
@@ -307,7 +310,9 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
         ? ['transaction_type', 'currency', 'status', 'posted_at']
         : tab === 'escrows'
           ? ['status', 'currency', 'total_amount_minor', 'created_at']
-          : ['status', 'currency', 'amount_minor', 'requested_at'])
+          : tab === 'class-reconciliation'
+            ? ['failure_count', 'platform_fee_bps_snapshot', 'updated_at']
+            : ['status', 'currency', 'amount_minor', 'requested_at'])
     : screen.columns;
 
   useEffect(() => {
@@ -353,7 +358,9 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
 
     const params = kind === 'dashboard' || (finance && (tab === 'summary' || tab === 'rewards'))
       ? ''
-      : `?${new URLSearchParams({ page, limit: 20, ...(query ? { search: query } : {}), ...(filter ? { status: filter } : {}), ...(kind === 'users' && role ? { role } : {}) })}`;
+      : isClassReconciliation
+        ? `?${new URLSearchParams({ page, limit: 20 })}`
+        : `?${new URLSearchParams({ page, limit: 20, ...(query ? { search: query } : {}), ...(filter ? { status: filter } : {}), ...(kind === 'users' && role ? { role } : {}) })}`;
     const url = adminListUrl(kind, finance, tab, params);
     apiClient(url).then(r => {
       if (!active) return;
@@ -566,6 +573,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
               ['transactions', 'Giao dịch'],
               ['escrows', 'Escrow'],
               ['payouts', 'Chi trả'],
+              ['class-reconciliation', 'Đối soát lớp'],
               ['rewards', 'Xét thưởng & Quỹ'],
               ['attendance', 'Điểm danh chờ xem xét'],
             ].map(([key, label]) => (
@@ -854,22 +862,26 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                 <table className="admin-table admin-table--api">
                   <thead>
                     <tr>
-                      <th>Mã hồ sơ</th>
+                      <th>{isClassReconciliation ? labels.request_id : 'Mã hồ sơ'}</th>
                       {columns.map(c => <th key={c}>{labels[c] || c}</th>)}
-                      <th>Thao tác</th>
+                      {!isClassReconciliation && <th>Thao tác</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {displayedRows.map(row => {
+                    {displayedRows.map((row, idx) => {
+                      const rowId = isClassReconciliation ? row.request_id : row.id;
                       const account = row.users_tutor_profiles_user_idTousers;
                       const view = { ...row, name: account?.display_name || account?.full_name, identity_verification_status: row.identity_verification_status || account?.identity_verification_status };
                       return (
-                        <tr key={row.id}>
-                          <td><strong>{row.id}</strong></td>
+                        <tr key={rowId ?? idx}>
+                          <td><strong>{rowId}</strong></td>
                           {columns.map(c => {
                             const raw = view[c];
                             if (c.endsWith('_minor') && row.currency === 'VND') {
                               return <td key={c}>{money(raw)}</td>;
+                            }
+                            if (c === 'platform_fee_bps_snapshot') {
+                              return <td key={c}>{feePercent(raw)}</td>;
                             }
                             if (DATE_COLUMNS.has(c) && raw) {
                               return (
@@ -880,6 +892,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                             }
                             return <td key={c}>{text(raw)}</td>;
                           })}
+                          {!isClassReconciliation && (
                           <td className="admin-table__actions-cell">
                             <div className="admin-row-actions admin-row-actions--text">
                               {canOpenDetail && (
@@ -944,6 +957,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                               )}
                             </div>
                           </td>
+                          )}
                         </tr>
                       );
                     })}
@@ -958,8 +972,8 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
               )}
               <div className="admin-section__filter" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px' }}>
                 <Button size="sm" variant="secondary" disabled={page === 1 || loading} onClick={() => setPage(p => p - 1)}>Trang trước</Button>
-                <span className="admin-api-muted" style={{ fontSize: '0.875rem', fontWeight: 600 }}>Trang {result.meta.page}</span>
-                <Button size="sm" variant="secondary" disabled={!result.meta.hasMore || loading} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
+                <span className="admin-api-muted" style={{ fontSize: '0.875rem', fontWeight: 600 }}>Trang {result.meta?.page ?? page}</span>
+                <Button size="sm" variant="secondary" disabled={!result.meta?.hasMore || loading} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
               </div>
             </>
           )}
