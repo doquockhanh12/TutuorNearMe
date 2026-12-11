@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+  "criteria": "docs/planning/v4.3/evidence/s4-funding-controls-w7-20261212/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s4-funding-controls-w7-20261212/report-01-funding-07-02-tap.json",
+    "docs/planning/v4.3/evidence/s4-funding-controls-w7-20261212/report-02-payout-limits-e07-01-tap.json"
+  ]
+}

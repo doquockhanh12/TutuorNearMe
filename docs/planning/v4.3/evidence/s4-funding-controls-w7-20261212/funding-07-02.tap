@@ -1,0 +1,11 @@
+ok 1 - LRN-24 holds exact tuition once after short balance and an interrupted desktop reply
+ok 2 - LRN-25 cancels only pending desktop requests and reconciles a held reservation once
+ok 3 - TE-E07-02: signed simulator replay and disabled PayOS preserve one credit
+ok 4 - FIN-10: funding expiry releases unscheduled reservation once after retry
+ok 5 - DV-24: concurrent fund race allows single reserve and idempotent retry
+# tests 5
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 152679.8388

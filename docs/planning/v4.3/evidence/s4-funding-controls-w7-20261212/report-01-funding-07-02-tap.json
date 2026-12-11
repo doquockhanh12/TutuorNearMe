@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "build": "s4-w7:9bd71dc33d34c48ddaa33503bdb4a8349112e53e0e1a1ffb611fc9bfd9499413",
+  "runId": "s4-funding-controls-w7-20261212-funding-07-02.tap",
+  "tests": {
+    "DV-23": "PASS",
+    "FIN-08": "PASS",
+    "FIN-10": "PASS",
+    "T-API-267-PROFILE": "PASS",
+    "T-API-267-REPLAY": "PASS",
+    "CC-429-03": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-funding-controls-w7-20261212/funding-07-02.tap"
+}
