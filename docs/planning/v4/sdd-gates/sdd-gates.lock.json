@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T22:04:28.993Z",
-  "baseHeadSha": "59203a827597172d532eb4adcfcb42b2cd19b35e",
+  "lockedAt": "2026-12-11T22:14:31.396Z",
+  "baseHeadSha": "fe539e6a0b2d063da656d4a64efa9a75f63cd551",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -224,6 +224,7 @@
     "apps/web/tests/v4/s4-e07-02.live.test.mjs": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a",
     "apps/web/tests/v4/s4-e07-fixture.mjs": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6",
     "apps/web/tests/v4/s4-finance-outages.live.test.mjs": "b0032689d990e7382ce4a2b2266defa8ecbc8a31906e96c67c53118561a63c67",
+    "apps/web/tests/v4/s4-financial-notice.live.test.mjs": "a5f04f83cf264ec5ed64c2a9703a91672c7340f106028f15cca9eeb33604e835",
     "apps/web/tests/v4/s4-funding-race.live.test.mjs": "01099bf6c8bb06bfa326395c1a5e75a4f5957790073cb1ab4b80e6f5bb806e96",
     "apps/web/tests/v4/s4-payments.live.test.mjs": "fe89f04adfd477003a12908f3dc3db9dcde68b6c90aff59bba60f60434573458",
     "apps/web/tests/v4/s4-profile-health.test.mjs": "ba54438e3469a9ea6b2d7bfd5e74562e60331883942849eeb4933a4669111cd3",
