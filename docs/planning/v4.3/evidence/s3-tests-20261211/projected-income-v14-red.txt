@@ -1,0 +1,22 @@
+(node:35552) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ TF-DONE-04 Tutor projected income follows captured fee and class closeout (29577.6779ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33718.4902
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-tutor-earnings-projection.draft.mjs:9:1
+✖ TF-DONE-04 Tutor projected income follows captured fee and class closeout (29577.6779ms)
+  Error: expect(received).toHaveProperty(path, value)
+
+  Expected path: "expectedTeachingIncomeHundredths"
+  Received path: []
+
+  Expected value: null
