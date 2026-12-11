@@ -1,0 +1,30 @@
+{
+  "runId": "s4-payments-final-01",
+  "head": "f5312a1",
+  "profile": "local simulated loopback, PayOS disabled",
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-payments.live.test.mjs",
+  "env": {
+    "TNM_S4_SIMULATED": "1",
+    "S1_API_DIST": "tmp/s3-integrated/apps/api/dist-v16",
+    "S1_WEB_DIST": "tmp/s3-integrated/v18-web-dist"
+  },
+  "exitCode": 1,
+  "sha256": "fe89f04adfd477003a12908f3dc3db9dcde68b6c90aff59bba60f60434573458",
+  "filtered": [
+    "    not ok 1 - [API-101, API-102, API-265, API-266][FIN-01, FIN-04, FIN-07] UI /learner/wallet staging sandbox topup via /process, list/detail, history, amountExact, independent ledger, and reload consistency",
+    "    not ok 2 - [API-101, API-264, API-265, API-266][FIN-01, FIN-05, FIN-06] UI lost-response recovery via Xử lý sandbox and sandbox refund-request ledger reversal",
+    "    ok 3 - [API-101, API-102, API-264, API-266][FIN-05, FIN-06, FIN-07] API idempotency, lost-response retry without double credit, and operationId payload conflict",
+    "    ok 4 - [API-101, API-102, API-264, API-265, API-266][FIN-04, FIN-05] API input, state, and query rejections leave ledger unchanged",
+    "    ok 5 - [API-101, API-264, API-266][FIN-04, FIN-05, FIN-06] Concurrency: parallel intent creation, parallel /process, and parallel /refund-request preserve single-post ledger parity",
+    "    ok 6 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-24] Ownership, sandbox eligibility, and role boundaries across unauthenticated, ineligible learner, second learner, and tutor",
+    "not ok 1 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery",
+    "# tests 6",
+    "# suites 1",
+    "# pass 4",
+    "# fail 2",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 44842.1321"
+  ]
+}
