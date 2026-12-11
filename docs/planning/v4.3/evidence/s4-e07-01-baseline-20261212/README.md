@@ -1,0 +1,7 @@
+# E07-01 partial test-first baseline
+
+`s4-e07-01-20261212-043600`, exit 1, 0/1 pass, used local loopback simulated profile with PayOS disabled, API `tmp/s3-integrated/apps/api/dist-v16`, web `tmp/s3-integrated/v18-web-dist`, `TNM_S4_SIMULATED=1`. Command from runner: `node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-e07-01.live.test.mjs`. Filtered TAP and metadata are included. The test stopped at missing wallet heading, so its later financial flow assertions were not reached. HEAD `bb286d72f6c8708dea5386a6ae5d75d971b41a45` is run context; build is `s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553` and is not claimed to contain HEAD.
+
+Spec SHA-256 `e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40`; adapter SHA-256 `e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6`; both unchanged before/after the run. Lock added these two approved files, all prior hashes unchanged. Candidate snapshot from HEAD `578ac44` plus these files and lock passed 221 hashes with parent Git discovery disabled. Partial Pha 1 only; this local test does not establish Staging or full E07 acceptance.
+
+A separate Pha 2 diagnostic `s4-e07-01-w1-20261212-043742` used identical spec/adapter hashes and command/API/profile, with `S1_WEB_DIST=tmp/s4-build/s4-w1/web-dist`; it returned 1/1 pass. Its results remain separate from this RED baseline and require rerun after locking.
