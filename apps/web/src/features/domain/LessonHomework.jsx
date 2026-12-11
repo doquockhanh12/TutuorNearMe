@@ -13,7 +13,7 @@ const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
 const dateLabel = value => value ? vietnamTime.format(new Date(value)) : 'Chưa xác định';
 
 function homeworkError(result, fallback) {
-  const message = result.error || fallback;
+  const message = result.status === 400 ? 'Thông tin bài tập chưa hợp lệ. Hãy kiểm tra rồi thử lại.' : result.error || fallback;
   return result.requestId ? `${message} Mã yêu cầu: ${result.requestId}` : message;
 }
 
