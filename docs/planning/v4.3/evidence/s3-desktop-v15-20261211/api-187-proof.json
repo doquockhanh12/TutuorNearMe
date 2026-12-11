@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s3-desktop-5e3c1426d0560b6223704c4ef00968d41bf55297ad8101b773c1a0d152967dee",
+  "criteria": "docs/planning/v4.3/evidence/s3-desktop-v15-20261211/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s3-desktop-v15-20261211/api-187-report.json"
+  ]
+}

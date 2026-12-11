@@ -1,0 +1,20 @@
+{
+  "build": "s3-desktop-5e3c1426d0560b6223704c4ef00968d41bf55297ad8101b773c1a0d152967dee",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "15c3f7876658526a273232f8c3d506b1427b6cb40f45331958d8728521b190dc"
+    },
+    "web": {
+      "count": 404,
+      "sha256": "ba4f53366e08590d1a6cfbdeac64272e72ebd44da7c8331eb4f266173246d2c3"
+    },
+    "migrations": {
+      "count": 220,
+      "sha256": "f249a949fad7f68d0695ba47f14f901a997182159b0d9b9001b73041ebfcc2c5"
+    }
+  },
+  "source": "fc03f0c74aa4c9fd0ec0575da9fea28f089b9b74",
+  "backendSource": "V14",
+  "viewport": "Desktop"
+}

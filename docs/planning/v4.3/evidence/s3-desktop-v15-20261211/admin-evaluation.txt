@@ -1,0 +1,25 @@
+(node:26032) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-248 attendance appeal on real review-required evidence (47087.5294ms)
+(node:29180) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ATTENDANCE_QUEUE_BASELINE {"guest":401,"learner":403,"tutor":403,"adminStatus":200,"adminBody":{"data":[{"lessonId":"[fixture-id]","eventId":"[fixture-id]","eventType":"check_in","recordedAt":"2026-12-11T10:49:50.183Z","title":"Đại số kiểm tra yêu cầu"}],"meta":{"page":1,"limit":20,"hasMore":false}},"invalidPage":400,"pagePath":"/admin/finance","tab":true,"afterStatus":200,"afterBody":{"data":[],"meta":{"page":1,"limit":20,"hasMore":false}}}
+✔ TF-ATT three failed GPS attempts and Admin decision (50383.4936ms)
+(node:30976) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+EVALUATION_REJECTION {"status":409,"code":"FINANCIAL_STATE_CONFLICT","requestId":"[fixture-id]"}
+✔ API-187 Admin Finance dispatches real class evaluation and displays its rejection (28612.281ms)
+(node:35412) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-187 Finance opens a settled class and records the official assessment (37460.8437ms)
+(node:13188) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ class evaluation remains provisional before settlement and respects roles (31245.7643ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118192.1683

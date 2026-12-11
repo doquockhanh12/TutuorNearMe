@@ -1,0 +1,17 @@
+{
+  "runId": "s3-v15-admin-evaluation-20261211",
+  "build": "s3-desktop-5e3c1426d0560b6223704c4ef00968d41bf55297ad8101b773c1a0d152967dee",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v15-20261211/admin-evaluation.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v15-20261211/s0-contract-legal.txt"
+  ],
+  "tests": {
+    "T-API-187-MUTATION": "PASS",
+    "T-API-187-AUTH-CSRF": "PASS",
+    "T-API-187-DTO-400": "PASS",
+    "T-API-187-SCOPE-OWN": "PASS",
+    "T-API-187-RACE-STATE": "PASS",
+    "T-API-187-WEB-SYNC": "PASS"
+  }
+}
