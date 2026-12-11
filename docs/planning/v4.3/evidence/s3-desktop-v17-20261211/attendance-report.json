@@ -1,0 +1,23 @@
+{
+  "runId": "s3-v17-attendance-20261211",
+  "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-guards.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-shared-evidence.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/scoped-flows.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-in-person.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-lost-response.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-sql.txt"
+  ],
+  "tests": {
+    "TF-ATT-01": "PASS",
+    "TF-ATT-02": "PASS",
+    "TF-ATT-03": "PASS",
+    "TF-ATT-04": "PASS",
+    "TF-ATT-05": "PASS",
+    "LES-10": "PASS",
+    "TE-E05-02": "PASS",
+    "CC-429-04": "PASS"
+  }
+}

@@ -1,0 +1,46 @@
+(node:27080) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-248 attendance appeal on real review-required evidence (54694.8907ms)
+(node:33456) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-247/249/250 native authorization, capture nonce and replay (52225.1804ms)
+(node:15028) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-03 native grouped adjacent lessons preserve first and last attendance (63570.6202ms)
+(node:31296) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ TE-E05-02 in-person check-in GPS attempts and held tuition (43839.8773ms)
+(node:31220) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-02 online check-in rejects GPS, early checkout, and incomplete capture (52192.9358ms)
+(node:32652) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-02 native timeout, unavailable, nonce and capture expiry (42458.8032ms)
+(node:27820) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-090/091/093 capture, completion and evidence reads (61686.7095ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 435023.7069
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-attendance-in-person.live.test.mjs:10:1
+✖ TE-E05-02 in-person check-in GPS attempts and held tuition (43839.8773ms)
+  Error: {"statusCode":503,"error":"Service Unavailable","message":"Service temporarily unavailable","code":"SERVICE_UNAVAILABLE","requestId":"[fixture-id]"}
+
+  expect(received).toBe(expected) // Object.is equality
+
+  Expected: 201
+  Received: 503
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBe (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s3-attendance-in-person.live.test.mjs:69:70) {
+    matcherResult: { actual: 503, expected: 201, message: 'expect(received).toBe(expected) // Object.is equality\n\nExpected: 201\nReceived: 503', name: 'toBe', pass: false }
+  }

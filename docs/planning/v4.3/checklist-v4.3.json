@@ -12191,8 +12191,15 @@
             "TF-ATT-04",
             "TF-ATT-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-HOME",
@@ -12331,10 +12338,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3-domain.md",
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-report.json"
             ]
           }
         },
@@ -12385,10 +12392,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-96530f00179a21f8b917b66ba6f22575b1462b69432934b46e2a174dd34e621c",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-20261209/phase3.md",
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-20261209/s3-db-boundaries-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-report.json"
             ]
           }
         },
@@ -13051,10 +13058,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3-domain.md",
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/attendance-report.json"
             ]
           }
         },
