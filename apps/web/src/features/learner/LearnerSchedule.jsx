@@ -445,6 +445,8 @@ function LearnerLessonDetailModal({
   const lesson = currentLesson;
   const effectiveStatus = isApiMode() ? (lesson.status || 'confirmed') : resolveEffectiveLessonStatus(lesson);
   const isCancelled = effectiveStatus === 'cancelled';
+  const meetingUrl = /^https?:\/\//u.test(lesson.meeting || '') ? lesson.meeting : null;
+  const canOpenRoom = !isCancelled && (!isApiMode() || Boolean(meetingUrl));
   const lessonMeta = sessionStatusMeta(effectiveStatus);
   const lessonStartMs = isApiMode() && lesson.startsAt
     ? Date.parse(lesson.startsAt)
@@ -575,8 +577,8 @@ function LearnerLessonDetailModal({
               type="button"
               className="btn-online-room"
               style={{ width: '100%', justifyContent: 'center', padding: '12px', fontSize: '1rem' }}
-              disabled={isCancelled || isApiMode()}
-              title={isCancelled ? 'Buổi học đã hủy' : isApiMode() ? 'Phòng học trực tuyến chưa được hỗ trợ trong chế độ máy chủ' : undefined}
+              disabled={!canOpenRoom}
+              title={canOpenRoom ? undefined : isCancelled ? 'Buổi học đã hủy' : 'Đường dẫn phòng học chưa khả dụng cho buổi này'}
               onClick={() => setRoomOpen(open => !open)}
             >
               <Video size={20} /> Vào phòng học trực tuyến (Google Meet)
@@ -584,12 +586,12 @@ function LearnerLessonDetailModal({
             <small style={{ color: 'var(--text-muted)', display: 'block', textAlign: 'center', marginTop: '6px' }}>
               Đường dẫn phòng học trực tuyến do gia sư cung cấp cho buổi học này.
             </small>
-            {roomOpen && !isCancelled && !isApiMode() && (
+            {roomOpen && canOpenRoom && (
               <div role="status" className="lesson-section-box">
                 <strong>Phòng học trực tuyến · {lesson.subject}</strong>
                 <p>Ngày {shortDate(lesson.date)}, {timeLabel(lesson.start)}–{timeLabel(lesson.end)}. Kiểm tra đường dẫn phòng học bên dưới trước giờ vào lớp.</p>
-                {/^https:\/\//.test(currentLesson.meeting || '') && (
-                  <a href={currentLesson.meeting} target="_blank" rel="noreferrer">Mở đường dẫn phòng học do gia sư cung cấp</a>
+                {meetingUrl && (
+                  <a href={meetingUrl} target="_blank" rel="noopener noreferrer">Mở đường dẫn phòng học do gia sư cung cấp</a>
                 )}
               </div>
             )}
