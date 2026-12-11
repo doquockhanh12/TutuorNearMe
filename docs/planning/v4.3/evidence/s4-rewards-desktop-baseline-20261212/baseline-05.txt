@@ -1,0 +1,13 @@
+# {"startupScriptBytes":1615420,"adminApiWorkspaceBytes":71769,"lazyPanelJsBytes":0,"startupLoadMs":1300,"clickToHeadingMs":228,"lcpMs":1280,"cls":0.0074}
+not ok 1 - A) admin/finance 1440 overview performance & lazy tutor-rewards JS
+    Reward panel JS should not ship on initial overview
+    Expected: false
+    Received: true
+ok 2 - B) API-050 and API-117 GET 500 errors render requestId without demo data
+# tests 2
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57534.9221
