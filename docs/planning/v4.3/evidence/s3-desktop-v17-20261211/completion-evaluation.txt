@@ -1,0 +1,4 @@
+Source run: v17-remaining-security-host.txt
+✔ API-187 Admin Finance dispatches real class evaluation and displays its rejection (52418.2939ms)
+✔ API-187 Finance opens a settled class and records the official assessment (75277.9798ms)
+✔ class evaluation remains provisional before settlement and respects roles (74669.7974ms)

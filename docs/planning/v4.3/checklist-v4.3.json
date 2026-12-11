@@ -12241,8 +12241,15 @@
             "TF-DONE-03",
             "TF-DONE-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E03-01",
@@ -12327,10 +12334,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3-domain.md",
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow-report.json"
             ]
           }
         },
@@ -12381,10 +12388,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
-            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/phase3-domain.md",
+            "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/attendance-report.json"
+              "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-flow-report.json"
             ]
           }
         },
