@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T21:58:21.042Z",
-  "baseHeadSha": "d89f7d3fe5e84c226dc33d31c992c8ee2d302d2d",
+  "lockedAt": "2026-12-11T21:59:53.755Z",
+  "baseHeadSha": "ec079c8d82b273dc2852b4df4c0e519d0d73fe29",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -228,6 +228,7 @@
     "apps/web/tests/v4/s4-profile-health.test.mjs": "ba54438e3469a9ea6b2d7bfd5e74562e60331883942849eeb4933a4669111cd3",
     "apps/web/tests/v4/s4-profile-hook.mjs": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1",
     "apps/web/tests/v4/s4-rewards-routes.live.test.mjs": "dae1139fff9782d0eb01ece256a0e8eacb75818256e17a7ab17cff486aff3ce0",
+    "apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs": "0e39533e9363f17f54c9ccfeb53e45b591f1bd333c9ecd597a0dafdd6ab682bf",
     "apps/web/tests/v4/s4-wallet-reads.live.test.mjs": "efbfe3a60a97652cc8df297c97d587074c0f0841f167e22904666a6e743cac73",
     "apps/web/tests/weekly-schedule-contract.test.js": "b22d000a20e9aab112e8d46d818ff1009bba7b0499f28e54efffbdaf1ec452bd",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",
