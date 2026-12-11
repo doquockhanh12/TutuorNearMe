@@ -1,0 +1,19 @@
+(node:31932) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-11 an unbound reservation expires at the original cutoff and refunds once (22567.189ms)
+(node:7696) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ MAT-05/06 conflict is a durable business outcome with one refund and no retry (31890.7448ms)
+(node:17496) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ MAT-03 signed learner and tutor see the same conflict without changing the existing booking (29180.0168ms)
+✔ MAT-03 tutor-only overlap rejects a different learner without disturbing the prior contract (6078.5092ms)
+✔ MAT-03 route estimate plus buffer rejects one second short and accepts exact or longer gap (4.1118ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106741.9839
