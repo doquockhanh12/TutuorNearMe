@@ -1,0 +1,4 @@
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (61654.4627ms)
+✔ E05 homework survives a desktop reload through the real API and local database (49733.4284ms)
+✔ native schedule homework mirrors learner and tutor lesson panels (51389.5501ms)
+✔ desktop homework writes use native APIs, retry safely, and refresh across roles (55003.299ms)

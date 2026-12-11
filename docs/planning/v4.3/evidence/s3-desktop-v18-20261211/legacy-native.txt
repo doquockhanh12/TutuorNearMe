@@ -1,0 +1,71 @@
+(node:2696) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-11 an unbound reservation expires at the original cutoff and refunds once (43222.9819ms)
+(node:11772) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+HOME_CUTOFF {"beforeClock":"DB clock","exactClock":"fixture injected equality","afterClock":"DB clock","readyAfterCutoff":true,"rejectedCleanup":2,"acceptedReceipts":1}
+✔ native homework Storage before, exactly at, and after cutoff; replay and cleanup (67453.8719ms)
+(node:30632) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LES-15 synthetic scanner unavailable leaves private intent; CLEAN retry commits exact bytes (48723.5582ms)
+(node:30516) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LES-13 invalid reads do not lock; accepted tutor download locks before storage failure (53350.1567ms)
+(node:31716) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-13 DV-17 Storage cutoff and PostgreSQL download versus replacement commit orders (69769.5768ms)
+(node:5576) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-HOME-02 tutor amends the exact grade after posted class settlement (75829.167ms)
+(node:12520) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-07 learner conflict only in week four rejects the second tutor without partial bind (54200.9876ms)
+(node:34340) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ LES-27 prior and current Web builds read and update retained class data (54350.2194ms)
+(node:18292) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LES25_TEXT {"label":"1440 light lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":179.328125,"scrollWidth":140,"clientWidth":140}
+LES25_REFLOW {"width":1440,"theme":"light","zoom":1.25,"scroll":1440,"focus":179.328125}
+LES25_TEXT {"label":"1024 dark lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":162.328125,"scrollWidth":127,"clientWidth":127}
+LES25_REFLOW {"width":1024,"theme":"dark","zoom":1.25,"scroll":1024,"focus":162.328125}
+✔ LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus (57301.7008ms)
+(node:33080) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ MAT-05/06 conflict is a durable business outcome with one refund and no retry (43401.6647ms)
+(node:31020) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-09 DV-10 actual BIND rolls back all rows on late failure and retries exactly once (47319.4795ms)
+(node:23656) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-MATCH-05 native two windows preserve a prebound class and reconcile twelve lessons (46366.7058ms)
+(node:35432) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ MAT-03 signed learner and tutor see the same conflict without changing the existing booking (54399.4468ms)
+✔ MAT-03 tutor-only overlap rejects a different learner without disturbing the prior contract (9129.35ms)
+✔ MAT-03 route estimate plus buffer rejects one second short and accepts exact or longer gap (5.704ms)
+(node:29112) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LES05_API: scoped address and room; cancelled mutation rejected
+✔ LES-05 native learner meeting and private in-person location on desktop (43650.4242ms)
+(node:31056) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ MAT-07 bound terms, price and both desktop schedules survive later source changes (44481.1654ms)
+(node:35560) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ MAT-06 terminal request views and expired reservation refund remain stable on reload (43251.0285ms)
+(node:9168) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ AV-16 valid sibling roles cannot self-match through direct offering or class post (34403.0315ms)
+(node:30440) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+MAT-02 original eight exact slots, ordinals, allocations and hold verified
+✔ MAT-02 two weekly slots bind eight lessons and renewal is a separate contract (37003.6913ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1172183.7534
