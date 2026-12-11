@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T10:54:17.261Z",
-  "baseHeadSha": "fc03f0c74aa4c9fd0ec0575da9fea28f089b9b74",
+  "lockedAt": "2026-12-11T11:09:25.913Z",
+  "baseHeadSha": "09125bdd3f2056f693655183f5f5322978d41608",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -213,6 +213,7 @@
     "apps/web/tests/v4/s3-travel-boundary.test.mjs": "1558a0f2f655a2b80e1ee964eb6e99d1a36f1dfc02ec70a8aa2902cf49f2b57c",
     "apps/web/tests/v4/s3-tutor-earnings-projection.live.test.mjs": "4d03e09c5e77bde606faa8f17dbd71c1a7b0c0618bf03458c3b3e7563a03f608",
     "apps/web/tests/v4/s3-tutor-mode-parity.live.test.mjs": "cb9dfa3ed7b7963f4f80a49fc5ccd3ff6c332d57d70791c6b55b5c78b88a2566",
+    "apps/web/tests/v4/s3-tutor-timetable-preview.live.test.mjs": "50c9873ea86a0a369ff76a16cbab7c26406808af474e015f3770e02416372afe",
     "apps/web/tests/v4/s3-two-slot-history.live.test.mjs": "2f0d21e847cfa3f942abf9f915b50adf59807360e1b81cff8a8fe8afe95cd95d",
     "apps/web/tests/weekly-schedule-contract.test.js": "b22d000a20e9aab112e8d46d818ff1009bba7b0499f28e54efffbdaf1ec452bd",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",
