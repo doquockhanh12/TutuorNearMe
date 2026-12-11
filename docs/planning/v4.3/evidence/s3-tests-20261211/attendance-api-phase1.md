@@ -1,0 +1,5 @@
+# Khóa ma trận API điểm danh và đối chiếu UID
+
+- API-247, API-249 và API-250 dùng phiên thật của các vai trò thử nghiệm. Ma trận kiểm khách, sai vai trò, ngoài lớp, thiếu CSRF, DTO sai kiểu, nonce và mã buổi khác. Tạo phiên, gửi GPS và chốt điểm danh chạy hai yêu cầu trùng operation. Oracle PostgreSQL kiểm đúng một phiên, một lần GPS, một sự kiện và khoản giữ còn nguyên. [Ma trận API](attendance-auth-v12.txt)
+- API-248 dùng ca điểm danh cần xem xét có ảnh tổng hợp. Gia sư gửi qua Website, xử lý lỗi 500 kèm mã yêu cầu rồi gửi lại cùng operation. Hai yêu cầu lặp trả cùng hồ sơ. Học viên phản hồi trong chính hồ sơ đó. Hai vai trò quản trị bị từ chối ở endpoint của người tham gia lớp. Ledger không ghi thêm. [Kiểm thử khiếu nại](attendance-appeal-v12.txt)
+- AV-16 chạy hai tài khoản vai trò hợp lệ chung UID. Hệ thống từ chối tạo yêu cầu Offering và ứng tuyển Class Post giữa hai vai trò này. Hai cửa BIND và gia hạn cần bằng chứng riêng trước khi đóng AV-16. [Kiểm thử hai cửa đầu](same-uid-v11.txt)
