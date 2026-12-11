@@ -83,7 +83,7 @@ export async function loadTutorDomain(user, options = {}) {
   const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
   return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, classSummaryLessons, listMeta: meta, incomeSummary: lessonResult.summary,
     tutorProfileLoadError: profileResult.ok ? null : { status: profileResult.status, requestId: profileResult.requestId },
-    calendarLoadError: timeline && !lessonResult.ok ? { requestId: lessonResult.requestId } : null,
+    calendarLoadError: timeline && !lessonResult.ok ? { message: lessonResult.error, requestId: lessonResult.requestId } : null,
     requestLoadError: requestResult.ok ? null : { status: requestResult.status, requestId: requestResult.requestId },
     classListError: classResult.ok ? null : { message: classResult.error, requestId: classResult.requestId },
     applicationListError: applicationResult.ok ? null : { message: applicationResult.error, requestId: applicationResult.requestId },

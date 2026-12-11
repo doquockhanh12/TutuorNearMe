@@ -194,7 +194,11 @@ export default function LearnerSchedule() {
         </div>
         {calendarLoadError && (
           <div className="teaching-timetable__feedback teaching-timetable__feedback--error">
-            <p role="alert">Không tải được thời khóa biểu.{calendarLoadError.requestId && ` Mã yêu cầu: ${calendarLoadError.requestId}`}</p>
+            <p role="alert">
+              Không tải được thời khóa biểu.
+              {calendarLoadError.message && ` ${calendarLoadError.message}`}
+              {calendarLoadError.requestId && ` Mã yêu cầu: ${calendarLoadError.requestId}`}
+            </p>
             <Button type="button" variant="secondary" size="sm" disabled={loading} onClick={() => refresh()}>Thử lại</Button>
           </div>
         )}

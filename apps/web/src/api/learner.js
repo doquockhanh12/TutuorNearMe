@@ -196,7 +196,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
   if (path === '/learner/schedule') {
     const { from, to } = learnerTimetableWeek();
     const result = await apiPage('/api/lessons', { from, to, order: 'asc', ...queries.lessons }, { signal: lessonSignal });
-    state.calendarLoadError = result.ok ? null : { requestId: result.requestId };
+    state.calendarLoadError = result.ok ? null : { message: result.error, requestId: result.requestId };
     if (result.ok) {
       state.lessons = result.data.map(mapLesson);
       state.listMeta.lessons = result.meta;
