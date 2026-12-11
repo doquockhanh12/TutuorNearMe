@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+  "runId": "s4-api-reads-w4-20261212-outages-detail-result.json",
+  "tests": {
+    "T-API-020-WEB-LIVE": "PASS",
+    "T-API-025-WEB-LIVE": "PASS",
+    "T-API-026-WEB-LIVE": "PASS",
+    "T-API-027-WEB-LIVE": "PASS",
+    "T-API-028-WEB-LIVE": "PASS",
+    "T-API-029-WEB-LIVE": "PASS",
+    "T-API-146-WEB-LIVE": "PASS",
+    "T-API-149-WEB-LIVE": "PASS",
+    "T-API-150-WEB-LIVE": "PASS",
+    "T-API-148-WEB-LIVE": "PASS",
+    "T-API-147-WEB-LIVE": "PASS",
+    "T-API-102-WEB-LIVE": "PASS",
+    "T-API-103-WEB-LIVE": "PASS",
+    "T-API-101-WEB-LIVE": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/outages-detail-result.json"
+}

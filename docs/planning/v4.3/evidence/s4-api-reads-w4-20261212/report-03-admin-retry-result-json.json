@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+  "runId": "s4-api-reads-w4-20261212-admin-retry-result.json",
+  "tests": {
+    "T-API-020-CONTRACT": "PASS",
+    "T-API-020-AUTH-RBAC": "PASS",
+    "T-API-021-CONTRACT": "PASS",
+    "T-API-021-AUTH-RBAC": "PASS",
+    "T-API-021-QUERY-EDGE": "PASS",
+    "T-API-025-CONTRACT": "PASS",
+    "T-API-025-AUTH-RBAC": "PASS",
+    "T-API-025-QUERY-EDGE": "PASS",
+    "T-API-026-CONTRACT": "PASS",
+    "T-API-026-AUTH-RBAC": "PASS",
+    "T-API-026-QUERY-EDGE": "PASS",
+    "T-API-027-CONTRACT": "PASS",
+    "T-API-027-AUTH-RBAC": "PASS",
+    "T-API-027-QUERY-EDGE": "PASS",
+    "T-API-028-CONTRACT": "PASS",
+    "T-API-028-AUTH-RBAC": "PASS",
+    "T-API-028-SCOPE-ID": "PASS",
+    "T-API-029-CONTRACT": "PASS",
+    "T-API-029-AUTH-RBAC": "PASS",
+    "T-API-029-SCOPE-ID": "PASS",
+    "T-API-029-QUERY-EDGE": "PASS",
+    "T-API-021-WEB-LIVE": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/admin-retry-result.json"
+}

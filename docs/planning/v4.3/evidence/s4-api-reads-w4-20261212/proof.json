@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+  "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+    "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+    "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+    "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+  ]
+}

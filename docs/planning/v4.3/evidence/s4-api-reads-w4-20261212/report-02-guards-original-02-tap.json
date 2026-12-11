@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+  "runId": "s4-api-reads-w4-20261212-guards-original-02.tap",
+  "tests": {
+    "T-API-298-GUARD": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/guards-original-02.tap"
+}

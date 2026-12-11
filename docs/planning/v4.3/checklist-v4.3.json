@@ -14006,8 +14006,18 @@
             "T-API-020-AUTH-RBAC",
             "T-API-020-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-021",
@@ -14020,8 +14030,18 @@
             "T-API-021-QUERY-EDGE",
             "T-API-021-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-025",
@@ -14034,8 +14054,18 @@
             "T-API-025-QUERY-EDGE",
             "T-API-025-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-026",
@@ -14048,8 +14078,18 @@
             "T-API-026-QUERY-EDGE",
             "T-API-026-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-027",
@@ -14062,8 +14102,18 @@
             "T-API-027-QUERY-EDGE",
             "T-API-027-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-028",
@@ -14076,8 +14126,18 @@
             "T-API-028-SCOPE-ID",
             "T-API-028-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-029",
@@ -14091,8 +14151,18 @@
             "T-API-029-QUERY-EDGE",
             "T-API-029-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-050",
@@ -14133,8 +14203,18 @@
             "T-API-101-SCOPE-ID",
             "T-API-101-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-102",
@@ -14147,8 +14227,18 @@
             "T-API-102-QUERY-EDGE",
             "T-API-102-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-103",
@@ -14161,8 +14251,18 @@
             "T-API-103-QUERY-EDGE",
             "T-API-103-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-117",
@@ -14201,8 +14301,18 @@
             "T-API-146-AUTH-RBAC",
             "T-API-146-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-147",
@@ -14215,8 +14325,18 @@
             "T-API-147-QUERY-EDGE",
             "T-API-147-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-148",
@@ -14229,8 +14349,18 @@
             "T-API-148-QUERY-EDGE",
             "T-API-148-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-149",
@@ -14243,8 +14373,18 @@
             "T-API-149-QUERY-EDGE",
             "T-API-149-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-150",
@@ -14257,8 +14397,18 @@
             "T-API-150-SCOPE-ID",
             "T-API-150-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-188",
@@ -14397,8 +14547,18 @@
             "T-API-297-GUARD",
             "T-API-297-WEB-0CALL"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-298",
@@ -14409,8 +14569,18 @@
             "T-API-298-GUARD",
             "T-API-298-WEB-0CALL"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4-w4:cae87f2aa81eddc72e6b97ceacea51acc78979ea97fefad56b74548bcd6cc6ff",
+            "criteria": "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-01-wallet-combined-03-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-02-guards-original-02-tap.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-03-admin-retry-result-json.json",
+              "docs/planning/v4.3/evidence/s4-api-reads-w4-20261212/report-04-outages-detail-result-json.json"
+            ]
+          }
         },
         {
           "id": "API-306",

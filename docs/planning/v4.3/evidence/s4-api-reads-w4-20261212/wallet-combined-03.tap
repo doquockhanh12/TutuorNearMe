@@ -1,0 +1,24 @@
+ok 1 - S4 signed Admin/SuperAdmin finance role boundaries
+ok 2 - FIN-10: funding expiry releases unscheduled reservation once after retry
+    ok 1 - [API-101, API-102, API-265, API-266][FIN-01, FIN-04, FIN-07] UI /learner/wallet staging sandbox topup via /process, list/detail, history, amountExact, independent ledger, and reload consistency
+    ok 2 - [API-101, API-264, API-265, API-266][FIN-01, FIN-05, FIN-06] UI lost-response recovery via Xử lý sandbox and sandbox refund-request ledger reversal
+    ok 3 - [API-101, API-102, API-264, API-266][FIN-05, FIN-06, FIN-07] API idempotency, lost-response retry without double credit, and operationId payload conflict
+    ok 4 - [API-101, API-102, API-264, API-265, API-266][FIN-04, FIN-05] API input, state, and query rejections leave ledger unchanged
+    ok 5 - [API-101, API-264, API-266][FIN-04, FIN-05, FIN-06] Concurrency: parallel intent creation, parallel /process, and parallel /refund-request preserve single-post ledger parity
+    ok 6 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-24] Ownership, sandbox eligibility, and role boundaries across unauthenticated, ineligible learner, second learner, and tutor
+ok 3 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery
+ok 4 - S4 [simulated] API-297/298 WEB-0CALL browser funding skips legacy escrow POST endpoints
+ok 5 - S4 [simulated] API-264/265/266/269/270 POST guards return 401 guest, 403 missing CSRF, 400 ApiError
+ok 6 - API-103,146-150: guest 401 and role restrictions
+ok 7 - API-146,149,150: posted balance, ownership, pagination and time boundaries
+ok 8 - API-103,147,148: list pagination and query validation
+ok 9 - API-297/298: direct legacy mutation guards
+ok 10 - WEB-036 FIN-02/03/15: learner wallet, detail, escrow tab and reload
+ok 11 - WEB-067 FIN-02/03/15: tutor wallet, detail, income and reload
+ok 12 - FIN-01/24: 503 wallet read shows error without fixture or demo balance
+# tests 17
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 191064.6781
