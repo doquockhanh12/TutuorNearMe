@@ -1,0 +1,18 @@
+{
+  "runId": "s3-v17-c14-20261211",
+  "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/outage-and-calendar.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/s0-contract.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/scoped-flows.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/sdd.txt"
+  ],
+  "tests": {
+    "TF-CAL-04": "PASS",
+    "TF-MATCH-04": "PASS",
+    "TF-ATT-04": "PASS",
+    "TF-HOME-04": "PASS",
+    "TF-DONE-04": "PASS"
+  }
+}

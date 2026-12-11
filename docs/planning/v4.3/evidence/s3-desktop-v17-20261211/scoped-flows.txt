@@ -1,0 +1,31 @@
+(node:15776) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ FLOW-ATT physical receipts, distinct lessons and GPS labels match both desktop views (63689.2599ms)
+(node:17436) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ATTENDANCE_QUEUE_BASELINE {"guest":401,"learner":403,"tutor":403,"adminStatus":200,"adminBody":{"data":[{"lessonId":"[fixture-id]","eventId":"[fixture-id]","eventType":"check_in","recordedAt":"2026-12-11T16:39:39.430Z","title":"Đại số kiểm tra yêu cầu"}],"meta":{"page":1,"limit":20,"hasMore":false}},"invalidPage":400,"pagePath":"/admin/finance","tab":true,"afterStatus":200,"afterBody":{"data":[],"meta":{"page":1,"limit":20,"hasMore":false}}}
+✔ TF-ATT three failed GPS attempts and Admin decision (57853.423ms)
+(node:31920) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards (57001.4974ms)
+(node:17236) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (54523.1457ms)
+(node:22832) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TE-E05-04 both roles compare completion, rating and all lesson dates across screens (51642.65ms)
+(node:31664) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ native schedule homework mirrors learner and tutor lesson panels (48858.8972ms)
+(node:28924) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-DONE-04 Tutor projected income follows captured fee and class closeout (50652.7098ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 421516.1979
