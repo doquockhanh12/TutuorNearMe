@@ -1,0 +1,29 @@
+Run s3-v16-c14-desktop-baseline-20261211
+Build s3-desktop-c09118dada4d887ead694bb3dd0596a6927c061a96f29df6df43c6906c3a55d3
+Command node --test --test-concurrency=1 apps/web/tests/v4/s3-zero-demo-fallback.test.mjs
+
+✖ C-14 CAL tutor API outage does not render DEMO data (7416.3515ms)
+✖ C-14 CAL learner API outage does not render DEMO data (6986.0308ms)
+✔ C-14 MATCH learner API outage does not render DEMO data (2453.4126ms)
+✔ C-14 ATT admin API outage does not render DEMO data (2967.1271ms)
+✔ C-14 HOME tutor API outage does not render DEMO data (2764.2028ms)
+✔ C-14 DONE tutor API outage does not render DEMO data (2796.6582ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26340.3856
+✖ failing tests:
+✖ C-14 CAL tutor API outage does not render DEMO data (7416.3515ms)
+  Locator: getByRole('main')
+  Expected substring: "Không tải được thời khóa biểu."
+✖ C-14 CAL learner API outage does not render DEMO data (6986.0308ms)
+  Locator: getByRole('main')
+  Expected substring: "Không tải được thời khóa biểu."
+
+CAL tutor after 503: “Tuần này không có buổi dạy chính thức nào”.
+CAL learner after 503: learner main absent. Global view rendered “Không tải được dữ liệu API.”.
+Both calendar failures occurred after the expected GET /api/lessons returned HTTP 503.
