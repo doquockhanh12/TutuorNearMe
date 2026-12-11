@@ -1,0 +1,4 @@
+Source run: v17-remaining-security-host.txt
+{"instant":"2026-12-21T11:00:00.000Z","deadline":"2026-12-21T11:00:00.000Z","status":409,"code":"FINANCIAL_STATE_CONFLICT","reportCount":0,"ledgerUnchanged":true,"escrowUnchanged":true}
+{"instant":"2026-12-21T11:00:00.001Z","deadline":"2026-12-21T11:00:00.000Z","status":409,"code":"FINANCIAL_STATE_CONFLICT","reportCount":0,"ledgerUnchanged":true,"escrowUnchanged":true}
+✔ Tutor completion submission is rejected after its established deadline (40492.6058ms)

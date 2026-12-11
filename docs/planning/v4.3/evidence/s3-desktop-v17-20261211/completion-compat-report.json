@@ -1,0 +1,17 @@
+{
+  "runId": "s3-v17-completion-compat-20261211",
+  "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-compat-backend.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/completion-compat-website.txt"
+  ],
+  "tests": {
+    "T-API-251-MUTATION": "PASS",
+    "T-API-251-AUTH-CSRF": "PASS",
+    "T-API-251-DTO-400": "PASS",
+    "T-API-251-SCOPE-OWN": "PASS",
+    "T-API-251-RACE-STATE": "PASS",
+    "T-API-251-WEB-SYNC": "PASS"
+  }
+}
