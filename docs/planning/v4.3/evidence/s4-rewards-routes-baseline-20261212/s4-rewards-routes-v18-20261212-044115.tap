@@ -1,0 +1,87 @@
+TAP version 13
+# (node:14520) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-117 Tutor reward status: auth, role, query and private read
+ok 1 - API-117 Tutor reward status: auth, role, query and private read
+  ---
+  duration_ms: 33204.9511
+  type: 'test'
+  ...
+# Subtest: API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+ok 2 - API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+  ---
+  duration_ms: 159.057
+  type: 'test'
+  ...
+# Subtest: API-050 Admin review queue: auth, role, query and private read
+ok 3 - API-050 Admin review queue: auth, role, query and private read
+  ---
+  duration_ms: 297.9554
+  type: 'test'
+  ...
+# Subtest: API-051 Admin tutor detail: auth, role, UUID and private read
+ok 4 - API-051 Admin tutor detail: auth, role, UUID and private read
+  ---
+  duration_ms: 200.9165
+  type: 'test'
+  ...
+# Subtest: API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+ok 5 - API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+  ---
+  duration_ms: 427.6582
+  type: 'test'
+  ...
+# Subtest: TE-E07-04 Tutor desktop requests the Tutor Rewards API
+not ok 6 - TE-E07-04 Tutor desktop requests the Tutor Rewards API
+  ---
+  duration_ms: 8007.6886
+  type: 'test'
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards-routes.live.test.mjs:78:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Tutor Rewards must request its own live API
+    
+    expect(received).not.toBeNull()
+    
+    Received: null
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    Object.toBeNull (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards-routes.live.test.mjs:82:95)
+  ...
+# Subtest: TE-E11-04 Admin rewards tab requests the Admin Rewards API
+not ok 7 - TE-E11-04 Admin rewards tab requests the Admin Rewards API
+  ---
+  duration_ms: 8874.5549
+  type: 'test'
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards-routes.live.test.mjs:86:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    expect(received).toEqual(expected) // deep equality
+    
+    - Expected  - 1
+    + Received  + 3
+    
+    - Array []
+    + Array [
+    +   "/api/admin/finance/rewards",
+    + ]
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    Object.toEqual (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards-routes.live.test.mjs:91:90)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 5
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56296.8812
+

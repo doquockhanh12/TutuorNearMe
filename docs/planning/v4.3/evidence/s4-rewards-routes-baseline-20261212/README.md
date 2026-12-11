@@ -1,0 +1,6 @@
+# Rewards routes partial Pha 1 baseline
+
+`s4-rewards-routes-v18-20261212-044115`, exit 1, 5/7 pass: five API auth/role/validation/ownership/CSRF guard cases pass; Tutor and Admin UI route cases remain RED. The Tutor test did not observe the Rewards request; the Admin test observed an unexpected `/api/admin/finance/rewards` request. Filtered TAP and metadata are included. This is local simulated loopback with PayOS disabled, not Staging or complete Rewards acceptance. API build dist-v16, web V18 build `s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553`; HEAD at run `791f5bb5802ce8493b7d983e8e78a9f0b6a90157` is context, not proof of build contents.
+
+Test SHA-256 `dae1139fff9782d0eb01ece256a0e8eacb75818256e17a7ab17cff486aff3ce0` unchanged before and after. Added only this test with `--add`, preserving previous hashes. Snapshot candidate from HEAD and approved test/lock passed verify-sdd-lock 222 files with parent Git discovery disabled. This is a partial lock, with RED baseline preserved.
+Command: `node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-rewards-routes.live.test.mjs`, with `TNM_S4_SIMULATED=1`, `S1_API_DIST=tmp/s3-integrated/apps/api/dist-v16`, and `S1_WEB_DIST=tmp/s3-integrated/v18-web-dist`.
