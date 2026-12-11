@@ -1,0 +1,6 @@
+# Khóa ca kiểm bài tập, gia hạn và phiên điểm danh
+
+- Trên V10, tạo bài tập ở desktop với một giá trị DTO sai dẫn đến HTTP 400 đúng hợp đồng. Trang hiển thị `operationId must be a UUID` cho người dùng. Ca đỏ yêu cầu thông báo tiếng Việt và mã yêu cầu. Test thực hiện kiểm cùng tiêu chí ở bước tạo, nộp, thay, xóa và chấm điểm. [Baseline 400](homework-400-red.txt)
+- MAT-02 kiểm hai khung giờ mỗi tuần sinh đúng tám buổi. Hai vai trò đọc toàn bộ danh sách. Gia hạn xác nhận riêng, giữ 1.400.000 VND và sinh tám buổi mới độc lập. Test kiểm người đề xuất không thể tự chấp thuận và đối chiếu lịch, phí, allocations của lớp gốc sau khi BIND lớp mới. [Hai chu kỳ bốn tuần](two-slot-renewal.txt)
+- MAT-05 kiểm xung đột lịch đã chốt. Worker kết thúc batch một lần, trả trạng thái `schedule_conflict`, tạo đúng một mục outbox và hoàn đủ 720.000 VND. Lượt chạy worker kế tiếp không xử lý lại và các buổi đã chốt trước giữ nguyên. [Kết quả xung đột](match-business.txt)
+- TE-E05-02 kiểm TTL mặc định 300 giây, chấp nhận bước GPS ở mốc trừ 1 ms và trả `ATTENDANCE_CAPTURE_EXPIRED` ở đúng mốc và sau 1 ms. Kiểm thêm nonce sai, người dùng từ chối GPS, timeout, không khả dụng và lượt thử thứ tư. [TTL và biên GPS](attendance-ttl.txt)

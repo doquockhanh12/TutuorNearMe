@@ -29,6 +29,8 @@ test('S3 signed Admin/SuperAdmin cannot read Learner/Tutor lessons or Admin-only
       signed.push({role,context,page,headers:{'X-Account-Id':me.context.accountId,'X-Account-Context':me.context.context}});
     }
     const paths=['/api/lessons',`/api/lessons/${lesson}`,base,`${base}/${material}/download`,`${base}/${material}/submissions`,`${base}/${material}/submissions/${submission}/download`];
+    const lessonPath = `/api/lessons/${lesson}`;
+    paths.push(`${lessonPath}/completion`, `${lessonPath}/attendance/captures/${event}`, `${lessonPath}/evidence/${material}`);
     for(const actor of signed) for(const path of paths) {
       const response=await actor.page.request.get(path,{headers:actor.headers});
       expect(response.status(),`${actor.role} ${path.replaceAll(lesson,':lesson').replaceAll(material,':material').replaceAll(submission,':submission')}`).toBe(403);
