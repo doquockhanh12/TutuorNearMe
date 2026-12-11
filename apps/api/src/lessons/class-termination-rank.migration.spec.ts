@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-const migration = (file: string) => readFileSync(new URL(`../../../../supabase/migrations/${file}.sql`, import.meta.url), 'utf8');
+const migration = (file: string) => readFileSync(new URL(`../../../../supabase/migrations/${file}.sql`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const tutor = randomUUID(), admin = randomUUID(), profile = randomUUID(), learner = randomUUID();
 
 // Rank projection and its calendar are the deployed functions. The assessment
