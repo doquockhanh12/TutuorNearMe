@@ -1,0 +1,14 @@
+{
+  "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+  "runId": "s3-v11-evaluation-read-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-tests-20261211/class-evaluation.txt"
+  ],
+  "tests": {
+    "T-API-116-CONTRACT": "PASS",
+    "T-API-116-AUTH-RBAC": "PASS",
+    "T-API-116-SCOPE-ID": "PASS",
+    "T-API-116-WEB-LIVE": "PASS"
+  }
+}

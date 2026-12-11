@@ -11675,8 +11675,15 @@
             "T-API-116-SCOPE-ID",
             "T-API-116-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/evaluation-read-report.json"
+            ]
+          }
         },
         {
           "id": "API-159",
@@ -12888,8 +12895,15 @@
           "tests": [
             "LES-12"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-legacy-report.json"
+            ]
+          }
         },
         {
           "id": "LES-13",
@@ -12910,8 +12924,15 @@
           "tests": [
             "LES-14"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s3-desktop-71a57a263ea5158c32e1ccc5ca2061b3d45d6f37196cdd086d27ae1b9b820c3b",
+            "criteria": "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s3-desktop-v11-20261211/homework-legacy-report.json"
+            ]
+          }
         },
         {
           "id": "LES-15",
