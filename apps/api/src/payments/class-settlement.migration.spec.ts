@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-const migration = (name: string) => readFileSync(new URL(`../../../../supabase/migrations/${name}`, import.meta.url), 'utf8');
+const migration = (name: string) => readFileSync(new URL(`../../../../supabase/migrations/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // Normalize CRLF to LF for LF-sensitive SQL function checks
 const exact = migration('20261127092623_exact_vnd_ledger.sql');
 const exactGuard = exact.slice(exact.indexOf('CREATE OR REPLACE FUNCTION public.guard_ledger_transaction_posting()'), exact.indexOf('CREATE OR REPLACE FUNCTION tnm_private.wallet_sandbox_post('));
 const absence = migration('20261128003116_canonical_absence_appeals.sql');

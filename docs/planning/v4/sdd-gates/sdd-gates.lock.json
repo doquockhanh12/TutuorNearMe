@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-11T22:40:13.713Z",
-  "baseHeadSha": "4fe250501d50bf9a92c2ba9f5931f3b24fc4f754",
+  "lockedAt": "2026-12-11T22:47:20.305Z",
+  "baseHeadSha": "1a93390d484df789faab87b213c8e5f02fb52bca",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -13,6 +13,7 @@
     "apps/api/src/classes/classes-read.service.spec.ts": "c841c9475acda4218698e1bebb783d8bdb7e0f4b0693b4a438bb4b84c67587cd",
     "apps/api/src/lessons/absence-cancellation.migration.spec.ts": "7680bb5863618d45c65b2478976d16cde4efebb4a3c7259febff271c89e22bff",
     "apps/api/src/lessons/homework-submission-lifecycle.migration.spec.ts": "926c93b05df8e0d886a6c04a347cf860bcc14a72d8f3444e1bae0ac748c8c35a",
+    "apps/api/src/payments/class-settlement.migration.spec.ts": "4f3bcb1f6fc71fbcd259a9a5bb1337d75182fdc80bf3977ab44c84c15ac77500",
     "apps/api/test/auth-test-app.ts": "be22425e0c8cba6c634ba8eb13944066ce098359db35d9ece3e6e59814585982",
     "apps/api/test/learner-lifecycle.http.spec.ts": "56a669e7ecb13c3ddfd89b76d0e64799f24c1d2e14fbc011ccf96c7ae70acc2e",
     "apps/api/test/read-test-app.ts": "93f2a6d6e42e87c68a7065e6cc1d5dc6427ce74ed1b4b1137e457cf15d411446",
