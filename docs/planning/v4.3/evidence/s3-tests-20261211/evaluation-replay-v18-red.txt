@@ -1,0 +1,9 @@
+Run s3-v18-completion-homework-targets-host-20261212
+Build s3-desktop-0e252e5eedff7d7d83d6cd4aa13bf501e007383f70e09e14e7312b7c15e2f553
+Locked test apps/web/tests/v4/s3-class-settlement-clock.live.test.mjs:153
+The two signed Admin requests use the same operationId after the test class settles.
+
+✖ rating edits stay attached to their lesson and settlement enables one official assessment (86815.7545ms)
+  Error: POST /api/admin/tutor-evaluations/classes/:id/evaluate SERVICE_UNAVAILABLE
+  Expected: 200
+  Received: 503
