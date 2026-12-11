@@ -20,6 +20,7 @@ import Button from '../../components/Button.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import LessonHomework from '../domain/LessonHomework.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { classOperation } from './learnerClassForm.js';
 import LearnerHeader from './LearnerHeader.jsx';
@@ -595,7 +596,12 @@ function LearnerLessonDetailModal({
           </div>
         )}
 
-        <section className="lesson-section-box">
+        {isApiMode() ? (
+          <div className="lesson-section-box">
+            <LessonHomework key={lesson.id} lessonId={lesson.id} role="learner" readOnly />
+            <p><strong>Nhận xét / Tiến độ:</strong> {currentLesson.progress || currentLesson.notes || 'Chưa có nhận xét từ gia sư.'}</p>
+          </div>
+        ) : <section className="lesson-section-box">
           <h3 className="lesson-section-title">
             <FileText size={18} style={{ color: 'var(--brand-primary)' }} /> Tài liệu &amp; Bài tập về nhà
           </h3>
@@ -613,8 +619,8 @@ function LearnerLessonDetailModal({
               Nộp bài tập
               <input
                 type="file"
-                disabled={isCancelled || isApiMode()}
-                title={isCancelled ? 'Buổi học đã hủy' : isApiMode() ? 'Nộp tệp cần thực hiện ở phiên bản hỗ trợ lưu trữ tệp' : undefined}
+                disabled={isCancelled}
+                title={isCancelled ? 'Buổi học đã hủy' : undefined}
                 onChange={uploadHomework}
               />
             </label>
@@ -627,7 +633,7 @@ function LearnerLessonDetailModal({
             {uploadSuccess && <p role="status">{uploadSuccess}</p>}
             <p><strong>Nhận xét / Tiến độ:</strong> {currentLesson.progress || currentLesson.notes || 'Chưa có nhận xét từ gia sư.'}</p>
           </div>
-        </section>
+        </section>}
 
         {isApiMode() && <LessonCompletionPanel lessonId={lesson.id} role="learner" />}
         {effectiveStatus === 'completed' && (

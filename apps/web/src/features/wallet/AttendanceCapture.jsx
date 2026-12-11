@@ -11,20 +11,13 @@ import { financialError } from '../../api/payments.js';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { Camera, CheckCircle2, Clock, MapPin, RefreshCw, ShieldAlert } from 'lucide-react';
+import { attendanceAnomalyLabel } from './attendanceCopy.js';
 
 const gpsOutcomeLabel = {
   measured: 'Đã đo GPS',
   timeout: 'Hết thời gian định vị',
   unavailable: 'Không có tín hiệu vị trí',
 };
-
-const anomalyLabel = code => ({
-  geofence_review_required: 'Ngoài vùng 50 m / sai số > 20 m (chờ xem xét)',
-  gps_unavailable: 'Không lấy được tọa độ GPS hợp lệ (chờ xem xét)',
-  check_in_after_scheduled_end: 'Check-in sau giờ kết thúc dự kiến',
-  check_in_unverified: 'Check-in trước đó chưa được xác minh',
-  insufficient_recorded_duration: 'Thời lượng ghi nhận ngắn hơn dự kiến',
-}[code] || code);
 
 function formatRemaining(ms) {
   if (ms == null) return '';
@@ -137,7 +130,7 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
       ? new Date(finalData.recordedAt).toLocaleString('vi-VN')
       : 'vừa xong';
     const isVerified = finalData?.verificationResult === 'verified';
-    const flags = (finalData?.anomalyFlags || []).map(anomalyLabel).join('; ');
+    const flags = (finalData?.anomalyFlags || []).map(attendanceAnomalyLabel).join(' · ');
     const distanceInfo = finalData?.distanceM != null ? ` Khoảng cách ghi nhận: ${Number(finalData.distanceM).toFixed(1)} m.` : '';
     const statusText = isVerified
       ? 'Đã xác minh hợp lệ.'
@@ -453,14 +446,14 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
                 {item.accuracyM != null ? ` · Sai số ${Number(item.accuracyM).toFixed(1)} m` : ''}
                 {' · '}
                 <strong style={{ color: item.passed ? 'var(--status-success, #059669)' : 'var(--status-warning, #d97706)' }}>
-                  {item.passed ? 'Đạt geofence' : 'Chưa đạt'}
+                  {item.passed ? 'Đạt yêu cầu vị trí' : 'Chưa đạt'}
                 </strong>
               </li>
             ))}
           </ul>
           {latestGps && !capture.geofencePassed && capture.gpsReady && (
             <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--status-warning, #d97706)', fontWeight: 600 }}>
-              Đã dùng đủ {maxAttempts} lượt GPS. Khi chốt điểm danh, hồ sơ sẽ chuyển trạng thái chờ Admin xem xét (review_required).
+              Đã dùng đủ {maxAttempts} lượt GPS. Khi chốt điểm danh, hồ sơ sẽ được gửi để xem xét.
             </p>
           )}
         </div>

@@ -8,6 +8,7 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import AttendanceCapture from './AttendanceCapture.jsx';
 import LessonAdjudicationPanel from './LessonAdjudicationPanel.jsx';
 import LessonRatingPanel from './LessonRatingPanel.jsx';
+import { attendanceAnomalyLabel } from './attendanceCopy.js';
 
 const labels = {
   scheduled: 'Chờ Tutor nộp minh chứng',
@@ -262,7 +263,7 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                     <li key={event.attendanceId}>
                       {event.eventType === 'check_in' ? 'Check-in' : 'Check-out'} · {new Date(event.recordedAt).toLocaleString('vi-VN')} · {attendanceStatusLabel[event.verificationResult] || 'Chờ xem xét'}
                       {event.distanceM != null ? ` · Khoảng cách ${Number(event.distanceM).toFixed(1)} m` : ''}
-                      {(event.anomalyFlags || []).length > 0 ? ` · Cờ: ${event.anomalyFlags.join(', ')}` : ''}
+                      {event.anomalyFlags?.length > 0 && ` · ${event.anomalyFlags.map(attendanceAnomalyLabel).join(' · ')}`}
                     </li>
                   ))}
                 </ul>

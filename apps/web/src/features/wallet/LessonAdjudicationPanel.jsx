@@ -4,6 +4,7 @@ import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { financialError } from '../../api/payments.js';
 import { retryOperation } from '../../api/tutor.js';
+import { attendanceAnomalyLabel } from './attendanceCopy.js';
 import {
   appealAttendance,
   appealNoShow,
@@ -255,7 +256,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                   </p>
                   {(event.anomalyFlags || []).length > 0 && (
                     <p style={{ margin: '0 0 4px', fontSize: '0.82rem', color: 'var(--status-warning, #d97706)' }}>
-                      Cờ cần xem xét: {event.anomalyFlags.join(', ')}
+                      {event.anomalyFlags.map(attendanceAnomalyLabel).join(' · ')}
                     </p>
                   )}
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted, #5e6d8a)' }}>
@@ -274,7 +275,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                     <dt>Khoảng cách được ghi nhận</dt>
                     <dd>{event.distanceM == null ? 'Chưa có kết quả' : `${event.distanceM} m`}</dd>
                   </dl>
-                  {(event.anomalyFlags || []).length > 0 && <p>Cờ cần xem xét: {event.anomalyFlags.join(', ')}</p>}
+                  {event.anomalyFlags?.length > 0 && <p>{event.anomalyFlags.map(attendanceAnomalyLabel).join(' · ')}</p>}
 
                   {event.capture && (
                     <div style={{ margin: '10px 0', padding: '10px', borderRadius: '10px', background: 'var(--surface-warm, #fff9f5)', border: '1px solid var(--coral-200, #fed7d7)' }}>

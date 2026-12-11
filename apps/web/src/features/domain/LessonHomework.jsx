@@ -183,7 +183,7 @@ function GradeForm({ grade, disabled, onSubmit }) {
   </form>;
 }
 
-function HomeworkRow({ lessonId, assignmentId, row, tutor, write, refresh, disabled }) {
+function HomeworkRow({ lessonId, assignmentId, row, tutor, readOnly, write, refresh, disabled }) {
   const { id, contentRevision, grade, originalName } = row;
   const gradeRevision = grade?.revision ?? 0;
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -194,13 +194,13 @@ function HomeworkRow({ lessonId, assignmentId, row, tutor, write, refresh, disab
     {grade ? <><p>Điểm <strong>{grade.score}/10</strong></p><p>{grade.feedback}</p></> : <p className="session-grading-pending">Đang chờ chấm</p>}
     {tutor && <DownloadButton label="Tải bài làm" name={originalName} disabled={disabled} onFinished={refresh}
       getFile={() => downloadHomeworkSubmission(lessonId, assignmentId, id)} />}
-    {tutor && row.canGrade && <GradeForm key={gradeRevision} grade={grade} disabled={disabled} onSubmit={(score, feedback) =>
+    {tutor && !readOnly && row.canGrade && <GradeForm key={gradeRevision} grade={grade} disabled={disabled} onSubmit={(score, feedback) =>
       write.save(`grade-${id}`, [gradeRevision, score, feedback], operationId =>
         gradeHomeworkSubmission(lessonId, assignmentId, id, score, feedback, gradeRevision, operationId), 'Đã lưu điểm và nhận xét.')} />}
-    {!tutor && row.canEdit && <FileForm key={contentRevision} label="Chọn tệp thay thế" action="Lưu bài làm thay thế" disabled={disabled} onSubmit={file =>
+    {!tutor && !readOnly && row.canEdit && <FileForm key={contentRevision} label="Chọn tệp thay thế" action="Lưu bài làm thay thế" disabled={disabled} onSubmit={file =>
       write.save(`replace-${id}`, [contentRevision, file], operationId =>
         replaceHomeworkSubmission(lessonId, assignmentId, id, file, contentRevision, operationId), 'Đã thay tệp bài làm.')} />}
-    {!tutor && row.canDelete && (confirmDelete ? <div>
+    {!tutor && !readOnly && row.canDelete && (confirmDelete ? <div>
       <p>Xóa bài làm {originalName}?</p>
       <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => write.save(`delete-${id}`, [contentRevision], operationId =>
         deleteHomeworkSubmission(lessonId, assignmentId, id, contentRevision, operationId), 'Đã xóa bài làm.')}>Xác nhận xóa</button>
@@ -209,7 +209,7 @@ function HomeworkRow({ lessonId, assignmentId, row, tutor, write, refresh, disab
   </div>;
 }
 
-function HomeworkAssignment({ lessonId, assignment, tutor }) {
+function HomeworkAssignment({ lessonId, assignment, tutor, readOnly }) {
   const assignmentId = assignment.id;
   const [page, setPage] = useState(1);
   const read = useCallback(signal => fetchHomeworkSubmissions(lessonId, assignmentId, page, signal), [lessonId, assignmentId, page]);
@@ -226,18 +226,18 @@ function HomeworkAssignment({ lessonId, assignment, tutor }) {
     <DownloadButton label="Tải đề bài" name={assignment.originalName} getFile={() => downloadHomeworkAssignment(lessonId, assignmentId)} />
     <ReadStatus state={state} />
     {current?.items.map(row => <HomeworkRow key={`${row.id}-${row.contentRevision}`} lessonId={lessonId}
-      assignmentId={assignmentId} row={row} tutor={tutor} write={write} refresh={state.refresh} disabled={disabled} />)}
+      assignmentId={assignmentId} row={row} tutor={tutor} readOnly={readOnly} write={write} refresh={state.refresh} disabled={disabled} />)}
     {current && <ApiPagination meta={current} onPageChange={setPage} disabled={disabled} label={`Bài nộp cho ${assignment.originalName}`} />}
     {current?.page === 1 && current.items.length === 0 && <p>Chưa có bài làm.</p>}
     {!tutor && permission?.awaitingGrade && <p role="status">Đang chờ gia sư chấm bài.</p>}
-    {!tutor && canSubmit && <FileForm key={permission.kind} label={permission.kind === 'initial' ? 'Chọn tệp nộp lần đầu' : 'Chọn tệp nộp lại'}
+    {!tutor && !readOnly && canSubmit && <FileForm key={permission.kind} label={permission.kind === 'initial' ? 'Chọn tệp nộp lần đầu' : 'Chọn tệp nộp lại'}
       action={permission.kind === 'initial' ? 'Nộp bài' : 'Nộp lại'} disabled={disabled} onSubmit={file =>
         write.save('submit', [permission.kind, file], operationId => submitHomework(lessonId, assignmentId, file, operationId), 'Đã nộp bài làm.')} />}
     <WriteNotice notice={write.notice} />
   </article>;
 }
 
-export default function LessonHomework({ lessonId, role }) {
+export default function LessonHomework({ lessonId, role, readOnly = false }) {
   const tutor = role === 'tutor';
   const [showAssignment, setShowAssignment] = useState(false);
   const read = useCallback(signal => fetchLessonMaterials(lessonId, signal), [lessonId]);
@@ -250,9 +250,9 @@ export default function LessonHomework({ lessonId, role }) {
       <span className="tutor-class-detail__icon is-amber"><BookOpen /></span>
       <div className="tutor-homework-header-split">
         <h2>Quản lý &amp; Chấm bài tập về nhà</h2>
-        <button type="button" className="tutor-classes__primary tutor-btn-add-hw" disabled={write.busy} onClick={() => setShowAssignment(open => !open)}>
+        {!readOnly && <button type="button" className="tutor-classes__primary tutor-btn-add-hw" disabled={write.busy} onClick={() => setShowAssignment(open => !open)}>
           <Plus size={16} /> {showAssignment ? 'Đóng form' : 'Tạo bài tập mới'}
-        </button>
+        </button>}
       </div>
     </div> : <div className="session-block-heading"><FileCheck size={20} /><h3>Bài tập về nhà</h3></div>}
     {showAssignment && <FileForm label="Chọn tệp đề bài" action="Giao bài tập" assignment disabled={write.busy} onSubmit={async (file, deadline) => {
@@ -264,7 +264,7 @@ export default function LessonHomework({ lessonId, role }) {
     <ReadStatus state={state} />
     {assignments?.length === 0 && <p>Chưa có bài tập về nhà cho buổi học này.</p>}
     <div className={tutor ? 'tutor-homework-list' : 'session-homework-list'}>
-      {assignments?.map(assignment => <HomeworkAssignment key={assignment.id} lessonId={lessonId} assignment={assignment} tutor={tutor} />)}
+      {assignments?.map(assignment => <HomeworkAssignment key={assignment.id} lessonId={lessonId} assignment={assignment} tutor={tutor} readOnly={readOnly} />)}
     </div>
   </section>;
 }
