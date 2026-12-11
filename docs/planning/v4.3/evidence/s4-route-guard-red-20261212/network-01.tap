@@ -1,0 +1,18 @@
+not ok 1 - [API-101, API-102, API-265, API-266][FIN-05, FIN-24] Wallet deposit /process lost-response recovery on desktop
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-wallet-network.live.test.mjs:40:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    expect(locator).toBeVisible() failed
+    Locator: getByText('Chi tiết lệnh nạp')
+    Expected: visible
+    Error: strict mode violation: getByText('Chi tiết lệnh nạp') resolved to 2 elements:
+    Call log:
+      - Expect "toBeVisible" getByText('Chi tiết lệnh nạp') with timeout 5000ms
+      - waiting for getByText('Chi tiết lệnh nạp')
+    TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-wallet-network.live.test.mjs:236:81)
+# tests 1
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# duration_ms 33428.0478

@@ -1,0 +1,26 @@
+# S4_ROUTE_GUARD {"anonymousHits":[],"learnerHits":["/api/wallet/me","/api/wallet/me/transactions"],"wrongRoleHits":["/api/wallet/me","/api/wallet/me/transactions"]}
+not ok 1 - WEB-036 WEB-067 WEB-064 desktop unauthorized routes redirect cleanly without wrong-role API calls
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-account-routes.live.test.mjs:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    + actual - expected
+    + [
+    +   '/api/wallet/me',
+    +   '/api/wallet/me/transactions'
+    + ]
+    - []
+  expected:
+    TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-account-routes.live.test.mjs:196:12)
+# S4_ROUTE_CONSOLE {"path":"/api/auth/realtime","kind":429}
+not ok 2 - API-117 WEB-064 tutor rewards route loads empty state on 1440x900 with verified API and DB state
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-account-routes.live.test.mjs:207:1'
+  failureType: 'testCodeFailure'
+  error: |-
+  expected: 0
+    TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-account-routes.live.test.mjs:298:12)
+# tests 2
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# duration_ms 36602.4783
