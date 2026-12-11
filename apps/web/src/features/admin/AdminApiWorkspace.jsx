@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import FinanceDisputesPanel from './FinanceDisputesPanel.jsx';
 import SettledClassEvaluation from './SettledClassEvaluation.jsx';
 import AttendanceReviewQueue from './AttendanceReviewQueue.jsx';
-import AdminRewardsPanel from './AdminRewardsPanel.jsx';
 import AdminIdentityReviewPage from './AdminIdentityReviewPage.jsx';
 import AdminShell from './AdminShell.jsx';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { apiClient } from '../../api/client.js';
+
+const AdminRewardsPanel = lazy(() => import('./AdminRewardsPanel.jsx'));
 
 const screens = {
   dashboard: { title: 'Tổng quan', path: 'dashboard', icon: 'chart_analytics' },
@@ -513,7 +514,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
 
       {finance && tab === 'summary' && <FinanceDisputesPanel onResolved={() => setVersion(v => v + 1)} />}
 
-      {finance && tab === 'attendance' ? <AttendanceReviewQueue /> : finance && tab === 'rewards' ? <AdminRewardsPanel /> : screen.blocked ? (
+      {finance && tab === 'attendance' ? <AttendanceReviewQueue /> : finance && tab === 'rewards' ? <Suspense fallback={<p role="status">Đang tải thông tin xét thưởng…</p>}><AdminRewardsPanel /></Suspense> : screen.blocked ? (
         <p role="status">{screen.blocked}</p>
       ) : (
         <>
