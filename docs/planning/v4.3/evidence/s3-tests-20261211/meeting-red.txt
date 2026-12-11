@@ -1,0 +1,24 @@
+(node:3192) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LES05_API: scoped address and room; cancelled mutation rejected
+LES05_BASELINE: learner schedule join disabled despite authorized room
+✖ LES-05 native learner meeting and private in-person location on desktop (27573.7442ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31210.5355
+
+✖ failing tests:
+
+test at apps\web\tests\v4\s3-meeting-and-location.draft.mjs:7:1
+✖ LES-05 native learner meeting and private in-person location on desktop (27573.7442ms)
+  Error: expect(locator).toBeEnabled() failed
+
+  Locator:  getByRole('dialog').getByRole('button', { name: 'Vào phòng học trực tuyến (Google Meet)' })
+  Expected: enabled
+  Received: disabled
+  Timeout:  5000ms

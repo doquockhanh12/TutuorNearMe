@@ -86,6 +86,25 @@ test('TE-E05-01 desktop confirms an ended lesson without a check-in and keeps th
     const tutorResponse = await tutor.page.request.get(`${path}/completion`, { headers: tutor.headers });
     expect(tutorResponse.status()).toBe(200);
     expect(await tutorResponse.json()).toMatchObject({ teachingOutcome: { outcome: 'completed' }, escrow: { status: 'held' } });
+    const { rows: [{ deadline_at: secondDeadline }] } = await db.query(
+      'SELECT deadline_at FROM tnm_private.lesson_completion_windows WHERE lesson_id=$1', [lessons[1].id]);
+    const { rows: [{ definition }] } = await db.query(`SELECT pg_get_functiondef(
+      'tnm_private.finalize_due_teaching_outcomes(integer)'::regprocedure) AS definition`);
+    const workerInstant = secondDeadline.toISOString();
+    expect(definition).toContain('clock_timestamp()');
+    await db.query(definition.replaceAll('clock_timestamp()', `TIMESTAMPTZ '${workerInstant}'`));
+    const timeout = async () => (await db.query('SELECT tnm_private.finalize_due_teaching_outcomes(20) AS written')).rows[0].written;
+    try {
+      const [written, repeated] = await Promise.all([timeout(), post(learner, `${path}/completion-review`, response.request().postDataJSON(), 200)]);
+      expect(written).toBe(1);
+      expect(repeated).toEqual(replay);
+      expect(await timeout()).toBe(0);
+      const expired = await db.query(`SELECT outcome, source, learner_account_id, operation_id, rating
+        FROM tnm_private.lesson_teaching_outcomes WHERE lesson_id=$1`, [lessons[1].id]);
+      expect(expired.rows).toEqual([{ outcome: 'not_completed', source: 'deadline', learner_account_id: null, operation_id: null, rating: null }]);
+      expect(await state.outcome()).toEqual([{ outcome: 'completed', learner_account_id: learner.id,
+        tutor_on_time: true, tutor_taught_full_duration: false }]);
+    } finally { await db.query(definition); }
     expect(await state.escrow()).toEqual(originalHolds);
     expect((await booking(requestId)).ledger).toEqual([hold]);
   } finally {

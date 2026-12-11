@@ -1,0 +1,5 @@
+# Khóa ca phòng học, bàn phím và deadline worker
+
+- LES-05 có ca đỏ trên V12. API của đúng buổi trả liên kết phòng học và Chi tiết lớp hiện liên kết đó. Khi mở buổi từ Thời khóa biểu, nút phòng học lại bị vô hiệu hóa. Ca kiểm xác nhận phòng của buổi đã hủy không thể thay đổi và tài khoản ngoài lớp không đọc được địa chỉ tổng hợp. [Baseline phòng học](meeting-red.txt)
+- LES-17 kiểm xác nhận ở mốc cuối cửa sổ, replay cùng operation, và chạy worker deadline đồng thời với replay. Worker chỉ chốt một buổi quá hạn chưa có kết quả, giữ kết quả đã xác nhận và không tạo thêm bút toán. [Worker deadline](completion-timeout.txt)
+- LES-25 dùng phím Tab và Enter để đi qua các buổi và điều khiển có nhãn. Kiểm thông báo lỗi và thử lại bằng bàn phím, đóng hộp thoại bằng Escape để focus về sự kiện lịch. Hai kích thước desktop được kiểm với CSS zoom 125% ở hai theme. Nút buổi học đại diện đo được tương phản 4,54:1, chữ nằm trong khung và không phát sinh cuộn ngang tài liệu. [Bàn phím, reflow và tương phản](lesson-keyboard.txt)

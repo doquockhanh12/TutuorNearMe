@@ -1,0 +1,15 @@
+(node:24088) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+LES25_TEXT {"label":"1440 light lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":179.328125,"scrollWidth":140,"clientWidth":140}
+LES25_REFLOW {"width":1440,"theme":"light","zoom":1.25,"scroll":1440,"focus":179.328125}
+LES25_TEXT {"label":"1024 dark lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":162.328125,"scrollWidth":127,"clientWidth":127}
+LES25_REFLOW {"width":1024,"theme":"dark","zoom":1.25,"scroll":1024,"focus":162.328125}
+✔ LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus (23174.333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25699.9376
