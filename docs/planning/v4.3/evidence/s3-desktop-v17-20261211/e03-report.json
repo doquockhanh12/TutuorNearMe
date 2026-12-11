@@ -1,0 +1,15 @@
+{
+  "runId": "s3-v17-e03-20261211",
+  "build": "s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/e03.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v17-20261211/offering.txt"
+  ],
+  "tests": {
+    "TE-E03-01": "PASS",
+    "TE-E03-03": "PASS",
+    "TE-E03-04": "PASS",
+    "TE-E03-02": "PASS"
+  }
+}
