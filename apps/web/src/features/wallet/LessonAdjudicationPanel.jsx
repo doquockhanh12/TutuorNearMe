@@ -31,11 +31,17 @@ const panelCardStyle = {
   border: '1px solid var(--coral-200, #fed7d7)',
   marginBlock: '12px',
 };
-const errorText = result => result.status === 503 ? 'Chức năng xem xét chưa sẵn sàng trên máy chủ. Vui lòng tải lại sau.'
-  : result.status === 409 ? 'Hồ sơ đã thay đổi hoặc chưa cho phép thao tác. Tải lại và kiểm tra trước khi gửi tiếp.'
-  : result.status === 403 ? 'Tài khoản chưa có quyền xem hoặc xử lý hồ sơ này.'
-  : result.status === 404 ? 'Không tìm thấy hồ sơ buổi học thuộc quyền truy cập của bạn.'
-  : result.status === 400 ? 'Nội dung hoặc minh chứng chưa hợp lệ. Kiểm tra lý do, ảnh và hồ sơ được chọn.' : financialError(result);
+const adjudicationErrors = {
+  400: 'Nội dung hoặc minh chứng chưa hợp lệ. Kiểm tra lý do, ảnh và hồ sơ được chọn.',
+  403: 'Tài khoản chưa có quyền xem hoặc xử lý hồ sơ này.',
+  404: 'Không tìm thấy hồ sơ buổi học thuộc quyền truy cập của bạn.',
+  409: 'Hồ sơ đã thay đổi hoặc chưa cho phép thao tác. Tải lại và kiểm tra trước khi gửi tiếp.',
+  503: 'Chức năng xem xét chưa sẵn sàng trên máy chủ. Vui lòng tải lại sau.',
+};
+const errorText = result => {
+  const copy = adjudicationErrors[result.status];
+  return copy ? `${copy}${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}` : financialError(result);
+};
 
 export default function LessonAdjudicationPanel({ lessonId, role, attendance, onChanged, attendanceEventId }) {
   const [record, setRecord] = useState(null);

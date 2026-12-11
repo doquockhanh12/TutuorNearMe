@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FinanceDisputesPanel from './FinanceDisputesPanel.jsx';
+import SettledClassEvaluation from './SettledClassEvaluation.jsx';
 import AttendanceReviewQueue from './AttendanceReviewQueue.jsx';
 import AdminIdentityReviewPage from './AdminIdentityReviewPage.jsx';
 import AdminShell from './AdminShell.jsx';
@@ -985,6 +986,10 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                 )}
                 <Button size="sm" variant="secondary" onClick={() => { detailRequest.current++; setDetail(null); setHistory(null); }}>Đóng chi tiết</Button>
               </div>
+              {finance && tab === 'transactions' && detail.transaction_type === 'class_settlement'
+                && detail.status === 'posted' && detail.reference_type === 'class_financial_closeout' && detail.reference_id && (
+                <SettledClassEvaluation key={detail.id} requestId={detail.reference_id} />
+              )}
               {history && (
                 <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--color-border, #E2E8F0)' }}>
                   <h3>{finance ? 'Bút toán' : 'Lịch sử thay đổi'}</h3>
