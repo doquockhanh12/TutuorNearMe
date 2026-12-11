@@ -1,0 +1,34 @@
+{
+  "id": "s4-w3",
+  "head": "5d102779250bb4ac4475cb7dd0d17f9927bd1a34",
+  "cwd": "D:\\TutuorNearMe\\tmp\\s4-build\\s4-w3\\apps\\web",
+  "command": "node node_modules/vite/bin/vite.js build --outDir D:\\TutuorNearMe\\tmp\\s4-build\\s4-w3\\web-dist",
+  "sources": [
+    {
+      "path": "apps/web/src/features/tutor/TutorRewardsPage.jsx",
+      "sha256": "57b781283c393ff85943aeb81d37dd118def72373769ae2179363ad6db4c5c9b",
+      "origin": "approved tracked overlay"
+    },
+    {
+      "path": "apps/web/src/features/tutor/TutorRewardsLive.jsx",
+      "sha256": "ca56012df580f7839fc7638c0d328457285949b87d7ff824ee401e64b9bd0a87",
+      "origin": "approved untracked overlay"
+    },
+    {
+      "path": "apps/web/src/features/admin/AdminApiWorkspace.jsx",
+      "sha256": "4853e16fae69c335ee0d909ddd2f2a8585977f13a273cbef4a761bc08fa5e7a7",
+      "origin": "approved tracked overlay"
+    },
+    {
+      "path": "apps/web/src/features/admin/AdminRewardsPanel.jsx",
+      "sha256": "08754e7e205564d2ce016608f4b6076e3caaaae52e104ce6d8a865f8006f24e5",
+      "origin": "approved untracked overlay"
+    }
+  ],
+  "exitCode": 0,
+  "signal": null,
+  "output": {
+    "count": 404,
+    "sha256": "3b0c3bf1c6cd422bbeaa9805bab855870dcb64cfb27495de0f55cf6ea45020ea"
+  }
+}

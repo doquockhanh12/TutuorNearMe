@@ -1,0 +1,44 @@
+{
+  "id": "s4-w3",
+  "head": "5d102779250bb4ac4475cb7dd0d17f9927bd1a34",
+  "buildFingerprint": {
+    "count": 404,
+    "sha256": "3b0c3bf1c6cd422bbeaa9805bab855870dcb64cfb27495de0f55cf6ea45020ea"
+  },
+  "command": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s4-payout-choice.live.test.mjs",
+  "exitCode": 1,
+  "signal": null,
+  "diagnosis": [
+    "error: 'page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"'",
+    "error: 'page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"'",
+    "error: 'page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"'"
+  ],
+  "filtered": [
+    "# Subtest: FIN-17: invalid amounts blocked, 0.50 prompts 409, edit invalidates prompt",
+    "not ok 1 - FIN-17: invalid amounts blocked, 0.50 prompts 409, edit invalidates prompt",
+    "  location: 'D:\\\\TutuorNearMe\\\\apps\\\\web\\\\tests\\\\v4\\\\s4-payout-choice.live.test.mjs:101:1'",
+    "  failureType: 'testCodeFailure'",
+    "  error: 'page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"'",
+    "  code: 'ERR_TEST_FAILURE'",
+    "# Subtest: FIN-17: decline remainder sends false -> 200 no_payout, no ledger writes",
+    "not ok 2 - FIN-17: decline remainder sends false -> 200 no_payout, no ledger writes",
+    "  location: 'D:\\\\TutuorNearMe\\\\apps\\\\web\\\\tests\\\\v4\\\\s4-payout-choice.live.test.mjs:123:1'",
+    "  failureType: 'testCodeFailure'",
+    "  error: 'page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"'",
+    "  code: 'ERR_TEST_FAILURE'",
+    "# Subtest: FIN-17: accept remainder sends true -> 503 FRACTIONAL_PAYOUT_UNAVAILABLE, no ledger writes",
+    "not ok 3 - FIN-17: accept remainder sends true -> 503 FRACTIONAL_PAYOUT_UNAVAILABLE, no ledger writes",
+    "  location: 'D:\\\\TutuorNearMe\\\\apps\\\\web\\\\tests\\\\v4\\\\s4-payout-choice.live.test.mjs:135:1'",
+    "  failureType: 'testCodeFailure'",
+    "  error: 'page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"'",
+    "  code: 'ERR_TEST_FAILURE'",
+    "# tests 3",
+    "# suites 0",
+    "# pass 0",
+    "# fail 3",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 66450.5416"
+  ]
+}
