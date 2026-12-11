@@ -67,12 +67,14 @@ export function financialError(result) {
     PAYMENT_PROVIDER_UNAVAILABLE: 'Sandbox chỉ hoạt động trên môi trường Staging được chỉ định.',
     PAYMENT_DATABASE_CAPABILITY_UNAVAILABLE: 'Hệ thống sandbox chưa sẵn sàng.',
     SANDBOX_PROVIDER_DELIVERY_PENDING: 'Chưa xác nhận được kết quả. Hãy tải lại hoặc xử lý lại cùng yêu cầu.',
+    RATE_LIMITED: 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.',
   };
   return `${messages[result.code] || (
     result.status === 401 ? 'Phiên đăng nhập đã hết hạn.'
       : result.status === 403 ? 'Bạn không có quyền thực hiện thao tác này.'
       : result.status === 400 ? 'Thông tin giao dịch chưa hợp lệ.'
       : result.status === 404 ? 'Không tìm thấy giao dịch của bạn.'
+      : result.status === 429 ? 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.'
       : 'Chưa xác nhận được kết quả. Vui lòng tải lại trước khi thử tiếp.'
   )}${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`;
 }

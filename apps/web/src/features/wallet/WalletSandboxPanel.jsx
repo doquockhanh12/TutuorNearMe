@@ -336,12 +336,63 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [remainderQuote, setRemainderQuote] = useState(null);
   const inFlight = useRef(false);
   const operation = useRef(null);
   const formRef = useRef(null);
   const txReqRef = useRef(0);
   const paymentDetailReqRef = useRef(0);
   const kind = refund ? 'refund' : action;
+  const latestAmountRef = useRef(amount);
+  const latestKindRef = useRef(kind);
+  latestAmountRef.current = amount;
+  latestKindRef.current = kind;
+
+  const normalizePayoutAmount = raw => {
+    const trimmed = String(raw ?? '').trim();
+    if (!trimmed) return null;
+    const commaCount = (trimmed.match(/,/g) || []).length;
+    const dotCount = (trimmed.match(/\./g) || []).length;
+    if (commaCount + dotCount > 1) return null;
+    const normalized = trimmed.replace(',', '.');
+    if (!/^(?:[1-9][0-9]{0,7}(?:\.[0-9]{1,2})?|0\.(?:0[1-9]|[1-9][0-9]?))$/.test(normalized)) {
+      return null;
+    }
+    return normalized;
+  };
+
+  const splitDecimalParts = vndStr => {
+    const [intPart, fracPart = ''] = vndStr.split('.');
+    return [intPart, fracPart.padEnd(2, '0')];
+  };
+
+  const parseValidRemainderQuote = (data, expectedAmount) => {
+    if (!data || typeof data !== 'object' || !expectedAmount) return null;
+    if (data.currency !== 'VND') return null;
+    const { requestedVnd, wholeVnd, remainderVnd } = data;
+    if (
+      typeof requestedVnd !== 'string' ||
+      typeof wholeVnd !== 'string' ||
+      typeof remainderVnd !== 'string'
+    ) {
+      return null;
+    }
+    if (!/^(?:[1-9][0-9]{0,7}(?:\.[0-9]{1,2})?|0\.(?:0[1-9]|[1-9][0-9]?))$/.test(requestedVnd)) return null;
+    if (!/^(?:0|[1-9][0-9]{0,7})$/.test(wholeVnd)) return null;
+    if (!/^0\.(?:0[1-9]|[1-9][0-9]?)$/.test(remainderVnd)) return null;
+    const [reqW, reqF] = splitDecimalParts(requestedVnd);
+    const [expW, expF] = splitDecimalParts(expectedAmount);
+    const [, remF] = splitDecimalParts(remainderVnd);
+    if (reqW !== expW || reqF !== expF) return null;
+    if (wholeVnd !== reqW || remF !== reqF) return null;
+    return { requestedVnd, wholeVnd, remainderVnd, currency: 'VND' };
+  };
+
+  const formatWholeVnd = wholeStr => wholeStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const formatRemainderVnd = vndStr => {
+    const [intPart, fracPart] = splitDecimalParts(vndStr);
+    return `${intPart},${fracPart}`;
+  };
   const safeMoney = value => {
     if (typeof value === 'string' && /^-?\d+$/.test(value)) return financialMoney(value);
     if (typeof value === 'number' && Number.isSafeInteger(value)) return financialMoney(value);
@@ -472,6 +523,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
   }, [transactionId]);
 
   useEffect(() => {
+    setRemainderQuote(null);
     if (kind) formRef.current?.scrollIntoView({ block: 'center' });
   }, [kind]);
 
@@ -495,12 +547,70 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
               ? requestSandboxRefund(refund.id, { ...payload, operationId: operation.current.id })
               : processSandboxPayment(processMatch?.[1] || '', operation.current.id));
       if (!result.ok) {
+        const errCode = result.code || result.error?.code || result.data?.code;
+        if (endpoint === 'payout-requests' && result.status === 409 && errCode === 'PAYOUT_REMAINDER_CONSENT_REQUIRED') {
+          const quote = parseValidRemainderQuote(result.data, payload?.amountMinor);
+          const stillCurrent =
+            latestKindRef.current === 'payout' &&
+            normalizePayoutAmount(latestAmountRef.current) === payload?.amountMinor;
+          if (quote && stillCurrent) {
+            setRemainderQuote({ ...quote, submittedAmount: payload.amountMinor });
+          } else {
+            setRemainderQuote(null);
+            setActionError('Không thể xác nhận phần tiền lẻ cho số tiền rút hiện tại. Vui lòng thử lại.');
+          }
+          operation.current = null;
+          return;
+        }
+        if (endpoint === 'payout-requests' && result.status === 503 && errCode === 'FRACTIONAL_PAYOUT_UNAVAILABLE') {
+          setRemainderQuote(null);
+          const rawReqId = result.requestId ?? result.data?.requestId;
+          const reqId = typeof rawReqId === 'string' && rawReqId.trim() ? rawReqId.trim() : '';
+          setActionError(
+            reqId
+              ? `Chưa ghi nhận khoản rút hoặc quyên góp. Mã tham chiếu: ${reqId}`
+              : 'Chưa ghi nhận khoản rút hoặc quyên góp.',
+          );
+          operation.current = null;
+          return;
+        }
         setActionError(financialError(result));
         return;
       }
+      if (
+        endpoint === 'payout-requests' &&
+        result.data?.status === 'no_payout' &&
+        (result.status === undefined || result.status === 200)
+      ) {
+        setRemainderQuote(null);
+        setMessage('Bạn đã chọn giữ tiền lẻ trong ví.');
+        operation.current = null;
+        setRefund(null);
+        onClose?.();
+        setVersion(v => v + 1);
+        await refresh();
+        return;
+      }
       if (process) {
-        operation.current.intentId = result.data.id;
-        const delivered = await processSandboxPayment(result.data.id, crypto.randomUUID());
+        if (endpoint === 'payout-requests' && result.status !== undefined && result.status !== 201) {
+          setRemainderQuote(null);
+          setMessage(`Máy chủ xác nhận: ${statusName[result.data?.status] || 'Chưa xác định'}.`);
+          operation.current = null;
+          setRefund(null);
+          onClose?.();
+          setVersion(v => v + 1);
+          await refresh();
+          return;
+        }
+        const paymentId = typeof result.data?.id === 'string' ? result.data.id.trim() : '';
+        if (!paymentId) {
+          setRemainderQuote(null);
+          setActionError('Phản hồi giao dịch không hợp lệ. Vui lòng kiểm tra lịch sử giao dịch.');
+          operation.current = null;
+          return;
+        }
+        operation.current.intentId = paymentId;
+        const delivered = await processSandboxPayment(paymentId, crypto.randomUUID());
         if (!delivered.ok) {
           setActionError(financialError(delivered));
           setVersion(v => v + 1);
@@ -508,7 +618,8 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         }
         result = delivered;
       }
-      setMessage(`Máy chủ xác nhận: ${statusName[result.data.status] || 'Chưa xác định'}.`);
+      setMessage(`Máy chủ xác nhận: ${statusName[result.data?.status] || 'Chưa xác định'}.`);
+      setRemainderQuote(null);
       operation.current = null;
       setRefund(null);
       onClose?.();
@@ -522,9 +633,46 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
 
   const submit = e => {
     e.preventDefault();
+    if (inFlight.current) return;
     if (kind === 'refund') return run(`payments/${refund.id}/refund-request`, { reason });
-    return run(kind === 'deposit' ? 'payments/intents' : 'payout-requests', { amountMinor: amount, currency: 'VND' }, true);
+    if (kind === 'deposit') {
+      const depositAmount = String(amount ?? '').trim();
+      if (!/^[1-9][0-9]{0,7}$/.test(depositAmount)) {
+        setActionError('Số tiền nạp phải là số nguyên dương hợp lệ.');
+        return;
+      }
+      return run('payments/intents', { amountMinor: depositAmount, currency: 'VND' }, true);
+    }
+    const payoutAmount = normalizePayoutAmount(amount);
+    if (!payoutAmount) {
+      setRemainderQuote(null);
+      setActionError('Số tiền rút không hợp lệ. Vui lòng nhập số dương tối đa 8 chữ số nguyên và 2 chữ số thập phân.');
+      return;
+    }
+    setRemainderQuote(null);
+    return run('payout-requests', { amountMinor: payoutAmount, currency: 'VND' }, true);
   };
+
+  const submitRemainderChoice = donateRemainder => {
+    if (inFlight.current || kind !== 'payout' || !remainderQuote) return;
+    const currentNormalized = normalizePayoutAmount(amount);
+    if (!currentNormalized || currentNormalized !== remainderQuote.submittedAmount) {
+      setRemainderQuote(null);
+      return;
+    }
+    return run(
+      'payout-requests',
+      { amountMinor: currentNormalized, currency: 'VND', donateRemainder: Boolean(donateRemainder) },
+      true,
+    );
+  };
+
+  const activeRemainderQuote =
+    kind === 'payout' &&
+    remainderQuote &&
+    normalizePayoutAmount(amount) === remainderQuote.submittedAmount
+      ? remainderQuote
+      : null;
 
   return (
     <section className="wallet-sandbox" aria-labelledby="wallet-sandbox-title">
@@ -703,15 +851,57 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
           ) : (
             <label>
               Số tiền VND
-              <input required inputMode="numeric" pattern="[1-9][0-9]{0,7}" value={amount} onChange={e => setAmount(e.target.value)} />
+              <input
+                required
+                inputMode={kind === 'payout' ? 'decimal' : 'numeric'}
+                pattern={kind === 'payout'
+                  ? '(?:[1-9][0-9]{0,7}(?:[.,][0-9]{1,2})?|0[.,](?:0[1-9]|[1-9][0-9]?))'
+                  : '[1-9][0-9]{0,7}'}
+                value={amount}
+                onChange={e => {
+                  setAmount(e.target.value);
+                  setRemainderQuote(null);
+                }}
+              />
               <small>{kind === 'deposit' ? 'Tối đa 5.000.000 đ' : 'Tối đa 50.000.000 đ; chỉ dùng tiền thử nghiệm.'}</small>
             </label>
+          )}
+          {activeRemainderQuote && (
+            <div
+              role="region"
+              aria-label="Xác nhận phần tiền lẻ"
+              style={{
+                marginTop: '12px',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: 'var(--surface-warm, #fff9f5)',
+                border: '1px solid var(--coral-200, #fed7d7)',
+              }}
+            >
+              <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
+                Số tiền rút có phần lẻ dưới 1 VND. Vui lòng chọn cách xử lý phần lẻ:
+              </p>
+              <p style={{ margin: '0 0 4px' }}>
+                Phần nguyên rút ra: <strong>{formatWholeVnd(activeRemainderQuote.wholeVnd)} VND</strong>
+              </p>
+              <p style={{ margin: '0 0 10px' }}>
+                Phần tiền lẻ: <strong>{formatRemainderVnd(activeRemainderQuote.remainderVnd)} VND</strong>
+              </p>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <Button type="button" disabled={busy} onClick={() => submitRemainderChoice(false)}>
+                  Giữ lại trong ví
+                </Button>
+                <Button type="button" disabled={busy} onClick={() => submitRemainderChoice(true)}>
+                  Quyên góp phần lẻ
+                </Button>
+              </div>
+            </div>
           )}
           <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
             <Button type="submit" disabled={busy}>
               {busy ? 'Đang xử lý…' : 'Gửi yêu cầu sandbox'}
             </Button>
-            <Button type="button" disabled={busy} onClick={() => { setRefund(null); onClose?.(); }}>
+            <Button type="button" disabled={busy} onClick={() => { setRemainderQuote(null); setRefund(null); onClose?.(); }}>
               Đóng
             </Button>
           </div>
