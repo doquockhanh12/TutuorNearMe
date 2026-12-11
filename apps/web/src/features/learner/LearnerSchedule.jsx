@@ -47,7 +47,7 @@ import './wallet.css';
 export default function LearnerSchedule() {
   const { user } = useDemoAuth();
   const domain = useDemoDomain();
-  const { lessons, profiles, escrowTransactions, cancelLessonWithPenalty, refundEscrow, setListQuery } = domain;
+  const { lessons, profiles, escrowTransactions, cancelLessonWithPenalty, refundEscrow, setListQuery, calendarLoadError, loading, refresh } = domain;
 
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedLesson, setSelectedLesson] = useState(null);
@@ -159,7 +159,7 @@ export default function LearnerSchedule() {
           </div>
         </header>
 
-        <div className="stitch-schedule-metrics">
+        {!calendarLoadError && <div className="stitch-schedule-metrics">
           <div>
             <CalendarDays size={20} />
             <strong>{weekLessons.filter(lesson => getEffectiveStatus(lesson) !== 'cancelled').length}</strong>
@@ -180,7 +180,7 @@ export default function LearnerSchedule() {
             <strong>{learnerLessons.filter(lesson => lesson.materials?.length).length}</strong>
             <span>Buổi có tài liệu{isApiMode() ? ' (trong trang)' : ''}</span>
           </div>
-        </div>
+        </div>}
         <div className="stitch-schedule-notice">
           <ShieldCheck size={22} />
           <div>
@@ -192,7 +192,13 @@ export default function LearnerSchedule() {
             </p>
           </div>
         </div>
-        {activeWeekLessons.length === 0 && (
+        {calendarLoadError && (
+          <div className="teaching-timetable__feedback teaching-timetable__feedback--error">
+            <p role="alert">Không tải được thời khóa biểu.{calendarLoadError.requestId && ` Mã yêu cầu: ${calendarLoadError.requestId}`}</p>
+            <Button type="button" variant="secondary" size="sm" disabled={loading} onClick={() => refresh()}>Thử lại</Button>
+          </div>
+        )}
+        {!calendarLoadError && activeWeekLessons.length === 0 && (
           <div className="stitch-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', marginBottom: '16px', background: 'var(--surface-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-default-color, #e8e4dc)' }}>
             <TNMIcon name="empty_timetable" size={80} animated />
             <div>
@@ -366,7 +372,7 @@ export default function LearnerSchedule() {
                   <ArrowRight size={18} />
                 </button>
               ))}
-              {!nextLessons.length && <p>{isApiMode() ? 'Trang hiện tại không có buổi học.' : 'Chưa có buổi học sắp tới.'}</p>}
+              {!calendarLoadError && !nextLessons.length && <p>{isApiMode() ? 'Trang hiện tại không có buổi học.' : 'Chưa có buổi học sắp tới.'}</p>}
             </section>
             <section className="stitch-panel">
               <h2>Chủ động việc học mỗi ngày</h2>

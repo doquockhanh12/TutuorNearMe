@@ -81,7 +81,7 @@ export function LiveDomainProvider({ children }) {
         users: [user], loadedFor: user.id, loadedRoute: route, loading: false };
       stateRef.current = next; setState(next);
       setError(data.loadErrors?.map(item => `${item.status}: ${item.error}${item.requestId ? ` Mã yêu cầu: ${item.requestId}` : ''}`).join(' · ') || '');
-      return { ok: !data.loadErrors?.length };
+      return { ok: !data.loadErrors?.length && !data.calendarLoadError };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
   }, [user?.id, user?.context, route, workspaceRestricted, scope]);

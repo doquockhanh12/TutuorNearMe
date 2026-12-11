@@ -32,6 +32,9 @@ export function TimetableBoard() {
     saveLessonNotes,
     completeLesson,
     changeAvailabilityWindow,
+    calendarLoadError,
+    loading,
+    refresh,
   } = domain;
 
   const [offset, setOffset] = useState(0);
@@ -110,7 +113,7 @@ export function TimetableBoard() {
   return (
     <section className="teaching-timetable" aria-label="Thời khóa biểu giảng dạy chính thức">
       {/* 1. Header Highlight / Summary KPI Cards (Coral / Sky / Lime / Purple) */}
-      <StaggerGroup className="timetable-highlights-grid">
+      {!calendarLoadError && <StaggerGroup className="timetable-highlights-grid">
         <StaggerItem>
           <div className="timetable-kpi-card timetable-kpi-card--coral">
             <div className="timetable-kpi-card__icon">
@@ -165,7 +168,7 @@ export function TimetableBoard() {
             </div>
           </div>
         </StaggerItem>
-      </StaggerGroup>
+      </StaggerGroup>}
 
       {/* 2. Timetable Toolbar */}
       <div className="teaching-timetable__toolbar">
@@ -252,7 +255,13 @@ export function TimetableBoard() {
       />
 
       {/* Empty week notice if no lessons */}
-      {visibleLessons.length === 0 && (
+      {calendarLoadError && (
+        <div className="teaching-timetable__feedback teaching-timetable__feedback--error">
+          <p role="alert">Không tải được thời khóa biểu.{calendarLoadError.requestId && ` Mã yêu cầu: ${calendarLoadError.requestId}`}</p>
+          <Button type="button" variant="secondary" size="sm" disabled={loading} onClick={() => refresh()}>Thử lại</Button>
+        </div>
+      )}
+      {!calendarLoadError && visibleLessons.length === 0 && (
         <div className="timetable-empty-banner">
           <TNMIcon name="empty_timetable" size={68} animated motion="float" />
           <div>
