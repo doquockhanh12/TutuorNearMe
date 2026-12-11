@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -25,7 +25,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
-import { fetchTutorEvaluation } from '../../api/tutorEvaluation.js';
+import TutorRewardsLive from './TutorRewardsLive.jsx';
 import {
   CELEBRATION_THANK_YOU_MESSAGE,
   CHARITY_FUND_NAME,
@@ -491,111 +491,28 @@ function LockedRewardsView({ summary, apiMode, apiError }) {
 
 export default function TutorRewardsPage() {
   const { user } = useDemoAuth();
-  const domain = useDemoDomain();
   const apiMode = isApiMode();
 
-  const [apiEval, setApiEval] = useState(null);
-  const [apiError, setApiError] = useState('');
+  if (apiMode) {
+    return (
+      <TutorShell title="Xét thưởng">
+        <TutorRewardsLive key={`${user?.accountId || user?.id || ''}:${user?.context || ''}`} accountKey={`${user?.accountId || user?.id || ''}:${user?.context || ''}`} />
+      </TutorShell>
+    );
+  }
+
+  return <TutorRewardsDemoPage user={user} />;
+}
+
+function TutorRewardsDemoPage({ user }) {
+  const domain = useDemoDomain();
+  const apiMode = false;
+  const apiError = '';
   const [celebrationReceipt, setCelebrationReceipt] = useState(null);
   const [pendingReceiptModal, setPendingReceiptModal] = useState(null);
   const [actionError, setActionError] = useState('');
 
-  const firstApiRequestId = useMemo(() => {
-    if (!apiMode) return '';
-    const lesson = (domain.lessons || []).find((l) => l.requestId || l.request_id);
-    return lesson?.requestId || lesson?.request_id || '';
-  }, [apiMode, domain.lessons]);
-
-  useEffect(() => {
-    if (!apiMode || !firstApiRequestId) return undefined;
-    let active = true;
-    fetchTutorEvaluation(firstApiRequestId).then((res) => {
-      if (!active) return;
-      if (!res.ok) {
-        setApiError(res.error || 'Chưa thể đồng bộ dữ liệu xét thưởng từ máy chủ.');
-        setApiEval(null);
-        return;
-      }
-      setApiError('');
-      setApiEval(res.data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [apiMode, firstApiRequestId]);
-
-  const pool = useMemo(() => {
-    if (apiMode) {
-      const projection = apiEval?.rankProjection;
-      const annual = projection?.annualReward;
-      const rankCode = projection?.currentRankCode || projection?.projectedRankCode || projection?.rankCode || 'standard';
-      const qualifiedWeeks = Number(annual?.qualifiedTeachingWeeks ?? projection?.qualifiedWeeks ?? 0);
-      const apiPeriods = (projection?.periods || []).map((p, idx) => ({
-        id: p.id || `api-prd-${idx + 1}`,
-        courseTitle: p.courseTitle || `Kỳ đánh giá #${idx + 1}`,
-        learnerName: p.learnerName || 'Theo lớp hợp đồng 4 tuần',
-        startDate: p.startsAt || p.startDate || '',
-        endDate: p.endsAt || p.endDate || '',
-        grossIncomeMinor: Number(p.grossIncomeMinor || p.eligibleIncomeMinor || 0),
-        platformFeeMinor: Number(p.platformFeeMinor || 0),
-        weeks: p.status === 'qualified' ? 4 : 0,
-        wholeCourseCompleted: p.status === 'qualified',
-        badges: p.badges || { disciplineRate: null, friendlinessScore: null, dedicationRate: null },
-        status: p.status === 'qualified' ? 'qualified' : 'excluded',
-        excludedReason: p.status !== 'qualified' ? p.reason || 'Chưa đạt hoặc đang chờ tổng kết kỳ 4 tuần.' : null,
-      }));
-      const effectivePeriods =
-        apiPeriods.length > 0
-          ? apiPeriods
-          : qualifiedWeeks > 0
-            ? Array.from({ length: Math.floor(qualifiedWeeks / 4) }, (_, idx) => ({
-                id: `api-week-blk-${idx + 1}`,
-                courseTitle: `Chu kỳ 4 tuần #${idx + 1}`,
-                learnerName: 'Theo dữ liệu máy chủ',
-                startDate: '',
-                endDate: '',
-                grossIncomeMinor: 0,
-                platformFeeMinor: 0,
-                weeks: 4,
-                wholeCourseCompleted: true,
-                badges: { disciplineRate: null, friendlinessScore: null, dedicationRate: null },
-                status: 'qualified',
-                excludedReason: null,
-              }))
-            : [];
-      return {
-        tutorId: domain.tutorId || user?.id,
-        accountId: user?.id,
-        policyVersion: REWARD_POLICY_VERSION,
-        rankCode,
-        achievedAt: projection?.achievedAt || null,
-        periods: effectivePeriods,
-        cycles: annual
-          ? [
-              {
-                id: annual.cycleId || 'api-cycle-current',
-                policyCode: 'tutor_of_the_year_reward',
-                policyVersion: REWARD_POLICY_VERSION,
-                requiredWeeks: annual.teachingWeeksRequired || REQUIRED_QUALIFIED_WEEKS,
-                eligiblePlatformFeeMinor: Number(annual.eligiblePlatformFeeMinor || 0),
-                rewardRateBps: annual.rateBps ?? null,
-                rewardAmountMinor: annual.rewardAmountMinor ?? null,
-                charityContributionMinor: annual.charityContributionMinor ?? null,
-                platformRetainedMinor: annual.platformRetainedMinor ?? null,
-                qualifiedAt: annual.qualifiedAt || new Date().toISOString(),
-                reviewDate: annual.nextReviewAt || null,
-                status: annual.status === 'eligible' ? 'eligible' : annual.status || 'blocked',
-                reconciliationRequired: Boolean(annual.reconciliationRequired),
-                receiptId: annual.receiptId || null,
-                paidAt: annual.paidAt || null,
-                consumedWeeks: annual.status === 'paid' ? REQUIRED_QUALIFIED_WEEKS : 0,
-              },
-            ]
-          : [],
-      };
-    }
-    return getTutorRewardPool(domain, domain.tutorId, user?.id);
-  }, [apiMode, apiEval, domain, user?.id]);
+  const pool = useMemo(() => getTutorRewardPool(domain, domain.tutorId, user?.id), [domain, user?.id]);
 
   const summary = useMemo(() => computeRewardPoolSummary(pool), [pool]);
 

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import FinanceDisputesPanel from './FinanceDisputesPanel.jsx';
 import SettledClassEvaluation from './SettledClassEvaluation.jsx';
 import AttendanceReviewQueue from './AttendanceReviewQueue.jsx';
+import AdminRewardsPanel from './AdminRewardsPanel.jsx';
 import AdminIdentityReviewPage from './AdminIdentityReviewPage.jsx';
 import AdminShell from './AdminShell.jsx';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { apiClient } from '../../api/client.js';
-import useDemoAuth from '../auth/DemoAuthContext.jsx';
 
 const screens = {
   dashboard: { title: 'Tổng quan', path: 'dashboard', icon: 'chart_analytics' },
@@ -200,7 +199,6 @@ const FINANCE_LIST_BASES = {
   escrows: '/api/admin/finance/escrows',
   payouts: '/api/admin/finance/payouts',
   'class-reconciliation': '/api/admin/finance/class-reconciliation',
-  rewards: '/api/admin/finance/rewards',
 };
 
 function adminListUrl(kind, finance, tab, params) {
@@ -266,13 +264,6 @@ export default function AdminApiWorkspace({ kind, embedded = false, hidePendingT
 }
 
 function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActions = false }) {
-  let authUser = null;
-  try {
-    authUser = useDemoAuth()?.user || null;
-  } catch {
-    authUser = null;
-  }
-  const canReconcileRewards = !authUser?.role || ['admin', 'super_admin'].includes(String(authUser.role).toLowerCase());
   const screen = screens[kind];
   const [tab, setTab] = useState('summary');
   const [page, setPage] = useState(1);
@@ -316,7 +307,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
     : screen.columns;
 
   useEffect(() => {
-    if (screen.blocked || (finance && tab === 'attendance')) return;
+    if (screen.blocked || (finance && (tab === 'attendance' || tab === 'rewards'))) return;
     let active = true;
     detailRequest.current++;
     setLoading(true);
@@ -356,7 +347,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
       return () => { active = false; };
     }
 
-    const params = kind === 'dashboard' || (finance && (tab === 'summary' || tab === 'rewards'))
+    const params = kind === 'dashboard' || (finance && tab === 'summary')
       ? ''
       : isClassReconciliation
         ? `?${new URLSearchParams({ page, limit: 20 })}`
@@ -366,8 +357,6 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
       if (!active) return;
       if (r.ok && (kind !== 'users' || (Array.isArray(r.data?.data) && r.data.data.every(managedUser)))) {
         setResult(r.data);
-      } else if (finance && tab === 'rewards' && [404, 501, 503].includes(r.status)) {
-        setStatusNotice('Endpoint đối soát xét thưởng & Quỹ Trẻ Em trên máy chủ hiện chưa mở. Vui lòng xem thể lệ và đối soát công khai tại Trung tâm Pháp lý.');
       } else {
         setError(errorText(r));
       }
@@ -424,79 +413,6 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
     });
     setReason('');
     operation.current = null;
-  };
-
-  const handleReconcileRewardPool = async (pool, nextStatus) => {
-    if (!canReconcileRewards || busy) return;
-    const F = Number(pool.eligiblePlatformFeeMinor ?? pool.eligible_platform_fee_minor ?? 0);
-    const T = pool.rewardAmountMinor ?? pool.reward_amount_minor;
-    const D = pool.charityContributionMinor ?? pool.charity_contribution_minor;
-    const P = pool.platformRetainedMinor ?? pool.platform_retained_minor;
-    if (T == null || D == null || P == null || Number(T) + Number(D) + Number(P) !== F) {
-      setError('Không thể chốt đối soát vì tổng T + D + P chưa cân đối với phí đủ điều kiện F.');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    setStatusNotice('');
-    const targetId = pool.id || pool.cycleId || pool.cycle_id;
-    const r = await apiClient(`/api/admin/finance/rewards/${encodeURIComponent(targetId)}/reconcile`, {
-      method: 'PATCH',
-      body: { status: nextStatus, operationId: crypto.randomUUID() },
-    });
-    if (r.ok) {
-      setResult((prev) => {
-        if (!prev || !Array.isArray(prev.pools)) return prev;
-        return {
-          ...prev,
-          pools: prev.pools.map((item) =>
-            (item.id || item.cycleId || item.cycle_id) === targetId
-              ? { ...item, status: r.data?.status || nextStatus, paidAt: r.data?.paidAt || item.paidAt }
-              : item
-          ),
-        };
-      });
-      setStatusNotice(nextStatus === 'paid' ? `Đã xác nhận chi trả chu kỳ ${targetId}.` : `Đã chốt đối soát chu kỳ ${targetId}.`);
-    } else if ([403, 404, 501].includes(r.status)) {
-      setStatusNotice(r.status === 403 ? 'Tài khoản không có quyền chốt đối soát xét thưởng.' : 'Endpoint đối soát xét thưởng trên máy chủ chưa kích hoạt.');
-    } else {
-      setError(errorText(r));
-    }
-    setBusy(false);
-  };
-
-  const handleConfirmCharityTransfer = async (entry) => {
-    if (!canReconcileRewards || busy) return;
-    setBusy(true);
-    setError('');
-    setStatusNotice('');
-    const r = await apiClient(`/api/admin/finance/rewards/${encodeURIComponent(entry.id)}/reconcile`, {
-      method: 'PATCH',
-      body: { entryId: entry.id, action: 'transfer_charity', status: 'transferred', operationId: crypto.randomUUID() },
-    });
-    if (r.ok) {
-      const transferredAt = r.data?.transferredAt || new Date().toISOString();
-      setResult((prev) => {
-        if (!prev) return prev;
-        const patchList = (list) =>
-          Array.isArray(list)
-            ? list.map((item) => (item.id === entry.id ? { ...item, status: 'transferred', transferredAt } : item))
-            : list;
-        return {
-          ...prev,
-          charityEntries: patchList(prev.charityEntries),
-          charityFundPool: prev.charityFundPool
-            ? { ...prev.charityFundPool, entries: patchList(prev.charityFundPool.entries) }
-            : prev.charityFundPool,
-        };
-      });
-      setStatusNotice(`Đã xác nhận chuyển giao khoản ${entry.id} cho đối tác tiếp nhận.`);
-    } else if ([403, 404, 501].includes(r.status)) {
-      setStatusNotice(r.status === 403 ? 'Tài khoản không có quyền xác nhận chuyển giao quỹ.' : 'Endpoint chuyển giao quỹ trên máy chủ chưa kích hoạt.');
-    } else {
-      setError(errorText(r));
-    }
-    setBusy(false);
   };
 
   const submit = async (e) => {
@@ -597,7 +513,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
 
       {finance && tab === 'summary' && <FinanceDisputesPanel onResolved={() => setVersion(v => v + 1)} />}
 
-      {finance && tab === 'attendance' ? <AttendanceReviewQueue /> : screen.blocked ? (
+      {finance && tab === 'attendance' ? <AttendanceReviewQueue /> : finance && tab === 'rewards' ? <AdminRewardsPanel /> : screen.blocked ? (
         <p role="status">{screen.blocked}</p>
       ) : (
         <>
@@ -630,14 +546,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
             <div className="admin-info-callout" role="status" style={{ marginBlock: '12px' }}>
               <div>
                 <strong>Thông báo khả năng dịch vụ</strong>
-                <p>
-                  {statusNotice}{' '}
-                  {finance && tab === 'rewards' && (
-                    <Link to="/policies?tab=rewards" className="admin-link-more">
-                      Xem thể lệ &amp; Quỹ công khai
-                    </Link>
-                  )}
-                </p>
+                <p>{statusNotice}</p>
               </div>
             </div>
           )}
@@ -697,164 +606,6 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
               </p>
             </div>
           )}
-
-          {result && finance && tab === 'rewards' && (() => {
-            const charityEntries = Array.isArray(result.charityEntries)
-              ? result.charityEntries
-              : Array.isArray(result.charityFundPool?.entries)
-                ? result.charityFundPool.entries
-                : [];
-            const totalAllocated = charityEntries.reduce((s, e) => s + Math.max(0, Number(e.amountMinor ?? e.amount_minor) || 0), 0);
-            const totalTransferred = charityEntries
-              .filter((e) => e.status === 'transferred')
-              .reduce((s, e) => s + Math.max(0, Number(e.amountMinor ?? e.amount_minor) || 0), 0);
-            const pendingTransfer = charityEntries
-              .filter((e) => e.status !== 'transferred')
-              .reduce((s, e) => s + Math.max(0, Number(e.amountMinor ?? e.amount_minor) || 0), 0);
-
-            return (
-              <div className="admin-card" style={{ marginBlock: '16px' }}>
-                <h2 style={{ fontSize: '1.1rem', marginBottom: '12px' }}>Đối soát Xét thưởng &amp; Quỹ Trẻ Em</h2>
-                {!canReconcileRewards && (
-                  <p className="admin-api-muted" role="status" style={{ marginBottom: 12 }}>
-                    Tài khoản hiện tại chỉ có quyền tra cứu; thao tác chốt đối soát và xác nhận chi trả dành cho Quản trị viên được phân quyền.
-                  </p>
-                )}
-                {Array.isArray(result.pools) && result.pools.length > 0 ? (
-                  <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng chu kỳ xét thưởng API">
-                    <table className="admin-table admin-table--api">
-                      <thead>
-                        <tr>
-                          <th>Gia sư</th>
-                          <th>Chu kỳ</th>
-                          <th>Phí đủ điều kiện (F)</th>
-                          <th>Thưởng (T)</th>
-                          <th>Quỹ Trẻ Em (D)</th>
-                          <th>Nền tảng giữ (P)</th>
-                          <th>Trạng thái &amp; Cân đối</th>
-                          <th>Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {result.pools.map((p) => {
-                          const F = Number(p.eligiblePlatformFeeMinor ?? p.eligible_platform_fee_minor ?? 0);
-                          const T = p.rewardAmountMinor ?? p.reward_amount_minor;
-                          const D = p.charityContributionMinor ?? p.charity_contribution_minor;
-                          const P = p.platformRetainedMinor ?? p.platform_retained_minor;
-                          const balanced = T != null && D != null && P != null ? Number(T) + Number(D) + Number(P) === F : null;
-                          return (
-                            <tr key={p.id || p.cycleId || p.cycle_id}>
-                              <td>{p.tutorName || p.tutor_id}</td>
-                              <td><code>{p.cycleId || p.cycle_id}</code></td>
-                              <td>{money(F)}</td>
-                              <td>{T != null ? money(T) : '—'}</td>
-                              <td>{D != null ? money(D) : '—'}</td>
-                              <td>{P != null ? money(P) : '—'}</td>
-                              <td>
-                                {text(p.status)}
-                                {balanced !== null && (
-                                  <span className="admin-api-muted" style={{ display: 'block', fontSize: '0.78rem' }}>
-                                    {balanced ? 'Cân đối T + D + P = F' : 'Lệch đối soát'}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="admin-table__actions-cell">
-                                <div className="admin-row-actions admin-row-actions--text">
-                                  {['eligible', 'pending_reconciliation'].includes(p.status) && (
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      variant="secondary"
-                                      disabled={busy || !canReconcileRewards || balanced !== true}
-                                      onClick={() => handleReconcileRewardPool(p, 'claimed')}
-                                    >
-                                      Chốt đối soát
-                                    </Button>
-                                  )}
-                                  {['eligible', 'claimed', 'pending_reconciliation'].includes(p.status) && (
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      variant="primary"
-                                      disabled={busy || !canReconcileRewards || balanced !== true}
-                                      onClick={() => handleReconcileRewardPool(p, 'paid')}
-                                    >
-                                      Xác nhận chi trả
-                                    </Button>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="admin-empty-text">Chưa có chu kỳ xét thưởng đã quyết toán trên máy chủ.</p>
-                )}
-
-                {charityEntries.length > 0 && (
-                  <div style={{ marginTop: 20 }}>
-                    <div className="admin-kpi-row" style={{ marginBottom: 14 }}>
-                      <div className="admin-api-detail-card">
-                        <span className="admin-api-detail-label">Tổng quỹ đã phân bổ</span>
-                        <strong className="admin-api-detail-value">{money(totalAllocated)}</strong>
-                      </div>
-                      <div className="admin-api-detail-card">
-                        <span className="admin-api-detail-label">Đã chuyển giao đối tác</span>
-                        <strong className="admin-api-detail-value">{money(totalTransferred)}</strong>
-                      </div>
-                      <div className="admin-api-detail-card">
-                        <span className="admin-api-detail-label">Chờ chuyển giao định kỳ</span>
-                        <strong className="admin-api-detail-value">{money(pendingTransfer)}</strong>
-                      </div>
-                    </div>
-                    <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Sổ phân bổ Quỹ Trẻ Em">
-                      <table className="admin-table admin-table--api">
-                        <thead>
-                          <tr>
-                            <th>Mã phân bổ</th>
-                            <th>Chu kỳ</th>
-                            <th>Số tiền (D)</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {charityEntries.map((entry) => (
-                            <tr key={entry.id}>
-                              <td><code>{entry.id}</code></td>
-                              <td>{entry.cycleId || entry.cycle_id}</td>
-                              <td>{money(entry.amountMinor ?? entry.amount_minor ?? 0)}</td>
-                              <td>{entry.status === 'transferred' ? 'Đã chuyển giao' : 'Chờ chuyển giao'}</td>
-                              <td className="admin-table__actions-cell">
-                                <div className="admin-row-actions admin-row-actions--text">
-                                  {entry.status !== 'transferred' ? (
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      variant="primary"
-                                      disabled={busy || !canReconcileRewards}
-                                      onClick={() => handleConfirmCharityTransfer(entry)}
-                                    >
-                                      Xác nhận chuyển giao đối tác
-                                    </Button>
-                                  ) : (
-                                    <span className="admin-api-muted">Đã hoàn tất</span>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
 
           {result?.data && (
             <>
