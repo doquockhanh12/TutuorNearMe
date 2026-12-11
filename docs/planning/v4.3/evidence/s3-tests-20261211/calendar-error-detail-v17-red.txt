@@ -1,0 +1,8 @@
+Run s3-v17-remaining-security-host-20261211
+Build s3-desktop-0d23d924547e6e055fe33066ac5516c4c36f781cf89f228702409941e77428a5
+Locked test apps/web/tests/v4/s3-lesson-read-native.live.test.mjs:107
+
+✖ API-087 API-088 participant lesson list and detail read with desktop error boundary (55217.2822ms)
+  Locator: getByRole('alert')
+  Expected substring: "Nguồn lịch chính thức tạm thời không phản hồi."
+  Received string:    "Không tải được thời khóa biểu. Mã yêu cầu: S3-CAL-READ-503-REFERENCE"
