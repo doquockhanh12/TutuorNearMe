@@ -1,0 +1,22 @@
+(node:12976) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+✔ TE-E04-01 desktop rejects B, selects A and binds one paid schedule (44378.7558ms)
+(node:26100) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-07 learner conflict only in week four rejects the second tutor without partial bind (32990.8917ms)
+(node:32748) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DV-09 DV-10 actual BIND rolls back all rows on late failure and retries exactly once (27065.0143ms)
+(node:23944) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TF-MATCH-05 native two windows preserve a prebound class and reconcile twelve lessons (25264.1233ms)
+✔ DV-05 DV-06 fixed scheduling window and lease boundaries (1453.8821ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73525.1315

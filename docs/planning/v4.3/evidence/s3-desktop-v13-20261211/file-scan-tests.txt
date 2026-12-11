@@ -1,0 +1,4 @@
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+ Test Files  3 passed (3)
+      Tests  62 passed (62)
+   Duration  7.59s (transform 756ms, setup 0ms, import 6.16s, tests 3.86s, environment 1ms)

@@ -1,0 +1,23 @@
+{
+  "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
+  "runId": "s3-v13-matching-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/flow-match.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/e03.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/route-guards.txt",
+    "docs/planning/v4.3/evidence/s3-tests-20261211/matching-funding-v13.txt",
+    "docs/planning/v4.3/evidence/s3-tests-20261211/evidence-home-matching-v13.txt"
+  ],
+  "tests": {
+    "MAT-03": "PASS",
+    "MAT-06": "PASS",
+    "MAT-07": "PASS",
+    "TF-MATCH-01": "PASS",
+    "TF-MATCH-02": "PASS",
+    "TF-MATCH-03": "PASS",
+    "TF-MATCH-04": "PASS",
+    "TF-MATCH-05": "PASS",
+    "TE-E04-01": "PASS"
+  }
+}

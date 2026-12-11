@@ -1,0 +1,21 @@
+{
+  "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
+  "runId": "s3-v13-attendance-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-tests-20261211/attendance-physical-final-v13.txt",
+    "docs/planning/v4.3/evidence/s3-tests-20261211/evidence-home-matching-v13.txt",
+    "docs/planning/v4.3/evidence/s3-tests-20261211/adjudication-evaluation-v13.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/route-guards.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/flow-sync.txt"
+  ],
+  "tests": {
+    "LES-06": "PASS",
+    "LES-08": "PASS",
+    "LES-10": "PASS",
+    "LES-16": "PASS",
+    "TE-E05-01": "PASS",
+    "TE-E05-02": "PASS",
+    "TE-E05-04": "PASS"
+  }
+}

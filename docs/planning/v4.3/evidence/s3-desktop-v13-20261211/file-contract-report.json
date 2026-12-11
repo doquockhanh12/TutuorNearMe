@@ -1,0 +1,14 @@
+{
+  "build": "s3-desktop-a474c4bce124ef229d7b50f0cca7da2ea03c849dc2ab6e7bee0e90ef2ec430e6",
+  "runId": "s3-v13-file-contract-20261211",
+  "status": "PASS",
+  "logs": [
+    "docs/planning/v4.3/evidence/s3-tests-20261211/evidence-home-matching-v13.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/homework-native.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/file-reads.txt",
+    "docs/planning/v4.3/evidence/s3-desktop-v13-20261211/file-scan-tests.txt"
+  ],
+  "tests": {
+    "LES-13": "PASS"
+  }
+}
