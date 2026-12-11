@@ -1,0 +1,38 @@
+
+Running 5 tests using 1 worker
+
+(node:21340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21340) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 1 tests\e2e\live-v4-e03.spec.js:205:1 › TE-E03-01 desktop discovers an Offering, records consent, then binds the exact funded schedule (57.4s)
+  ok 2 tests\e2e\live-v4-e03.spec.js:257:1 › TE-E03-03 desktop API rejects early and expired funding and reconciles cancellation against BIND (42.5s)
+  ok 3 tests\e2e\live-v4-e03.spec.js:301:1 › TE-E03-04 desktop Request and both timetables agree with held tuition and expose no deferred chat (56.5s)
+  x  4 tests\e2e\live-v4-e03.spec.js:331:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition (1.3m)
+(node:35396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35396) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  ok 5 tests\e2e\live-v4-e03.spec.js:555:1 › S2 bookmark API-010, API-011, API-145, API-300 and API-301 preserve session scopes, DTOs and replay semantics (1.1m)
+
+
+  1) tests\e2e\live-v4-e03.spec.js:331:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition › LRN-07 keep exact Offering context and recover cleanly after the owner archives it
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 403
+
+      537 |           headers: { ...scoped, Origin: live.origin, 'X-CSRF-Token': (await csrf.json()).csrfToken }, data: {},
+      538 |         });
+    > 539 |         expect(archived.status()).toBe(200);
+          |                                   ^
+      540 |       } finally { await ownerContext.close(); }
+      541 |       const stale = profileTab.waitForResponse(response => new URL(response.url()).pathname === profilePath + '/offerings/' + alternate.id);
+      542 |       await profileTab.reload();
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:539:35
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e03.spec.js:518:5
+
+    Error Context: ..\..\tmp\s2-live-backend\playwright\live-v4-e03-TE-E03-02-desk-afb92-ia-and-uses-creator-tuition\error-context.md
+
+  1 failed
+    tests\e2e\live-v4-e03.spec.js:331:1 › TE-E03-02 desktop filters by discipline, price and HERE radius, displays published media and uses creator tuition
+  4 passed (5.5m)
