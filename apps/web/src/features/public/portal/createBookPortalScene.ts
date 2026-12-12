@@ -713,9 +713,9 @@ function paintAntiqueTitleCartouche(
   ctx.fillRect(px - 45, py - 35, plaqueW + 90, plaqueH + 70);
 
   const leatherGrad = ctx.createLinearGradient(px, py, px + plaqueW, py + plaqueH);
-  leatherGrad.addColorStop(0, 'rgba(30, 18, 11, 0.95)');
-  leatherGrad.addColorStop(0.5, 'rgba(22, 13, 8, 0.97)');
-  leatherGrad.addColorStop(1, 'rgba(32, 19, 12, 0.95)');
+  leatherGrad.addColorStop(0, 'rgba(34, 20, 12, 0.96)');
+  leatherGrad.addColorStop(0.5, 'rgba(20, 11, 7, 0.98)');
+  leatherGrad.addColorStop(1, 'rgba(36, 21, 13, 0.96)');
 
   const r = 14;
   ctx.beginPath();
@@ -733,29 +733,34 @@ function paintAntiqueTitleCartouche(
   ctx.fill();
 
   const goldGrad = ctx.createLinearGradient(px, py, px + plaqueW, py + plaqueH);
-  goldGrad.addColorStop(0, '#F3D68F');
-  goldGrad.addColorStop(0.35, '#C9963D');
-  goldGrad.addColorStop(0.68, '#F8E3A8');
+  goldGrad.addColorStop(0, '#FAE3A2');
+  goldGrad.addColorStop(0.28, '#D7A348');
+  goldGrad.addColorStop(0.52, '#FFF1BE');
+  goldGrad.addColorStop(0.76, '#CE953B');
   goldGrad.addColorStop(1, '#AE7A2A');
 
   ctx.strokeStyle = goldGrad;
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3.8;
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(232, 194, 112, 0.55)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(244, 212, 136, 0.65)';
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(px + 10, py + 10, plaqueW - 20, plaqueH - 20);
 
+  ctx.strokeStyle = 'rgba(255, 244, 208, 0.22)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(px + 14, py + 14, plaqueW - 28, plaqueH - 28);
+
   const rivets = [
-    [px + 18, py + 18],
-    [px + plaqueW - 18, py + 18],
-    [px + 18, py + plaqueH - 18],
-    [px + plaqueW - 18, py + plaqueH - 18],
+    [px + 19, py + 19],
+    [px + plaqueW - 19, py + 19],
+    [px + 19, py + plaqueH - 19],
+    [px + plaqueW - 19, py + plaqueH - 19],
   ];
-  ctx.fillStyle = '#E8C16A';
+  ctx.fillStyle = '#F5D482';
   for (const [rx, ry] of rivets) {
     ctx.beginPath();
-    ctx.arc(rx, ry, 3.5, 0, Math.PI * 2);
+    ctx.arc(rx, ry, 3.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -763,23 +768,23 @@ function paintAntiqueTitleCartouche(
   ctx.textBaseline = 'middle';
 
   const welcomeY = plaqueY - (hasPhotoBase ? 44 : 52);
-  ctx.fillStyle = 'rgba(5, 2, 1, 0.85)';
-  ctx.font = 'italic 600 42px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = 'rgba(5, 2, 1, 0.9)';
+  ctx.font = 'italic 600 40px "Cormorant Garamond", "Nunito Sans", Georgia, serif';
   ctx.fillText('Chào mừng bạn đến với', cx + 2, welcomeY + 2);
-  ctx.fillStyle = '#F2DBA2';
+  ctx.fillStyle = '#F8E7B9';
   ctx.fillText('Chào mừng bạn đến với', cx, welcomeY);
 
   const divY = plaqueY - 6;
-  ctx.strokeStyle = 'rgba(229, 190, 107, 0.72)';
+  ctx.strokeStyle = 'rgba(238, 200, 118, 0.8)';
   ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(cx - 170, divY);
+  ctx.moveTo(cx - 178, divY);
   ctx.lineTo(cx - 18, divY);
   ctx.moveTo(cx + 18, divY);
-  ctx.lineTo(cx + 170, divY);
+  ctx.lineTo(cx + 178, divY);
   ctx.stroke();
 
-  ctx.fillStyle = '#F5DDA0';
+  ctx.fillStyle = '#FCE6AE';
   ctx.beginPath();
   ctx.moveTo(cx, divY - 6);
   ctx.lineTo(cx + 5, divY);
@@ -789,11 +794,15 @@ function paintAntiqueTitleCartouche(
   ctx.fill();
 
   const brandY = plaqueY + (hasPhotoBase ? 48 : 54);
-  ctx.fillStyle = 'rgba(5, 2, 1, 0.9)';
-  ctx.font = '700 92px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('TutorNearMe', cx + 3, brandY + 3);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 2;
+  ctx.shadowOffsetY = 3;
+  ctx.font = '700 94px "Cormorant Garamond", Georgia, serif';
   ctx.fillStyle = goldGrad;
   ctx.fillText('TutorNearMe', cx, brandY);
+  ctx.restore();
 
   ctx.restore();
 }
@@ -881,6 +890,8 @@ function createAntiqueBookCoverTexture(
       const sh = img.naturalHeight * 0.91;
 
       ctx.clearRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 
       const spineShadow = ctx.createLinearGradient(0, 0, w * 0.115, 0);
@@ -3161,7 +3172,7 @@ export function createBookPortalScene(
   const isUltra = profile.tier === 'ultra';
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isUltra ? 1.14 : 1.04;
+  renderer.toneMappingExposure = isUltra ? 1.18 : 1.04;
   renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = isUltra;
   if (isUltra) {
@@ -3204,7 +3215,7 @@ export function createBookPortalScene(
 
   const keyLight = new THREE.DirectionalLight(
     0xffdfb0,
-    isUltra ? 1.92 : profile.useEnvironmentMap ? 1.68 : 2.02
+    isUltra ? 2.08 : profile.useEnvironmentMap ? 1.68 : 2.02
   );
   keyLight.position.set(4.2, 5.8, 3.8);
   if (isUltra) {
@@ -3222,14 +3233,14 @@ export function createBookPortalScene(
   scene.add(keyLight);
 
   const rimLight = new THREE.DirectionalLight(
-    0xd99e4b,
-    isUltra ? 1.48 : profile.useEnvironmentMap ? 1.24 : 1.45
+    0xe6ab52,
+    isUltra ? 1.62 : profile.useEnvironmentMap ? 1.24 : 1.45
   );
   rimLight.position.set(-4.8, 3.6, -2.5);
   scene.add(rimLight);
 
   if (isUltra) {
-    const fillLight = new THREE.DirectionalLight(0xffe7c2, 0.52);
+    const fillLight = new THREE.DirectionalLight(0xffe7c2, 0.62);
     fillLight.position.set(0, 2.4, 5.2);
     scene.add(fillLight);
   }
@@ -3317,9 +3328,9 @@ export function createBookPortalScene(
     'rgba(246, 194, 88, 0)'
   );
   const nebulaBackdropTex = createRadialGlowTexture(
-    'nebula',
-    'rgba(255, 214, 126, 0.36)',
-    'rgba(186, 114, 34, 0.14)',
+    'nebula-v2',
+    'rgba(255, 206, 118, 0.52)',
+    'rgba(164, 92, 28, 0.22)',
     'rgba(9, 6, 5, 0)'
   );
 
@@ -3429,16 +3440,16 @@ export function createBookPortalScene(
   );
 
   // Soft Warm Mystical Atmospheric Halo Behind Scene
-  const backdropGeo = new THREE.PlaneGeometry(14, 11);
+  const backdropGeo = new THREE.PlaneGeometry(16, 12);
   const backdropMat = new THREE.MeshBasicMaterial({
     map: nebulaBackdropTex,
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.48,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const backdropMesh = new THREE.Mesh(backdropGeo, backdropMat);
-  backdropMesh.position.set(0, 1.4, -4.2);
+  backdropMesh.position.set(0, 0.85, -3.8);
   scene.add(backdropMesh);
   disposables.push(backdropGeo, backdropMat);
 
@@ -3719,11 +3730,11 @@ export function createBookPortalScene(
   // 9. Helical Rising Golden Fairy-Sparks (Tier-scaled count + direct Matrix4 writes!)
   const MAX_MOTES = profile.moteCount;
   let activeMoteCount = MAX_MOTES;
-  const moteGeo = new THREE.SphereGeometry(0.024, 5, 5);
+  const moteGeo = new THREE.SphereGeometry(isUltra ? 0.018 : 0.017, isUltra ? 8 : 5, isUltra ? 8 : 5);
   const moteMat = new THREE.MeshBasicMaterial({
-    color: 0xffe49e,
+    color: 0xffd778,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.94,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -3905,7 +3916,7 @@ export function createBookPortalScene(
       lightBeamMat.uniforms.uTime.value = elapsedSec;
       lightBeamMat.uniforms.uIntensity.value = frame.lightBeamIntensity;
     }
-    backdropMat.opacity = 0.28 + frame.lightBeamIntensity * 0.55;
+    backdropMat.opacity = 0.38 + frame.lightBeamIntensity * 0.56;
 
     const rise = frame.doorRiseProgress;
     if (rise <= 0.002) {
@@ -3943,8 +3954,9 @@ export function createBookPortalScene(
         Math.min(1, rise * 1.3) * (1.2 + frame.portalRadiance * 2.4);
     }
 
-    const sparkStrength = Math.max(0.18, frame.spineGlow);
-    moteMat.opacity = sparkStrength * 0.86;
+    const sparkStrength =
+      frame.coverOpenAngle < 0.25 ? 0.72 : Math.max(0.68, frame.spineGlow);
+    moteMat.opacity = Math.min(0.96, sparkStrength * 0.95);
     const isActivelyRising =
       frame.doorRiseProgress > 0.02 && frame.doorRiseProgress < 0.98;
     const spiralCutoff = Math.round(activeMoteCount * 0.56);
@@ -3968,9 +3980,12 @@ export function createBookPortalScene(
         my = STACK_H + 0.16 + cycle * (1.5 + frame.doorRiseProgress * 2.55);
         mz = Math.sin(helixAngle) * radius * 0.65 - 0.05;
       } else {
-        mx = (seed.r1 - 0.5) * 4.8 + Math.sin(elapsedSec * 1.4 + i) * 0.18;
+        mx = (seed.r1 - 0.5) * 5.2 + Math.sin(elapsedSec * 1.4 + i) * 0.18;
         my = 0.25 + cycle * (2.2 + frame.doorRiseProgress * 2.3);
-        mz = (seed.r3 - 0.5) * 2.8;
+        mz = (seed.r3 - 0.5) * 3.0;
+        if (frame.coverOpenAngle < 0.25 && Math.abs(mx) < 1.35 && Math.abs(mz) < 1.65) {
+          mx += mx >= 0 ? 1.45 : -1.45;
+        }
       }
 
       const twinkle = Math.max(

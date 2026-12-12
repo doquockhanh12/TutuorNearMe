@@ -1,0 +1,9 @@
+✔ UID storage preserves consistent credentials and stages legacy reset without removing role grants (35089.4034ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35772.4315

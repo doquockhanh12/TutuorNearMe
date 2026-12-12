@@ -363,7 +363,12 @@ export default function LearnerProfilePage() {
                 <form className="learner-profile-form" onSubmit={submitProfile} noValidate>
                   <div className="learner-profile-form__grid">
                     <label className="learner-profile-field">
-                      <span>Họ và tên *</span>
+                      <span>
+                        Họ và tên *{' '}
+                        <Badge tone={kycMeta.confirmed && Boolean(user?.fullName) ? 'success' : 'neutral'}>
+                          {kycMeta.confirmed && Boolean(user?.fullName) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                        </Badge>
+                      </span>
                       <input
                         type="text"
                         value={profileDraft.fullName}
@@ -374,6 +379,25 @@ export default function LearnerProfilePage() {
                         placeholder="Nhập họ và tên"
                         maxLength={100}
                       />
+                    </label>
+
+                    <label className="learner-profile-field">
+                      <span>
+                        Ngày sinh{' '}
+                        <Badge tone={kycMeta.confirmed && Boolean(user?.birthDate) ? 'success' : 'neutral'}>
+                          {kycMeta.confirmed && Boolean(user?.birthDate) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                        </Badge>
+                      </span>
+                      <input
+                        type="text"
+                        readOnly
+                        value={user?.birthDate || 'Chưa cập nhật'}
+                      />
+                      <small className="learner-profile-field__hint">
+                        {kycMeta.confirmed
+                          ? 'Ngày sinh đã được đối chiếu qua luồng eKYC của hệ thống.'
+                          : 'Ngày sinh tự khai khi đăng ký (chưa xác minh cho tới khi hoàn tất eKYC).'}
+                      </small>
                     </label>
 
                     <label className="learner-profile-field">
@@ -463,7 +487,26 @@ export default function LearnerProfilePage() {
                 <dl className="learner-profile-dl">
                   <div className="learner-profile-dl__item">
                     <dt>Họ và tên</dt>
-                    <dd>{user?.fullName || 'Chưa cập nhật'}</dd>
+                    <dd style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                      <span>{user?.fullName || 'Chưa cập nhật'}</span>
+                      <span data-testid="learner-name-verification-status">
+                        <Badge tone={kycMeta.confirmed && Boolean(user?.fullName) ? 'success' : 'neutral'}>
+                          {kycMeta.confirmed && Boolean(user?.fullName) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                        </Badge>
+                      </span>
+                    </dd>
+                  </div>
+
+                  <div className="learner-profile-dl__item">
+                    <dt>Ngày sinh</dt>
+                    <dd style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                      <span>{user?.birthDate || 'Chưa cập nhật'}</span>
+                      <span data-testid="learner-dob-verification-status">
+                        <Badge tone={kycMeta.confirmed && Boolean(user?.birthDate) ? 'success' : 'neutral'}>
+                          {kycMeta.confirmed && Boolean(user?.birthDate) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                        </Badge>
+                      </span>
+                    </dd>
                   </div>
 
                   <div className="learner-profile-dl__item">

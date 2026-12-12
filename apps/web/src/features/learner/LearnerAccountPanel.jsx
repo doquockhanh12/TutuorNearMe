@@ -146,6 +146,9 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
     ? 'parent_guardian'
     : 'learner_profile';
 
+  const isIdentityVerified =
+    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
+
   return (
     <section
       className="learner-dashboard-panel"
@@ -279,7 +282,23 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
         <dl className="learner-dashboard-details">
           <div>
             <dt>Họ và tên</dt>
-            <dd>{user.fullName || 'Chưa cập nhật'}</dd>
+            <dd>
+              <span>{user.fullName || 'Chưa cập nhật'}</span>
+              <IdentityVerificationBadge
+                verified={isIdentityVerified && Boolean(user.fullName)}
+                testId="dashboard-name-verification-status"
+              />
+            </dd>
+          </div>
+          <div>
+            <dt>Ngày sinh</dt>
+            <dd>
+              <span>{user.birthDate || 'Chưa cập nhật'}</span>
+              <IdentityVerificationBadge
+                verified={isIdentityVerified && Boolean(user.birthDate)}
+                testId="dashboard-dob-verification-status"
+              />
+            </dd>
           </div>
           <div>
             <dt>Loại tài khoản</dt>
@@ -338,9 +357,32 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
   );
 }
 
+function IdentityVerificationBadge({ verified, testId }) {
+  return (
+    <small
+      data-testid={testId}
+      className={`learner-dashboard-verification${verified ? ' is-verified' : ''}`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '4px',
+        marginLeft: '8px',
+        color: verified ? '#16a34a' : '#d97706',
+        fontWeight: 600,
+      }}
+    >
+      {verified ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
+      {verified ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+    </small>
+  );
+}
+
 function Verification({ verified, onVerify }) {
   if (verified) {
-    return (
+    const isIdentityVerified =
+    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
+
+  return (
       <small
         className="learner-dashboard-verification is-verified"
         style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#16a34a', fontWeight: 600 }}
@@ -349,6 +391,9 @@ function Verification({ verified, onVerify }) {
       </small>
     );
   }
+  const isIdentityVerified =
+    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
+
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
       <small
@@ -424,7 +469,10 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
     if (!open || seconds <= 0) return undefined;
     if (otpStatus === 'checking' || otpStatus === 'ok' || otpStatus === 'bad') return undefined;
     const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    return () => clearTimeout(timer);
+    const isIdentityVerified =
+    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
+
+  return () => clearTimeout(timer);
   }, [open, seconds, otpStatus]);
 
   if (!open) return null;

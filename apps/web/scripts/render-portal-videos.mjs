@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -7,43 +8,64 @@ import { chromium } from 'playwright';
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(dirname, '..');
 const OUT_DIR = path.join(WEB_ROOT, 'public', 'portal');
-const SCRATCH_DIR =
-  'C:/Users/dquoc/.gemini/antigravity/brain/951e9464-7961-443e-8c90-40bfbcd390f2/scratch/portal-frames';
-const FFMPEG =
-  'C:/Users/dquoc/AppData/Local/ms-playwright/ffmpeg-1013/ffmpeg-win64.exe';
-const BASE_URL = process.env.PORTAL_CAPTURE_URL || 'http://127.0.0.1:5189';
+const SCRATCH_DIR = path.join(os.tmpdir(), 'tnm-portal-frames');
 
-const FPS = 60;
+function resolveFfmpegPath() {
+  if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
+    return process.env.FFMPEG_PATH;
+  }
+  const msPlaywrightRoot = path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright');
+  if (fs.existsSync(msPlaywrightRoot)) {
+    const dirs = fs
+      .readdirSync(msPlaywrightRoot, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && d.name.startsWith('ffmpeg'))
+      .map((d) => d.name)
+      .sort()
+      .reverse();
+    for (const dir of dirs) {
+      const candidate = path.join(msPlaywrightRoot, dir, 'ffmpeg-win64.exe');
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  }
+  return 'ffmpeg';
+}
+
+const FFMPEG = resolveFfmpegPath();
+const BASE_URL = process.env.PORTAL_CAPTURE_URL || 'http://127.0.0.1:5174';
+
+const FPS = 30;
 const DURATION_MS = 8300;
-const TOTAL_FRAMES = Math.round((DURATION_MS / 1000) * FPS); // 498 frames
+const TOTAL_FRAMES = Math.round((DURATION_MS / 1000) * FPS); // 249 frames
 
 const MODES = [
   {
     name: 'desktop',
-    width: 1280,
-    height: 720,
-    crf: 31,
-    fallbackCrf: 34,
-    targetBitrate: '2600k',
-    maxBitrate: '3600k',
-    bufSize: '5200k',
-    maxBytes: 4.5 * 1024 * 1024,
-    tileColumns: '2',
+    width: 1920,
+    height: 1080,
+    qmin: 4,
+    qmax: 56,
+    fallbackQmax: 60,
+    targetBitrate: '3100k',
+    fallbackBitrate: '2500k',
+    maxBitrate: '4500k',
+    bufSize: '6200k',
+    maxBytes: 3.85 * 1024 * 1024,
     videoOut: path.join(OUT_DIR, 'book-portal-desktop.webm'),
     posterOut: path.join(OUT_DIR, 'book-portal-desktop-poster.jpg'),
     doorPosterOut: path.join(OUT_DIR, 'book-portal-desktop-door.jpg'),
   },
   {
     name: 'mobile',
-    width: 540,
-    height: 960,
-    crf: 33,
-    fallbackCrf: 35,
-    targetBitrate: '1500k',
-    maxBitrate: '2200k',
-    bufSize: '3000k',
-    maxBytes: 2.5 * 1024 * 1024,
-    tileColumns: '1',
+    width: 720,
+    height: 1280,
+    qmin: 4,
+    qmax: 56,
+    fallbackQmax: 60,
+    targetBitrate: '1550k',
+    fallbackBitrate: '1250k',
+    maxBitrate: '2300k',
+    bufSize: '3100k',
+    maxBytes: 1.95 * 1024 * 1024,
     videoOut: path.join(OUT_DIR, 'book-portal-mobile.webm'),
     posterOut: path.join(OUT_DIR, 'book-portal-mobile-poster.jpg'),
     doorPosterOut: path.join(OUT_DIR, 'book-portal-mobile-door.jpg'),
@@ -84,14 +106,15 @@ async function launchCaptureBrowser() {
 
 function encodeMjpegToWebM({
   mjpegPath,
+  passLogPrefix,
   outFile,
-  crf,
-  targetBitrate = '2600k',
-  maxBitrate = '3600k',
-  bufSize = '5200k',
-  tileColumns,
+  qmin = 4,
+  qmax,
+  targetBitrate,
+  maxBitrate,
+  bufSize,
 }) {
-  const args = [
+  const commonVideoArgs = [
     '-y',
     '-f',
     'image2pipe',
@@ -103,10 +126,14 @@ function encodeMjpegToWebM({
     mjpegPath,
     '-vf',
     'scale=in_range=full:out_range=tv',
+    '-r',
+    String(FPS),
     '-c:v',
-    'libvpx-vp9',
-    '-crf',
-    String(crf),
+    'libvpx',
+    '-qmin',
+    String(qmin),
+    '-qmax',
+    String(qmax),
     '-b:v',
     targetBitrate,
     '-maxrate',
@@ -115,28 +142,32 @@ function encodeMjpegToWebM({
     bufSize,
     '-deadline',
     'good',
-    '-row-mt',
+    '-auto-alt-ref',
     '1',
-    '-tile-columns',
-    tileColumns,
-    '-cpu-used',
-    '4',
+    '-lag-in-frames',
+    '25',
+    '-tune',
+    'ssim',
     '-g',
     '120',
     '-pix_fmt',
     'yuv420p',
-    '-color_range',
-    'tv',
-    '-colorspace',
-    'bt709',
-    '-color_primaries',
-    'bt709',
-    '-color_trc',
-    'bt709',
+    '-passlogfile',
+    passLogPrefix,
     '-an',
-    outFile,
   ];
-  execFileSync(FFMPEG, args, { stdio: 'inherit' });
+
+  const nullSink = process.platform === 'win32' ? 'NUL' : '/dev/null';
+  execFileSync(
+    FFMPEG,
+    [...commonVideoArgs, '-cpu-used', '4', '-pass', '1', '-f', 'webm', nullSink],
+    { stdio: 'inherit' }
+  );
+  execFileSync(
+    FFMPEG,
+    [...commonVideoArgs, '-cpu-used', '2', '-pass', '2', outFile],
+    { stdio: 'inherit' }
+  );
 }
 
 async function main() {
@@ -178,17 +209,17 @@ async function main() {
       console.log(`[${mode.name}] Scene ready:`, stats);
 
       // Save crisp production posters & scratch inspection stills
-      const coverShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(450, 0.92));
+      const coverShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(450, 0.95));
       fs.writeFileSync(mode.posterOut, Buffer.from(coverShot.base64, 'base64'));
       if (mode.name === 'desktop') {
         fs.writeFileSync(path.join(SCRATCH_DIR, 'desktop_cover.jpg'), Buffer.from(coverShot.base64, 'base64'));
-        const flipShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(1750, 0.92));
+        const flipShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(1750, 0.95));
         fs.writeFileSync(path.join(SCRATCH_DIR, 'desktop_flip.jpg'), Buffer.from(flipShot.base64, 'base64'));
-        const riseShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(3500, 0.92));
+        const riseShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(3500, 0.95));
         fs.writeFileSync(path.join(SCRATCH_DIR, 'desktop_rise.jpg'), Buffer.from(riseShot.base64, 'base64'));
       }
 
-      const doorShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(5800, 0.92));
+      const doorShot = await page.evaluate(() => window.__PORTAL_CAPTURE__.renderJpegBase64(5800, 0.95));
       fs.writeFileSync(mode.doorPosterOut, Buffer.from(doorShot.base64, 'base64'));
       fs.writeFileSync(
         path.join(SCRATCH_DIR, `${mode.name}_door.jpg`),
@@ -206,11 +237,14 @@ async function main() {
       console.log(`[${mode.name}] Door apex at 5800ms:`, doorShot.anchor, 'normY:', doorApexNormY);
 
       const mjpegPath = path.join(SCRATCH_DIR, `${mode.name}.mjpeg`);
+      const passLogPrefix = path.join(SCRATCH_DIR, `vp8_${mode.name}`);
+      fs.rmSync(path.join(SCRATCH_DIR, mode.name), { recursive: true, force: true });
       const ws = fs.createWriteStream(mjpegPath);
-      console.log(`[${mode.name}] Capturing ${TOTAL_FRAMES} high-quality JPEG frames -> ${mjpegPath}...`);
+
+      console.log(`[${mode.name}] Capturing ${TOTAL_FRAMES} max-quality JPEG frames -> ${mjpegPath}...`);
       for (let i = 0; i < TOTAL_FRAMES; i += 1) {
         const ms = (i / FPS) * 1000;
-        const { base64 } = await page.evaluate((t) => window.__PORTAL_CAPTURE__.renderJpegBase64(t, 0.96), ms);
+        const { base64 } = await page.evaluate((t) => window.__PORTAL_CAPTURE__.renderJpegBase64(t, 1.0), ms);
         const buf = Buffer.from(base64, 'base64');
         if (!ws.write(buf)) {
           await new Promise((resolve) => ws.once('drain', resolve));
@@ -225,37 +259,40 @@ async function main() {
       });
       await context.close();
 
-      console.log(`[${mode.name}] Encoding VP9 WebM (CRF ${mode.crf})...`);
+      console.log(`[${mode.name}] Encoding 2-pass VP8 WebM (bitrate ${mode.targetBitrate})...`);
       encodeMjpegToWebM({
         mjpegPath,
+        passLogPrefix,
         outFile: mode.videoOut,
-        crf: mode.crf,
+        qmin: mode.qmin,
+        qmax: mode.qmax,
         targetBitrate: mode.targetBitrate,
         maxBitrate: mode.maxBitrate,
         bufSize: mode.bufSize,
-        tileColumns: mode.tileColumns,
       });
-      meta.modes[mode.name].crfUsed = mode.crf;
+      meta.modes[mode.name].bitrateUsed = mode.targetBitrate;
 
       let sizeBytes = fs.statSync(mode.videoOut).size;
       if (sizeBytes > mode.maxBytes) {
         console.log(
-          `[${mode.name}] Size ${(sizeBytes / (1024 * 1024)).toFixed(2)} MB > limit, re-encoding at CRF ${mode.fallbackCrf}...`
+          `[${mode.name}] Size ${(sizeBytes / (1024 * 1024)).toFixed(2)} MB > limit, re-encoding at ${mode.fallbackBitrate}...`
         );
         encodeMjpegToWebM({
           mjpegPath,
+          passLogPrefix,
           outFile: mode.videoOut,
-          crf: mode.fallbackCrf,
-          targetBitrate: mode.targetBitrate,
+          qmin: mode.qmin,
+          qmax: mode.fallbackQmax,
+          targetBitrate: mode.fallbackBitrate,
           maxBitrate: mode.maxBitrate,
           bufSize: mode.bufSize,
-          tileColumns: mode.tileColumns,
         });
-        meta.modes[mode.name].crfUsed = mode.fallbackCrf;
+        meta.modes[mode.name].bitrateUsed = mode.fallbackBitrate;
         sizeBytes = fs.statSync(mode.videoOut).size;
       }
 
       fs.rmSync(mjpegPath, { force: true });
+      fs.rmSync(`${passLogPrefix}-0.log`, { force: true });
 
       meta.modes[mode.name].videoBytes = sizeBytes;
       meta.modes[mode.name].posterBytes = fs.statSync(mode.posterOut).size;

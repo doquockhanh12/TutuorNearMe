@@ -18,6 +18,8 @@ test('AUTH-001 protected navigation keeps redirect through shared login and regi
   await page.getByLabel('Username / Email / Số điện thoại *').fill('minhanh');
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('demo1234');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page).toHaveURL(/\/auth\/select-role$/);
+  await page.getByTestId('role-select-submit').click();
   await expect(page).toHaveURL(/\/learner\/search$/);
 });
 
@@ -43,13 +45,19 @@ for (const route of ['/register','/tutor/register']) {
   }
 }
 
-test('AUTH-003 unified registration includes tutor in role selector and redirects old tutor register', async ({ page }) => {
+test('AUTH-003 registration locks role to entry flow while learner keeps only Người học / Phụ huynh and redirects old tutor register', async ({ page }) => {
   await page.goto('/tutor/register');
   await expect(page).toHaveURL(/\/register\?role=tutor/);
+  const lockedRole = page.getByTestId('register-role-locked');
+  await expect(lockedRole).toBeVisible();
+  await expect(lockedRole.locator('input')).toHaveValue('Gia sư');
+  await expect(page.locator('#auth-accountType')).toHaveCount(0);
+
+  await page.goto('/register');
   const accountTypeSelect = page.getByLabel('Bạn là *', { exact: true });
   await expect(accountTypeSelect).toBeVisible();
-  await expect(accountTypeSelect.locator('option')).toContainText(['Người học', 'Phụ huynh', 'Gia sư']);
-  await expect(accountTypeSelect).toHaveValue('tutor');
+  await expect(accountTypeSelect.locator('option')).toContainText(['Người học', 'Phụ huynh']);
+  await expect(accountTypeSelect.locator('option[value="tutor"]')).toHaveCount(0);
 });
 
 test('AUTH-004 phone validation invalid OTP success and ESC close', async ({ page }) => {
@@ -70,5 +78,7 @@ test('AUTH-004 phone validation invalid OTP success and ESC close', async ({ pag
   await expect(page.getByRole('alert')).toContainText('Mã OTP chưa đúng');
   await page.getByLabel('Mã OTP 6 chữ số').fill('123456');
   await page.getByRole('button', { name: 'Xác minh', exact: true }).click();
+  await expect(page).toHaveURL(/\/auth\/select-role$/);
+  await page.getByTestId('role-select-submit').click();
   await expect(page).toHaveURL(/\/learner\/search$/);
 });

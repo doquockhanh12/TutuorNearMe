@@ -235,7 +235,12 @@ export function PublicHeader({
   return (
     <header className={headerClass} id="top">
       <div className="public-header__inner">
-        <Link className="public-brand" to="/" aria-label="TutorNearMe — trang chủ">
+        <Link
+          className="public-brand"
+          to="/"
+          state={{ skipPortalIntro: true }}
+          aria-label="TutorNearMe — trang chủ"
+        >
           <span className="public-brand__mark">TN</span>
           <span>
             <strong>TutorNearMe</strong>
@@ -249,6 +254,7 @@ export function PublicHeader({
               <Link
                 key={label}
                 to={href}
+                state={{ skipPortalIntro: true }}
                 aria-current={current || normalizedPath === href ? 'page' : undefined}
                 onClick={() => setOpen(false)}
               >
@@ -259,7 +265,12 @@ export function PublicHeader({
                 {label}
               </a>
             ) : (
-              <Link key={label} to={resolveLandingHash(href)} onClick={() => setOpen(false)}>
+              <Link
+                key={label}
+                to={resolveLandingHash(href)}
+                state={{ skipPortalIntro: true }}
+                onClick={() => setOpen(false)}
+              >
                 {label}
               </Link>
             )

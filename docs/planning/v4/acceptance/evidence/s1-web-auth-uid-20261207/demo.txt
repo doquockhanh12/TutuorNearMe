@@ -1,0 +1,72 @@
+[WebServer] (node:18176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:31520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 4:51:40 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 1 tests\e2e\auth-role-flow.spec.js:10:1 › E2E-AUTH-01: Login minhanh routes through shared role chooser showing Học viên + Tạo vai trò Gia sư (15.5s)
+[WebServer] 4:51:50 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 2 tests\e2e\auth-role-flow.spec.js:24:1 › E2E-AUTH-02: Login giabao routes through shared role chooser showing Gia sư + Tạo vai trò Học viên (9.2s)
+[WebServer] 4:52:01 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:52:26 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 3 tests\e2e\auth-role-flow.spec.js:38:1 › E2E-AUTH-03: Create second role under same UID (minhanh -> Gia sư), then re-login shows both roles (36.6s)
+[WebServer] 4:52:38 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  x  4 tests\e2e\auth-role-flow.spec.js:92:1 › E2E-AUTH-04: Register -> Đã có tài khoản converges to login and shared role chooser (16.9s)
+(node:3884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 4:52:57 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 5 tests\e2e\auth-role-flow.spec.js:111:1 › E2E-AUTH-05: Register -> Chưa có tài khoản flags duplicate email & phone inline while keeping form values & rate limit (12.9s)
+[WebServer] 4:53:10 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 6 tests\e2e\auth-role-flow.spec.js:152:1 › E2E-AUTH-06: Method-locked role displays guidance and stays locked while authorized role remains selectable (8.9s)
+[WebServer] 4:53:24 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:53:29 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:53:36 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 7 tests\e2e\auth-role-flow.spec.js:162:1 › E2E-AUTH-07: All 3 landings keep uniform Đăng nhập / Đăng ký header and lock registration roles to entry flow (27.3s)
+[WebServer] 4:53:45 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 8 tests\e2e\auth-role-flow.spec.js:197:1 › E2E-AUTH-08: Guardian registration collects learner details & school and populates Bản cam kết Step 2 (10.1s)
+[WebServer] 4:53:56 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:54:05 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:54:10 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:54:15 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] 4:54:23 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ok 9 tests\e2e\auth-role-flow.spec.js:239:1 › E2E-AUTH-09: Newly registered Learner & Tutor start unverified for fullName and birthDate until eKYC (34.2s)
+
+
+  1) tests\e2e\auth-role-flow.spec.js:92:1 › E2E-AUTH-04: Register -> Đã có tài khoản converges to login and shared role chooser 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/login$/
+    Received string:  "http://127.0.0.1:5174/login?from=register"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="vi" data-theme="light">…</html>
+           - unexpected value "http://127.0.0.1:5174/login?from=register"
+
+
+       98 |   await page.getByTestId('register-entry-existing').click();
+       99 |   await page.getByTestId('register-entry-continue').click();
+    > 100 |   await expect(page).toHaveURL(/\/login$/);
+          |                      ^
+      101 |
+      102 |   await page.getByLabel('Username / Email / Số điện thoại *').fill('giabao');
+      103 |   await page.getByLabel('Mật khẩu *', { exact: true }).fill('demo1234');
+        at D:\TutuorNearMe\apps\web\tests\e2e\auth-role-flow.spec.js:100:22
+
+    Error Context: ..\..\tmp\auth-web-uid-demo\auth-role-flow-E2E-AUTH-04-46332-gin-and-shared-role-chooser\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\tmp\auth-web-uid-demo\auth-role-flow-E2E-AUTH-04-46332-gin-and-shared-role-chooser\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\tmp\auth-web-uid-demo\auth-role-flow-E2E-AUTH-04-46332-gin-and-shared-role-chooser\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\auth-role-flow.spec.js:92:1 › E2E-AUTH-04: Register -> Đã có tài khoản converges to login and shared role chooser 
+  8 passed (7.3m)

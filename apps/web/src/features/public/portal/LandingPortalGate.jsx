@@ -4,6 +4,9 @@ import { BookPortalIntro } from './BookPortalIntro.jsx';
 import {
   getIntroQuoteId,
   getIntroSeekMs,
+  hasSeenPortalIntro,
+  isExplicitIntroRequest,
+  markPortalIntroSeen,
   shouldAutoSkipIntro,
 } from './bookPortalTimeline.js';
 import { pickNextLandingQuote } from './knowledgeQuotes.js';
@@ -13,8 +16,13 @@ import { pickNextLandingQuote } from './knowledgeQuotes.js';
  * book & fairytale portal doorway intro opens seamlessly before revealing the page.
  */
 export default function LandingPortalGate({ kind = 'home', children }) {
-  const { search, hash } = useLocation();
-  const initialSkip = shouldAutoSkipIntro(search);
+  const { search, hash, state } = useLocation();
+  const explicitIntro = isExplicitIntroRequest(search);
+  const initialSkip =
+    !explicitIntro &&
+    (shouldAutoSkipIntro(search, hash) ||
+      Boolean(state?.skipPortalIntro) ||
+      hasSeenPortalIntro());
   const initialSeekMs = getIntroSeekMs(search);
   const initialQuoteId = getIntroQuoteId(search);
 
@@ -41,7 +49,13 @@ export default function LandingPortalGate({ kind = 'home', children }) {
   }, [introActive, hash]);
 
   useEffect(() => {
-    if (shouldAutoSkipIntro(search)) {
+    const wantsExplicitIntro = isExplicitIntroRequest(search);
+    if (
+      !wantsExplicitIntro &&
+      (shouldAutoSkipIntro(search, hash) ||
+        Boolean(state?.skipPortalIntro) ||
+        hasSeenPortalIntro())
+    ) {
       setIntroActive(false);
       setIntroSeekMs(null);
       return;
@@ -55,9 +69,10 @@ export default function LandingPortalGate({ kind = 'home', children }) {
     if (nextQuoteId) {
       setActiveQuote(pickNextLandingQuote({ preferredId: nextQuoteId }));
     }
-  }, [search]);
+  }, [search, hash, state]);
 
   const handleIntroComplete = useCallback(() => {
+    markPortalIntroSeen();
     setIntroActive(false);
     setIntroSeekMs(null);
     lastRevealRef.current = 1;

@@ -1035,7 +1035,10 @@ export default function LearnerDashboard() {
                     <span className={`bento-verify-chip ${phoneVerified ? 'is-ok' : ''}`}>
                       {phoneVerified ? 'SĐT đã xác minh' : 'SĐT chưa xác minh'}
                     </span>
-                    <span className={`bento-verify-chip ${kycVerified ? 'is-ok' : ''}`}>
+                    <span
+                      data-testid="dashboard-kyc-verification-status"
+                      className={`bento-verify-chip ${kycVerified ? 'is-ok' : ''}`}
+                    >
                       {kycVerified ? 'KYC đã xác minh' : 'KYC chưa xác minh'}
                     </span>
                   </div>

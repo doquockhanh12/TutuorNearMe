@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createDemoState } from '../../src/features/domain/demoDomain.js';
-import { resetDemo } from './demoHelpers.js';
+import { resetDemo, login } from './demoHelpers.js';
 for (const width of [1440, 390]) test(`Tutor registration redirect and profile subject configuration at ${width}px`, async ({ page }) => {
   const state = createDemoState(new Date('2026-10-05T06:00:00+07:00'));
   state.subjects = state.subjects.map(row => row.name === 'Tiếng Anh' ? { ...row, isActive: false } : row);
@@ -27,11 +27,7 @@ test('Admin review moderation records actor and target in persisted audit log', 
 });
 test('Canonical Tutor proposal does not claim Top-Rated with unknown punctuality', async ({ page }) => {
   await resetDemo(page);
-  await page.goto('/login?redirect=%2Flearner%2Fmy-classes');
-  await page.getByLabel('Username / Email / Số điện thoại *').fill('minhanh');
-  await page.getByLabel('Mật khẩu *', { exact: true }).fill('demo1234');
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL(/learner\/my-classes$/);
+  await login(page, 'minhanh', '/learner/my-classes');
   const card = page.locator('.myclass-proposal-card').filter({ hasText: 'Trần Gia Bảo' }).first();
   await expect(card).toBeVisible();
   await expect(card).toContainText('Chưa có dữ liệu');

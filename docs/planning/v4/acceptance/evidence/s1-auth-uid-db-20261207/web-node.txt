@@ -1,0 +1,41 @@
+✔ OTP-026: sanitizeOtpDigits strips non-digits and clamps to 6 characters (8.0641ms)
+✔ PWD-036: evaluatePasswordStrength scores rules for 8-char and 12-char minimums (1.8093ms)
+✔ AUTH-UX-HYGIENE: #026 and #036 keep MIT license headers, dark-mode, reduced-motion, and scoped CSS (35.9571ms)
+✔ AUTH-UNIFIED-COVERAGE: all OTP, registration, forgot/reset, and password-change screens reuse #026, #036, and PasswordEyeToggle (69.5506ms)
+✔ OAuth redirects reject insecure or credential-bearing provider URLs (5.8536ms)
+✔ independent tabs share an exclusive browser lock until each cookie-changing response is processed (7.2255ms)
+✔ shared cookie revision fences another tab before its BroadcastChannel event is delivered (24.4654ms)
+✔ V5 transport pins both context headers and callers cannot replace them (86.6525ms)
+✔ V5 transport merges custom headers such as X-Capture-Nonce for multipart POST and GET retries (29.8641ms)
+✔ a late old-account response is discarded without clearing the new account (2.4194ms)
+✔ a context switch during CSRF preparation prevents the mutation from being sent (1.6056ms)
+✔ queued account switches never execute under the preceding switch result (6.7469ms)
+✔ refresh cannot adopt another account or context (4.1943ms)
+✔ a refresh with no account binding is never accepted as a session (1.5039ms)
+✔ refresh timeout retains operation ID and account context for an explicit retry (3.1889ms)
+✔ a transient refresh failure does not turn into a false logout or replay a mutation (4.5217ms)
+✔ a stale tab cannot silently bootstrap or send business mutations (1.5631ms)
+✔ identifier normalization distinguishes primary email/password and phone/password without OTP login (2.6908ms)
+✔ callback parser never treats an ordinary access token as recovery proof (2.6718ms)
+✔ callback parser rejects duplicated or ambiguous proof parameters before consuming a flow (1.3257ms)
+✔ primary verification uses anonymous flow CSRF, not the old role session binding (4.614ms)
+✔ new account and method-link session results adopt the exact confirmed server context (4.7311ms)
+✔ unlinking the active method ends the local account context without selecting a sibling method (1.0265ms)
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (46.6908ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (86.329ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (80.9736ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (31.1391ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (337.4568ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (8.5139ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (13.5182ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (12.6115ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (103.8744ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (3.7151ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1695.3152

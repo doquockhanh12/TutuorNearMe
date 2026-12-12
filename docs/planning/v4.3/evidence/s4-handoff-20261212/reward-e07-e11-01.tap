@@ -1,0 +1,122 @@
+        ok 1 - API-117 GET /api/tutor/rewards enforces 401/403/400 and returns 200 private,no-store for tutor
+        ok 2 - API-118 GET /api/tutor/rewards/cycles/:cycleId enforces 401/403/400/404
+        ok 3 - API-050 GET /api/admin/tutor-rewards enforces 401/403, pagination bounds & NoUnknownQuery 400, returns array
+        ok 4 - API-051 GET /api/admin/tutor-rewards/tutors/:tutorId enforces 401/403/400/404 and returns 200 for real tutor
+        ok 5 - API-188 POST .../decisions enforces 401, role 403, CSRF 403, UUID/query 400, state whitelist & rejects manual F/R/T/D/P
+    ok 1 - TF-REWARDS-01 [API-050/051/117/118/188]: auth 401, role 403, path/query 400, CSRF 403, DTO & no manual F/R
+# S4_PERIOD 0 8422
+# S4_PERIOD 1 11603
+# S4_PERIOD 2 12234
+# S4_PERIOD 3 16929
+# S4_PERIOD 4 77477
+# S4_PERIOD 5 19951
+# S4_PERIOD 6 23212
+# S4_PERIOD 7 25806
+# S4_PERIOD 8 27181
+# S4_PERIOD 9 29100
+# S4_PERIOD 10 33512
+# S4_PERIOD 11 37734
+# S4_PERIOD 12 3211
+# [TF-REWARDS-02] qualified periods diagnostic counts: {
+#   seededClasses: 12,
+#   totalRows: 12,
+#   qualifiedRows: 12,
+#   distinctQualifiedPeriods: 12
+        ok 1 - completes exactly 12 settled+evaluated 4-week periods (48w) and 1 unposted-fee class
+# S4_TICK qualified -
+# S4_TICK draw_recorded -
+# S4_TICK completed -
+# S4_TICK waiting_for_qualified_weeks -
+        not ok 2 - cycle job posts F = T + D + P once per cycle, excludes unposted fees, and keeps net charity VND separate from D
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:993:13'
+          failureType: 'testCodeFailure'
+          error: |-
+            getJson (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:364:47)
+            TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1110:43)
+            async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:993:5)
+# S4_PERIOD 0 11884
+# S4_PERIOD 1 15659
+# S4_PERIOD 2 19586
+# S4_PERIOD 3 23483
+# S4_PERIOD 4 21609
+# S4_PERIOD 5 28274
+# S4_PERIOD 6 34937
+# S4_PERIOD 7 39292
+# S4_PERIOD 8 36442
+# S4_PERIOD 9 46152
+# S4_PERIOD 10 49482
+# S4_REWARDS_SCHEDULE_PERIOD 11
+        not ok 3 - enforces deterministic 40,000,000 VND reward cap (T === 40M) when 12-period F*R exceeds cap
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1148:13'
+          failureType: 'testCodeFailure'
+          error: |-
+            Expected: 200
+            Received: 401
+            postJson (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:385:29)
+            async runFourWeekClass (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:446:28)
+            async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1155:21)
+            async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1148:5)
+    not ok 2 - TF-REWARDS-02 [Drive 4.18 / API-117/118/051]: 12 periods/48w, posted fees only, F=T+D+P once, 40M cap & net charity VND
+      location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:915:3'
+      failureType: 'subtestsFailed'
+      error: '2 subtests failed'
+# S4_REWARDS_SCHEDULE_PERIOD 0
+        not ok 1 - API-188 hold decision, idempotent parallel race, mutated/cross-admin replay 409, cleared & ineligible transitions
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1257:13'
+          failureType: 'testCodeFailure'
+          error: |-
+            Expected: 200
+            Received: 401
+            postJson (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:385:29)
+            async runFourWeekClass (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:446:28)
+            async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1260:23)
+            async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1257:5)
+        not ok 2 - rejects tampered ledger reconciliation (unbalanced posting, single-entry posting, mutating/deleting posted reward tx)
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1350:13'
+          failureType: 'testCodeFailure'
+          error: 'Tutor Rewards sandbox liability accounts are isolated'
+            async TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-rewards.live.test.mjs:1364:9)
+            async TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-rewards.live.test.mjs:1350:5)
+    not ok 3 - TF-REWARDS-03 [API-050/051/188]: admin decisions hold/cleared/ineligible, replay/race, conflict 409 & tampered reconciliation rejection
+      location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1256:3'
+      failureType: 'subtestsFailed'
+      error: '2 subtests failed'
+        not ok 1 - TE-E07-04a [Tutor /tutor/rewards]: renders without pageerror and calls live GET /api/tutor/rewards (not /evaluation)
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1423:5'
+          failureType: 'testCodeFailure'
+          error: |-
+            Received: null
+            TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1455:15)
+        not ok 2 - TE-E07-04b [Tutor /tutor/rewards]: opening a posted cycle calls live GET /api/tutor/rewards/cycles/:cycleId
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1470:5'
+          failureType: 'testCodeFailure'
+          error: 'Prerequisite: posted cycleId from TF-REWARDS-02'
+          expected: true
+            TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-rewards.live.test.mjs:1471:14)
+        ok 3 - TE-E11-04a [Admin /admin/finance Xét thưởng & Quỹ]: tab calls live GET /api/admin/tutor-rewards (not /api/admin/finance/rewards 404)
+        not ok 4 - TE-E11-04b [Admin /admin/finance Xét thưởng & Quỹ]: tutor detail calls live GET /api/admin/tutor-rewards/tutors/:tutorId with no manual F/R inputs
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1571:5'
+          failureType: 'testCodeFailure'
+          error: |-
+            Received: null
+            TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s4-rewards.live.test.mjs:1609:15)
+        not ok 5 - TE-E11-04c [Admin /admin/finance Xét thưởng & Quỹ]: course decision calls POST /api/admin/tutor-rewards/tutors/:tutorId/courses/:courseId/decisions (hold/cleared/ineligible only)
+          location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1622:5'
+          failureType: 'testCodeFailure'
+          error: 'Prerequisite: evaluated course ID from TF-REWARDS-03'
+          expected: true
+            TestContext.<anonymous> (file:///D:/TutuorNearMe/apps/web/tests/v4/s4-rewards.live.test.mjs:1624:14)
+    not ok 4 - TF-REWARDS-04: Independent Desktop Live Browser E2E (no mock API)
+      location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:1422:3'
+      failureType: 'subtestsFailed'
+      error: '4 subtests failed'
+not ok 1 - S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, TE-E07-04 & TE-E11-04
+  location: 'D:\\TutuorNearMe\\apps\\web\\tests\\v4\\s4-rewards.live.test.mjs:284:1'
+  failureType: 'subtestsFailed'
+  error: '3 subtests failed'
+# tests 18
+# pass 8
+# fail 10
+# cancelled 0
+# skipped 0
+# duration_ms 1073281.909

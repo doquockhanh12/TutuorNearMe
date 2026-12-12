@@ -1,0 +1,13 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+[Nest] 25480  - 12/07/2026, 4:52:20 PM    WARN [AuthFlowService] Object(1) {
+  code: 'AUTH_RECOVERY_DELIVERY_UNCONFIRMED'
+}
+
+ Test Files  9 passed (9)
+      Tests  192 passed (192)
+   Start at  16:52:03
+   Duration  31.12s (transform 9.04s, setup 0ms, import 101.76s, tests 16.80s, environment 22ms)
+

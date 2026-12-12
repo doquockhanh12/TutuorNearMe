@@ -27,7 +27,12 @@ export async function login(page, username, destination) {
   await page.getByLabel('Username / Email / Số điện thoại *').fill(username);
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('demo1234');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${destination}$`));
+  const destRegex = new RegExp(`${destination}$`);
+  await page.waitForURL((url) => url.pathname === '/auth/select-role' || destRegex.test(url.pathname + url.search));
+  if (new URL(page.url()).pathname === '/auth/select-role') {
+    await page.getByTestId('role-select-submit').click();
+  }
+  await expect(page).toHaveURL(destRegex);
   await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toHaveCount(0);
 }
 

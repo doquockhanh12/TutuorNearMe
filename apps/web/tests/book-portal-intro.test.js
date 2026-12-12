@@ -8,8 +8,11 @@ import {
   getBookPortalFrameState,
   getIntroQuoteId,
   getIntroSeekMs,
+  hasSeenPortalIntro,
+  markPortalIntroSeen,
   PORTAL_INTRO_DURATION_MS,
   PORTAL_REDUCED_MOTION_MS,
+  resetPortalIntroSeen,
   shouldAutoSkipIntro,
 } from '../src/features/public/portal/bookPortalTimeline.js';
 import {
@@ -78,7 +81,22 @@ test('reduced motion timeline degrades gracefully without 3D spin/tilt and compl
 test('query parameter helpers parse skipIntro, autostart, introAt, and quoteId cleanly', () => {
   assert.equal(shouldAutoSkipIntro('?autostart=1'), true);
   assert.equal(shouldAutoSkipIntro('?skipIntro=1'), true);
+  assert.equal(shouldAutoSkipIntro('', '#features'), true);
+  assert.equal(shouldAutoSkipIntro('?introAt=450', '#features'), false);
+  assert.equal(shouldAutoSkipIntro('?replayIntro=1', '#features'), false);
   assert.equal(shouldAutoSkipIntro(''), false);
+
+  const seenBacking = new Map();
+  const mockSeenStorage = {
+    getItem: (k) => (seenBacking.has(k) ? seenBacking.get(k) : null),
+    setItem: (k, v) => seenBacking.set(k, String(v)),
+    removeItem: (k) => seenBacking.delete(k),
+  };
+  assert.equal(hasSeenPortalIntro(mockSeenStorage), false);
+  markPortalIntroSeen(mockSeenStorage);
+  assert.equal(hasSeenPortalIntro(mockSeenStorage), true);
+  resetPortalIntroSeen(mockSeenStorage);
+  assert.equal(hasSeenPortalIntro(mockSeenStorage), false);
 
   assert.equal(getIntroSeekMs('?introAt=7400'), 7400);
   assert.equal(getIntroSeekMs('?introAt=-10'), null);
@@ -246,6 +264,16 @@ test('portalQualityProfile resolves hardware tiers, overrides, and adaptive watc
     }),
     false
   );
+  assert.equal(
+    detectPreContextLowPower({
+      hardwareConcurrency: 4,
+      deviceMemory: 4,
+      viewportWidth: 540,
+      saveData: true,
+      override: 'ultra',
+    }),
+    false
+  );
 
   const high = resolvePortalQualityProfile({
     gpuRenderer: 'NVIDIA GeForce RTX 4070',
@@ -357,11 +385,14 @@ test('cinema video portal assets and media helpers enforce zero-Three.js runtime
   assert.equal(selectPortalMediaSpec(640, 900).id, 'mobile');
 
   for (const [w, h, spec] of [
-    [1440, 900, PORTAL_MEDIA_SPECS.desktop],
-    [1680, 850, PORTAL_MEDIA_SPECS.desktop],
     [1920, 1080, PORTAL_MEDIA_SPECS.desktop],
+    [1680, 850, PORTAL_MEDIA_SPECS.desktop],
+    [1440, 900, PORTAL_MEDIA_SPECS.desktop],
     [1366, 768, PORTAL_MEDIA_SPECS.desktop],
+    [1024, 768, PORTAL_MEDIA_SPECS.desktop],
+    [768, 1024, PORTAL_MEDIA_SPECS.mobile],
     [390, 844, PORTAL_MEDIA_SPECS.mobile],
+    [375, 812, PORTAL_MEDIA_SPECS.mobile],
   ]) {
     const boxH = 160;
     const anchor = computePortalQuoteAnchor(w, h, spec, boxH);

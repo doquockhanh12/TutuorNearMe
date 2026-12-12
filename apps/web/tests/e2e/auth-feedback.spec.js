@@ -25,6 +25,8 @@ test('credential rejection clears and re-hides the password; success flies both 
       tick.offsetWidth <= 45 && new DOMMatrix(getComputedStyle(tick).transform).m42 < -3
     );
   });
+  await expect(page).toHaveURL(/\/auth\/select-role\?redirect=%2Flearner%2Fprofile$/);
+  await page.getByTestId('role-select-submit').click();
   await expect(page).toHaveURL(/\/learner\/profile$/);
 });
 
@@ -40,6 +42,8 @@ test('reduced motion keeps validation and login redirect without the flight', as
   expect(await page.locator('.auth-card').evaluate(card => card.getAnimations().length)).toBe(0);
   await password.fill('demo1234');
   await submit.click();
+  await expect(page).toHaveURL(/\/auth\/select-role$/);
+  await page.getByTestId('role-select-submit').click();
   await expect(page).toHaveURL(/\/learner\/search$/);
 });
 

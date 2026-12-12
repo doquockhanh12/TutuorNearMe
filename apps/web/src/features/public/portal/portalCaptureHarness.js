@@ -1,3 +1,5 @@
+import '@fontsource/nunito-sans/600-italic.css';
+import '@fontsource/nunito-sans/600.css';
 import { createBookPortalScene } from './createBookPortalScene.ts';
 import { getBookPortalFrameState } from './bookPortalTimeline.js';
 
@@ -13,10 +15,11 @@ async function initCaptureHarness() {
     await Promise.race([
       Promise.allSettled([
         document.fonts.ready,
-        document.fonts.load('700 92px "Cormorant Garamond"'),
-        document.fonts.load('italic 600 42px "Cormorant Garamond"'),
+        document.fonts.load('700 94px "Cormorant Garamond"', 'TutorNearMe'),
+        document.fonts.load('italic 600 40px "Cormorant Garamond"', 'Chào mừng bạn đến với'),
+        document.fonts.load('italic 600 40px "Nunito Sans"', 'Chào mừng bạn đến với'),
       ]),
-      new Promise((resolve) => setTimeout(resolve, 4000)),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
     ]);
   }
 

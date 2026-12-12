@@ -44,12 +44,87 @@ export function segmentProgress(elapsedMs, startMs, endMs) {
   return clamp01((elapsedMs - startMs) / (endMs - startMs));
 }
 
-/**
- * Checks URL query parameters for ?autostart=1 or ?skipIntro=1.
- */
-export function shouldAutoSkipIntro(search = '') {
+export const PORTAL_INTRO_SEEN_KEY = 'tnm_portal_intro_seen';
+
+let memoryPortalIntroSeen = false;
+
+function resolveSessionStorage() {
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    return window.sessionStorage;
+  }
+  return null;
+}
+
+export function hasSeenPortalIntro(explicitStorage) {
+  if (explicitStorage) {
+    try {
+      return explicitStorage.getItem(PORTAL_INTRO_SEEN_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+  if (memoryPortalIntroSeen) return true;
+  try {
+    return resolveSessionStorage()?.getItem(PORTAL_INTRO_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markPortalIntroSeen(explicitStorage) {
+  if (explicitStorage) {
+    try {
+      explicitStorage.setItem(PORTAL_INTRO_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage quota/security errors.
+    }
+    return;
+  }
+  memoryPortalIntroSeen = true;
+  try {
+    resolveSessionStorage()?.setItem(PORTAL_INTRO_SEEN_KEY, '1');
+  } catch {
+    // Ignore storage quota/security errors; memory flag still protects the tab.
+  }
+}
+
+export function resetPortalIntroSeen(explicitStorage) {
+  if (explicitStorage) {
+    try {
+      explicitStorage.removeItem(PORTAL_INTRO_SEEN_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+    return;
+  }
+  memoryPortalIntroSeen = false;
+  try {
+    resolveSessionStorage()?.removeItem(PORTAL_INTRO_SEEN_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+export function isExplicitIntroRequest(search = '') {
+  if (getIntroSeekMs(search) !== null) return true;
   const params = new URLSearchParams(search);
-  return params.get('autostart') === '1' || params.get('skipIntro') === '1';
+  return params.get('replayIntro') === '1';
+}
+
+/**
+ * Checks URL query parameters (?autostart=1 / ?skipIntro=1) or section hash (#...).
+ * Explicit intro requests (?introAt=<ms> or ?replayIntro=1) always play.
+ */
+export function shouldAutoSkipIntro(search = '', hash = '') {
+  if (isExplicitIntroRequest(search)) return false;
+  const params = new URLSearchParams(search);
+  if (params.get('autostart') === '1' || params.get('skipIntro') === '1') {
+    return true;
+  }
+  if (typeof hash === 'string' && hash.trim().length > 0) {
+    return true;
+  }
+  return false;
 }
 
 /**

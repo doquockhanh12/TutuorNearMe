@@ -27,7 +27,7 @@ export function detectPreContextLowPower({
   saveData = false,
   override = null,
 } = {}) {
-  if (override === 'high' || override === 'medium') return false;
+  if (override === 'high' || override === 'medium' || override === 'ultra') return false;
   if (override === 'low') return true;
   if (saveData) return true;
   if (Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0 && hardwareConcurrency <= 4) {
@@ -86,18 +86,18 @@ export function resolvePortalQualityProfile({
       useEnvironmentMap: true,
       useNormalMaps: true,
       useSimpleMaterials: false,
-      photoTexSize: 1024,
-      coverTexW: 1024,
-      coverTexH: 1380,
-      sobelSize: 512,
-      mandalaSize: 1024,
-      moteCount: 96,
-      archCurveSegments: 24,
-      archBevelSegments: 3,
+      photoTexSize: 1536,
+      coverTexW: 2048,
+      coverTexH: 2760,
+      sobelSize: 1024,
+      mandalaSize: 1536,
+      moteCount: 128,
+      archCurveSegments: 32,
+      archBevelSegments: 4,
       doorBevelEnabled: true,
       mossIcoDetail: 2,
       leafRatio: 1,
-      pageGridSegX: 18,
+      pageGridSegX: 24,
       useShaderMandala: true,
       useShaderVortex: true,
       maxAnisotropy: 16,

@@ -811,7 +811,11 @@ export function TutorProfile() {
     const publicReviews = apiMode ? liveReviews.rows : reviews.filter(
       review => review.tutorId === tutorId && review.visibility === 'public' && review.moderationStatus === 'approved',
     );
-    const verifiedIdentity = Boolean(profile?.verified || profile?.identityVerificationStatus === 'verified');
+    const verifiedIdentity = Boolean(
+      user?.identityVerificationStatus === 'verified' ||
+      profile?.identityVerificationStatus === 'verified' ||
+      (profile?.verified && user?.identityVerificationStatus !== 'unverified')
+    );
     const publishedPreviewVideo = previewVideos.find((v) => v.published && v.status === 'approved' && VIDEO_PLAYBACK_TYPES.includes(v.mimeType) && validVideoAccessUrl(videoAccessUrl(v.id), v.id));
     const earnedBadges = evaluation?.teachingEnded
       ? [
@@ -849,7 +853,7 @@ export function TutorProfile() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                       <span className={`coral-badge-3d ${verifiedIdentity ? 'coral-badge-3d--verified' : 'coral-badge-3d--neutral'}`}>
                         <TNMIcon name="tutor_profile" size={30} motion="lift" />
-                        <span>{apiMode ? (verifiedIdentity ? 'Hồ sơ gia sư đã xác minh danh tính' : 'Hồ sơ gia sư chưa xác minh eKYC') : 'Hồ sơ gia sư minh họa'}</span>
+                        <span>{verifiedIdentity ? 'Hồ sơ gia sư đã xác minh eKYC' : 'Hồ sơ gia sư chưa xác minh eKYC'}</span>
                       </span>
                     </div>
                     <h2 id="tutor-preview-name">{profile.name || 'Chưa cập nhật tên'}</h2>
@@ -1101,6 +1105,11 @@ export function TutorProfile() {
   }
 
   // 2. Edit Mode
+  const isIdentityVerifiedEdit = Boolean(
+    user?.identityVerificationStatus === 'verified' ||
+    draft?.identityVerificationStatus === 'verified' ||
+    (draft?.verified && user?.identityVerificationStatus !== 'unverified')
+  );
   return (
     <TutorShell
       title="Hồ sơ gia sư"
@@ -1174,7 +1183,15 @@ export function TutorProfile() {
               style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
             >
               <div className="tutor-stitch-form-group">
-                <label htmlFor="tutor-name-input">Họ và tên</label>
+                <label htmlFor="tutor-name-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>Họ và tên</span>
+                  <span
+                    data-testid="tutor-name-verification-status"
+                    className={`tutor-stitch-badge ${isIdentityVerifiedEdit && Boolean(draft.name) ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}
+                  >
+                    {isIdentityVerifiedEdit && Boolean(draft.name) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                  </span>
+                </label>
                 <input
                   id="tutor-name-input"
                   disabled={!profileReady || profileSaving}
@@ -1184,7 +1201,29 @@ export function TutorProfile() {
                   value={apiMode && user?.identityStatus === 'verified' ? tutorProfileRaw?.tutorLegalName || '' : draft.name}
                   onChange={(event) => change('name', event.target.value)}
                 />
-                <small>Thay đổi họ tên cần gửi yêu cầu và được đối chiếu giấy tờ danh tính; không sửa trực tiếp trong hồ sơ.</small>
+                <small>
+                  {isIdentityVerifiedEdit
+                    ? 'Đã đối chiếu qua hệ thống eKYC. Muốn thay đổi họ tên cần gửi yêu cầu đối chiếu lại.'
+                    : 'Thông tin tự khai khi đăng ký (chưa xác minh). Sẽ chuyển sang Đã xác minh eKYC sau khi hoàn tất luồng eKYC của hệ thống.'}
+                </small>
+              </div>
+
+              <div className="tutor-stitch-form-group">
+                <label htmlFor="tutor-dob-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>Ngày sinh</span>
+                  <span
+                    data-testid="tutor-dob-verification-status"
+                    className={`tutor-stitch-badge ${isIdentityVerifiedEdit && Boolean(user?.birthDate) ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}
+                  >
+                    {isIdentityVerifiedEdit && Boolean(user?.birthDate) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                  </span>
+                </label>
+                <input
+                  id="tutor-dob-input"
+                  readOnly
+                  className="tutor-stitch-input"
+                  value={user?.birthDate || 'Chưa cập nhật'}
+                />
               </div>
 
               <div className="tutor-stitch-form-group">
@@ -1328,16 +1367,14 @@ export function TutorProfile() {
           <Interactive3DCard maxTilt={3} liftPx={12} className="tutor-stitch-card">
             <div className="tutor-stitch-card__head">
               <div className="tutor-stitch-card__title-group">
-                <TNMIcon name="id_verified" confirmed={Boolean(draft.verified)} size={36} motion="lift" />
+                <TNMIcon name="id_verified" confirmed={isIdentityVerifiedEdit} size={36} motion="lift" />
                 <div>
                   <h2 className="tutor-stitch-card__title">Định Danh Pháp Lý & Bằng Cấp</h2>
                   <p className="tutor-stitch-card__desc">Định danh eKYC và duyệt nội dung chứng chỉ là hai quy trình riêng</p>
                 </div>
               </div>
-              <span className={`tutor-stitch-badge ${draft.moderationStatus === 'approved' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
-                {apiMode
-                  ? (draft.moderationStatus === 'approved' ? 'Đã duyệt' : 'Đang xử lý')
-                  : (draft.verified ? 'Đã xác minh' : 'Chờ xác minh')}
+              <span className={`tutor-stitch-badge ${isIdentityVerifiedEdit ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
+                {isIdentityVerifiedEdit ? 'Đã xác minh' : 'Chưa xác minh'}
               </span>
             </div>
 
@@ -1349,7 +1386,7 @@ export function TutorProfile() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
                 <span style={{ color: 'var(--on-surface-variant)' }}>Định danh thực tế:</span>
                 <strong style={{ color: 'var(--on-surface)' }}>
-                  {apiMode ? (draft.identityVerificationStatus || 'unverified') : (draft.verified ? 'Đã đối chiếu CCCD' : 'Chưa xác minh')}
+                  {isIdentityVerifiedEdit ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
                 </strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
