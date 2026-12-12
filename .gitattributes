@@ -1,0 +1,28 @@
+# Preserve locked baseline and test bytes across Windows and Unix checkouts.
+/docs/planning/v4/*.mjs -text
+/docs/planning/v4/*.json -text
+/docs/planning/v4/TutorNearMe_vNext_Ke_hoach_Tich_hop_Web_V4.md -text
+/docs/planning/v4/sdd-gates/*.mjs -text
+/docs/planning/v4/sdd-gates/sdd-gates.lock.json -text
+/docs/planning/v4.3/*.mjs -text
+/docs/planning/v4.3/*.json -text
+/docs/planning/v4.3/TutorNearMe_Web_V4.3.md -text
+/apps/web/tests/v4/**/*.mjs -text
+/apps/web/tests/v4/**/*.js -text
+/apps/web/tests/e2e/live-v4-*.spec.js -text
+/apps/api/test/v4/*.ts -text
+/apps/api/src/auth/identity-session.gateway.spec.ts -text
+/apps/api/src/classes/classes-read.service.spec.ts -text
+/apps/api/src/lessons/absence-cancellation.migration.spec.ts -text
+/apps/api/src/lessons/class-termination-rank.migration.spec.ts -text
+/apps/api/src/lessons/homework-submission-lifecycle.migration.spec.ts -text
+/apps/api/src/payments/class-settlement.migration.spec.ts -text
+/apps/api/test/auth-test-app.ts -text
+/apps/api/test/learner-lifecycle.http.spec.ts -text
+/apps/api/test/read-test-app.ts -text
+/apps/web/tests/tutor-api-adapters.test.js -text
+/apps/web/tests/tutor-rewards.test.js -text
+/apps/web/tests/weekly-schedule-contract.test.js -text
+/docs/handoff/*.enc binary
+/docs/handoff/*.zip binary
+/tools/handoff/*.ps1 text eol=lf
