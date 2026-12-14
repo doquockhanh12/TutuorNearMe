@@ -17,6 +17,7 @@ const REWARD_CAP_HUNDREDTHS = 40_000_000n * 100n;
 const NORMAL_SESSION_FEE = 180_000n;
 const CAPPED_SESSION_FEE = 30_000_000n;
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
+const SESSION_RENEW_AFTER_MS = 10 * 60_000;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WEEKLY_SLOTS = [
@@ -162,6 +163,7 @@ async function openStaff(db, browser, origin, role, fullName, phoneDigits) {
     data: { email, password, role },
   });
   expect(login.status(), `${role} login`).toBe(200);
+  const authenticatedAtMs = Date.now();
   const me = await page.request.get('/api/auth/me');
   expect(me.status()).toBe(200);
   const identity = await me.json();
@@ -172,6 +174,7 @@ async function openStaff(db, browser, origin, role, fullName, phoneDigits) {
     password,
     context,
     page,
+    authenticatedAtMs,
     headers: {
       'X-Account-Id': identity.context.accountId,
       'X-Account-Context': identity.context.context,
@@ -186,8 +189,9 @@ async function openSeededMember(db, browser, origin, role, fullName, phoneSuffix
   const context = await openDesktopContext(browser, origin);
   const page = await context.newPage();
   const headers = await signIn(page, account, role, landingPath);
+  const authenticatedAtMs = Date.now();
   await expect(page.getByRole('main')).toBeVisible();
-  return { ...account, role, context, page, headers };
+  return { ...account, role, context, page, headers, authenticatedAtMs };
 }
 
 async function ensureFinancialAccount(db, ownerUserId, accountType, currency = 'VND') {
@@ -284,6 +288,7 @@ async function seedOfferings(db, tutorProfileId, slug, levelCode, feePerSession,
 describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, TE-E07-04 & TE-E11-04', () => {
   const extraContexts = [];
   const frozenDefinitions = new Map();
+  const tutorScheduleAnchorMs = new Map();
   let db;
   let live;
   let browser;
@@ -312,10 +317,12 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     cappedClasses: [],
     cappedExpectedFeeH: 0n,
     cappedPostedCycleId: null,
+    cappedPostedTxIds: [],
     extraOfferings: [],
     decisionCourseId: null,
     ineligibleCourseId: null,
     heldBrowserCourseId: null,
+    openReviewCycleId: null,
   };
 
   async function freezeFunction(signature, instant, expression = 'clock_timestamp()') {
@@ -360,12 +367,83 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     frozenDefinitions.clear();
   }
 
+  function safeActorRole(actor) {
+    if (!actor || typeof actor !== 'object') return null;
+    if (typeof actor.role === 'string' && /^[a-z0-9_]{1,32}$/i.test(actor.role)) {
+      return actor.role;
+    }
+    if (actor === tutor || actor === outsiderTutor || actor === cappedTutor) return 'tutor';
+    if (actor === learner || actor === rewardsLearner || actor === cappedLearner) return 'learner';
+    if (actor === admin || actor === admin2) return 'admin';
+    if (actor === superAdmin) return 'super_admin';
+    return null;
+  }
+
+  function classifyGetError(err) {
+    const rawMessage = typeof err?.message === 'string' ? err.message : '';
+    const rawCode = typeof err?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(err.code) ? err.code : null;
+    const isTimeout = err?.name === 'TimeoutError'
+      || rawCode === 'ETIMEDOUT'
+      || rawCode === 'ESOCKETTIMEDOUT'
+      || /\b(timeout|timed out)\b/i.test(rawMessage);
+    const matchedCode = rawCode || (
+      rawMessage.match(/\b(ECONNRESET|ECONNREFUSED|EPIPE|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ESOCKETTIMEDOUT|ECONNABORTED|ABORT_ERR|ERR_ABORTED)\b/)?.[1] ?? null
+    );
+    const classification = isTimeout ? 'timeout' : 'transport';
+    const code = matchedCode || (isTimeout ? 'TIMEOUT' : 'TRANSPORT_ERROR');
+    return { classification, code };
+  }
+
   async function getJson(actor, path, expectedStatus = 200) {
-    const response = await actor.page.request.get(path, { headers: actor.headers });
-    const body = parseJsonSafe(await response.text());
+    const startedAt = Date.now();
+    const role = safeActorRole(actor);
+    let response;
+    try {
+      response = await actor.page.request.get(path, { headers: actor.headers });
+    } catch (err) {
+      const elapsedMs = Date.now() - startedAt;
+      const { classification, code } = classifyGetError(err);
+      console.error('S4_GET_DIAGNOSTIC', JSON.stringify({
+        classification,
+        code,
+        elapsedMs,
+        ...(role ? { role } : {}),
+      }));
+      throw new Error(`GET ${classification} ${code} after ${elapsedMs}ms${role ? ` role=${role}` : ''}`);
+    }
+
+    let body;
+    try {
+      body = parseJsonSafe(await response.text());
+    } catch (err) {
+      const elapsedMs = Date.now() - startedAt;
+      const status = response.status();
+      const { classification, code } = classifyGetError(err);
+      console.error('S4_GET_DIAGNOSTIC', JSON.stringify({
+        classification,
+        status,
+        code,
+        elapsedMs,
+        ...(role ? { role } : {}),
+      }));
+      throw new Error(`GET ${classification} ${code} status=${status} after ${elapsedMs}ms${role ? ` role=${role}` : ''}`);
+    }
+
+    const elapsedMs = Date.now() - startedAt;
+    const status = response.status();
+    const safeBodyCode = typeof body?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(body.code) ? body.code : null;
+    if (status !== expectedStatus || (path === TUTOR_REWARDS_BASE && role === 'tutor')) {
+      (status !== expectedStatus ? console.error : console.info)('S4_GET_DIAGNOSTIC', JSON.stringify({
+        classification: 'http_response',
+        status,
+        ...(safeBodyCode ? { code: safeBodyCode } : {}),
+        elapsedMs,
+        ...(role ? { role } : {}),
+      }));
+    }
     expect(
-      response.status(),
-      `GET status ${response.status()}`,
+      status,
+      `GET status ${status} code ${safeBodyCode ?? 'NONE'} after ${elapsedMs}ms${role ? ` role=${role}` : ''}`,
     ).toBe(expectedStatus);
     if (expectedStatus === 200) {
       expect(response.headers()['cache-control']).toBe('private, no-store');
@@ -373,35 +451,182 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     return { response, body };
   }
 
-  async function postJson(actor, path, data, expectedStatus, { csrfOverride, originOverride, extraHeaders } = {}) {
-    let csrfToken = csrfOverride;
-    if (csrfToken === undefined) {
-      let csrf;
-      for (let attempt = 0; attempt < 6; attempt++) {
-        csrf = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
-        if (csrf.status() !== 429 || attempt === 5) break;
-        await new Promise(resolveDelay => setTimeout(resolveDelay, 60_000));
-      }
-      expect(csrf.status()).toBe(200);
-      ({ csrfToken } = await csrf.json());
+  const actorSessions = new WeakMap();
+
+  function actorSessionKey(actor) {
+    return `${actor?.headers?.['X-Account-Id'] ?? ''}:${actor?.headers?.['X-Account-Context'] ?? ''}`;
+  }
+
+  function registerActorSession(actor, authenticatedAtMs = actor?.authenticatedAtMs ?? Date.now()) {
+    actorSessions.set(actor, {
+      sessionKey: actorSessionKey(actor),
+      csrfToken: null,
+      csrfInFlight: null,
+      lastRenewedAtMs: authenticatedAtMs,
+    });
+    return actor;
+  }
+
+  function getActorSessionState(actor) {
+    const currentKey = actorSessionKey(actor);
+    let session = actorSessions.get(actor);
+    if (!session) {
+      session = {
+        sessionKey: currentKey,
+        csrfToken: null,
+        csrfInFlight: null,
+        lastRenewedAtMs: actor?.authenticatedAtMs ?? Date.now(),
+      };
+      actorSessions.set(actor, session);
+    } else if (session.sessionKey !== currentKey) {
+      session.sessionKey = currentKey;
+      session.csrfToken = null;
+      session.csrfInFlight = null;
     }
+    return session;
+  }
+
+  function invalidateActorCsrf(actor) {
+    const session = actorSessions.get(actor);
+    if (session) {
+      session.csrfToken = null;
+      session.csrfInFlight = null;
+    }
+  }
+
+  async function getSessionCsrfToken(actor) {
+    const session = getActorSessionState(actor);
+    if (session.csrfToken) return session.csrfToken;
+    if (!session.csrfInFlight) {
+      const role = safeActorRole(actor);
+      session.csrfInFlight = (async () => {
+        const csrf = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
+        const csrfBody = parseJsonSafe(await csrf.text());
+        const safeCode = typeof csrfBody?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(csrfBody.code) ? csrfBody.code : 'NONE';
+        expect(
+          csrf.status(),
+          `GET /api/auth/csrf/session status ${csrf.status()} code ${safeCode}${role ? ` role=${role}` : ''}`,
+        ).toBe(200);
+        const token = csrfBody?.csrfToken;
+        assert.ok(typeof token === 'string' && token.length > 0, 'Expected valid session CSRF token');
+        session.csrfToken = token;
+        return token;
+      })().finally(() => {
+        session.csrfInFlight = null;
+      });
+    }
+    return session.csrfInFlight;
+  }
+
+  async function renewActorSession(actor, stageLabel) {
+    const session = getActorSessionState(actor);
+    const role = safeActorRole(actor);
+    const expectedAccountId = actor.headers?.['X-Account-Id'];
+    const expectedContext = actor.headers?.['X-Account-Context'];
+    assert.ok(expectedAccountId && expectedContext, `Missing account context headers for session renewal${role ? ` role=${role}` : ''}`);
+
+    invalidateActorCsrf(actor);
+
+    const csrfRes = await actor.page.request.get('/api/auth/csrf', { headers: actor.headers });
+    const csrfBody = parseJsonSafe(await csrfRes.text());
+    const csrfCode = typeof csrfBody?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(csrfBody.code) ? csrfBody.code : 'NONE';
+    expect(
+      csrfRes.status(),
+      `Session renewal GET /api/auth/csrf status ${csrfRes.status()} code ${csrfCode} stage=${stageLabel}${role ? ` role=${role}` : ''}`,
+    ).toBe(200);
+    const anonCsrfToken = csrfBody?.csrfToken;
+    assert.ok(typeof anonCsrfToken === 'string' && anonCsrfToken.length > 0, 'Expected valid anonymous CSRF token for refresh');
+
+    const refreshRes = await actor.page.request.post('/api/auth/refresh', {
+      headers: {
+        ...actor.headers,
+        Origin: live.origin,
+        'X-CSRF-Token': anonCsrfToken,
+      },
+      data: { operationId: randomUUID() },
+    });
+    const refreshBody = parseJsonSafe(await refreshRes.text());
+    const refreshCode = typeof refreshBody?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(refreshBody.code) ? refreshBody.code : 'NONE';
+    expect(
+      refreshRes.status(),
+      `Session renewal POST /api/auth/refresh status ${refreshRes.status()} code ${refreshCode} stage=${stageLabel}${role ? ` role=${role}` : ''}`,
+    ).toBe(200);
+    expect(refreshBody?.context?.accountId, 'Refreshed session accountId must match actor').toBe(expectedAccountId);
+    expect(refreshBody?.context?.context, 'Refreshed session context must match actor').toBe(expectedContext);
+
+    invalidateActorCsrf(actor);
+
+    const meRes = await actor.page.request.get('/api/auth/me', { headers: actor.headers });
+    const meBody = parseJsonSafe(await meRes.text());
+    const meCode = typeof meBody?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(meBody.code) ? meBody.code : 'NONE';
+    expect(
+      meRes.status(),
+      `Session renewal GET /api/auth/me status ${meRes.status()} code ${meCode} stage=${stageLabel}${role ? ` role=${role}` : ''}`,
+    ).toBe(200);
+    expect(meBody?.user?.id, 'Verified /api/auth/me user.id must match actor').toBe(actor.id);
+    expect(meBody?.context?.accountId, 'Verified /api/auth/me accountId must match actor').toBe(expectedAccountId);
+    expect(meBody?.context?.context, 'Verified /api/auth/me context must match actor').toBe(expectedContext);
+
+    session.sessionKey = actorSessionKey(actor);
+    session.lastRenewedAtMs = Date.now();
+    console.info('S4_SESSION_RENEWED', JSON.stringify({
+      stage: stageLabel,
+      ...(role ? { role } : {}),
+    }));
+  }
+
+  async function renewActorSessionsIfDue(actors, stageLabel) {
+    const now = Date.now();
+    const seen = new Set();
+    for (const actor of actors) {
+      if (!actor || seen.has(actor)) continue;
+      seen.add(actor);
+      const session = getActorSessionState(actor);
+      if (now - session.lastRenewedAtMs >= SESSION_RENEW_AFTER_MS) {
+        await renewActorSession(actor, stageLabel);
+      }
+    }
+  }
+
+  async function postJson(actor, path, data, expectedStatus, { csrfOverride, originOverride, extraHeaders } = {}) {
+    const role = safeActorRole(actor);
+    const csrfToken = csrfOverride !== undefined ? csrfOverride : await getSessionCsrfToken(actor);
     const headers = {
       ...actor.headers,
       ...(originOverride === null ? {} : { Origin: originOverride ?? live.origin }),
       ...(csrfToken === null ? {} : { 'X-CSRF-Token': csrfToken }),
       ...(extraHeaders || {}),
     };
+    const allowRateLimitWait = (
+      expectedStatus !== 429
+      && csrfOverride === undefined
+      && originOverride === undefined
+      && !extraHeaders
+      && typeof data?.operationId === 'string'
+    );
     let response;
-    for (let attempt = 0; attempt < 6; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       response = await actor.page.request.post(path, { headers, data });
-      if (response.status() !== 429 || expectedStatus === 429 || attempt === 5) break;
-      // Respect the real loopback endpoint's rate limit; reuse the same operationId.
-      await new Promise(resolveDelay => setTimeout(resolveDelay, 60_000));
+      if (response.status() !== 429 || !allowRateLimitWait || attempt === 2) break;
+      const retryAfterSec = Number(response.headers()['retry-after']);
+      const waitMs = Number.isFinite(retryAfterSec) && retryAfterSec > 0
+        ? Math.min(Math.ceil(retryAfterSec) * 1000, 65_000)
+        : 60_000;
+      await new Promise(resolveDelay => setTimeout(resolveDelay, waitMs));
     }
     const body = parseJsonSafe(await response.text());
+    if (
+      csrfOverride === undefined
+      && (
+        (response.status() === 403 && body?.message === 'Invalid CSRF token')
+        || body?.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED'
+      )
+    ) {
+      invalidateActorCsrf(actor);
+    }
     expect(
       response.status(),
-      `POST status ${response.status()} code ${typeof body?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(body.code) ? body.code : 'UNKNOWN'}`,
+      `POST status ${response.status()} code ${typeof body?.code === 'string' && /^[A-Z0-9_]{1,64}$/.test(body.code) ? body.code : 'UNKNOWN'}${role ? ` role=${role}` : ''}`,
     ).toBe(expectedStatus);
     if (expectedStatus === 200) {
       expect(response.headers()['cache-control']).toBe('private, no-store');
@@ -440,7 +665,12 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     const totalMinor = offering.feePerSession * 4n;
     await depositFor(db, learnerActor.id, totalMinor);
     assert.ok(globalThis[Symbol.for('tnm.s4.rewards.clock.hook')], 'Isolated Rewards schedule clock hook required');
-    globalThis[Symbol.for('tnm.s4.rewards.schedule.now')] = Date.now() + periodIndex * 28 * 86_400_000;
+    let baseScheduleMs = tutorScheduleAnchorMs.get(tutorActor.id);
+    if (baseScheduleMs === undefined) {
+      baseScheduleMs = Date.now();
+      tutorScheduleAnchorMs.set(tutorActor.id, baseScheduleMs);
+    }
+    globalThis[Symbol.for('tnm.s4.rewards.schedule.now')] = baseScheduleMs + periodIndex * 28 * 86_400_000;
     let created;
     try {
       ({ body: created } = await postJson(learnerActor, '/api/requests', {
@@ -665,6 +895,28 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     return new Set(rows.map(r => r.id));
   }
 
+  async function snapshotLedgerTransaction(txId) {
+    const { rows: [tx] } = await db.query(
+      `SELECT id, transaction_type, currency, reference_type, reference_id, idempotency_key,
+              status, description, metadata, created_at, posted_at
+       FROM public.ledger_transactions
+       WHERE id = $1`,
+      [txId],
+    );
+    const { rows: entries } = await db.query(
+      `SELECT id, transaction_id, financial_account_id,
+              amount_minor::text AS amount_minor,
+              fraction_hundredths,
+              amount_exact::text AS amount_exact,
+              created_at
+       FROM public.ledger_entries
+       WHERE transaction_id = $1
+       ORDER BY id`,
+      [txId],
+    );
+    return { tx, entries };
+  }
+
   async function runRewardsCycleJobFor(tutorAccountId, reviewInstant) {
     try {
       await freezeFunction('tnm_private.tutor_class_evaluate_impl(uuid,uuid,boolean,boolean)', reviewInstant);
@@ -709,7 +961,10 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
   }
 
   before(async () => {
+    const directAuthenticatedAtMs = Date.now();
     ({ db, live, learner, tutor } = direct);
+    registerActorSession(learner, directAuthenticatedAtMs);
+    registerActorSession(tutor, directAuthenticatedAtMs);
     assert.equal(process.env.TNM_S4_SIMULATED, '1');
     assert.equal(new URL(live.origin).hostname, '127.0.0.1');
     assert.equal(new URL(live.profile.runtimeDatabaseUrl).hostname, '127.0.0.1');
@@ -733,32 +988,38 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     await ensureFinancialAccount(db, null, 'tutor_reward_sandbox_donation', 'VND');
 
     guest = await playwrightRequest.newContext({ baseURL: live.origin });
-    admin = await openStaff(db, browser, live.origin, 'admin', 'Admin xét thưởng chính', '0811');
-    if (process.env.TNM_S4_REWARDS_CYCLE_ONLY !== '1') {
-      admin2 = await openStaff(db, browser, live.origin, 'admin', 'Admin xét thưởng phụ', '0812');
-      superAdmin = await openStaff(db, browser, live.origin, 'super_admin', 'Super Admin đối chiếu', '0813');
-      // The shared loopback IP has already used five legitimate login attempts.
-      await new Promise(resolveDelay => setTimeout(resolveDelay, 60_000));
-    }
-    if (process.env.TNM_S4_REWARDS_CYCLE_ONLY === '1') {
-      rewardsLearner = learner;
-    } else {
-      outsiderTutor = await openSeededMember(db, browser, live.origin, 'tutor', 'Gia sư ngoài luồng', 814, '/tutor/requests');
-      rewardsLearner = await openSeededMember(db, browser, live.origin, 'learner', 'Học viên xét thưởng', 817, '/requests');
-    }
-    if (process.env.TNM_S4_REWARDS_CYCLE_ONLY !== '1') {
-      cappedTutor = await openSeededMember(db, browser, live.origin, 'tutor', 'Gia sư kiểm tra trần 40 triệu', 815, '/tutor/requests');
-      cappedLearner = await openSeededMember(db, browser, live.origin, 'learner', 'Học viên kiểm tra trần 40 triệu', 816, '/requests');
-    }
+    admin = registerActorSession(
+      await openStaff(db, browser, live.origin, 'admin', 'Admin xét thưởng chính', '0811'),
+    );
+    admin2 = registerActorSession(
+      await openStaff(db, browser, live.origin, 'admin', 'Admin xét thưởng phụ', '0812'),
+    );
+    superAdmin = registerActorSession(
+      await openStaff(db, browser, live.origin, 'super_admin', 'Super Admin đối chiếu', '0813'),
+    );
+    // The shared loopback IP has already used five legitimate login attempts.
+    await new Promise(resolveDelay => setTimeout(resolveDelay, 60_000));
+    outsiderTutor = registerActorSession(
+      await openSeededMember(db, browser, live.origin, 'tutor', 'Gia sư ngoài luồng', 814, '/tutor/requests'),
+    );
+    rewardsLearner = registerActorSession(
+      await openSeededMember(db, browser, live.origin, 'learner', 'Học viên xét thưởng', 817, '/requests'),
+    );
+    cappedTutor = registerActorSession(
+      await openSeededMember(db, browser, live.origin, 'tutor', 'Gia sư kiểm tra trần 40 triệu', 815, '/tutor/requests'),
+    );
+    cappedLearner = registerActorSession(
+      await openSeededMember(db, browser, live.origin, 'learner', 'Học viên kiểm tra trần 40 triệu', 816, '/requests'),
+    );
 
     extraContexts.push(
       admin.context,
-      admin2?.context,
-      superAdmin?.context,
-      outsiderTutor?.context,
-      process.env.TNM_S4_REWARDS_CYCLE_ONLY === '1' ? undefined : rewardsLearner.context,
-      cappedTutor?.context,
-      cappedLearner?.context,
+      admin2.context,
+      superAdmin.context,
+      outsiderTutor.context,
+      rewardsLearner.context,
+      cappedTutor.context,
+      cappedLearner.context,
     );
   }, { timeout: 150_000 });
 
@@ -918,17 +1179,20 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     const charityBeforeCycleH = await charityNetBalanceH();
 
     // Seed 16 non-overlapping offerings for normal tutor:
-    // - 0..11: exactly 12 settled + evaluated (48 qualified weeks) for TF-REWARDS-02 cycle job
-    // - 12: completed/closed but UNPOSTED settlement (verifies only posted fees enter F)
-    // - 13..15: reserved for TF-REWARDS-03 (hold->cleared, ineligible, and active hold for TE-E11-04 browser E2E)
+    // - 0..11: 12 settled + evaluated (periods 0..11, 48 qualified weeks) for TF-REWARDS-02 cycle job
+    // - 12: completed/closed but UNPOSTED settlement at periodIndex 24 (after all 24 qualified periods 0..23 so it does not block 12..23)
+    // - 13..15: reserved for TF-REWARDS-03 periods 12..23 (hold->cleared, ineligible, and active hold for TE-E11-04 browser E2E)
     const normalOfferings = await seedOfferings(db, tutor.tutorId, 's4-rw-norm', 'S4_RW_NORM', NORMAL_SESSION_FEE, 16, true);
     state.extraOfferings = normalOfferings.slice(13);
     let lastAssessment = new Date();
     let normalReady = false;
 
     await t.test('completes exactly 12 settled+evaluated 4-week periods (48w) and 1 unposted-fee class', async () => {
-      const diagnosticPeriods = process.env.TNM_S4_REWARDS_DIAG_TWO === '1' ? 2 : 12;
-      for (let i = 0; i < diagnosticPeriods; i++) {
+      for (let i = 0; i < 12; i++) {
+        await renewActorSessionsIfDue(
+          [tutor, rewardsLearner, admin, admin2, learner, outsiderTutor, cappedTutor, cappedLearner],
+          `normal-period-${i}`,
+        );
         const cls = await runFourWeekClass({
           tutorActor: tutor,
           learnerActor: rewardsLearner,
@@ -943,12 +1207,17 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         lastAssessment = cls.assessmentTime;
       }
 
-      // 13th class: closeout marked, NO posted settlement + a pending ledger tx crediting platform_revenue.
+      // Unposted exclusion control at periodIndex 24 (after all 24 qualified periods 0..23):
+      // closeout marked, NO posted settlement + pending ledger tx crediting platform_revenue.
+      await renewActorSessionsIfDue(
+        [tutor, rewardsLearner, admin, admin2, learner, outsiderTutor, cappedTutor, cappedLearner],
+        'normal-unposted-period',
+      );
       const unposted = await runFourWeekClass({
         tutorActor: tutor,
         learnerActor: rewardsLearner,
         offering: normalOfferings[12],
-        periodIndex: 12,
+        periodIndex: 24,
         postSettlement: false,
         evaluate: false,
       });
@@ -1095,6 +1364,10 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       const independentCharityH = toHundredths(postedCharity.total);
       expect(independentCharityH).toBe(charityAfterCycleH);
       expect(independentCharityH > charityBeforeCycleH).toBe(true);
+      await renewActorSessionsIfDue(
+        [learner, tutor, admin, outsiderTutor, cappedTutor, cappedLearner, rewardsLearner, admin2],
+        'after-normal-cycle',
+      );
       for (const actor of [learner, tutor]) {
         const { body: charity } = await getJson(actor, '/api/charity-fund/balance', 200);
         expect(charity.currency).toBe('VND');
@@ -1138,20 +1411,19 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       expect(cycleDetail.reconciliation?.ledgerTransactionId).toBe(postedTxId);
 
       // Outsider tutor MUST NOT read another tutor's posted cycle (404 isolation).
-      if (!outsiderTutor) {
-        outsiderTutor = await openSeededMember(db, browser, live.origin, 'tutor', 'Gia sư ngoài luồng', 814, '/tutor/requests');
-        extraContexts.push(outsiderTutor.context);
-      }
       await getJson(outsiderTutor, `${TUTOR_REWARDS_BASE}/cycles/${cycleId}`, 404);
     });
 
-    await t.test('enforces deterministic 40,000,000 VND reward cap (T === 40M) when 12-period F*R exceeds cap',
-      { skip: process.env.TNM_S4_REWARDS_CYCLE_ONLY === '1' ? 'Separate cap fixture; cycle-only diagnostic' : false }, async () => {
+    await t.test('enforces deterministic 40,000,000 VND reward cap (T === 40M) when 12-period F*R exceeds cap', async () => {
       assert.ok(normalReady, 'Prerequisite 12 periods must complete before testing the cap');
       const highOfferings = await seedOfferings(db, cappedTutor.tutorId, 's4-rw-cap', 'S4_RW_CAP', CAPPED_SESSION_FEE, 12, true);
       let capLastAssessment = new Date();
 
       for (let i = 0; i < 12; i++) {
+        await renewActorSessionsIfDue(
+          [cappedTutor, cappedLearner, admin, admin2, tutor, rewardsLearner],
+          `capped-period-${i}`,
+        );
         const cls = await runFourWeekClass({
           tutorActor: cappedTutor,
           learnerActor: cappedLearner,
@@ -1188,6 +1460,7 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       const newTxIds = [...afterTxIds].filter(id => !beforeTxIds.has(id));
       expect(newTxIds.length, 'Expected capped tutor_rewards_tick to post exactly one reward cycle ledger transaction').toBe(1);
       const [capPostedTxId] = newTxIds;
+      state.cappedPostedTxIds = newTxIds;
 
       const { rows: entries } = await db.query(
         `SELECT a.owner_user_id, a.account_type, a.currency, sum(e.amount_exact)::text AS net_exact
@@ -1226,6 +1499,10 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       expect(cappedT + cappedD).toBe(-platformDelta);
       expect(cappedT + cappedD + cappedP).toBe(state.cappedExpectedFeeH);
 
+      await renewActorSessionsIfDue(
+        [cappedTutor, tutor, rewardsLearner, admin, admin2],
+        'after-capped-cycle',
+      );
       const { body: cappedStatus } = await getJson(cappedTutor, TUTOR_REWARDS_BASE, 200);
       expect(cappedStatus.tutorAccountId).toBe(cappedTutor.id);
       const cappedCycleId = cappedStatus.cycle?.cycleId;
@@ -1253,38 +1530,117 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
   // Idempotent Replay/Race, Mutated/Cross-Admin Conflict 409,
   // Tampered Reconciliation Rejection
   // =========================================================================
-  test('TF-REWARDS-03 [API-050/051/188]: admin decisions hold/cleared/ineligible, replay/race, conflict 409 & tampered reconciliation rejection', { timeout: 180_000 }, async (t) => {
+  test('TF-REWARDS-03 [API-050/051/188]: admin decisions hold/cleared/ineligible, replay/race, conflict 409 & tampered reconciliation rejection', { timeout: 1_500_000 }, async (t) => {
     await t.test('API-188 hold decision, idempotent parallel race, mutated/cross-admin replay 409, cleared & ineligible transitions', async () => {
       assert.ok(state.extraOfferings.length >= 3, 'Prerequisite: 3 unconsumed offerings from TF-REWARDS-02');
-      // Complete 3 unconsumed settled+evaluated periods so hold->cleared, ineligible, and browser-queue hold are isolated.
-      const courseA = await runFourWeekClass({
-        tutorActor: tutor,
-        learnerActor: rewardsLearner,
-        offering: state.extraOfferings[0],
-        postSettlement: true,
-        evaluate: true,
-        evalOffsetMs: 21_000,
-      });
-      const courseB = await runFourWeekClass({
-        tutorActor: tutor,
-        learnerActor: rewardsLearner,
-        offering: state.extraOfferings[1],
-        postSettlement: true,
-        evaluate: true,
-        evalOffsetMs: 22_000,
-      });
-      const courseC = await runFourWeekClass({
-        tutorActor: tutor,
-        learnerActor: rewardsLearner,
-        offering: state.extraOfferings[2],
-        postSettlement: true,
-        evaluate: true,
-        evalOffsetMs: 23_000,
-      });
-      state.decisionCourseId = courseA.requestId;
-      state.ineligibleCourseId = courseB.requestId;
-      state.heldBrowserCourseId = courseC.requestId;
+      assert.ok(state.normalPostedCycleId, 'Prerequisite: closed first posted cycle from TF-REWARDS-02');
+      // Complete 12 unconsumed settled+evaluated 4-week periods contiguously at indices 12..23
+      // (after cycle 1's 0..11 and before the unposted exclusion control at 24) so the cycle job
+      // opens a real second qualified cycle (closed_at IS NULL) without drawing or settling it.
+      const secondCycleClasses = [];
+      let lastSecondCycleAssessment = new Date(0);
+      for (let i = 0; i < 12; i++) {
+        await renewActorSessionsIfDue(
+          [tutor, rewardsLearner, admin, admin2],
+          `tf-rewards-03-period-${i}`,
+        );
+        const cls = await runFourWeekClass({
+          tutorActor: tutor,
+          learnerActor: rewardsLearner,
+          offering: state.extraOfferings[i % state.extraOfferings.length],
+          periodIndex: 12 + i,
+          postSettlement: true,
+          evaluate: true,
+          evalOffsetMs: (21 + i) * 1000,
+        });
+        secondCycleClasses.push(cls);
+        if (cls.assessmentTime.getTime() > lastSecondCycleAssessment.getTime()) {
+          lastSecondCycleAssessment = cls.assessmentTime;
+        }
+      }
+      expect(secondCycleClasses).toHaveLength(12);
+      state.decisionCourseId = secondCycleClasses[0].requestId;
+      state.ineligibleCourseId = secondCycleClasses[1].requestId;
+      state.heldBrowserCourseId = secondCycleClasses[2].requestId;
 
+      const { rows: [secondPeriods] } = await db.query(
+        `SELECT
+           count(*)::int AS total_rows,
+           count(*) FILTER (WHERE period_snapshot @> '{"officialQualifiedPeriod":true,"weeksIncrement":4}'::jsonb)::int AS qualified_rows,
+           count(DISTINCT period_snapshot->>'periodIndex') FILTER (WHERE period_snapshot @> '{"officialQualifiedPeriod":true,"weeksIncrement":4}'::jsonb)::int AS count
+         FROM tnm_private.tutor_rank_history
+         WHERE tutor_user_id = $1`,
+        [tutor.id],
+      );
+      expect(secondPeriods.count, 'Second 12 settled classes must produce 24 total distinct qualified 28-day periods').toBe(24);
+
+      const { rows: [priorTiming] } = await db.query(
+        `SELECT
+           (SELECT max(closed_at) FROM tnm_private.tutor_rewards_cycles WHERE tutor_account_id = $1) AS last_closed_at,
+           (SELECT max(o.resolved_at)
+            FROM tnm_private.tutor_rewards_closeouts o
+            JOIN tnm_private.tutor_rewards_cycles c ON c.id = o.cycle_id
+            WHERE c.tutor_account_id = $1) AS last_resolved_at,
+           (SELECT max(swept_at) FROM tnm_private.tutor_rewards_worker_sweeps WHERE tutor_account_id = $1) AS last_swept_at`,
+        [tutor.id],
+      );
+      assert.ok(priorTiming?.last_closed_at, 'Expected closed first cycle timestamp before opening second cycle');
+      assert.ok(priorTiming?.last_resolved_at, 'Expected prior closeout timestamp before opening second cycle');
+      const reviewAnchorMs = Math.max(
+        lastSecondCycleAssessment.getTime(),
+        priorTiming.last_closed_at.getTime(),
+        priorTiming.last_resolved_at.getTime(),
+        priorTiming.last_swept_at ? priorTiming.last_swept_at.getTime() + 45_000 : 0,
+      );
+      const secondReviewInstant = nextQuarterlyReviewInstant(new Date(reviewAnchorMs));
+      expect(secondReviewInstant.getTime() > priorTiming.last_closed_at.getTime()).toBe(true);
+      expect(secondReviewInstant.getTime() > priorTiming.last_resolved_at.getTime()).toBe(true);
+
+      const beforeSecondCycleTxIds = await postedLedgerTxIds();
+      const secondQualified = await runRewardsCycleJobFor(tutor.id, secondReviewInstant);
+      expect(secondQualified.tickResult?.[0]?.result).toBe('qualified');
+      const afterSecondCycleTxIds = await postedLedgerTxIds();
+      expect(
+        [...afterSecondCycleTxIds].filter(id => !beforeSecondCycleTxIds.has(id)),
+        'Stopping second cycle at qualified must not post any ledger transaction',
+      ).toEqual([]);
+
+      const { rows: openCycles } = await db.query(
+        `SELECT id, status, closed_at, to_jsonb(course_ids) AS course_ids
+         FROM tnm_private.tutor_rewards_cycles
+         WHERE tutor_account_id = $1 AND closed_at IS NULL`,
+        [tutor.id],
+      );
+      expect(openCycles, 'Expected exactly one open second cycle after qualifying').toHaveLength(1);
+      const openCycle = openCycles[0];
+      expect(openCycle.id).not.toBe(state.normalPostedCycleId);
+      expect(openCycle.status).toBe('waiting_for_review');
+      expect(openCycle.closed_at).toBeNull();
+      expect(Array.isArray(openCycle.course_ids), 'Expected openCycle.course_ids to be an array').toBe(true);
+      expect(openCycle.course_ids).toHaveLength(12);
+      expect(openCycle.course_ids).toContain(state.decisionCourseId);
+      expect(openCycle.course_ids).toContain(state.ineligibleCourseId);
+      expect(openCycle.course_ids).toContain(state.heldBrowserCourseId);
+      state.openReviewCycleId = openCycle.id;
+
+      const { rows: [secondCycleArtifacts] } = await db.query(
+        `SELECT
+           (SELECT count(*)::int FROM tnm_private.tutor_rewards_draws WHERE cycle_id = $1) AS draws,
+           (SELECT count(*)::int FROM tnm_private.tutor_rewards_funding WHERE cycle_id = $1) AS funding,
+           (SELECT count(*)::int FROM tnm_private.tutor_rewards_closeouts WHERE cycle_id = $1) AS closeouts,
+           (SELECT status FROM tnm_private.tutor_rewards_cycles WHERE id = $2) AS first_status,
+           (SELECT closed_at IS NOT NULL FROM tnm_private.tutor_rewards_cycles WHERE id = $2) AS first_closed`,
+        [openCycle.id, state.normalPostedCycleId],
+      );
+      expect(secondCycleArtifacts).toEqual({
+        draws: 0,
+        funding: 0,
+        closeouts: 0,
+        first_status: 'completed',
+        first_closed: true,
+      });
+
+      await renewActorSessionsIfDue([tutor, rewardsLearner, admin, admin2], 'tf-rewards-03-decisions');
       const decisionPathA = `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}/courses/${state.decisionCourseId}/decisions`;
       const holdOp = {
         operationId: randomUUID(),
@@ -1306,13 +1662,31 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       await postJson(admin, decisionPathA, { ...holdOp, evidence: 'AUDIT-OTHER-EVIDENCE' }, 409);
       await postJson(admin2, decisionPathA, holdOp, 409);
 
-      // Verify admin review queue (API-050) and tutor detail (API-051) reflect the active hold.
+      // Verify admin review queue (API-050) and tutor detail (API-051) reflect the open second cycle and active hold.
       const { body: queue } = await getJson(admin, `${ADMIN_REWARDS_BASE}?page=1&limit=20`, 200);
       expect(Array.isArray(queue)).toBe(true);
       expect(JSON.stringify(queue)).toContain(tutor.id);
+      const holdQueueRow = queue.find(row => row?.tutorAccountId === tutor.id);
+      expect(holdQueueRow, 'Expected active tutor review row in admin queue after hold').toBeTruthy();
+      expect(UUID_RE.test(String(holdQueueRow.cycleId || '')), 'Expected valid cycleId on active queue row').toBe(true);
+      expect(holdQueueRow.cycleId).toBe(state.openReviewCycleId);
 
       const { body: detailAfterHold } = await getJson(admin, `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}`, 200);
       expect(JSON.stringify(detailAfterHold)).toContain(state.decisionCourseId);
+      expect(detailAfterHold?.tutorAccountId).toBe(tutor.id);
+      expect(detailAfterHold?.cycle?.cycleId).toBe(holdQueueRow.cycleId);
+      expect(
+        Array.isArray(detailAfterHold?.cycle?.evidence?.courseIds)
+        && detailAfterHold.cycle.evidence.courseIds.includes(state.decisionCourseId)
+        && detailAfterHold.cycle.evidence.courseIds.includes(state.ineligibleCourseId)
+        && detailAfterHold.cycle.evidence.courseIds.includes(state.heldBrowserCourseId),
+        `Expected classes A, B, C (${state.decisionCourseId}, ${state.ineligibleCourseId}, ${state.heldBrowserCourseId}) in active tutor review courseIds`,
+      ).toBe(true);
+      const recentCycleIds = Array.isArray(detailAfterHold?.recentCycles)
+        ? detailAfterHold.recentCycles.map(c => c?.cycleId)
+        : [];
+      expect(recentCycleIds).toContain(state.openReviewCycleId);
+      expect(recentCycleIds).toContain(state.normalPostedCycleId);
 
       // Transition courseA to cleared with a fresh operationId + verify idempotent replay.
       const clearOp = {
@@ -1345,26 +1719,79 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         reason: 'Khóa học đang chờ đối chiếu trên giao diện Admin Tài chính.',
         evidence: 'AUDIT-QUEUE-2026-04',
       }, 200);
+
+      // Verify from real GET (no forced state) that heldBrowserCourseId belongs to the current active tutor review.
+      const { body: browserQueue } = await getJson(admin, `${ADMIN_REWARDS_BASE}?page=1&limit=20`, 200);
+      expect(Array.isArray(browserQueue)).toBe(true);
+      const browserQueueRow = browserQueue.find(row => row?.tutorAccountId === tutor.id);
+      expect(browserQueueRow, 'Expected active tutor review row in admin queue for heldBrowserCourseId').toBeTruthy();
+      expect(UUID_RE.test(String(browserQueueRow.cycleId || '')), 'Expected valid cycleId on active browser queue row').toBe(true);
+      expect(browserQueueRow.cycleId).toBe(state.openReviewCycleId);
+
+      const { body: browserTutorDetail } = await getJson(admin, `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}`, 200);
+      expect(browserTutorDetail?.tutorAccountId).toBe(tutor.id);
+      expect(browserTutorDetail?.cycle?.cycleId).toBe(browserQueueRow.cycleId);
+      expect(
+        Array.isArray(browserTutorDetail?.cycle?.evidence?.courseIds)
+        && browserTutorDetail.cycle.evidence.courseIds.includes(state.heldBrowserCourseId),
+        `Expected heldBrowserCourseId ${state.heldBrowserCourseId} in active tutor review courseIds`,
+      ).toBe(true);
     });
 
-    await t.test('rejects tampered ledger reconciliation (unbalanced posting, single-entry posting, mutating/deleting posted reward tx)', async () => {
-      const platformAccountId = await ensureFinancialAccount(db, null, 'platform_revenue', 'VND');
+    await t.test('rejects tampered ledger reconciliation (reward liability isolation, unbalanced posting, single-entry posting, mutating/deleting posted reward & ordinary tx)', async () => {
+      await renewActorSessionsIfDue([tutor, admin, admin2], 'tf-rewards-03-tamper');
+      const paymentClearingAccountId = await ensureFinancialAccount(db, null, 'payment_clearing', 'VND');
       const tutorAccountId = await ensureFinancialAccount(db, tutor.id, 'user_available', 'VND');
+      const rewardCreditAccountId = await ensureFinancialAccount(db, null, 'tutor_reward_sandbox_credit', 'VND');
       const charityAccountId = await ensureFinancialAccount(db, null, 'tutor_reward_sandbox_donation', 'VND');
 
-      // 1. Unbalanced F != T + D + P posting MUST be rejected by public.guard_ledger_transaction_posting().
+      // 1. Ordinary deposit entry into ownerless Tutor Rewards sandbox liability accounts MUST be rejected and rolled back.
+      for (const [label, rewardLiabilityAccountId] of [
+        ['tutor_reward_sandbox_donation', charityAccountId],
+        ['tutor_reward_sandbox_credit', rewardCreditAccountId],
+      ]) {
+        let isolatedTxId = null;
+        await db.query('BEGIN');
+        try {
+          const { rows: [isolatedTx] } = await db.query(
+            `INSERT INTO public.ledger_transactions(transaction_type,currency,reference_type,reference_id,idempotency_key,description,metadata)
+             VALUES('deposit','VND','s4_tamper_reward_isolation',$1,$2,$3,jsonb_build_object('tamper',true))
+             RETURNING id`,
+            [randomUUID(), `s4-tamper-reward-isolation-${label}-${randomUUID()}`, `Tampered deposit into ${label}`],
+          );
+          isolatedTxId = isolatedTx.id;
+          await assert.rejects(
+            db.query(
+              `INSERT INTO public.ledger_entries(transaction_id,financial_account_id,amount_minor)
+               VALUES($1,$2,-50000),($1,$3,50000)`,
+              [isolatedTx.id, paymentClearingAccountId, rewardLiabilityAccountId],
+            ),
+            /Tutor Rewards sandbox liability accounts are isolated/i,
+          );
+        } finally {
+          await db.query('ROLLBACK');
+        }
+        assert.ok(isolatedTxId, `Expected tamper transaction ID before rollback for ${label}`);
+        const { rows: leftoverTx } = await db.query(
+          'SELECT id FROM public.ledger_transactions WHERE id=$1',
+          [isolatedTxId],
+        );
+        expect(leftoverTx, `Rejected ordinary deposit into ${label} must be rolled back`).toEqual([]);
+      }
+
+      // 2. Unbalanced posting on plain payment_clearing + user_available accounts MUST fail for actual imbalance.
       await db.query('BEGIN');
       try {
         const { rows: [badTx] } = await db.query(
           `INSERT INTO public.ledger_transactions(transaction_type,currency,reference_type,reference_id,idempotency_key,description,metadata)
-           VALUES('deposit','VND','s4_tamper_unbalanced',$1,$2,'Tampered unbalanced rewards posting',jsonb_build_object('tamper',true))
+           VALUES('deposit','VND','s4_tamper_unbalanced',$1,$2,'Tampered unbalanced deposit posting',jsonb_build_object('tamper',true))
            RETURNING id`,
           [randomUUID(), `s4-tamper-unbalanced-${randomUUID()}`],
         );
         await db.query(
           `INSERT INTO public.ledger_entries(transaction_id,financial_account_id,amount_minor)
-           VALUES($1,$2,-100000),($1,$3,60000),($1,$4,50000)`,
-          [badTx.id, platformAccountId, tutorAccountId, charityAccountId],
+           VALUES($1,$2,-100000),($1,$3,110000)`,
+          [badTx.id, paymentClearingAccountId, tutorAccountId],
         );
         await assert.rejects(
           db.query("UPDATE public.ledger_transactions SET status='posted' WHERE id=$1", [badTx.id]),
@@ -1374,7 +1801,7 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         await db.query('ROLLBACK');
       }
 
-      // 2. Single-entry (missing counterparty) posting MUST be rejected.
+      // 3. Single-entry (missing counterparty) posting MUST be rejected.
       await db.query('BEGIN');
       try {
         const { rows: [singleTx] } = await db.query(
@@ -1395,20 +1822,86 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         await db.query('ROLLBACK');
       }
 
-      // 3. Mutating or deleting a posted reward cycle transaction MUST be rejected (immutable ledger).
-      if (state.normalPostedTxIds.length > 0) {
-        const postedRewardTxId = state.normalPostedTxIds[0];
+      // 4. Mutating or deleting an actual posted reward cycle transaction MUST be rejected:
+      //    BEFORE UPDATE priority trigger guard_tutor_reward_sandbox_ledger_reference (20261130102500)
+      //    rejects mutations on closed reward cycles with the explicit reservation guard error, and
+      //    DELETE is rejected by ledger deletion protection; financial record & legs MUST stay unchanged.
+      expect(
+        state.normalPostedTxIds.length,
+        'Prerequisite: TF-REWARDS-02 must record at least one posted normal reward ledger transaction ID',
+      ).toBeGreaterThan(0);
+      expect(
+        state.cappedPostedTxIds.length,
+        'Prerequisite: TF-REWARDS-02 must record at least one posted capped reward ledger transaction ID',
+      ).toBeGreaterThan(0);
+      const allRewardPostedTxIds = [...state.normalPostedTxIds, ...state.cappedPostedTxIds];
+      for (const postedRewardTxId of allRewardPostedTxIds) {
+        expect(
+          typeof postedRewardTxId === 'string' && UUID_RE.test(postedRewardTxId),
+          'Posted reward ledger transaction ID must be a non-empty UUID',
+        ).toBe(true);
+        const beforeReward = await snapshotLedgerTransaction(postedRewardTxId);
+        expect(beforeReward.tx?.status).toBe('posted');
+        expect(beforeReward.tx?.transaction_type).toBe('tutor_reward_sandbox_allocation');
+        expect(beforeReward.entries.length).toBeGreaterThanOrEqual(2);
         await assert.rejects(
           db.query("UPDATE public.ledger_transactions SET status='voided' WHERE id=$1", [postedRewardTxId]),
-          /immutable/i,
+          (err) => err instanceof Error && err.message === 'Tutor Rewards funding is not reserved for this Ledger reference',
         );
         await assert.rejects(
           db.query('DELETE FROM public.ledger_transactions WHERE id=$1', [postedRewardTxId]),
           /cannot be deleted/i,
         );
+        const afterReward = await snapshotLedgerTransaction(postedRewardTxId);
+        expect(
+          afterReward.tx,
+          `Posted reward ledger transaction ${postedRewardTxId} must remain unchanged after rejected mutation/deletion`,
+        ).toEqual(beforeReward.tx);
+        expect(
+          afterReward.entries,
+          `Posted reward ledger legs for ${postedRewardTxId} must remain unchanged after rejected mutation/deletion`,
+        ).toEqual(beforeReward.entries);
       }
 
-      // 4. Finance reconciliation summary MUST still show zero unbalanced/empty posted transactions.
+      // 5. Independently verify generic posted ledger transaction immutability & delete protection on an
+      //    actual ordinary posted transaction (non-rewards) and confirm financial record & legs stay unchanged.
+      const { rows: [ordinaryPostedRow] } = await db.query(
+        `SELECT id
+         FROM public.ledger_transactions
+         WHERE transaction_type = 'deposit'
+           AND status = 'posted'
+           AND id <> ALL($1::uuid[])
+         ORDER BY posted_at DESC NULLS LAST, id DESC
+         LIMIT 1`,
+        [allRewardPostedTxIds],
+      );
+      assert.ok(
+        ordinaryPostedRow?.id && UUID_RE.test(ordinaryPostedRow.id),
+        'Expected an actual ordinary posted deposit ledger transaction for generic immutability check',
+      );
+      const beforeOrdinary = await snapshotLedgerTransaction(ordinaryPostedRow.id);
+      expect(beforeOrdinary.tx?.status).toBe('posted');
+      expect(beforeOrdinary.tx?.transaction_type).toBe('deposit');
+      expect(beforeOrdinary.entries.length).toBeGreaterThanOrEqual(2);
+      await assert.rejects(
+        db.query("UPDATE public.ledger_transactions SET status='voided' WHERE id=$1", [ordinaryPostedRow.id]),
+        /immutable/i,
+      );
+      await assert.rejects(
+        db.query('DELETE FROM public.ledger_transactions WHERE id=$1', [ordinaryPostedRow.id]),
+        /cannot be deleted/i,
+      );
+      const afterOrdinary = await snapshotLedgerTransaction(ordinaryPostedRow.id);
+      expect(
+        afterOrdinary.tx,
+        `Ordinary posted ledger transaction ${ordinaryPostedRow.id} must remain unchanged after rejected mutation/deletion`,
+      ).toEqual(beforeOrdinary.tx);
+      expect(
+        afterOrdinary.entries,
+        `Ordinary posted ledger legs for ${ordinaryPostedRow.id} must remain unchanged after rejected mutation/deletion`,
+      ).toEqual(beforeOrdinary.entries);
+
+      // 6. Finance reconciliation summary MUST still show zero unbalanced/empty posted transactions.
       const { body: financeSummary } = await getJson(admin, '/api/admin/finance', 200);
       expect(financeSummary.reconciliation).toEqual({ unbalanced_posted: 0, empty_posted: 0 });
     });
@@ -1421,6 +1914,7 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
   // =========================================================================
   describe('TF-REWARDS-04: Independent Desktop Live Browser E2E (no mock API)', () => {
     test('TE-E07-04a [Tutor /tutor/rewards]: renders without pageerror and calls live GET /api/tutor/rewards (not /evaluation)', { timeout: 60_000 }, async () => {
+      await renewActorSessionsIfDue([tutor], 'tf-rewards-04-te-e07-04a');
       const page = tutor.page;
       const pageErrors = [];
       const apiCalls = [];
@@ -1468,6 +1962,7 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     });
 
     test('TE-E07-04b [Tutor /tutor/rewards]: opening a posted cycle calls live GET /api/tutor/rewards/cycles/:cycleId', { timeout: 60_000 }, async () => {
+      await renewActorSessionsIfDue([tutor], 'tf-rewards-04-te-e07-04b');
       assert.ok(state.normalPostedCycleId, 'Prerequisite: posted cycleId from TF-REWARDS-02');
       const expectedPath = `${TUTOR_REWARDS_BASE}/cycles/${state.normalPostedCycleId}`;
       const page = tutor.page;
@@ -1484,28 +1979,63 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       page.on('pageerror', onPageError);
       page.on('response', onResponse);
       try {
-        const cyclePromise = page.waitForResponse(
-          response => response.request().method() === 'GET' && new URL(response.url()).pathname === expectedPath,
-          { timeout: 8_000 },
-        ).catch(() => null);
-
+        const basePromise = page.waitForResponse(
+          response => response.request().method() === 'GET' && new URL(response.url()).pathname === TUTOR_REWARDS_BASE,
+          { timeout: 15_000 },
+        );
         await page.goto('/tutor/rewards', { waitUntil: 'domcontentloaded' });
-        await page.waitForTimeout(500);
+        const baseResponse = await basePromise;
+        expect(baseResponse.status()).toBe(200);
+        expect(baseResponse.headers()['cache-control']).toBe('private, no-store');
         expect(pageErrors, `Uncaught pageerror on /tutor/rewards: ${pageErrors.join(' | ')}`).toEqual([]);
 
-        // Try clicking either a cycle-specific receipt/detail trigger or the release/receipt valve button.
-        const cycleTrigger = page.locator(`[data-cycle-id="${state.normalPostedCycleId}"], [data-testid="release-valve-button"]`).first();
-        if (await cycleTrigger.isVisible().catch(() => false)) {
-          await cycleTrigger.click();
-        }
+        // Locate the exact cycleId strong text inside the history section (not data-cycle-id on summary) and its Xem chi tiết button.
+        const historySection = page.locator('section[aria-labelledby="trw-live-history-heading"]');
+        await expect(historySection).toBeVisible({ timeout: 15_000 });
+        const exactCycleStrong = historySection
+          .locator('strong')
+          .filter({ hasText: new RegExp(`^${state.normalPostedCycleId}$`) })
+          .first();
+        await expect(exactCycleStrong).toBeVisible({ timeout: 15_000 });
 
+        const historyRow = exactCycleStrong.locator('xpath=ancestor::div[button][1]');
+        const viewDetailBtn = historyRow.getByRole('button', { name: 'Xem chi tiết', exact: true });
+        await expect(viewDetailBtn).toBeVisible({ timeout: 15_000 });
+        await expect(viewDetailBtn).toBeEnabled({ timeout: 15_000 });
+
+        const cyclePromise = page.waitForResponse(
+          response => response.request().method() === 'GET' && new URL(response.url()).pathname === expectedPath,
+          { timeout: 15_000 },
+        );
+        await viewDetailBtn.click();
         const cycleResponse = await cyclePromise;
+
+        expect(pageErrors, `Uncaught pageerror after opening cycle detail: ${pageErrors.join(' | ')}`).toEqual([]);
         expect(
           cycleResponse,
           `Expected /tutor/rewards to fetch live GET ${expectedPath}. Observed API calls: ${JSON.stringify(apiCalls)}`,
         ).not.toBeNull();
         expect(cycleResponse.status()).toBe(200);
         expect(cycleResponse.headers()['cache-control']).toBe('private, no-store');
+
+        const cycleBody = await cycleResponse.json();
+        const cyclePayload = cycleBody?.cycle && typeof cycleBody.cycle === 'object' ? cycleBody.cycle : cycleBody;
+        expect(cyclePayload?.cycleId).toBe(state.normalPostedCycleId);
+        expect(cyclePayload?.status).toBe('completed');
+        expect('evidence' in cyclePayload, 'Tutor cycle detail must not expose evidence').toBe(false);
+        expect(cyclePayload?.result?.currency).toBe('VND');
+        expect(BigInt(cyclePayload.result.feeHundredths)).toBe(state.normalExpectedFeeH);
+        expect(BigInt(cyclePayload.result.rewardHundredths)).toBe(state.normalCycleT);
+        expect(BigInt(cyclePayload.result.donationHundredths)).toBe(state.normalCycleD);
+        expect(BigInt(cyclePayload.result.retainedHundredths)).toBe(state.normalCycleP);
+
+        await expect(viewDetailBtn).toHaveAttribute('aria-pressed', 'true');
+        const detailCard = historySection.locator(`[data-cycle-id="${state.normalPostedCycleId}"]`);
+        await expect(detailCard).toBeVisible({ timeout: 15_000 });
+        await expect(detailCard.getByRole('heading', { name: 'Chi tiết chu kỳ đã chọn', exact: true })).toBeVisible();
+        await expect(detailCard.getByText(`Mã chu kỳ: ${state.normalPostedCycleId}`, { exact: true })).toBeVisible();
+        await expect(detailCard.locator('[data-cycle-status="completed"]')).toHaveText('Đã hoàn tất');
+        await expect(detailCard.locator('[data-balance-matched="true"]')).toBeVisible();
       } finally {
         page.off('pageerror', onPageError);
         page.off('response', onResponse);
@@ -1513,6 +2043,7 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     });
 
     test('TE-E11-04a [Admin /admin/finance Xét thưởng & Quỹ]: tab calls live GET /api/admin/tutor-rewards (not /api/admin/finance/rewards 404)', { timeout: 60_000 }, async () => {
+      await renewActorSessionsIfDue([admin], 'tf-rewards-04-te-e11-04a');
       const page = admin.page;
       const pageErrors = [];
       const apiCalls = [];
@@ -1569,9 +2100,12 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     });
 
     test('TE-E11-04b [Admin /admin/finance Xét thưởng & Quỹ]: tutor detail calls live GET /api/admin/tutor-rewards/tutors/:tutorId with no manual F/R inputs', { timeout: 60_000 }, async () => {
+      await renewActorSessionsIfDue([admin], 'tf-rewards-04-te-e11-04b');
       const expectedDetailPath = `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}`;
       const page = admin.page;
+      const pageErrors = [];
       const apiCalls = [];
+      const onPageError = err => pageErrors.push(err.message);
       const onResponse = response => {
         const url = new URL(response.url());
         if (url.pathname.startsWith('/api/')) {
@@ -1579,35 +2113,70 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         }
       };
 
+      page.on('pageerror', onPageError);
       page.on('response', onResponse);
       try {
         await page.goto('/admin/finance', { waitUntil: 'domcontentloaded' });
         const rewardsTab = page.getByRole('tab', { name: 'Xét thưởng & Quỹ', exact: true });
         await expect(rewardsTab).toBeVisible({ timeout: 15_000 });
-        const queueLoaded = page.waitForResponse(
+        const queuePromise = page.waitForResponse(
           response => response.request().method() === 'GET' && new URL(response.url()).pathname === ADMIN_REWARDS_BASE,
-          { timeout: 5_000 },
-        ).catch(() => null);
+          { timeout: 15_000 },
+        );
         await rewardsTab.click();
-        await queueLoaded;
+        const queueResponse = await queuePromise;
+        expect(queueResponse.status()).toBe(200);
+        expect(queueResponse.headers()['cache-control']).toBe('private, no-store');
+
+        const queueBody = await queueResponse.json();
+        const queueRows = Array.isArray(queueBody)
+          ? queueBody
+          : Array.isArray(queueBody?.data)
+            ? queueBody.data
+            : Array.isArray(queueBody?.items)
+              ? queueBody.items
+              : [];
+        const expectedQueueRow = queueRows.find(row => row?.tutorAccountId === tutor.id);
+        expect(expectedQueueRow, `Expected secured admin queue to contain tutor ${tutor.id}`).toBeTruthy();
+        expect(UUID_RE.test(String(expectedQueueRow.cycleId || ''))).toBe(true);
+        assert.ok(state.openReviewCycleId, 'Prerequisite: open second cycleId from TF-REWARDS-03');
+        expect(expectedQueueRow.cycleId).toBe(state.openReviewCycleId);
+
+        const queueRegion = page.getByRole('region', { name: 'Bảng hàng chờ xét thưởng gia sư' });
+        await expect(queueRegion).toBeVisible({ timeout: 15_000 });
+        const tutorRow = queueRegion
+          .locator('tbody tr')
+          .filter({ has: page.locator('code', { hasText: new RegExp(`^${tutor.id}$`) }) })
+          .filter({ has: page.locator('code', { hasText: new RegExp(`^${expectedQueueRow.cycleId}$`) }) })
+          .first();
+        await expect(tutorRow).toBeVisible({ timeout: 15_000 });
+        const viewBtn = tutorRow.getByRole('button', { name: 'Xem chi tiết', exact: true });
+        await expect(viewBtn).toBeVisible({ timeout: 15_000 });
+        await expect(viewBtn).toBeEnabled({ timeout: 15_000 });
 
         const detailPromise = page.waitForResponse(
           response => response.request().method() === 'GET' && new URL(response.url()).pathname === expectedDetailPath,
-          { timeout: 8_000 },
-        ).catch(() => null);
-
-        const tutorRow = page.locator('tr', { hasText: tutor.id }).first();
-        if (await tutorRow.isVisible().catch(() => false)) {
-          const viewBtn = tutorRow.getByRole('button', { name: /Xem|Chi tiết/i }).first();
-          if (await viewBtn.isVisible().catch(() => false)) await viewBtn.click();
-        }
-
+          { timeout: 15_000 },
+        );
+        await viewBtn.click();
         const detailResponse = await detailPromise;
+
+        expect(pageErrors, `Uncaught pageerror on /admin/finance tutor detail: ${pageErrors.join(' | ')}`).toEqual([]);
         expect(
           detailResponse,
           `Expected opening tutor detail to call live GET ${expectedDetailPath}. Observed API calls: ${JSON.stringify(apiCalls)}`,
         ).not.toBeNull();
         expect(detailResponse.status()).toBe(200);
+        expect(detailResponse.headers()['cache-control']).toBe('private, no-store');
+
+        const detailBody = await detailResponse.json();
+        expect(detailBody?.tutorAccountId).toBe(tutor.id);
+        expect(detailBody?.cycle?.cycleId).toBe(expectedQueueRow.cycleId);
+
+        const detailSection = page.locator('section[aria-label="Chi tiết xét thưởng gia sư"]');
+        await expect(detailSection).toBeVisible({ timeout: 15_000 });
+        await expect(detailSection.locator('code').filter({ hasText: new RegExp(`^${tutor.id}$`) }).first()).toBeVisible({ timeout: 15_000 });
+        await expect(detailSection.locator('code').filter({ hasText: new RegExp(`^${expectedQueueRow.cycleId}$`) }).first()).toBeVisible({ timeout: 15_000 });
 
         // Drive 4.18: Admin UI MUST NOT expose manual F/R/T/D/P amount inputs.
         const forbiddenInputs = page.locator(
@@ -1615,16 +2184,26 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         );
         await expect(forbiddenInputs).toHaveCount(0);
       } finally {
+        page.off('pageerror', onPageError);
         page.off('response', onResponse);
       }
     });
 
     test('TE-E11-04c [Admin /admin/finance Xét thưởng & Quỹ]: course decision calls POST /api/admin/tutor-rewards/tutors/:tutorId/courses/:courseId/decisions (hold/cleared/ineligible only)', { timeout: 60_000 }, async () => {
-      const targetCourseId = state.heldBrowserCourseId || state.decisionCourseId;
-      assert.ok(targetCourseId, 'Prerequisite: evaluated course ID from TF-REWARDS-03');
+      await renewActorSessionsIfDue([admin], 'tf-rewards-04-te-e11-04c');
+      const targetCourseId = state.heldBrowserCourseId;
+      assert.ok(targetCourseId, 'Prerequisite: heldBrowserCourseId from TF-REWARDS-03');
+      const expectedDetailPath = `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}`;
       const expectedPostPath = `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}/courses/${targetCourseId}/decisions`;
       const page = admin.page;
+      const pageErrors = [];
       const capturedPosts = [];
+      const summarizePosts = posts => posts.map(p => ({
+        method: p.method,
+        path: p.path,
+        bodyKeys: p.body && typeof p.body === 'object' && !Array.isArray(p.body) ? Object.keys(p.body).sort() : [],
+      }));
+      const onPageError = err => pageErrors.push(err.message);
       const onRequest = request => {
         const url = new URL(request.url());
         if (url.pathname.startsWith('/api/') && ['POST', 'PATCH'].includes(request.method())) {
@@ -1636,75 +2215,123 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
         }
       };
 
+      page.on('pageerror', onPageError);
       page.on('request', onRequest);
       try {
         await page.goto('/admin/finance', { waitUntil: 'domcontentloaded' });
         const rewardsTab = page.getByRole('tab', { name: 'Xét thưởng & Quỹ', exact: true });
         await expect(rewardsTab).toBeVisible({ timeout: 15_000 });
-        const queueLoaded = page.waitForResponse(
+        const queuePromise = page.waitForResponse(
           response => response.request().method() === 'GET' && new URL(response.url()).pathname === ADMIN_REWARDS_BASE,
-          { timeout: 5_000 },
-        ).catch(() => null);
+          { timeout: 15_000 },
+        );
         await rewardsTab.click();
-        await queueLoaded;
+        const queueResponse = await queuePromise;
+        expect(queueResponse.status()).toBe(200);
+        expect(queueResponse.headers()['cache-control']).toBe('private, no-store');
+
+        const queueBody = await queueResponse.json();
+        const queueRows = Array.isArray(queueBody)
+          ? queueBody
+          : Array.isArray(queueBody?.data)
+            ? queueBody.data
+            : Array.isArray(queueBody?.items)
+              ? queueBody.items
+              : [];
+        const expectedQueueRow = queueRows.find(row => row?.tutorAccountId === tutor.id);
+        expect(expectedQueueRow, `Expected secured admin queue to contain tutor ${tutor.id}`).toBeTruthy();
+        expect(UUID_RE.test(String(expectedQueueRow.cycleId || ''))).toBe(true);
+        assert.ok(state.openReviewCycleId, 'Prerequisite: open second cycleId from TF-REWARDS-03');
+        expect(expectedQueueRow.cycleId).toBe(state.openReviewCycleId);
+
+        const queueRegion = page.getByRole('region', { name: 'Bảng hàng chờ xét thưởng gia sư' });
+        await expect(queueRegion).toBeVisible({ timeout: 15_000 });
+        const tutorRow = queueRegion
+          .locator('tbody tr')
+          .filter({ has: page.locator('code', { hasText: new RegExp(`^${tutor.id}$`) }) })
+          .filter({ has: page.locator('code', { hasText: new RegExp(`^${expectedQueueRow.cycleId}$`) }) })
+          .first();
+        await expect(tutorRow).toBeVisible({ timeout: 15_000 });
+        const viewBtn = tutorRow.getByRole('button', { name: 'Xem chi tiết', exact: true });
+        await expect(viewBtn).toBeVisible({ timeout: 15_000 });
+        await expect(viewBtn).toBeEnabled({ timeout: 15_000 });
+
+        const detailPromise = page.waitForResponse(
+          response => response.request().method() === 'GET' && new URL(response.url()).pathname === expectedDetailPath,
+          { timeout: 15_000 },
+        );
+        await viewBtn.click();
+        const detailResponse = await detailPromise;
+        expect(detailResponse.status()).toBe(200);
+        expect(detailResponse.headers()['cache-control']).toBe('private, no-store');
+
+        const detailBody = await detailResponse.json();
+        expect(detailBody?.tutorAccountId).toBe(tutor.id);
+        expect(detailBody?.cycle?.cycleId).toBe(expectedQueueRow.cycleId);
+        expect(
+          Array.isArray(detailBody?.cycle?.evidence?.courseIds)
+          && detailBody.cycle.evidence.courseIds.includes(targetCourseId),
+          `Expected detail.cycle.evidence.courseIds to include heldBrowserCourseId ${targetCourseId}`,
+        ).toBe(true);
+
+        const detailSection = page.locator('section[aria-label="Chi tiết xét thưởng gia sư"]');
+        await expect(detailSection).toBeVisible({ timeout: 15_000 });
+
+        const courseSelect = detailSection.getByLabel(/Mã lớp học trong chu kỳ/i);
+        const decisionSelect = detailSection.getByLabel(/Quyết định rà soát/i);
+        const reasonField = detailSection.getByLabel(/Lý do/i);
+        const evidenceField = detailSection.getByLabel(/Căn cứ \/ minh chứng/i);
+        const submitBtn = detailSection.getByRole('button', { name: 'Gửi quyết định', exact: true });
+
+        await expect(courseSelect).toBeVisible({ timeout: 15_000 });
+        await expect(decisionSelect).toBeVisible({ timeout: 15_000 });
+        await expect(reasonField).toBeVisible({ timeout: 15_000 });
+        await expect(evidenceField).toBeVisible({ timeout: 15_000 });
+        await expect(submitBtn).toBeVisible({ timeout: 15_000 });
+
+        await expect(courseSelect.locator(`option[value="${targetCourseId}"]`)).toHaveCount(1);
+        await courseSelect.selectOption(targetCourseId);
+        await expect(courseSelect).toHaveValue(targetCourseId);
+
+        await expect(decisionSelect.locator('option[value="cleared"]')).toHaveCount(1);
+        await decisionSelect.selectOption('cleared');
+        await expect(decisionSelect).toHaveValue('cleared');
+
+        await reasonField.fill('Kiểm tra đối chiếu khóa học 4 tuần qua giao diện quản trị.');
+        await evidenceField.fill('UI-EVIDENCE-S4-001');
+        await expect(submitBtn).toBeEnabled({ timeout: 15_000 });
 
         const decisionResponsePromise = page.waitForResponse(
           response => response.request().method() === 'POST' && new URL(response.url()).pathname === expectedPostPath,
-          { timeout: 8_000 },
-        ).catch(() => null);
-
-        // Open tutor detail if rendered, then attempt to submit a hold/cleared/ineligible decision via UI controls.
-        const tutorRow = page.locator('tr', { hasText: tutor.id }).first();
-        if (await tutorRow.isVisible().catch(() => false)) {
-          const viewBtn = tutorRow.getByRole('button', { name: /Xem|Chi tiết/i }).first();
-          if (await viewBtn.isVisible().catch(() => false)) {
-            const detailLoaded = page.waitForResponse(
-              response => response.request().method() === 'GET' && new URL(response.url()).pathname === `${ADMIN_REWARDS_BASE}/tutors/${tutor.id}`,
-              { timeout: 5_000 },
-            ).catch(() => null);
-            await viewBtn.click();
-            await detailLoaded;
-          }
-        }
-        const courseRow = page.locator(`[data-course-id="${targetCourseId}"], tr:has-text("${targetCourseId}")`).first();
-        if (await courseRow.isVisible().catch(() => false)) {
-          const actionBtn = courseRow.getByRole('button', { name: /Mở khóa|Cleared|Tạm giữ|Hold|Quyết định/i }).first();
-          if (await actionBtn.isVisible().catch(() => false)) {
-            await actionBtn.click();
-            const reasonField = page.getByLabel(/Lý do/i).first();
-            const evidenceField = page.getByLabel(/Bằng chứng|Chứng cứ|Mã chứng từ/i).first();
-            if (await reasonField.isVisible().catch(() => false)) {
-              await reasonField.fill('Kiểm tra đối chiếu khóa học 4 tuần qua giao diện quản trị.');
-            }
-            if (await evidenceField.isVisible().catch(() => false)) {
-              await evidenceField.fill('UI-EVIDENCE-S4-001');
-            }
-            const confirmBtn = page.getByRole('button', { name: /Xác nhận|Lưu quyết định/i }).first();
-            if (await confirmBtn.isVisible().catch(() => false)) await confirmBtn.click();
-          }
-        }
-
+          { timeout: 15_000 },
+        );
+        await submitBtn.click();
         const decisionResponse = await decisionResponsePromise;
+
+        expect(pageErrors, `Uncaught pageerror on /admin/finance decision submit: ${pageErrors.join(' | ')}`).toEqual([]);
         const legacyReconcilePosts = capturedPosts.filter(p => p.path.startsWith('/api/admin/finance/rewards'));
         expect(
           legacyReconcilePosts,
-          `AdminApiWorkspace must not call legacy PATCH /api/admin/finance/rewards/:id/reconcile: ${JSON.stringify(legacyReconcilePosts)}`,
+          `AdminApiWorkspace must not call legacy PATCH /api/admin/finance/rewards/:id/reconcile: ${JSON.stringify(summarizePosts(legacyReconcilePosts))}`,
         ).toEqual([]);
 
         expect(
           decisionResponse,
-          `Expected course decision UI to submit live POST ${expectedPostPath}. Observed mutations: ${JSON.stringify(capturedPosts)}`,
+          `Expected course decision UI to submit live POST ${expectedPostPath}. Observed mutations: ${JSON.stringify(summarizePosts(capturedPosts))}`,
         ).not.toBeNull();
         expect(decisionResponse.status()).toBe(200);
+        expect(decisionResponse.headers()['cache-control']).toBe('private, no-store');
+        await expect(detailSection.getByText('Đã cập nhật quyết định xét thưởng', { exact: true })).toBeVisible({ timeout: 15_000 });
 
         const sent = capturedPosts.find(p => p.method === 'POST' && p.path === expectedPostPath);
         expect(sent?.body).toBeTruthy();
-        expect(['hold', 'cleared', 'ineligible']).toContain(sent.body.state);
+        expect(sent.body.state).toBe('cleared');
         expect(UUID_RE.test(String(sent.body.operationId || ''))).toBe(true);
         expect(String(sent.body.reason || '').trim().length).toBeGreaterThan(0);
         expect(String(sent.body.evidence || '').trim().length).toBeGreaterThan(0);
         expect(Object.keys(sent.body).sort()).toEqual(['evidence', 'operationId', 'reason', 'state']);
       } finally {
+        page.off('pageerror', onPageError);
         page.off('request', onRequest);
       }
     });

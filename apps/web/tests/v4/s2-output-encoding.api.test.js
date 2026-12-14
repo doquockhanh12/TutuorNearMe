@@ -125,28 +125,73 @@ test('CC-SEC-01 appeal history and the reflected form value keep all characters 
   } finally { await context.close(); }
 });
 
-test('CC-SEC-01 Admin moderation views preserve the stored class title and appeal content', async () => {
+test('CC-SEC-01 Admin class detail and permitted appeal metadata remain literal without private appeal content', async () => {
   const title = fixtureText('Tiêu đề tin lớp');
-  const content = fixtureText('Giải trình đã lưu');
+  const reason = fixtureText('Lý do kháng cáo');
+  const privateContent = fixtureText('Nội dung kháng cáo riêng tư');
   const classRow = { id: classId, title, status: 'open', moderation_status: 'pending', created_at: timestamp };
-  const appealRow = { id: appeal, reason: 'exceptional', status: 'pending', created_at: timestamp };
+  const appealRow = {
+    id: appeal, reason, status: 'pending', created_at: timestamp,
+    content: privateContent,
+    responses: [{ content: privateContent }],
+    evidence: [{ name: privateContent }],
+  };
+  const classDetailPath = '/api/admin/classes/' + classId + '/moderation';
+  const appealDetailPath = '/api/admin/appeals/' + appeal;
+  const responses = {
+    '/api/admin/classes': { data: [classRow], meta },
+    [classDetailPath]: classRow,
+    '/api/admin/appeals': { data: [appealRow], meta },
+  };
   const { context, page, pageErrors } = await scenario(browser, { role: 'admin' });
   try {
-    const reads = await servedJson(page, {
-      '/api/admin/classes': { data: [classRow], meta },
-      ['/api/admin/classes/' + classId + '/moderation']: classRow,
-      '/api/admin/appeals': { data: [appealRow], meta },
-      ['/api/admin/appeals/' + appeal]: { ...appealRow, content },
+    const requests = [];
+    await page.route(url => {
+      const path = new URL(url).pathname;
+      return path === '/api/admin/classes'
+        || path.startsWith(`/api/admin/classes/${classId}/`)
+        || path === '/api/admin/appeals'
+        || path.startsWith('/api/admin/appeals/');
+    }, async route => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      requests.push({ method: request.method(), path });
+      if (request.method() === 'GET' && Object.hasOwn(responses, path)) {
+        return route.fulfill({ json: responses[path] });
+      }
+      return route.fulfill({ status: 404, json: { code: 'NOT_FOUND' } });
     });
+
     await page.goto('/admin/classes');
     await assertPlainText(page, page.getByRole('cell', { name: title, exact: true }), title);
     await page.getByRole('button', { name: 'Xem', exact: true }).click();
     await assertPlainText(page, page.locator('dd').getByText(title, { exact: true }), title);
+    await page.reload();
+    await assertPlainText(page, page.getByRole('cell', { name: title, exact: true }), title);
+    await page.getByRole('button', { name: 'Xem', exact: true }).click();
+    await assertPlainText(page, page.locator('dd').getByText(title, { exact: true }), title);
+
     await page.goto('/admin/appeals');
     await page.getByRole('button', { name: 'Xem', exact: true }).click();
-    await assertPlainText(page, page.locator('dd').getByText(content, { exact: true }), content);
-    assert.equal(reads.get('/api/admin/classes/' + classId + '/moderation'), 1);
-    assert.equal(reads.get('/api/admin/appeals/' + appeal), 1);
+    const appealDetail = page.getByRole('region', { name: 'Chi tiết hồ sơ' });
+    await assertPlainText(page, appealDetail.getByText(reason, { exact: true }), reason);
+    await expect(page.getByText(privateContent, { exact: true })).toHaveCount(0);
+    const appealListReadCount = () => requests.filter(({ method, path }) => method === 'GET' && path === '/api/admin/appeals').length;
+    const beforeReloadReads = appealListReadCount();
+    assert.ok(beforeReloadReads > 0, 'the permitted appeal list must be read');
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Xem', exact: true }).click();
+    const rereadAppealDetail = page.getByRole('region', { name: 'Chi tiết hồ sơ' });
+    await assertPlainText(page, rereadAppealDetail.getByText(reason, { exact: true }), reason);
+    await expect(page.getByText(privateContent, { exact: true })).toHaveCount(0);
+
+    const appealReads = requests.filter(({ path }) => path === '/api/admin/appeals' || path.startsWith('/api/admin/appeals/'));
+    assert.ok(appealListReadCount() > beforeReloadReads, 'reload must reread the permitted appeal list');
+    assert.ok(appealReads.every(({ method, path }) => method === 'GET' && path === '/api/admin/appeals'),
+      'Admin must use the list endpoint only and must not request arbitrary appeal details');
+    assert.equal(requests.filter(({ path }) => path === '/api/admin/classes').length, 2);
+    assert.equal(requests.filter(({ path }) => path === classDetailPath).length, 2);
     assert.deepEqual(pageErrors, []);
   } finally { await context.close(); }
 });
