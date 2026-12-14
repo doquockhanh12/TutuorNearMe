@@ -135,7 +135,7 @@ test(`TE-E05-01 ${modality} attendance, report and learner confirmation retain H
     await student.reload();
     await expect(student.getByText('8/10',{exact:true})).toBeVisible();
     await review.getByLabel('Đánh giá việc hoàn thành').fill('Buổi học đầy đủ và có bài tập phù hợp.');
-    await review.getByRole('checkbox').check();
+    await review.getByRole('checkbox', { name: 'Tôi xác nhận buổi học đã hoàn thành.', exact: true }).check();
     await review.getByLabel('Điểm chất lượng (không bắt buộc)').selectOption('9');
     const confirming = responseFor(student, 'POST', `${path}/completion-review`);
     await review.getByRole('button', { name: 'Xác nhận hoàn thành', exact: true }).click();

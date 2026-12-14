@@ -178,7 +178,7 @@
     "apps/web/tests/v4/s3-done-meeting.test.mjs": "c3812da4463978448c5e7518c22f3498ac3da5458deb69f6ff336550bcd1e3ee",
     "apps/web/tests/v4/s3-e04-match.live.test.mjs": "75651a09342660534745e0b5046414741c7e55f6dd059eafca86b9b43e7fc52e",
     "apps/web/tests/v4/s3-e05-continuous.test.mjs": "e48e46e55688718564758ea23541ae3ebb2fe10b30f23f1569e2b52a757df854",
-    "apps/web/tests/v4/s3-e05-lifecycle.live.test.mjs": "ddea3a0caf3cc800ba29cd8e52735a677d03317d3a984b0f576027ddab11a514",
+    "apps/web/tests/v4/s3-e05-lifecycle.live.test.mjs": "e5d954219e4823e23e43e5eb8c256cca6f8ef8e77254abac98dbad940299d15b",
     "apps/web/tests/v4/s3-e05-parity.live.test.mjs": "cfb81bc86fb2c3a55bcb5f7bcb73fc310134dcaa838968a453fb62ce6ac42f61",
     "apps/web/tests/v4/s3-funding-expiry.live.test.mjs": "73b77cd9311b037b43fc8c0129a76344e155994aa6090526fe775aa4d9c3a568",
     "apps/web/tests/v4/s3-funding-guards.live.test.mjs": "2391458b9a3a8764dfb76f6435694959db9babb0a4db56883ce50d83a5a4cf57",
