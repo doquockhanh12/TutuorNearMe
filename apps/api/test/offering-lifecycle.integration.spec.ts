@@ -31,6 +31,18 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
       document_number_hash,encryption_key_version,extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
       VALUES($1,'identity_card','test-only/offering',$2,$3,1,'Synthetic offering','1995-01-01','image/png',1,$4,'verified','provider',now())`,
     [owner, Buffer.from('synthetic-test-ciphertext'), randomBytes(32), '0'.repeat(64)]);
+    await admin.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
+      VALUES($1,'other','Synthetic tutor','Synthetic workplace') ON CONFLICT(tutor_id) DO NOTHING`, [tutorId]);
+    await admin.query(`INSERT INTO tnm_private.role_policy_acceptances(account_id,auth_user_id,role,kind,document_id,content_hash,
+      session_id,login_method,grant_id,credential_revision,grant_revision,operation_id)
+      SELECT $1,u.auth_user_id,d.role,d.kind,d.id,d.content_hash,gen_random_uuid(),'email_password',gen_random_uuid(),1,1,gen_random_uuid()
+      FROM public.users u CROSS JOIN LATERAL (
+        SELECT DISTINCT ON(kind) id,role,kind,content_hash FROM tnm_private.role_policy_documents
+        WHERE role='tutor' AND effective_at<=clock_timestamp() ORDER BY kind,effective_at DESC
+      ) d WHERE u.id=$1 ON CONFLICT(account_id,role,kind,document_id) DO NOTHING`, [owner]);
+    const accepted = await admin.query(`SELECT jsonb_array_length(tnm_private.class_participant_role_documents($1,'tutor',clock_timestamp())) AS total,
+      (SELECT count(*)::int FROM jsonb_array_elements(tnm_private.class_participant_role_documents($1,'tutor',clock_timestamp())) d WHERE d->>'acceptanceId' IS NOT NULL) AS accepted`, [owner]);
+    expect(accepted.rows[0]).toEqual({ total: 2, accepted: 2 });
     if (approve) await admin.query("UPDATE public.tutor_profiles SET moderation_status='approved' WHERE id=$1", [tutorId]);
   }
   function input() { return { schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 1, startsAt: '18:00' }] }, operationId: randomUUID(), disciplineId, title: 'Toán cố định', feePerSessionMinor: '250000', sessionMinutes: 45, formats: ['online'], status: 'draft' as const, educationLevelIds: [levels[0]] }; }
@@ -43,9 +55,15 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
     admin = new Pool({ connectionString: operator.href }); runtime = new Pool({ connectionString: url.href });
     expect((await admin.query('SELECT run_id FROM public.auth02_test_environment')).rows).toEqual([{ run_id: process.env.AUTH02_TEST_RUN_ID }]);
     expect((await runtime.query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows).toEqual([{ role: 'tnm_backend', rolsuper: false, rolbypassrls: false }]);
+    await admin.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
+      SELECT 'tutor',kind,'offering-ci-v1',clock_timestamp()-interval '1 day','Offering test fixture',
+        encode(sha256(convert_to('Offering test fixture','UTF8')),'hex'),ARRAY['https://example.test/fixture']
+      FROM unnest(ARRAY['terms_and_policy','role_commitment']) k(kind)
+      WHERE NOT EXISTS (SELECT 1 FROM tnm_private.role_policy_documents d WHERE d.role='tutor' AND d.kind=k.kind AND d.effective_at<=clock_timestamp())
+      ON CONFLICT(role,kind,version) DO NOTHING`);
     prisma = new PrismaService(new ConfigService({ DATABASE_URL: url.href })); await prisma.$connect(); service = new ClassesService(prisma, new SchedulingService(prisma), offlineRouting()); discovery = new TutorDiscoveryService(prisma, offlineDistances());
     disciplineId = (await admin.query("SELECT id FROM public.disciplines WHERE is_active AND level_scheme IN ('academic','mixed') ORDER BY id LIMIT 1")).rows[0].id;
-    levels = (await admin.query('SELECT id FROM public.education_levels WHERE is_active AND is_selectable ORDER BY id LIMIT 2')).rows.map(row => row.id);
+    levels = (await admin.query("SELECT id FROM public.education_levels WHERE is_active AND is_selectable AND code IN ('GRADE_6','GRADE_7') ORDER BY code")).rows.map(row => row.id);
     expect(levels).toHaveLength(2);
   });
   beforeEach(async () => { const a = await actor(); const b = await actor(); owner = a.userId; tutorId = a.profileId; other = b.userId; });
@@ -71,10 +89,10 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
     await expect(service.publishOffering(owner, row.id)).rejects.toMatchObject({ status: 403 });
     await verify(false); await expect(service.publishOffering(owner, row.id)).rejects.toMatchObject({ status: 409 });
     await admin.query("UPDATE public.tutor_profiles SET moderation_status='approved' WHERE id=$1", [tutorId]);
-    expect(await service.publishOffering(owner, row.id)).toEqual({ id: row.id, status: 'active' });
-    expect(await service.publishOffering(owner, row.id)).toEqual({ id: row.id, status: 'active' });
+    expect(await service.publishOffering(owner, row.id)).toEqual({ id: row.id, status: 'active', moderation_status: 'approved' });
+    expect(await service.publishOffering(owner, row.id)).toEqual({ id: row.id, status: 'active', moderation_status: 'approved' });
     const body = input(); const { status: _draft, ...compatible } = body;
-    expect((await service.createOffering(owner, compatible)).status).toBe('active');
+    expect((await service.createOffering(owner, { ...compatible, title: 'Đại số thực hành nâng cao' })).status).toBe('active');
   });
   it('patches drafts transactionally; rejects outsider, published edits and canonical fee updates', async () => {
     const row = await service.createOffering(owner, input());
@@ -89,7 +107,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
   });
   it('matches discipline, education level and format on one offering and returns content/catalog names', async () => {
     await verify(); const a = await service.createOffering(owner, { ...input(), status: 'active', formats: ['online'] });
-    await service.createOffering(owner, { ...input(), operationId: randomUUID(), status: 'active', formats: ['in_person'], educationLevelIds: [levels[1]] });
+    await service.createOffering(owner, { ...input(), operationId: randomUUID(), title: 'Đại số thực hành nâng cao', status: 'active', formats: ['in_person'], educationLevelIds: [levels[1]] });
     const mixed = await discovery.list(Object.assign(new TutorDiscoveryQueryDto(), { disciplineId, educationLevelId: levels[0], format: 'in_person' }));
     expect(mixed.data.some(row => row.id === tutorId)).toBe(false);
     const matched = await discovery.list(Object.assign(new TutorDiscoveryQueryDto(), { disciplineId, educationLevelId: levels[0], format: 'online' }));
@@ -99,7 +117,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
   });
   it('serializes concurrent publication and prevents archived drafts from publishing', async () => {
     const row = await service.createOffering(owner, input()); await verify();
-    expect(await Promise.all([service.publishOffering(owner, row.id), service.publishOffering(owner, row.id)])).toEqual([{ id: row.id, status: 'active' }, { id: row.id, status: 'active' }]);
+    expect(await Promise.all([service.publishOffering(owner, row.id), service.publishOffering(owner, row.id)])).toEqual([{ id: row.id, status: 'active', moderation_status: 'approved' }, { id: row.id, status: 'active', moderation_status: 'approved' }]);
     const draft = await service.createOffering(other, input()); await service.archiveOffering(other, draft.id);
     expect((await service.offeringDetail(other, draft.id)).status).toBe('archived');
     await expect(service.patchOffering(other, draft.id, { title: 'Reopen' })).rejects.toMatchObject({ status: 409 });

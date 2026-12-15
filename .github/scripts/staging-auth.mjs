@@ -1,7 +1,7 @@
 // Run with: node .github/scripts/staging-auth.mjs /absolute/path/staging-auth.json. Only new, labelled Supabase Docker resources are used.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, writeFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:https';
 import { request as httpRequest } from 'node:http';
@@ -21,6 +21,7 @@ export async function withAuth02Stack(runTests, { databaseName = 'auth02_test' }
   const label = `auth02-disposable-${run}`;
   const dbContainer = `tnm-auth02-test-db-${run}`;
   const authContainer = `tnm-auth02-test-auth-${run}`;
+  const mailContainer = `tnm-auth02-test-mail-${run}`;
   const network = `tnm-auth02-test-${run}`;
   const password = randomBytes(32).toString('hex');
   const runtimePassword = randomBytes(32).toString('hex');
@@ -61,6 +62,38 @@ export async function withAuth02Stack(runTests, { databaseName = 'auth02_test' }
     return Number(binding.split(':')[1]);
   }
 
+  // This clock is read only by the disposable PostgreSQL process. The host,
+  // GoTrue and the application stay on real time. Never mount the TLS directory.
+  const clockDir = join(temporary, 'db-clock');
+  function databaseClock() {
+    if (databaseName !== 'auth02_test') return [];
+    mkdirSync(clockDir, { mode: 0o755 });
+    writeFileSync(join(clockDir, 'run'), label);
+    writeFileSync(join(clockDir, 'offset'), '+0\n');
+    // Only the postgres executable uses glibc. The Alpine entrypoint tools use musl.
+    writeFileSync(join(clockDir, 'postgres'),
+      [ '#!/bin/sh', 'set -eu', 'server=$(readlink -f /nix/var/nix/profiles/default/bin/postgres)',
+        'export NIX_PGLIBDIR=$(dirname "$(dirname "$server")")/lib',
+        'exec /nix/store/*glibc-2.40-66/lib/ld-linux-x86-64.so.2 --preload /tnm-clock/clock.so --argv0 "$server" "$(dirname "$server")/.postgres-wrapped" "$@"',
+        '' ].join('\n'), { mode: 0o755 });
+    const lib = join(clockDir, 'clock.so');
+    const cached = process.env.AUTH02_TEST_CLOCK_LIBRARY;
+    if (cached) {
+      writeFileSync(lib, readFileSync(cached), { mode: 0o755 });
+    } else {
+      // The pinned PostgreSQL server is a glibc executable even on the Alpine image.
+      docker(['run', '--rm', '--user', '0', '--entrypoint', '/bin/sh',
+        '--mount', 'type=bind,source=' + clockDir + ',target=/out', 'node:24.23.0-bookworm-slim',
+        '-ec', 'cd /tmp && apt-get update -qq && apt-get download libfaketime=0.9.10-2.1 && dpkg-deb -x libfaketime*.deb /tmp/tools && cp /tmp/tools/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 /out/clock.so']);
+    }
+    const digest = createHash('sha256').update(readFileSync(lib)).digest('hex');
+    if (digest !== '45c4822a7516e9c41ec1b5498b0f08665ba4877330e9e9573c1213d16d6629a0')
+      throw new Error('Unexpected disposable database clock library');
+    return ['--mount', 'type=bind,source=' + clockDir + ',target=/tnm-clock,readonly',
+      '--entrypoint', '/bin/bash', '-e', 'FAKETIME_DONT_FAKE_MONOTONIC=1',
+      '-e', 'FAKETIME_TIMESTAMP_FILE=/tnm-clock/offset', '-e', 'FAKETIME_CACHE_DURATION=1'];
+  }
+
   async function main() {
     docker(['info', '--format', '{{.ServerVersion}}']);
     docker(['network', 'create', '--label', `tnm.auth02.test=${label}`,
@@ -68,7 +101,8 @@ export async function withAuth02Stack(runTests, { databaseName = 'auth02_test' }
     networkCreated = true;
     docker(['run', '-d', '--name', dbContainer, '--label', `tnm.auth02.test=${label}`,
       '--network', network, '-p', '127.0.0.1::5432', '-e', 'POSTGRES_PASSWORD',
-      images.db,
+      ...databaseClock(), images.db,
+      ...(databaseName === 'auth02_test' ? ['-ec', 'export PATH=/tnm-clock:$PATH; exec docker-entrypoint.sh "$@"', '--'] : []),
       // Docker grants postgres managed-table policy DDL through supautils; test without that Cloud-dependent override.
       // Preserve the pinned image's configuration directory when overriding its command.
       'postgres', '-D', '/etc/postgresql', '-c', 'supautils.policy_grants={}'], { POSTGRES_PASSWORD: password });
@@ -134,6 +168,10 @@ export async function withAuth02Stack(runTests, { databaseName = 'auth02_test' }
     const supabaseUrl = `https://127.0.0.1:${proxy.address().port}`;
     const { privateKey } = await generateKeyPair('ES256', { extractable: true });
     const signingKey = { ...await exportJWK(privateKey), kid: `auth02-test-${run}`, alg: 'ES256', use: 'sig', key_ops: ['sign', 'verify'] };
+    // Capture synthetic recovery messages entirely inside this disposable Docker network.
+    docker(['run', '-d', '--name', mailContainer, '--label', `tnm.auth02.test=${label}`,
+      '--network', network, 'axllent/mailpit:v1.24.0']);
+    containers.push(mailContainer);
     const authEnv = {
       GOTRUE_API_HOST: '0.0.0.0', GOTRUE_API_PORT: '9999', API_EXTERNAL_URL: `${supabaseUrl}/auth/v1`,
       GOTRUE_SITE_URL: 'http://127.0.0.1:3000', GOTRUE_DB_DRIVER: 'postgres',
@@ -142,6 +180,7 @@ export async function withAuth02Stack(runTests, { databaseName = 'auth02_test' }
       GOTRUE_JWT_ISSUER: `${supabaseUrl}/auth/v1`, GOTRUE_JWT_AUD: 'authenticated', GOTRUE_JWT_EXP: '3600',
       GOTRUE_JWT_ADMIN_ROLES: 'service_role', GOTRUE_JWT_DEFAULT_GROUP_NAME: 'authenticated',
       GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true', GOTRUE_MAILER_AUTOCONFIRM: 'true',
+      GOTRUE_SMTP_HOST: mailContainer, GOTRUE_SMTP_PORT: '1025', GOTRUE_SMTP_ADMIN_EMAIL: 'no-reply@example.test',
       GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true', GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: '10',
       GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED: 'true',
       GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI: `pg-functions://${databaseName}/public/auth02_session_admission`,
@@ -223,7 +262,7 @@ export async function withAuth02Stack(runTests, { databaseName = 'auth02_test' }
     if (!ownerResponse.ok) throw new Error(`Local Auth test-user creation failed (${ownerResponse.status})`);
     const owner = await ownerResponse.json();
     console.log(`Supabase Local test stack ready: PostgreSQL 17 / GoTrue v2.197.0; run ${label}`);
-    return runTests({ adminDatabaseUrl, runtimeDatabaseUrl: `postgresql://tnm_backend:${runtimePassword}@127.0.0.1:${dbPort}/${databaseName}`,
+    return runTests({ adminDatabaseUrl, clockDir, runtimeDatabaseUrl: `postgresql://tnm_backend:${runtimePassword}@127.0.0.1:${dbPort}/${databaseName}`,
       supabaseUrl, adminToken, certificate, runId: label, authUserId: owner.id });
   }
 
@@ -298,6 +337,7 @@ if (import.meta.main) {
         DATABASE_URL: ctx.runtimeDatabaseUrl,
         AUTH02_LOCAL_INTEGRATION: '1',
         AUTH02_TEST_RUN_ID: ctx.runId,
+        AUTH02_TEST_CLOCK_DIR: ctx.clockDir,
         AUTH02_TEST_SUPABASE_URL: ctx.supabaseUrl,
         AUTH02_TEST_ADMIN_TOKEN: ctx.adminToken,
         AUTH02_TEST_RUNTIME_DATABASE_URL: ctx.runtimeDatabaseUrl,

@@ -46,12 +46,13 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Built production b
 
   it('permits exact configured production CORS including Bearer/CSRF headers without granting another origin', async () => {
     const headers = { Origin: origin, 'Access-Control-Request-Method': 'PUT',
-      'Access-Control-Request-Headers': 'authorization,x-csrf-token,idempotency-key' };
+      'Access-Control-Request-Headers': 'authorization,x-csrf-token,idempotency-key,x-account-id,x-account-context' };
     const allowed = await fetch(`${base}/api/tutors/me/availability`, { method: 'OPTIONS', headers });
     expect(allowed.status).toBe(204);
     expect(allowed.headers.get('access-control-allow-origin')).toBe(origin);
     expect(allowed.headers.get('access-control-allow-credentials')).toBe('true');
-    expect(allowed.headers.get('access-control-allow-headers')?.toLowerCase()).toContain('authorization');
+    const allowedHeaders = allowed.headers.get('access-control-allow-headers')?.toLowerCase().split(/\s*,\s*/);
+    expect(allowedHeaders).toEqual(expect.arrayContaining(['authorization', 'x-csrf-token', 'idempotency-key', 'x-account-id', 'x-account-context']));
     expect(allowed.headers.get('access-control-allow-methods')).toContain('PUT');
     const denied = await fetch(`${base}/api/tutors/me/availability`, { method: 'OPTIONS', headers: { ...headers, Origin: 'https://foreign.invalid' } });
     expect(denied.headers.get('access-control-allow-origin')).not.toBe('https://foreign.invalid');
@@ -63,10 +64,11 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Built production b
     const probe = await fetch(`${base}/api/health/db`);
     expect(probe.status).toBe(401);
     const response = await fetch(`${base}/api/requests/never-log-secret?token=never-log-secret`, {
-      headers: { Authorization: 'Bearer never-log-secret', 'X-Request-Id': 'forged-id' } });
+      headers: { Authorization: 'Bearer never-log-secret', 'X-Request-Id': 'forged-id',
+        'X-Account-Id': '00000000-0000-4000-8000-000000000001', 'X-Account-Context': '00000000-0000-4000-8000-000000000002' } });
     expect(response.status).toBe(401);
     const body = await response.json();
-    expect(body).toMatchObject({ statusCode: 401, error: 'Unauthorized', code: 'UNAUTHENTICATED', requestId: response.headers.get('x-request-id') });
+    expect(body).toMatchObject({ statusCode: 401, error: 'Unauthorized', code: 'AUTH_SESSION_INVALID', requestId: response.headers.get('x-request-id') });
     expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/);
     await new Promise(resolve => setTimeout(resolve, 100));
     expect(output).toContain(body.requestId);

@@ -72,6 +72,10 @@ async function seed(ctx, pool) {
       session_id,login_method,grant_id,credential_revision,grant_revision,operation_id)
       SELECT $1,$2,d.role,d.kind,d.id,d.content_hash,gen_random_uuid(),'email_password',gen_random_uuid(),1,1,gen_random_uuid()
       FROM tnm_private.role_policy_documents d WHERE d.role=$3 AND d.version='ci-synthetic-v1'`, [userId, authId, role]);
+    await pool.query(`INSERT INTO public.user_identity_documents(user_id,document_type,storage_key,document_number_ciphertext,
+      document_number_hash,encryption_key_version,extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
+      VALUES($1,'identity_card',$2,$3,$4,1,'Synthetic PG fixture','1995-01-01','image/png',1,$5,'verified','provider',now())`,
+      [userId, `test-only/${randomUUID()}`, Buffer.from('synthetic-only'), randomBytes(32), randomBytes(32).toString('hex')]);
     if (role === 'learner') {
       await pool.query('INSERT INTO public.learner_profiles(user_id) VALUES($1)', [userId]);
       await pool.query(`INSERT INTO tnm_private.learner_student_profiles(account_id,full_name,age_category,school_attendance,authorized_to_enroll,voluntary_participation)
@@ -81,10 +85,6 @@ async function seed(ctx, pool) {
     const tutor = (await pool.query('INSERT INTO public.tutor_profiles(user_id) VALUES($1) RETURNING id', [userId])).rows[0].id;
     await pool.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
       VALUES($1,'other','CI synthetic tutor','CI fixture workplace')`, [tutor]);
-    await pool.query(`INSERT INTO public.user_identity_documents(user_id,document_type,storage_key,document_number_ciphertext,
-      document_number_hash,encryption_key_version,extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
-      VALUES($1,'identity_card',$2,$3,$4,1,'Synthetic PG fixture','1995-01-01','image/png',1,$5,'verified','provider',now())`,
-      [userId, `test-only/${randomUUID()}`, Buffer.from('synthetic-only'), randomBytes(32), randomBytes(32).toString('hex')]);
     await pool.query("UPDATE public.tutor_profiles SET moderation_status='approved' WHERE id=$1", [tutor]);
     const client = await pool.connect();
     try {
@@ -142,7 +142,12 @@ await withAuth02Stack(async ctx => {
       DISCOVERY_QUERY_DATABASE_URL: ctx.runtimeDatabaseUrl, DISCOVERY_QUERY_DB_TEST: '1',
       IDV01_TEST_DATABASE_URL: identity.href,
     };
-    for (const [name, title, count] of suites) await runSuite(name, title, count, env);
+    const failures = [];
+    for (const [name, title, count] of suites) {
+      try { await runSuite(name, title, count, env); }
+      catch (error) { failures.push(error instanceof Error ? error.message : `${name}: unknown failure`); }
+    }
+    if (failures.length) throw new Error(failures.join('; '));
     console.log('40 PostgreSQL integration assertions passed across five suites; zero skips.');
   } finally { await pool.end(); }
 }, { databaseName: 'tnm_persistent_test' });

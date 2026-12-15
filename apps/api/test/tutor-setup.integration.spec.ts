@@ -117,8 +117,19 @@ describe.runIf(enabled)('Tutor setup with actual tnm_backend on complete disposa
   it('rechecks a suspended or stale-role actor inside the database transaction', async () => {
     await admin.query("UPDATE public.users SET status='suspended' WHERE id=$1", [owner]);
     await expect(service.updateOwnProfile(owner, { formats: ['online'] })).rejects.toMatchObject({ status: 403 });
-    await admin.query("UPDATE public.users SET status='active',role='learner' WHERE id=$1", [owner]);
-    await expect(service.updateOwnProfile(owner, { formats: ['online'] })).rejects.toMatchObject({ status: 404 });
+    await expect(admin.query("UPDATE public.users SET role='learner' WHERE id=$1", [owner]))
+      .rejects.toMatchObject({ code: '23514', message: 'AUTH_ACCOUNT_OWNER_IMMUTABLE' });
+    const auth = await fetch(`${process.env.AUTH02_TEST_SUPABASE_URL}/auth/v1/admin/users`, {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.AUTH02_TEST_ADMIN_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: `stale-role-${randomUUID()}@example.test`, password: randomBytes(20).toString('hex'), email_confirm: true }),
+    });
+    expect(auth.status).toBe(200);
+    const identity = await auth.json();
+    const learner = (await admin.query(`INSERT INTO public.users(auth_user_id,role,full_name,display_name)
+      VALUES($1,'learner','Synthetic learner','Synthetic learner') RETURNING id`, [identity.id])).rows[0].id;
+    await expect(service.updateOwnProfile(learner, { formats: ['online'] })).rejects.toMatchObject({ status: 404 });
+    await admin.query("UPDATE public.users SET status='active' WHERE id=$1", [owner]);
+    expect((await admin.query('SELECT role FROM public.users WHERE id=$1', [owner])).rows[0].role).toBe('tutor');
     expect((await service.getOwnProfile(owner)).tutor_formats).toEqual([]);
   });
 });
