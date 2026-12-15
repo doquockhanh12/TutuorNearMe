@@ -115,7 +115,14 @@ for (const [provider, title] of [['google', 'Google'], ['facebook', 'Facebook']]
         : { json: { state: 'account_selection_required', flowId: starts.at(-1), accounts: [account] } });
     });
     try {
+      // Finish the guest session check before starting a new sign-in. The 401
+      // clears the previous account context, invalidating any in-flight action.
+      const guestRefresh = page.waitForResponse(response =>
+        response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/auth/refresh');
       await page.goto('/login');
+      const refresh = await guestRefresh;
+      assert.equal(refresh.status(), 401);
+      assert.equal(await refresh.finished(), null);
       await expect(page.getByRole('alert')).toHaveCount(0);
       const cta = page.getByRole('button', { name: `Tiếp tục với ${title}`, exact: true });
       await cta.click();
