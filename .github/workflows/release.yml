@@ -260,15 +260,45 @@ jobs:
         with:
           suite: cloud
 
-  extended:
-    name: Additional tests (${{ matrix.suite }})
+  auth_binary:
+    name: Provision GoTrue for isolated tests
     if: github.ref == 'refs/heads/staging' || github.base_ref == 'staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Extract the pinned binary and SQL migrations once
+        shell: bash
+        run: |
+          image=public.ecr.aws/supabase/gotrue@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b
+          for delay in 0 15 45 90; do
+            sleep "$delay"
+            docker pull "$image" && break
+          done
+          cid=$(docker create --pull never --network none "$image")
+          trap 'docker rm "$cid" >/dev/null' EXIT
+          mkdir -p "$RUNNER_TEMP/gotrue"
+          docker cp "$cid:/usr/local/bin/auth" "$RUNNER_TEMP/gotrue/auth"
+          docker cp "$cid:/usr/local/etc/auth/migrations" "$RUNNER_TEMP/gotrue/"
+          chmod 700 "$RUNNER_TEMP/gotrue/auth"
+          "$RUNNER_TEMP/gotrue/auth" version 2>&1 | grep -Fx v2.197.0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gotrue-v2.197.0
+          path: ${{ runner.temp }}/gotrue/
+          overwrite: true
+          retention-days: 2
+          if-no-files-found: error
+
+  extended:
+    needs: [auth_binary]
+    name: Additional tests (${{ matrix.suite }})
+    if: "!cancelled() && (github.ref == 'refs/heads/staging' || github.base_ref == 'staging')"
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        suite: [extra, demo, live-0, live-1, live-2, live-3, live-4, live-5, live-6, live-7, live-8, live-9]
+        suite: [extra, demo-1, demo-2, demo-3, demo-4, demo-5, live-0, live-1, live-2, live-3, live-4, live-5, live-6, live-7, live-8, live-9]
     env:
       TZ: Asia/Ho_Chi_Minh
       SUITE: ${{ matrix.suite }}
@@ -294,7 +324,7 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium firefox
           echo "TNM_S0_BROWSER=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
       - name: Build the local application without hosted credentials
-        if: matrix.suite != 'demo'
+        if: "!startsWith(matrix.suite, 'demo-')"
         env:
           VITE_DATA_MODE: API
           DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
@@ -304,11 +334,12 @@ jobs:
           npm --prefix apps/api run build
           npm --prefix apps/web run build
       - name: Run demo journeys in Chromium
-        if: matrix.suite == 'demo'
+        if: startsWith(matrix.suite, 'demo-')
         working-directory: apps/web
         run: |
           export PLAYWRIGHT_JSON_OUTPUT_FILE="$TNM_REPORT_DIR/demo-playwright.json"
-          ./node_modules/.bin/playwright test --config=playwright.config.js --retries=0 --reporter=list,json
+          ./node_modules/.bin/vite build --mode demo
+          ./node_modules/.bin/playwright test --config=playwright.config.js --retries=0 --reporter=list,json --workers=2 --shard="${SUITE#demo-}/5"
       - name: Run mobile, source, specification and local gateway tests
         if: matrix.suite == 'extra'
         run: |
@@ -322,6 +353,11 @@ jobs:
           node .github/scripts/run-node.mjs docs/planning/v4/sdd-gates/*.test.mjs || code=1
           node .github/scripts/run-node.mjs infra/nginx/*.test.mjs || code=1
           exit "$code"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: startsWith(matrix.suite, 'live-')
+        with:
+          name: gotrue-v2.197.0
+          path: ${{ github.workspace }}/tmp/s1-auth-portable/ci
       - name: Exercise isolated Web, Nest, PostgreSQL and GoTrue
         if: startsWith(matrix.suite, 'live-')
         run: |
@@ -334,6 +370,8 @@ jobs:
           fi
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg openssl postgresql-17
+          export TNM_GOTRUE_DIR="$GITHUB_WORKSPACE/tmp/s1-auth-portable/ci"
+          chmod 700 "$TNM_GOTRUE_DIR/auth"
           node .github/scripts/run-live.mjs "${SUITE#live-}"
       - uses: ./.github/actions/record-tests
         if: always()

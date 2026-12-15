@@ -381,7 +381,7 @@ test('LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson 
         await expect(dialog.getByText(lesson.statusLabel, { exact: true }).first()).toBeVisible();
         await expect(dialog).toContainText(tutorName);
         const link = dialog.getByRole('link', { name: 'Mở chi tiết lớp học' });
-        await expect(link).toHaveAttribute('href', new RegExp(`/learner/classes/(${post.id}|${request.id})\\?lesson=${lesson.id}$`));
+        await expect(link).toHaveAttribute('href', `/learner/classes/${request.id}?lesson=${lesson.id}&source=request`);
         await link.click();
         await expect(page).toHaveURL(url => url.searchParams.get('lesson') === lesson.id);
         const summary = page.locator('.learner-class-detail-identity');

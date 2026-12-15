@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { resetDemo, login } from './demoHelpers.js';
 
-const ARTIFACT_DIR = 'C:/Users/dquoc/.gemini/antigravity/brain/951e9464-7961-443e-8c90-40bfbcd390f2';
+const ARTIFACT_DIR = path.resolve('test-results', 'coral-blossom');
 
 const VIEWPORTS = [
   { name: 'desktop-1440', width: 1440, height: 900 },
@@ -38,7 +38,7 @@ async function assertCommonPageHealth(page, label) {
 }
 
 test.describe('TutorNearMe — Coral Blossom 3D Multi-Viewport & Rapid Interaction Verification', () => {
-  test('STRESS-01: Public Home, Learner Landing & Tutor Landing — Coral Blossom theme, #subjects opacity=1 & zero crash across viewports', async ({ page }) => {
+  test('STRESS-01: Public Home, Learner Landing & Tutor Landing — Coral Blossom theme, #portal opacity=1 & zero crash across viewports', async ({ page }) => {
     test.setTimeout(120_000);
     const pageErrors = [];
     const consoleErrors = [];
@@ -75,8 +75,8 @@ test.describe('TutorNearMe — Coral Blossom 3D Multi-Viewport & Rapid Interacti
         await assertCommonPageHealth(page, `${route}@${vp.name}`);
 
         if (route === '/') {
-          // Scroll rapidly down & back to #subjects, plus click subject cards
-          const subjectsSection = page.locator('#subjects');
+          // Scroll rapidly down & back to #portal, plus click portal cards
+          const subjectsSection = page.locator('#portal');
           await subjectsSection.scrollIntoViewIfNeeded();
           await page.waitForTimeout(250);
 
@@ -88,8 +88,8 @@ test.describe('TutorNearMe — Coral Blossom 3D Multi-Viewport & Rapid Interacti
           await page.waitForTimeout(250);
 
           const opacityCheck = await page.evaluate(() => {
-            const section = document.querySelector('#subjects');
-            const cards = Array.from(document.querySelectorAll('#subjects .public-subject-card'));
+            const section = document.querySelector('#portal');
+            const cards = Array.from(document.querySelectorAll('#portal .public-portal-card'));
             return {
               sectionOpacity: section ? getComputedStyle(section).opacity : null,
               cardCount: cards.length,
@@ -103,13 +103,13 @@ test.describe('TutorNearMe — Coral Blossom 3D Multi-Viewport & Rapid Interacti
           });
 
           expect(opacityCheck.sectionOpacity).toBe('1');
-          expect(opacityCheck.cardCount).toBeGreaterThanOrEqual(8);
+          expect(opacityCheck.cardCount).toBe(2);
           for (const op of opacityCheck.cardOpacities) {
             expect(op).toBe('1');
           }
 
-          // Hover rapidly across all subject cards & verify opacity stays 1
-          const subjectCards = page.locator('#subjects .public-subject-card');
+          // Hover rapidly across all portal cards & verify opacity stays 1
+          const subjectCards = page.locator('#portal .public-portal-card');
           const countToHover = Math.min(await subjectCards.count(), 12);
           for (let i = 0; i < countToHover; i++) {
             await subjectCards.nth(i).hover();
@@ -122,13 +122,13 @@ test.describe('TutorNearMe — Coral Blossom 3D Multi-Viewport & Rapid Interacti
             await page.screenshot({ path: path.join(ARTIFACT_DIR, `verify-home-hero-${vp.name}.png`) });
             await subjectsSection.scrollIntoViewIfNeeded();
             await page.waitForTimeout(250);
-            await page.screenshot({ path: path.join(ARTIFACT_DIR, `verify-home-subjects-${vp.name}.png`) });
+            await page.screenshot({ path: path.join(ARTIFACT_DIR, `verify-home-portal-${vp.name}.png`) });
           }
 
-          // Click first subject card rapidly & verify smooth navigation without crash
-          await subjectCards.first().click();
-          await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 10_000 });
-          await assertCommonPageHealth(page, `subject-click@${vp.name}`);
+          // Click first portal card rapidly & verify smooth navigation without crash
+          await subjectCards.first().getByRole('link', { name: 'Khám phá Cổng Người học' }).click();
+          await expect(page).toHaveURL(/\/learner$/, { timeout: 10_000 });
+          await assertCommonPageHealth(page, `portal-click@${vp.name}`);
         } else if (vp.width === 1440) {
           const slug = route.replace('/', '');
           await page.screenshot({ path: path.join(ARTIFACT_DIR, `verify-public-${slug}-${vp.name}.png`) });

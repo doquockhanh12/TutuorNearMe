@@ -44,14 +44,21 @@ test('UI-COMP-S02 mobile class form footer navigation remains usable without cha
   await login(page, 'minhanh', '/learner/post-class');
   await expect(page.locator('.floating-chat-container')).toHaveCount(0);
   const link = page.getByRole('contentinfo').getByRole('link', { name: 'Cổng dành cho Gia sư', exact: true });
-  await link.scrollIntoViewIfNeeded();
-  await expect.poll(() => link.evaluate(element => {
-    const r = element.getBoundingClientRect();
-    return [.15, .5, .85].every(horizontal => {
-      const hit = document.elementFromPoint(r.left + r.width * horizontal, r.top + r.height / 2);
-      return hit === element || element.contains(hit);
-    });
-  })).toBe(true);
+  await expect.poll(async () => {
+    try {
+      await link.scrollIntoViewIfNeeded({ timeout: 1000 });
+      return await link.evaluate(element => {
+        const r = element.getBoundingClientRect();
+        return [.15, .5, .85].every(horizontal => {
+          const hit = document.elementFromPoint(r.left + r.width * horizontal, r.top + r.height / 2);
+          return hit === element || element.contains(hit);
+        });
+      });
+    } catch (error) {
+      if (String(error).includes('not attached')) return false;
+      throw error;
+    }
+  }).toBe(true);
 });
 
 for (const height of [844, 900]) {

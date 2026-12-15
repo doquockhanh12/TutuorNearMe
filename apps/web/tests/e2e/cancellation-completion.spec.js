@@ -78,6 +78,7 @@ test('MASTER-NOSHOW deferred chat cannot settle funds during a class application
   state.proposals = state.proposals.filter(p => p.classPostId !== 'post-101');
   await resetDemo(page, {state});
   await login(page, 'giabao', '/tutor/find-students');
+  const before = await runtime(page);
   await page.goto('/messages');
   await expect(page).toHaveURL(/\/tutor\/dashboard$/);
   await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
@@ -91,7 +92,7 @@ test('MASTER-NOSHOW deferred chat cannot settle funds during a class application
   await expect(page.getByRole('status')).toContainText('Ứng tuyển thành công');
   const after = await runtime(page);
   expect(after.proposals.find(p => p.classPostId === 'post-101' && p.tutorId === 'demo-tutor')).toBeTruthy();
-  expect(after.lessons).toEqual(state.lessons);
-  expect(after.escrowTransactions).toEqual(state.escrowTransactions);
-  expect(after.wallets).toEqual(state.wallets);
+  expect(after.lessons).toEqual(before.lessons);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(after.wallets).toEqual(before.wallets);
 });

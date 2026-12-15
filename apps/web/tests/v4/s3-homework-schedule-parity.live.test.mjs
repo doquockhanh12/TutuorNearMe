@@ -39,7 +39,7 @@ test('native schedule homework mirrors learner and tutor lesson panels', { timeo
     await expect(event).toHaveCount(1); await event.click();
     const dialog = page.getByRole('dialog');
     const link = dialog.getByRole('link', { name: 'Mở chi tiết lớp học' });
-    await expect(link).toHaveAttribute('href', `/learner/classes/${id}?lesson=${lesson.id}`);
+    await expect(link).toHaveAttribute('href', `/learner/classes/${id}?lesson=${lesson.id}&source=request`);
     return { dialog, link };
   }
   try {

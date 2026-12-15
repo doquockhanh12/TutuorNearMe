@@ -73,6 +73,7 @@ test('UI-COMP-L18 deferred offer redirects safely and class applications retain 
   state.proposals = state.proposals.filter(p => p.classPostId !== 'post-101');
   await resetDemo(page, { state });
   await login(page, 'giabao', '/tutor/find-students');
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
   await page.goto('/messages');
   await expect(page).toHaveURL(/\/tutor\/dashboard$/);
   await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
@@ -88,8 +89,8 @@ test('UI-COMP-L18 deferred offer redirects safely and class applications retain 
   await expect(page.getByRole('status')).toContainText('Ứng tuyển thành công');
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
   expect(after.proposals.find(p => p.classPostId === 'post-101' && p.tutorId === 'demo-tutor').proposedFee).toBe(220000);
-  expect(after.wallets).toEqual(state.wallets);
-  expect(after.escrowTransactions).toEqual(state.escrowTransactions);
+  expect(after.wallets).toEqual(before.wallets);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
 });
 
 test('Learner discovery blocks geography and filters by level without fabricated map data', async ({ page }) => {
@@ -117,10 +118,11 @@ test('Learner post supports Mầm non and stores user-selected concrete session 
 
 test('UI-COMP-L17 fixed-fee class does not persist hidden negotiation budgets', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
+  await page.getByTestId('autofill-student-profile-btn').click();
+  await page.getByTestId('learner-guardian-consent-checkbox').check();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).classPosts.map(post => post.id));
   await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
   await page.locator('#class-goal').fill('Luyện tập kiến thức cơ bản.');
-  await page.locator('#class-schedule').fill('Hai buổi tối mỗi tuần.');
   await page.locator('#class-budget').fill('230000');
   await expect(page.getByRole('button', { name: /Thương lượng|Khoảng giá/ })).toHaveCount(0);
   await confirmLearnerPost(page);

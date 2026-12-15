@@ -26,7 +26,7 @@ export function aggregate(files, evidence, full) {
   const passed=count('passed'),missing=count('missing'),failed=count('failed'),skipped=count('skipped');
   if(full){
     if(files.length<655 || passed!==files.length) problems.push('Chưa đạt toàn bộ tệp bắt buộc');
-    for(const job of ['api','web','browser','auth','db','scan','cloud','extra','demo',...Array.from({length:10},(_,i)=>'live-'+i)])
+    for(const job of ['api','web','browser','auth','db','scan','cloud','extra',...Array.from({length:5},(_,i)=>'demo-'+(i+1)),...Array.from({length:10},(_,i)=>'live-'+i)])
       if(!jobs.has(job)) problems.push('Thiếu ' + job);
   }
   if(failed||skipped)problems.push('Có ca lỗi hoặc bị bỏ qua');
@@ -48,6 +48,7 @@ if(import.meta.main){
   report.source=process.env.GITHUB_SERVER_URL+'/'+process.env.GITHUB_REPOSITORY+'/blob/'+report.sha+'/';
   report.date=new Date().toISOString();
   const outcomes=JSON.parse(process.env.TNM_OUTCOMES||'{}');
+  if(Object.values(outcomes).some(v=>['cancelled','failure'].includes(v.result))) report.problems.push('Có công việc thất bại hoặc bị hủy');
   report.jobs=Object.entries(outcomes).map(([key,v])=>[key,v.result]);
   const template=readFileSync(new URL('./test-report.html',import.meta.url),'utf8');
   const data=JSON.stringify(report).replaceAll('<','\\u003c');

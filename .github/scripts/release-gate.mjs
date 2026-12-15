@@ -36,7 +36,7 @@ export async function verify(event, env, get) {
     && run.conclusion === 'success' && run.status === 'completed', 'Latest staging push has not passed for ' + head);
   const { jobs } = await get('/actions/runs/' + run.id + '/jobs?per_page=100');
   for (const name of ['api','web','browser','Integration auth','Integration db','Integration scan','Supabase Staging','Test report',
-    ...['extra', 'demo', ...Array.from({ length: 10 }, (_, i) => 'live-' + i)].map(x => 'Additional tests (' + x + ')'),
+    ...['extra', ...Array.from({ length: 5 }, (_, i) => 'demo-' + (i + 1)), ...Array.from({ length: 10 }, (_, i) => 'live-' + i)].map(x => 'Additional tests (' + x + ')'),
     'Full Staging']) {
     const matches = jobs.filter(job => job.name === name);
     assert.equal(matches.length, 1, 'Missing or ambiguous job ' + name);

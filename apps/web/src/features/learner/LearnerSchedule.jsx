@@ -400,8 +400,6 @@ export default function LearnerSchedule() {
             }}
             onOneClickRefund={(escrowId, amount, reason) => {
               if (!escrowId) {
-                showToast('Đã ghi nhận phản ánh sự cố để đối soát theo quy định buổi học.');
-                setSelectedLesson(null);
                 return;
               }
               const result = refundEscrow(escrowId, amount, reason, selectedLesson.id);
@@ -451,6 +449,7 @@ function LearnerLessonDetailModal({
   const [lessonFeedback, setLessonFeedback] = useState('');
   const [roomOpen, setRoomOpen] = useState(false);
   const [refundReason, setRefundReason] = useState('');
+  const [refundUnavailable, setRefundUnavailable] = useState(false);
 
   const currentLesson = lessons.find(item => item.id === selectedLessonId) || selectedLesson;
   const lesson = currentLesson;
@@ -818,7 +817,7 @@ function LearnerLessonDetailModal({
               <span style={{ fontWeight: 700, fontSize: '0.88rem', display: 'block' }}>Gặp sự cố trong buổi học?</span>
               <small style={{ color: 'var(--text-muted)' }}>Khoản điều chỉnh hoặc hoàn học phí được đối soát sau khi kiểm tra kết quả buổi học và quy định liên quan.</small>
               <label className="lesson-refund-label" htmlFor="lesson-refund-reason">Lý do phản ánh sự cố</label>
-              <select id="lesson-refund-reason" value={refundReason} onChange={event => setRefundReason(event.target.value)}>
+              <select id="lesson-refund-reason" value={refundReason} onChange={event => { setRefundReason(event.target.value); setRefundUnavailable(false); }}>
                 <option value="">Chọn sự cố đã xảy ra</option>
                 <option>Gia sư vắng mặt</option>
                 <option>Gia sư trễ từ 15 phút</option>
@@ -838,15 +837,18 @@ function LearnerLessonDetailModal({
                   navigate(target);
                   return;
                 }
-                if (escrow?.id) {
-                  onOneClickRefund(escrow.id, sessionFee ?? 0, refundReason);
-                } else {
-                  onOneClickRefund(null, 0, refundReason);
-                }
+                if (!escrow?.id) { setRefundUnavailable(true); return; }
+                onOneClickRefund(escrow.id, sessionFee ?? 0, refundReason);
               }}
             >
               <ShieldCheck size={18} /> Gửi phản ánh &amp; yêu cầu xem xét
             </button>
+            {refundUnavailable && <p role="alert">
+              Chưa ghi nhận phản ánh vì buổi học chưa có thông tin ký quỹ.{' '}
+              <Link to={`/appeals?source=lesson_incident&targetType=lesson&targetId=${encodeURIComponent(lesson.id)}&reason=${encodeURIComponent(refundReason)}`}>
+                Mở khiếu nại
+              </Link>
+            </p>}
           </div>
         )}
       </div>

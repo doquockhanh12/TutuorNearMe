@@ -176,10 +176,11 @@ export default function LearnerProfilePage() {
     if (profileBusy) return;
 
     const trimmedName = profileDraft.fullName.trim();
+    const nameChanges = kycMeta.confirmed ? {} : { fullName: trimmedName };
     const trimmedEmail = profileDraft.email.trim();
     const cleanPhone = normalizeLocalPhone(profileDraft.phone);
 
-    if (!trimmedName) {
+    if (!kycMeta.confirmed && !trimmedName) {
       setProfileError('Vui lòng nhập họ và tên.');
       return;
     }
@@ -197,7 +198,7 @@ export default function LearnerProfilePage() {
       setProfileError('');
       try {
         const result = await updateProfile({
-          fullName: trimmedName,
+          ...nameChanges,
           accountType: profileDraft.accountType,
         });
         if (result?.error || result?.ok === false) {
@@ -227,7 +228,7 @@ export default function LearnerProfilePage() {
 
     if (emailChanged || phoneChanged) {
       setVerifyChanges({
-        fullName: trimmedName,
+        ...nameChanges,
         accountType: profileDraft.accountType,
         ...(emailChanged ? { email: trimmedEmail } : {}),
         ...(phoneChanged ? { phone: cleanPhone } : {}),
@@ -237,7 +238,7 @@ export default function LearnerProfilePage() {
     }
 
     const result = updateProfile({
-      fullName: trimmedName,
+      ...nameChanges,
       accountType: profileDraft.accountType,
     });
     if (result?.error) {
@@ -372,6 +373,7 @@ export default function LearnerProfilePage() {
                       <input
                         type="text"
                         value={profileDraft.fullName}
+                        readOnly={kycMeta.confirmed}
                         onChange={(e) => {
                           setProfileDraft((curr) => ({ ...curr, fullName: e.target.value }));
                           setProfileError('');
@@ -379,6 +381,7 @@ export default function LearnerProfilePage() {
                         placeholder="Nhập họ và tên"
                         maxLength={100}
                       />
+                      {kycMeta.confirmed && <small className="learner-profile-field__hint">Họ tên đã được xác minh qua eKYC.</small>}
                     </label>
 
                     <label className="learner-profile-field">

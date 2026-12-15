@@ -29,9 +29,10 @@ test('Stitch search filters, empty state, keyboard dialog and blocked geography'
 
 test('Fixed-fee post confirmation persists an owned class and preserves form errors', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
+  await page.getByTestId('autofill-student-profile-btn').click();
+  await page.getByTestId('learner-guardian-consent-checkbox').check();
   await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
   await page.locator('#class-goal').fill('Củng cố kiến thức và ôn tập cuối kỳ.');
-  await page.locator('#class-schedule').fill('Hai buổi mỗi tuần, tối thứ ba và thứ sáu.');
   await page.locator('#class-budget').fill('250000');
   await expect(page.getByText('Thương lượng', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Tiếp tục: Kiểm tra & Đăng tin' }).click();

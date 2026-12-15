@@ -73,8 +73,12 @@ export function collect(dir,job) {
       const input=readFileSync(join(dir,name),'utf8');
       if(name.endsWith('.jsonl')){
         for(const line of input.split('\n').filter(Boolean)){
-          const item=JSON.parse(line);
-          add(item.file,item.name,item.status,item.ms);
+          try {
+            const item=JSON.parse(line);
+            add(item.file,item.name,item.status,item.ms);
+          } catch {
+            errors.push('Unreadable or unmapped Node test event');
+          }
         }
       } else if(name.endsWith('playwright.json')) playwright(JSON.parse(input));
       else vitest(JSON.parse(input),name);

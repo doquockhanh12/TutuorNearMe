@@ -91,7 +91,9 @@ test('STITCH Tutor fits 305px usable width with classic scrollbar and can log ou
 
 // Current MVP: the inbox is deferred; class discovery is the supported path.
 test('STITCH Tutor deferred inbox redirects to dashboard and class search supports keyboard navigation', async ({page}) => {
-  await resetDemo(page);
+  const state = createDemoState(fixedTime);
+  state.proposals = state.proposals.filter(p => p.classPostId !== 'post-101');
+  await resetDemo(page, {state});
   await login(page, 'giabao', '/tutor/dashboard');
   await page.goto('/messages');
   await expect(page).toHaveURL(/\/tutor\/dashboard$/);

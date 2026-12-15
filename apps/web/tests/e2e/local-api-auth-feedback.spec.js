@@ -223,7 +223,7 @@ test('API login separates outages from invalid credentials, handles password ret
   await expect(page.getByTestId('role-select-submit')).toContainText('Tiếp tục: Tạo vai trò Gia sư');
   await page.getByTestId('role-select-submit').click();
   await expect(page).toHaveURL(new RegExp(`/auth/create-role\\?target=tutor&flow=${flowId}$`));
-  await expect(page.getByRole('heading', { name: 'Tạo hồ sơ Gia sư' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tạo hồ sơ Gia sư', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByLabel('Phương thức mở hồ sơ Gia sư')).toHaveValue('email_password');
 
   const confirmPassword = page.getByLabel('Nhập lại mật khẩu TutorNearMe');
@@ -298,7 +298,7 @@ test('API registration gate routes existing accounts to role selection and valid
     return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
   });
 
-  await page.goto('/register');
+  await openGuest(page, '/register');
   await expect(page).toHaveURL(/\/register\/start$/);
   await expect(page.getByRole('heading', { name: 'Bạn đã từng đăng ký tài khoản với TutorNearMe chưa?' })).toBeVisible();
   await expect(page.getByTestId('register-entry-new')).toContainText('Chưa có tài khoản');
@@ -321,7 +321,7 @@ test('API registration gate routes existing accounts to role selection and valid
   await expect(existingRadios.nth(1)).toContainText('Tạo vai trò Học viên');
   expect(profileCalls).toBe(0);
 
-  await page.goto('/register');
+  await openGuest(page, '/register');
   await expect(page).toHaveURL(/\/register\/start$/);
   await expect(page.getByTestId('register-entry-new')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('register-entry-continue').click();

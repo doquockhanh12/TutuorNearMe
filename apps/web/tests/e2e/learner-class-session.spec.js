@@ -23,7 +23,8 @@ test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & P
     await expect(page.locator('.session-milestone-node')).toHaveCount(12);
     await expect(page.locator('.session-scrubber-badge')).toContainText('7 / 12 buổi hoàn tất');
 
-    // Default active session is Buổi 8 (Đang diễn ra)
+    // Select the eighth session explicitly; the initial selection follows the current lesson.
+    await page.getByRole('button', { name: 'Buổi 8', exact: true }).click();
     await expect(page.locator('.session-lesson-title')).toContainText('Buổi 8 / 12');
     await expect(page.getByRole('heading', { name: 'Nội dung buổi học', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Bài giảng & Tài liệu', exact: true })).toBeVisible();
@@ -64,7 +65,7 @@ test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & P
     await resetDemo(page);
     await login(page, 'minhanh', '/learner/classes/post-108');
 
-    await page.getByRole('button', { name: 'Buổi 1' }).click();
+    await page.getByRole('button', { name: 'Buổi 1', exact: true }).click();
     await expect(page.locator('.session-lesson-title')).toContainText('Buổi 1 / 3');
     await expect(page.getByText('Chưa nộp bài')).toBeVisible();
 

@@ -6,7 +6,7 @@ if (process.env.TNM_S4_SIMULATED !== '1') throw new Error('S4 simulated profile 
 if (!process.env.S1_API_DIST || !process.env.S1_WEB_DIST) throw new Error('S4 requires explicit API and Web artifacts');
 const apiRoot = resolve(process.cwd(), process.env.S1_API_DIST);
 const target = pathToFileURL(resolve(apiRoot, 'payments/sandbox-provider.js')).href;
-const harness = pathToFileURL(resolve('apps/web/tests/v4/s1-live/harness.mjs')).href;
+const harness = new URL('./s1-live/harness.mjs', import.meta.url).href;
 const key = Symbol.for('tnm.s4.simulated.profile');
 const replaceOnce = (source, needle, replacement) => {
   if (source.split(needle).length !== 2) throw new Error('S4 profile anchor mismatch; refusing to run');

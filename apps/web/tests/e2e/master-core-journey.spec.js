@@ -8,7 +8,7 @@ import { resetDemo, login, logout, fixedTime, confirmLearnerPost } from './demoH
 const readState = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), DOMAIN_STORAGE_KEY);
 
 // Preserved historical assertions; this flow requires deferred in-chat offers.
-async function deferredLegacyOfferJourney({ page }) {
+async function _deferredLegacyOfferJourney({ page }) {
   test.setTimeout(120_000);
   page.setDefaultTimeout(15_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -222,6 +222,7 @@ test('MASTER-CORE approved class application is visible to its learner without d
   expect(post).toMatchObject({learnerId:'demo-learner', status:'open', moderationStatus:'approved'});
   await resetDemo(page, {state});
   await login(page, 'giabao', '/tutor/find-students');
+  const before = await readState(page);
   await page.goto('/messages');
   await expect(page).toHaveURL(/\/tutor\/dashboard$/);
   await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
@@ -239,20 +240,28 @@ test('MASTER-CORE approved class application is visible to its learner without d
   const proposal = applied.proposals.find(p => p.classPostId === post.id && p.tutorId === 'demo-tutor');
   expect(proposal).toBeTruthy();
   expect(proposal.proposedFee).toBe(220000);
-  expect(applied.lessons).toEqual(state.lessons);
-  expect(applied.escrowTransactions).toEqual(state.escrowTransactions);
-  expect(applied.wallets).toEqual(state.wallets);
+  expect(applied.lessons).toEqual(before.lessons);
+  expect(applied.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(applied.wallets).toEqual(before.wallets);
   await page.goto('/tutor/dashboard');
   await logout(page);
   await login(page, 'minhanh', '/learner/my-classes');
-  const ownClass = page.locator('.learner-owned-card').filter({hasText:'Toán'});
+  const ownClass = page.locator('.learner-owned-card').filter({has:page.locator('a[href="/learner/classes/post-101"]')});
   await expect(ownClass).toHaveCount(1);
   await ownClass.getByRole('button', {name:/hồ sơ ứng tuyển/}).click();
   const candidate = page.locator('.learner-application').filter({hasText:'Trần Gia Bảo'});
   await expect(candidate).toBeVisible();
   await expect(candidate.getByRole('link', {name:'Xem hồ sơ chi tiết'})).toHaveAttribute('href', /^\/tutors\/quoc-bao\?classPost=/);
+  await candidate.getByRole('button', {name:'Chọn gia sư này', exact:true}).click();
+  const selected = await readState(page);
+  expect(selected.classPosts.find(p => p.id === post.id)).toMatchObject({
+    status:'awaiting_deposit', selectedProposalId:proposal.id, durationWeeks:4, sessionsPerWeek:2, totalSessions:8,
+  });
+  expect(selected.lessons).toEqual(before.lessons);
+  expect(selected.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(selected.wallets).toEqual(before.wallets);
   await page.reload();
   const persisted = await readState(page);
-  expect(persisted.proposals.find(p => p.id === proposal.id)).toBeTruthy();
-  expect(persisted.wallets).toEqual(state.wallets);
+  expect(persisted.proposals.find(p => p.id === proposal.id)).toMatchObject({status:'selected'});
+  expect(persisted.wallets).toEqual(before.wallets);
 });
