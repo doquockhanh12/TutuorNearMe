@@ -1,7 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { allowed, firebaseConfig, publicScreen, savePreference, subscribe } from './measurement.js';
-import frameScript from './firebase-frame.js?url&no-inline';
 
 const config = firebaseConfig(import.meta.env);
 
@@ -33,5 +32,5 @@ export function FirebaseAnalytics() {
   // Navigating away or withdrawing consent destroys the entire SDK context.
   return <iframe key={screen} hidden title="Thống kê lượt xem" referrerPolicy="no-referrer"
     data-screen={screen} data-firebase={JSON.stringify(config)}
-    srcDoc={`<meta name="referrer" content="no-referrer"><script type="module" src="${frameScript}"></script>`} />;
+    src="/analytics-frame.html" />;
 }

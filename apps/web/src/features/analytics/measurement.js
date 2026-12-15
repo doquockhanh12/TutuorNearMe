@@ -11,15 +11,25 @@ export function firebaseConfig(env) {
   return { apiKey, projectId, appId, measurementId };
 }
 
+const screens = new Map([
+  ['/', 'home'],
+  ['/learner', 'learner_intro'],
+  ['/tutor', 'tutor_intro'],
+  ['/help', 'help'],
+]);
+
 export function publicScreen({ pathname, search, hash }) {
   if (search || hash) return null;
-  switch (pathname) {
-    case '/': return 'home';
-    case '/learner': return 'learner_intro';
-    case '/tutor': return 'tutor_intro';
-    case '/help': return 'help';
-    default: return null;
+  return screens.get(pathname) ?? null;
+}
+
+export function publicPage(screen, origin) {
+  for (const [path, label] of screens) {
+    if (label === screen) {
+      return { page_title: label, page_location: new URL(path, origin).href, page_referrer: '' };
+    }
   }
+  return null;
 }
 
 export function allowed() {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowed, firebaseConfig, publicScreen, savePreference, subscribe } from '../src/features/analytics/measurement.js';
+import { allowed, firebaseConfig, publicPage, publicScreen, savePreference, subscribe } from '../src/features/analytics/measurement.js';
 import { recordView } from '../src/features/analytics/firebase-frame.js';
 
 const env = {
@@ -34,6 +34,7 @@ test('only fixed public screens without queries or fragments can be measured', (
 function browser(t) {
   const data = new Map();
   globalThis.window = Object.assign(new EventTarget(), {
+    location: { origin: 'https://example.org', pathname: '/analytics-frame.html' },
     localStorage: { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) },
   });
   t.after(() => { delete globalThis.window; });
@@ -48,6 +49,7 @@ test('no SDK load without consent and withdrawal during loading cancels measurem
   assert.equal(allowed(), false);
   await recordView(frame, load);
   assert.equal(load.mock.callCount(), 0);
+  assert.equal(window.dataLayer, undefined);
   savePreference(true);
   await recordView(frame, load);
   assert.equal(load.mock.callCount(), 1);
@@ -64,11 +66,40 @@ test('unsupported contexts and navigation away during SDK checks cancel initiali
   await recordView(frame, async () => [{}, { isSupported: async () => { frame.isConnected = false; return true; } }]);
 });
 
-test('one manual view has no URL, title from the DOM, referrer, user data or ad consent', async t => {
+test('only a fixed public path can appear in the page location', () => {
+  for (const pathname of ['/', '/learner', '/tutor', '/help']) {
+    const label = publicScreen({ pathname });
+    const page = publicPage(label, 'https://example.org');
+    assert.equal(page.page_location, 'https://example.org' + pathname);
+    assert.equal(page.page_referrer, '');
+  }
+  for (const label of ['constructor', 'toString', 'home?secret', '../login', 'https://bad.example/', undefined]) {
+    assert.equal(publicPage(label, 'https://example.org'), null);
+  }
+});
+
+test('an invalid screen cannot start the SDK even with consent', async t => {
+  const frame = browser(t);
+  savePreference(true);
+  frame.dataset.screen = 'profile';
+  const load = t.mock.fn();
+  await recordView(frame, load);
+  assert.equal(load.mock.callCount(), 0);
+});
+
+test('one manual view uses a public path without DOM title, referrer, user data or ad consent', async t => {
   const frame = browser(t);
   savePreference(true);
   const sdk = {
-    isSupported: async () => true, setConsent: t.mock.fn(), initializeAnalytics: t.mock.fn(() => 'instance'),
+    isSupported: async () => true, setConsent: t.mock.fn(), initializeAnalytics: t.mock.fn(() => {
+      const [consent, defaults] = window.dataLayer;
+      assert.deepEqual(Array.from(consent).slice(0, 2), ['consent', 'default']);
+      assert.equal(consent[2].ad_storage, 'denied');
+      assert.equal(defaults[0], 'set');
+      assert.equal(defaults[1].send_page_view, false);
+      assert.equal(defaults[1].page_location, 'https://example.org/');
+      return 'instance';
+    }),
     logEvent: t.mock.fn(), setAnalyticsCollectionEnabled: t.mock.fn(),
   };
   await recordView(frame, async () => [{ initializeApp: config => config }, sdk]);
@@ -78,7 +109,7 @@ test('one manual view has no URL, title from the DOM, referrer, user data or ad 
   assert.equal(config.allow_google_signals, false);
   assert.equal(sdk.logEvent.mock.callCount(), 1);
   assert.deepEqual(sdk.logEvent.mock.calls[0].arguments, ['instance', 'page_view', {
-    page_title: 'home', page_location: '', page_referrer: '',
+    page_title: 'home', page_location: 'https://example.org/', page_referrer: '',
   }]);
   window.dispatchEvent(new Event('pagehide'));
   assert.deepEqual(sdk.setAnalyticsCollectionEnabled.mock.calls[0].arguments, ['instance', false]);
