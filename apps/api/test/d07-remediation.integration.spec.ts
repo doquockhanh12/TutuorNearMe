@@ -1,3 +1,7 @@
+import { AuthScopeMiddleware } from '../src/auth/auth-scope.js';
+import { seedV5FundingFixture } from './v5-funding-fixture.js';
+import { loginV5Fixture, v5Headers, type V5FixtureSession } from './v5-session-fixture.js';
+import { acceptRoleTerms } from './v5-class-fixture.js';
 import 'reflect-metadata';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
@@ -10,9 +14,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 
-type Actor = { userId: string; token: string; tutorId?: string };
-type Interval = { startsAt: string; endsAt: string };
-type Available = Interval & { id: string };
+type Actor = V5FixtureSession & { userId: string; tutorId?: string };
 
 describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation on real GoTrue and restricted tnm_backend', () => {
   let app: INestApplication;
@@ -26,7 +28,6 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
   let levels: string[];
   let math: string;
   let english: string;
-  let nextDay = 180;
   const base = process.env.AUTH02_TEST_SUPABASE_URL!;
 
   function id(body: Record<string, unknown>): string {
@@ -34,15 +35,16 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
     return body.id;
   }
   function api(who: Actor, method: 'get' | 'post' | 'put' | 'patch', path: string, body?: object) {
-    const call = request(app.getHttpServer())[method](`/api/${path}`).set('Authorization', `Bearer ${who.token}`);
+    const call = request(app.getHttpServer())[method](`/api/${path}`).set(v5Headers(who));
     return body === undefined ? call : call.send(body);
   }
+  let phoneSequence = 10;
   async function actor(role: 'learner' | 'tutor'): Promise<Actor> {
     const email = `d07-${randomUUID()}@example.test`;
     const password = randomBytes(20).toString('hex');
     const created = await fetch(`${base}/auth/v1/admin/users`, {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.AUTH02_TEST_ADMIN_TOKEN}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, email_confirm: true }),
+      body: JSON.stringify({ email, password, email_confirm: true, phone: '+131255501' + phoneSequence++, phone_confirm: true }),
     });
     expect(created.status).toBe(200);
     const auth = await created.json();
@@ -56,69 +58,112 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
     [userId, Buffer.from('synthetic-test-ciphertext'), randomBytes(32), '0'.repeat(64)]);
     const tutorId = role === 'tutor' ? id((await admin.query(`INSERT INTO public.tutor_profiles(user_id,public_slug,
       moderation_status,session_minutes) VALUES($1,$2,'approved',45) RETURNING id`, [userId, `d07-${randomUUID()}`])).rows[0]) : undefined;
-    const login = await fetch(`${base}/auth/v1/token?grant_type=password`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
-    });
-    expect(login.status).toBe(200);
-    const token = (await login.json()).access_token;
-    if (typeof token !== 'string') throw new Error('Real provider did not return an access token');
-    return { userId, tutorId, token };
+    await acceptRoleTerms(admin, userId, tutorId);
+    await seedV5FundingFixture(admin, userId, role);
+    const session = await loginV5Fixture({ app, admin, authUserId: auth.id, userId, email, password, role });
+    return { userId, tutorId, ...session };
   }
-  function interval(minutes = 120): Interval {
-    const start = new Date(); start.setUTCDate(start.getUTCDate() + nextDay++); start.setUTCHours(11, 0, 0, 0);
-    return { startsAt: start.toISOString(), endsAt: new Date(start.getTime() + minutes * 60000).toISOString() };
-  }
-  function shift(time: string, minutes: number) { return new Date(new Date(time).getTime() + minutes * 60000).toISOString(); }
-  function range(slot: Interval) { return { from: slot.startsAt, to: shift(slot.startsAt, 24 * 60) }; }
-  async function publish(slots: Interval[]): Promise<Available[]> {
-    const bounds = range(slots[0]);
-    const current = await api(tutor, 'get', `tutors/me/availability?from=${bounds.from}&to=${bounds.to}`).expect(200);
-    const saved = await api(tutor, 'put', 'tutors/me/availability', {
-      ...bounds, expectedRevision: current.body.availability_revision, slots,
-    }).expect(200);
-    return slots.map(slot => {
-      const match = saved.body.slots.find((row: { status: string; starts_at: string; ends_at: string }) =>
-        row.status === 'available' && row.starts_at === slot.startsAt && row.ends_at === slot.endsAt);
-      return { ...slot, id: id(match) };
-    });
-  }
+  const timezone = 'Asia/Ho_Chi_Minh';
+  type Weekly = { weekday: number; startsAt: string };
+  type PublishedSlot = Weekly & { id: string };
+  const weekly = (weekday: number, startsAt = '18:00'): Weekly => ({ weekday, startsAt });
+  const calendar = Array.from({ length: 7 }, (_, i) => [weekly(i + 1, '08:00'), weekly(i + 1, '13:00'), weekly(i + 1)]).flat();
+  const consent = () => ({ operationId: randomUUID(), paymentConsent: true });
+
   async function offering(disciplineId: string, fee: string, minutes: number, educationLevelIds: string[]) {
-    return id((await api(tutor, 'post', 'tutors/me/offerings', {
-      operationId: randomUUID(), disciplineId, title: `${minutes === 60 ? 'Math' : 'English'} D07 fixed class`,
+    const created = await api(tutor, 'post', 'tutors/me/offerings', {
+      operationId: randomUUID(), disciplineId, title: minutes === 60 ? 'Mathematics foundations' : 'English communication',
       feePerSessionMinor: fee, sessionMinutes: minutes, formats: ['online'], educationLevelIds,
-    }).expect(201)).body);
+      schedule: { timezone, slots: calendar },
+    }).expect(201);
+    expect(created.body.status).toBe('active');
+    return id(created.body);
   }
-  async function propose(offeringId: string, slots: Available[]) {
-    const input = { operationId: randomUUID(), offeringId, availabilitySlotIds: slots.map(slot => slot.id), format: 'online' };
-    return { input, body: (await api(learner, 'post', 'requests', input).expect(201)).body };
+
+  async function slot(offeringId: string, selection: Weekly) {
+    const detail = await api(tutor, 'get', `tutors/me/offerings/${offeringId}`).expect(200);
+    const slots: PublishedSlot[] = detail.body.schedule.weeklySlots;
+    expect(slots).toHaveLength(calendar.length);
+    const item = slots.find(s => s.weekday === selection.weekday && s.startsAt === selection.startsAt);
+    if (!item || !isUUID(item.id)) throw new Error('Missing weekly offering slot');
+    return item.id;
   }
-  async function postClass(slots: Interval[], educationLevelIds = levels, fee = '175000') {
-    const body = (await api(learner, 'post', 'classes', {
-      operationId: randomUUID(), disciplineId: disciplines[0], title: 'D07 exact Learner sessions',
-      learningGoal: 'Synthetic fixed learning goal', feePerSessionMinor: fee,
-      sessionMinutes: (new Date(slots[0].endsAt).getTime() - new Date(slots[0].startsAt).getTime()) / 60000,
-      format: 'online', educationLevelIds, slots,
-    }).expect(201)).body;
-    await admin.query("UPDATE public.class_posts SET moderation_status='approved' WHERE id=$1", [id(body)]);
-    return body;
+
+  async function propose(offeringId: string, selections: Weekly[], who = learner) {
+    const scheduleSlotIds = await Promise.all(selections.map(s => slot(offeringId, s)));
+    const input = { operationId: randomUUID(), offeringId, scheduleSlotIds, format: 'online' };
+    const response = await api(who, 'post', 'requests', input).expect(201);
+    return { id: id(response.body), input, body: response.body };
   }
+
+  async function postClass(slots: Weekly[]) {
+    const created = await api(learner, 'post', 'classes', {
+      operationId: randomUUID(), disciplineId: disciplines[0], title: slots.length === 1 ? 'Evening study' : 'Weekly study group',
+      learningGoal: 'Synthetic fixed learning goal', feePerSessionMinor: '175000',
+      sessionMinutes: 45, format: 'online', educationLevelIds: [levels[0]], schedule: { timezone, slots },
+    }).expect(201);
+    const postId = id(created.body);
+    expect((await admin.query('SELECT moderation_status FROM public.class_posts WHERE id=$1', [postId])).rows)
+      .toEqual([{ moderation_status: 'approved' }]);
+    return postId;
+  }
+
   async function lessons(requestId: string) {
-    return (await admin.query(`SELECT id,starts_at,ends_at,fee_per_session_minor::text AS fee,
-      education_level_id,education_level_ids_snapshot FROM public.lessons WHERE request_id=$1 ORDER BY starts_at`, [requestId])).rows;
+    return (await admin.query(`SELECT id, starts_at, ends_at, fee_per_session_minor::text AS fee,
+      education_level_id, education_level_ids_snapshot FROM public.lessons WHERE request_id=$1 ORDER BY starts_at`, [requestId])).rows;
   }
-  async function availability(slotIds: string[]) {
-    return (await admin.query(`SELECT id,status,invalidated_at FROM public.tutor_availability_slots
-      WHERE id=ANY($1::uuid[]) ORDER BY starts_at`, [slotIds])).rows;
-  }
+
   async function requestLevels(requestId: string) {
     return (await admin.query('SELECT education_level_id FROM public.request_levels WHERE request_id=$1 ORDER BY education_level_id', [requestId]))
       .rows.map(row => row.education_level_id);
   }
-  function warning(body: { availabilityWarnings?: unknown[] }, slot: Available) {
-    expect(body.availabilityWarnings).toEqual(expect.arrayContaining([expect.objectContaining({
-      slotId: slot.id, startsAt: slot.startsAt, endsAt: slot.endsAt,
-      code: 'ENTIRE_AVAILABILITY_SLOT_INVALIDATED', message: expect.any(String),
-    })]));
+
+  async function schedule(requestId: string) {
+    return (await admin.query('SELECT id,starts_at,ends_at FROM public.request_schedule_slots WHERE request_id=$1 ORDER BY starts_at', [requestId])).rows;
+  }
+
+  function verifySeries(rows: { starts_at: Date; ends_at: Date }[], selected: Weekly, minutes: number) {
+    expect(rows).toHaveLength(4);
+    for (let i = 0; i < 4; i++) {
+      const local = new Date(rows[i].starts_at.getTime() + 7 * 3600000);
+      expect(local.getUTCDay() || 7).toBe(selected.weekday);
+      expect(local.toISOString().slice(11, 16)).toBe(selected.startsAt);
+      expect(rows[i].ends_at.getTime() - rows[i].starts_at.getTime()).toBe(minutes * 60000);
+      expect(rows[i].starts_at.getTime() - rows[0].starts_at.getTime()).toBe(i * 7 * 86400000);
+    }
+  }
+
+  async function accept(requestId: string) {
+    const input = { operationId: randomUUID() };
+    const replies = await Promise.all([0, 1].map(() => api(tutor, 'post', `requests/${requestId}/accept`, input).expect(200)));
+    expect(replies[1].body).toEqual(replies[0].body);
+    expect(await lessons(requestId)).toEqual([]);
+  }
+
+  async function fund(requestId: string, who = learner) {
+    const res = await api(who, 'post', `requests/${requestId}/fund`, { operationId: randomUUID() }).expect(200);
+    expect(res.body).toMatchObject({ requestId, fundingStatus: 'reserved', currency: 'VND' });
+    return res.body;
+  }
+
+  async function outcome(requestId: string) {
+    const status = async () => (await admin.query('SELECT status FROM public.tutoring_requests WHERE id=$1', [requestId])).rows[0].status;
+    await expect.poll(status, { timeout: 18000, intervals: [100, 250, 500] }).not.toBe('pending');
+    return status();
+  }
+
+  async function booked(requestId: string, count = 4) {
+    expect(await outcome(requestId)).toBe('accepted');
+    const rows = await lessons(requestId);
+    expect(rows).toHaveLength(count);
+    const times = (items: typeof rows) => items.map(r => [r.starts_at, r.ends_at]);
+    expect(times(rows)).toEqual(times(await schedule(requestId)));
+    return rows;
+  }
+
+  async function noBooking(requestId: string) {
+    expect(await lessons(requestId)).toEqual([]);
+    expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=$1', [requestId])).rows).toEqual([]);
   }
 
   beforeAll(async () => {
@@ -139,12 +184,15 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
       AUTH_SESSION_ADMISSION_READY: 'true', APP_ORIGIN: 'https://127.0.0.1:3000', FRONTEND_URL: 'https://127.0.0.1:3000',
       CSRF_HMAC_KEY: randomBytes(32).toString('base64url') });
     const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(ConfigService).useValue(config).compile();
-    app = module.createNestApplication(); app.use(cookieParser()); app.setGlobalPrefix('api');
+    app = module.createNestApplication(); app.use(cookieParser()); const scope = new AuthScopeMiddleware(); app.use(scope.use.bind(scope)); app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })); await app.init();
+    // Reset the previous suite's persistent admission counters before fixture logins.
+    // The run marker and loopback database have already been verified above.
+    await admin.query('DELETE FROM tnm_private.api_rate_limit_buckets');
     learner = await actor('learner'); outsider = await actor('learner'); tutor = await actor('tutor'); otherTutor = await actor('tutor');
     disciplines = (await admin.query("SELECT id FROM public.disciplines WHERE is_active AND level_scheme IN ('academic','mixed') ORDER BY id LIMIT 2"))
       .rows.map(row => row.id);
-    levels = (await admin.query('SELECT id FROM public.education_levels WHERE is_active AND is_selectable ORDER BY id LIMIT 2'))
+    levels = (await admin.query("SELECT id FROM public.education_levels WHERE is_active AND is_selectable AND code IN ('GRADE_6','GRADE_7') ORDER BY code"))
       .rows.map(row => row.id);
     expect(disciplines).toHaveLength(2); expect(levels).toHaveLength(2);
     math = await offering(disciplines[0], '150000', 60, [levels[0]]);
@@ -153,169 +201,151 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
   beforeEach(async () => { await admin.query('DELETE FROM tnm_private.api_rate_limit_buckets'); });
   afterAll(async () => { await app?.close(); await backend?.end(); await admin?.end(); });
 
-  it('books Math 18–19 from shared 18–20, invalidates the whole source and permits manual leftover re-add', async () => {
-    const [slot] = await publish([interval()]);
-    const proposed = await propose(math, [slot]);
-    expect(proposed.body.feePerSessionMinor).toBe('150000');
-    const schedule = (await admin.query('SELECT starts_at,ends_at,source_tutor_availability_slot_id FROM public.request_schedule_slots WHERE request_id=$1', [proposed.body.id])).rows[0];
-    expect(schedule.starts_at.toISOString()).toBe(slot.startsAt);
-    expect(schedule.ends_at.toISOString()).toBe(shift(slot.startsAt, 60));
-    expect(schedule.source_tutor_availability_slot_id).toBe(slot.id);
-    expect(await requestLevels(proposed.body.id)).toEqual([levels[0]]);
-    await api(otherTutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(404);
-    await api(outsider, 'get', `requests/${proposed.body.id}`).expect(404);
-    const detail = await api(tutor, 'get', `requests/${proposed.body.id}`).expect(200);
-    warning(detail.body, slot);
-    const accepted = await Promise.all([api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200),
-      api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200)]);
-    expect(accepted[1].body).toEqual(accepted[0].body);
-    const booked = await lessons(proposed.body.id);
-    expect(booked).toHaveLength(1);
-    expect(booked[0]).toMatchObject({ fee: '150000', education_level_id: levels[0], education_level_ids_snapshot: [levels[0]] });
-    expect(booked[0].starts_at.toISOString()).toBe(slot.startsAt); expect(booked[0].ends_at.toISOString()).toBe(shift(slot.startsAt, 60));
-    expect((await availability([slot.id]))[0]).toMatchObject({ status: 'invalidated', invalidated_at: expect.any(Date) });
-    const bounds = range(slot);
-    const remaining = (await api(tutor, 'get', `tutors/me/availability?from=${bounds.from}&to=${bounds.to}`).expect(200)).body.slots;
-    expect(remaining.filter((row: { status: string }) => row.status === 'available')).toEqual([]);
-    const [manual] = await publish([{ startsAt: shift(slot.startsAt, 60), endsAt: slot.endsAt }]);
-    expect(manual.id).not.toBe(slot.id);
-    expect(await lessons(proposed.body.id)).toEqual(booked);
-    expect((await api(learner, 'post', 'requests', proposed.input).expect(201)).body).toEqual(proposed.body);
-    expect((await api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200)).body).toEqual(accepted[0].body);
+  it('binds four weekly Math lessons only after tutor consent and learner funding and keeps the offering independent', async () => {
+    const selection = weekly(1);
+    const request = await propose(math, [selection]);
+    expect(request.body.feePerSessionMinor).toBe('150000');
+    verifySeries(await schedule(request.id), selection, 60);
+    expect(await requestLevels(request.id)).toEqual([levels[0]]);
+    await api(otherTutor, 'post', `requests/${request.id}/accept`, {operationId:randomUUID()}).expect(404);
+    await api(outsider, 'get', `requests/${request.id}`).expect(404);
+    await api(tutor, 'get', `requests/${request.id}`).expect(200);
+    await accept(request.id);
+    await api(outsider, 'post', `requests/${request.id}/fund`, {operationId:randomUUID()}).expect(404);
+    expect(await fund(request.id)).toMatchObject({ amountMinor:'600000', sessionCount:4 });
+    const rows = await booked(request.id);
+    verifySeries(rows, selection, 60);
+    for (const row of rows) expect(row).toMatchObject({ fee: '150000', education_level_id: levels[0], education_level_ids_snapshot: [levels[0]] });
+    expect(await slot(math, selection)).toBe(request.input.scheduleSlotIds[0]);
+    expect(await slot(english, selection)).not.toBe(request.input.scheduleSlotIds[0]);
   });
 
-  it('accepts individually chosen slot durations and rejects a slot too short for the selected offering', async () => {
-    const [short] = await publish([interval(59)]);
-    const input = { operationId: randomUUID(), offeringId: math, availabilitySlotIds: [short.id], format: 'online' };
-    await api(learner, 'post', 'requests', input).expect(409);
-    expect((await admin.query('SELECT operation_id FROM public.core_api_mutation_receipts WHERE operation_id=$1', [input.operationId])).rows).toEqual([]);
-    expect((await availability([short.id]))[0].status).toBe('available');
-    const [longer] = await publish([interval(137)]);
-    const proposed = await propose(english, [longer]);
-    await api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200);
-    const booked = (await lessons(proposed.body.id))[0];
-    expect(booked.fee).toBe('200000'); expect(booked.ends_at.toISOString()).toBe(shift(longer.startsAt, 120));
-    expect(booked.education_level_id).toBeNull(); expect(booked.education_level_ids_snapshot.sort()).toEqual([...levels].sort());
+  it('rejects a weekly slot from another offering and applies each offering duration without client overrides', async () => {
+    const selection = weekly(2);
+    const foreign = await slot(math, selection);
+    const input = { operationId: randomUUID(), offeringId: english, scheduleSlotIds: [foreign], format: 'online' };
+    expect((await api(learner, 'post', 'requests', input).expect(409)).body.code).toBe('OFFERING_SCHEDULE_REQUIRED');
+    await api(learner, 'post', 'requests', { ...input, operationId: randomUUID(), sessionMinutes: 15 }).expect(400);
+    const request = await propose(english, [selection]);
+    verifySeries(await schedule(request.id), selection, 120);
+    await accept(request.id);
+    expect(await fund(request.id)).toMatchObject({ amountMinor:'800000', sessionCount:4 });
+    const rows = await booked(request.id);
+    verifySeries(rows, selection, 120);
+    for (const row of rows) {
+      expect(row.education_level_id).toBeNull();
+      expect(row.education_level_ids_snapshot.sort()).toEqual([...levels].sort());
+    }
   });
 
-  it('serializes acceptance of different offerings against the same Tutor pool', async () => {
-    const [slot] = await publish([interval()]);
-    const a = await propose(math, [slot]); const b = await propose(english, [slot]);
-    const responses = await Promise.all([api(tutor, 'post', `requests/${a.body.id}/accept`, {}), api(tutor, 'post', `requests/${b.body.id}/accept`, {})]);
-    expect(responses.map(response => response.status).sort((a, b) => a - b)).toEqual([200, 409]);
-    const winner = responses[0].status === 200 ? a : b; const loser = winner === a ? b : a;
-    expect(await lessons(winner.body.id)).toHaveLength(1); expect(await lessons(loser.body.id)).toEqual([]);
-    expect((await admin.query('SELECT status FROM public.tutoring_requests WHERE id=$1', [loser.body.id])).rows).toEqual([{ status: 'schedule_conflict' }]);
-    expect((await availability([slot.id]))[0].status).toBe('invalidated');
-    expect((await api(tutor, 'post', `requests/${winner.body.id}/accept`, {}).expect(200)).body.id).toBe(winner.body.id);
+  it('serializes conflicting funded weekly requests from independent offerings for one tutor', async () => {
+    const requests = [await propose(math, [weekly(3)]), await propose(english, [weekly(3)], outsider)];
+    for (const r of requests) await accept(r.id);
+    await Promise.all([fund(requests[0].id), fund(requests[1].id, outsider)]);
+    const statuses = await Promise.all(requests.map(r => outcome(r.id)));
+    expect([...statuses].sort()).toEqual(['accepted','schedule_conflict']);
+    await booked(requests[statuses.indexOf('accepted')].id);
+    await noBooking(requests[statuses.indexOf('schedule_conflict')].id);
   });
 
-  it('preserves the whole shared source slot when a fixed invitation uses a shorter offering duration', async () => {
-    const [slot] = await publish([interval()]);
+  it('binds the four exact weekly sessions of a fixed-price invitation once and preserves the other offering', async () => {
+    const selection = weekly(4);
+    const selected = await slot(math, selection);
     const conversation = await api(learner, 'post', 'conversations', { operationId: randomUUID(), counterpartyUserId: tutor.userId }).expect(201);
     const invitation = await api(tutor, 'post', `conversations/${conversation.body.id}/invitations`, {
-      operationId: randomUUID(), offeringId: math, availabilitySlotIds: [slot.id], format: 'online',
+      operationId: randomUUID(), offeringId: math, scheduleSlotIds: [selected], format: 'online',
     }).expect(201);
-    const effective = (await admin.query('SELECT starts_at,ends_at,source_tutor_availability_slot_id FROM public.offer_session_slots WHERE offer_id=$1', [invitation.body.offerId])).rows[0];
-    expect(effective.starts_at.toISOString()).toBe(slot.startsAt); expect(effective.ends_at.toISOString()).toBe(shift(slot.startsAt, 60));
-    expect(effective.source_tutor_availability_slot_id).toBe(slot.id);
-    expect((await availability([slot.id]))[0].status).toBe('available');
-    const accepted = await api(learner, 'post', `commercial-offers/${invitation.body.offerId}/accept`, {}).expect(200);
-    const [booked] = await lessons(accepted.body.id);
-    expect(booked.fee).toBe('150000'); expect(booked.ends_at.toISOString()).toBe(shift(slot.startsAt, 60));
-    expect(booked.education_level_ids_snapshot).toEqual([levels[0]]);
-    expect((await availability([slot.id]))[0].status).toBe('invalidated');
-    expect((await api(learner, 'post', `commercial-offers/${invitation.body.offerId}/accept`, {}).expect(200)).body).toEqual(accepted.body);
-    expect(await lessons(accepted.body.id)).toEqual([booked]);
+    const proposed = (await admin.query('SELECT starts_at,ends_at FROM public.offer_session_slots WHERE offer_id=$1 ORDER BY starts_at', [invitation.body.offerId])).rows;
+    verifySeries(proposed, selection, 60);
+    const path = `commercial-offers/${invitation.body.offerId}/accept`;
+    const input = consent();
+    await api(learner, 'post', path, {operationId:randomUUID()}).expect(400);
+    const accepted = (await api(learner,'post',path,input).expect(200)).body;
+    const rows = await booked(accepted.requestId);
+    expect(rows.map(r => ({starts_at:r.starts_at, ends_at:r.ends_at}))).toEqual(proposed);
+    for (const row of rows) expect(row).toMatchObject({fee:'150000',education_level_ids_snapshot:[levels[0]]});
+    expect((await api(learner,'post',path,input).expect(200)).body).toEqual(accepted);
+    expect(await lessons(accepted.requestId)).toEqual(rows);
+    expect(await slot(english, selection)).not.toBe(selected);
   });
 
-  it('rolls every earlier session back when a later selected session was consumed by another offering', async () => {
-    const first = interval(); const second = { startsAt: shift(first.startsAt, 180), endsAt: shift(first.startsAt, 300) };
-    const slots = await publish([first, second]);
-    const multi = await propose(math, slots); const competing = await propose(english, [slots[1]]);
-    await api(tutor, 'post', `requests/${competing.body.id}/accept`, {}).expect(200);
-    const before = await lessons(competing.body.id);
-    await api(tutor, 'post', `requests/${multi.body.id}/accept`, {}).expect(409);
-    expect(await lessons(multi.body.id)).toEqual([]);
-    expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=$1', [multi.body.id])).rows).toEqual([]);
-    expect((await availability(slots.map(slot => slot.id))).map(slot => slot.status)).toEqual(['available', 'invalidated']);
-    expect((await admin.query('SELECT status FROM public.tutoring_requests WHERE id=$1', [multi.body.id])).rows).toEqual([{ status: 'schedule_conflict' }]);
-    expect(await lessons(competing.body.id)).toEqual(before);
+  it('rejects the whole weekly request if another offering already occupies one proposed time', async () => {
+    const winner = await propose(english,[weekly(5)]);
+    await accept(winner.id);
+    await fund(winner.id);
+    const original = await booked(winner.id);
+    const conflicting = await propose(math,[weekly(5,'13:00'),weekly(5)],outsider);
+    expect(await schedule(conflicting.id)).toHaveLength(8);
+    await accept(conflicting.id);
+    await fund(conflicting.id,outsider);
+    expect(await outcome(conflicting.id)).toBe('schedule_conflict');
+    await noBooking(conflicting.id);
+    expect(await lessons(winner.id)).toEqual(original);
   });
 
-  it('rolls snapshot insertion and both invalidations back after a real failure on the second lesson, then safely retries', async () => {
-    const first = interval(); const second = { startsAt: shift(first.startsAt, 180), endsAt: shift(first.startsAt, 300) };
-    const slots = await publish([first, second]); const proposed = await propose(math, slots);
-    const constraint = `d07_rollback_${randomUUID().replaceAll('-', '')}`;
+  it('rolls back the entire weekly batch on a real second-lesson constraint failure and retries exactly once', async () => {
+    const request = await propose(math,[weekly(6),weekly(6,'13:00')]);
+    await accept(request.id);
+    const second = (await schedule(request.id))[1].starts_at.toISOString();
+    const constraint = 'd07_rollback_' + randomUUID().replaceAll('-', '');
     await admin.query(`ALTER TABLE public.lessons ADD CONSTRAINT ${constraint}
-      CHECK(request_id<>'${proposed.body.id}'::uuid OR starts_at<>'${second.startsAt}'::timestamptz) NOT VALID`);
+      CHECK(request_id<>'${request.id}'::uuid OR starts_at<>'${second}'::timestamptz) NOT VALID`);
+    const batch = async () => (await admin.query(`SELECT b.status,b.attempts,b.error_code FROM tnm_private.scheduling_batches b
+      JOIN tnm_private.scheduling_candidates c ON b.id=c.batch_id WHERE c.request_id=$1`,[request.id])).rows[0];
     try {
-      await api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(409);
-      expect(await lessons(proposed.body.id)).toEqual([]);
-      expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=$1', [proposed.body.id])).rows).toEqual([]);
-      expect((await availability(slots.map(slot => slot.id))).map(slot => slot.status)).toEqual(['available', 'available']);
-      expect((await admin.query('SELECT status FROM public.tutoring_requests WHERE id=$1', [proposed.body.id])).rows).toEqual([{ status: 'pending' }]);
-    } finally { await admin.query(`ALTER TABLE public.lessons DROP CONSTRAINT ${constraint}`); }
-    const accepted = await api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200);
-    const booked = await lessons(proposed.body.id); expect(booked).toHaveLength(2);
-    expect(booked.map(lesson => lesson.education_level_ids_snapshot)).toEqual([[levels[0]], [levels[0]]]);
-    expect((await availability(slots.map(slot => slot.id))).map(slot => slot.status)).toEqual(['invalidated', 'invalidated']);
-    expect((await api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200)).body).toEqual(accepted.body);
-    expect(await lessons(proposed.body.id)).toEqual(booked);
+      expect(await fund(request.id)).toMatchObject({amountMinor:'1200000', sessionCount:8});
+      await expect.poll(batch,{timeout:10000,intervals:[50]}).toMatchObject({status:'queued',attempts:1,error_code:'SCHEDULING_RETRY_REQUIRED'});
+      await noBooking(request.id);
+    } finally {
+      await admin.query(`ALTER TABLE public.lessons DROP CONSTRAINT ${constraint}`);
+    }
+    const rows = await booked(request.id,8);
+    expect(await batch()).toMatchObject({status:'completed',attempts:2});
+    expect(new Set(rows.map(row => row.id)).size).toBe(8);
   });
 
-  it('applies without consumption to Learner 18:30–19:15 and accepts exact Learner tuition, times and all levels', async () => {
-    const [slot] = await publish([interval()]);
-    const exact = { startsAt: shift(slot.startsAt, 30), endsAt: shift(slot.startsAt, 75) };
-    const post = await postClass([exact]);
-    warning((await api(tutor, 'get', `classes/${post.id}`).expect(200)).body, slot);
-    expect((await api(learner, 'get', `classes/${post.id}`).expect(200)).body.availabilityWarnings ?? []).toEqual([]);
-    const incompatible = { operationId: randomUUID(), offeringId: math };
-    await api(tutor, 'post', `classes/${post.id}/applications`, incompatible).expect(409);
-    expect((await admin.query('SELECT id FROM public.class_applications WHERE class_post_id=$1', [post.id])).rows).toEqual([]);
-    expect((await availability([slot.id]))[0].status).toBe('available');
-    const compatibleMath = await offering(disciplines[0], '150000', 60, levels);
-    const input = { operationId: randomUUID(), offeringId: compatibleMath };
-    const applied = await api(tutor, 'post', `classes/${post.id}/applications`, input).expect(201);
-    expect(applied.body.feePerSessionMinor).toBe('175000');
-    warning(applied.body, slot);
-    expect((await api(tutor, 'post', `classes/${post.id}/applications`, input).expect(201)).body).toEqual(applied.body);
-    expect((await availability([slot.id]))[0].status).toBe('available');
-    expect((await admin.query('SELECT id FROM public.lessons WHERE tutor_id=$1 AND starts_at=$2', [tutor.tutorId, exact.startsAt])).rows).toEqual([]);
-    await api(outsider, 'post', `classes/${post.id}/applications/${applied.body.id}/accept`, {}).expect(404);
-    const accepted = await api(learner, 'post', `classes/${post.id}/applications/${applied.body.id}/accept`, {}).expect(200);
-    const booked = await lessons(accepted.body.id); expect(booked).toHaveLength(1);
-    expect(booked[0].starts_at.toISOString()).toBe(exact.startsAt); expect(booked[0].ends_at.toISOString()).toBe(exact.endsAt);
-    expect(booked[0].fee).toBe('175000'); expect(booked[0].education_level_id).toBeNull();
-    expect(booked[0].education_level_ids_snapshot.sort()).toEqual([...levels].sort());
-    expect(await requestLevels(accepted.body.id)).toEqual([...levels].sort());
-    expect((await availability([slot.id]))[0].status).toBe('invalidated');
-    expect((await api(learner, 'post', `classes/${post.id}/applications/${applied.body.id}/accept`, {}).expect(200)).body).toEqual(accepted.body);
-    expect(await lessons(accepted.body.id)).toEqual(booked);
+  it('applies without booking and binds the learner weekly 18:30 schedule, tuition and sole education level', async () => {
+    const selection = weekly(7, '18:30');
+    const post = await postClass([selection]);
+    const path = `classes/${post}/applications`;
+    await api(tutor,'post',path,{operationId:randomUUID(),offeringId:english}).expect(409);
+    expect((await admin.query('SELECT id FROM public.class_applications WHERE class_post_id=$1',[post])).rows).toEqual([]);
+    const input = {operationId:randomUUID(),offeringId:math};
+    const applied = (await api(tutor,'post',path,input).expect(201)).body;
+    expect(applied.feePerSessionMinor).toBe('175000');
+    expect((await api(tutor,'post',path,input).expect(201)).body).toEqual(applied);
+    expect((await admin.query('SELECT id FROM public.tutoring_requests WHERE class_post_id=$1',[post])).rows).toEqual([]);
+    const acceptPath = path + '/' + applied.id + '/accept';
+    await api(outsider,'post',acceptPath,consent()).expect(404);
+    await api(learner,'post',acceptPath,{operationId:randomUUID()}).expect(400);
+    const accepted = (await api(learner,'post',acceptPath,consent()).expect(200)).body;
+    const rows = await booked(accepted.requestId);
+    verifySeries(rows,selection,45);
+    for (const row of rows) expect(row).toMatchObject({fee:'175000',education_level_id:levels[0],education_level_ids_snapshot:[levels[0]]});
+    expect(await requestLevels(accepted.requestId)).toEqual([levels[0]]);
   });
 
-  it('rolls a multi-session Learner acceptance back on a confirmed conflict without overwriting the earlier lesson', async () => {
-    const first = interval(); const second = { startsAt: shift(first.startsAt, 180), endsAt: shift(first.startsAt, 300) };
-    const slots = await publish([first, second]);
-    const exact = slots.map(slot => ({ startsAt: shift(slot.startsAt, 30), endsAt: shift(slot.startsAt, 75) }));
-    const post = await postClass(exact, [levels[0]]);
-    const applied = await api(tutor, 'post', `classes/${post.id}/applications`, { operationId: randomUUID(), offeringId: math }).expect(201);
-    const competing = await propose(english, [slots[1]]);
-    await api(tutor, 'post', `requests/${competing.body.id}/accept`, {}).expect(200);
-    const before = await lessons(competing.body.id);
-    await api(learner, 'post', `classes/${post.id}/applications/${applied.body.id}/accept`, {}).expect(409);
-    expect((await admin.query('SELECT id FROM public.tutoring_requests WHERE class_application_id=$1', [applied.body.id])).rows).toEqual([]);
-    expect((await admin.query('SELECT status,selected_application_id FROM public.class_posts WHERE id=$1', [post.id])).rows)
-      .toEqual([{ status: 'open', selected_application_id: null }]);
-    expect((await admin.query('SELECT status FROM public.class_applications WHERE id=$1', [applied.body.id])).rows).toEqual([{ status: 'schedule_conflict' }]);
-    expect((await availability(slots.map(slot => slot.id))).map(slot => slot.status)).toEqual(['available', 'invalidated']);
-    expect(await lessons(competing.body.id)).toEqual(before);
+  it('rolls back the full learner weekly class on conflict and preserves the prior confirmed lessons', async () => {
+    const first = await propose(math,[weekly(2,'08:00')]);
+    await accept(first.id);
+    await fund(first.id);
+    const original = await booked(first.id);
+    const post = await postClass([weekly(2,'08:00'),weekly(3,'08:00')]);
+    const path = `classes/${post}/applications`;
+    const applied = (await api(tutor,'post',path,{operationId:randomUUID(),offeringId:math}).expect(201)).body;
+    const accepted = (await api(learner,'post',path+'/'+applied.id+'/accept',consent()).expect(200)).body;
+    expect(await schedule(accepted.requestId)).toHaveLength(8);
+    expect(await outcome(accepted.requestId)).toBe('schedule_conflict');
+    await noBooking(accepted.requestId);
+    expect(await lessons(first.id)).toEqual(original);
   });
 
   it('keeps confirmed scheduling and grade snapshots immutable under the actual runtime role', async () => {
-    const [slot] = await publish([interval()]); const proposed = await propose(math, [slot]);
-    await api(tutor, 'post', `requests/${proposed.body.id}/accept`, {}).expect(200);
-    const [lesson] = await lessons(proposed.body.id); const connection = await backend.connect();
+    const proposed = await propose(math, [weekly(1,'08:00')]);
+    await accept(proposed.id);
+    await fund(proposed.id);
+    const baseline = await booked(proposed.id);
+    const [lesson] = baseline; const connection = await backend.connect();
     try {
       for (const sql of [
         'UPDATE public.lessons SET starts_at=starts_at+interval \'1 minute\' WHERE id=$1',
@@ -327,10 +357,10 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
         await connection.query('ROLLBACK');
       }
       await connection.query('BEGIN'); await connection.query("SELECT set_config('tnm.actor_user_id',$1,true)", [outsider.userId]);
-      await expect(connection.query('INSERT INTO public.request_levels(request_id,education_level_id) VALUES($1,$2)', [proposed.body.id, levels[1]]))
+      await expect(connection.query('INSERT INTO public.request_levels(request_id,education_level_id) VALUES($1,$2)', [proposed.id, levels[1]]))
         .rejects.toMatchObject({ code: '42501' });
     } finally { await connection.query('ROLLBACK'); connection.release(); }
-    expect(await lessons(proposed.body.id)).toEqual([lesson]); expect(await requestLevels(proposed.body.id)).toEqual([levels[0]]);
+    expect(await lessons(proposed.id)).toEqual(baseline); expect(await requestLevels(proposed.id)).toEqual([levels[0]]);
   });
 
   it('rejects arbitrary singular grades in multi-grade lessons and mismatched single grades at the database boundary', async () => {
@@ -338,25 +368,35 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
       { offeringId: english, disciplineId: disciplines[1], minutes: 120, fee: '200000', snapshot: levels, singular: levels[0] },
       { offeringId: math, disciplineId: disciplines[0], minutes: 60, fee: '150000', snapshot: [levels[0]], singular: levels[1] },
     ]) {
-      const [slot] = await publish([interval()]); const proposed = await propose(selected.offeringId, [slot]);
-      const requestSlotId = id((await admin.query('SELECT id FROM public.request_schedule_slots WHERE request_id=$1', [proposed.body.id])).rows[0]);
-      const endsAt = shift(slot.startsAt, selected.minutes); const connection = await backend.connect();
+      const proposed = await propose(selected.offeringId, [weekly(4,'08:00')]);
+      const connection = await admin.connect();
       try {
-        await connection.query('BEGIN'); await connection.query("SELECT set_config('tnm.actor_user_id',$1,true)", [tutor.userId]);
-        const confirmedId = id((await connection.query(`INSERT INTO public.confirmed_schedule_slots(request_id,tutor_id,
-          learner_id,source_type,source_tutor_availability_slot_id,source_request_schedule_slot_id,starts_at,ends_at,session_minutes_snapshot)
-          VALUES($1,$2,$3,'direct',$4,$5,$6,$7,$8) RETURNING id`,
-        [proposed.body.id, tutor.tutorId, learner.userId, slot.id, requestSlotId, slot.startsAt, endsAt, selected.minutes])).rows[0]);
-        await expect(connection.query(`INSERT INTO public.lessons(request_id,request_schedule_slot_id,confirmed_schedule_slot_id,
-          tutor_id,learner_id,discipline_id,offering_id,starts_at,ends_at,format,fee_per_session_minor,currency,
-          education_level_id,education_level_ids_snapshot)
-          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'online',$10,'VND',$11,$12)`,
-        [proposed.body.id, requestSlotId, confirmedId, tutor.tutorId, learner.userId, selected.disciplineId, selected.offeringId,
-          slot.startsAt, endsAt, selected.fee, selected.singular, [...selected.snapshot].sort()])).rejects.toMatchObject({ code: '23514' });
+        await connection.query('BEGIN');
+        // Exercise the installed snapshot trigger under the runtime role without fabricating
+        // scheduler leases. Actual BIND, grants and concurrent bookings are covered above.
+        const trigger = (await connection.query(`SELECT tgfoid::regprocedure::text AS fn FROM pg_trigger
+          WHERE tgrelid='public.lessons'::regclass AND tgname='d07_lesson_levels' AND tgenabled='O'`)).rows;
+        expect(trigger).toEqual([{fn:'tnm_private.d07_lesson_levels()'}]);
+        await connection.query(`CREATE TEMP TABLE grade_probe(request_id uuid,education_level_id uuid,education_level_ids_snapshot uuid[]) ON COMMIT DROP;
+          CREATE TRIGGER d07_lesson_levels BEFORE INSERT ON grade_probe FOR EACH ROW EXECUTE FUNCTION tnm_private.d07_lesson_levels();
+          GRANT SELECT,INSERT ON grade_probe TO tnm_backend;
+          SET LOCAL ROLE tnm_backend`);
+        await connection.query("SELECT set_config('tnm.actor_user_id',$1,true)", [tutor.userId]);
+        const insert = (grade:string|null) => connection.query(
+          'INSERT INTO grade_probe VALUES($1,$2,$3) RETURNING education_level_id,education_level_ids_snapshot',
+          [proposed.id,grade,[...selected.snapshot].sort()]);
+        expect((await insert(null)).rows).toEqual([{
+          education_level_id: selected.snapshot.length === 1 ? selected.snapshot[0] : null,
+          education_level_ids_snapshot: [...selected.snapshot].sort(),
+        }]);
+        await expect(insert(selected.singular)).rejects.toMatchObject({
+          code:'23514', message:selected.snapshot.length > 1
+            ? 'Multiple request levels have no arbitrary singular level' : 'Singular lesson level differs from request',
+        });
       } finally { await connection.query('ROLLBACK'); connection.release(); }
-      expect(await lessons(proposed.body.id)).toEqual([]);
-      expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=$1', [proposed.body.id])).rows).toEqual([]);
-      expect((await availability([slot.id]))[0].status).toBe('available');
+      expect(await lessons(proposed.id)).toEqual([]);
+      expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=$1', [proposed.id])).rows).toEqual([]);
+      expect(await requestLevels(proposed.id)).toEqual([...selected.snapshot].sort());
     }
   });
 
@@ -364,7 +404,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
     const created = await api(tutor, 'post', 'tutors/me/offerings', {
       operationId: randomUUID(), disciplineId: disciplines[0], title: 'D07 draft HTTP contract',
       description: 'Synthetic offering contract', feePerSessionMinor: '9007199254740993',
-      sessionMinutes: 60, formats: ['online'], educationLevelIds: levels, status: 'draft',
+      sessionMinutes: 60, formats: ['online'], educationLevelIds: levels, status: 'draft', schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 5, startsAt: '10:00' }] },
     }).expect(201);
     const offeringId = id(created.body); const path = `tutors/me/offerings/${offeringId}`;
     const before = (await api(tutor, 'get', path).expect(200)).body;
@@ -383,7 +423,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
     expect(edited.title).toBe('D07 edited HTTP contract'); expect(edited.feePerSessionMinor).toBe('9007199254740993');
     expect(edited.tutor_offering_formats).toEqual([{ format: 'in_person' }]);
     expect(edited.tutor_offering_education_levels.map((level: { education_level_id: string }) => level.education_level_id)).toEqual([levels[1]]);
-    expect((await api(tutor, 'post', `${path}/publish`, {}).expect(200)).body).toEqual({ id: offeringId, status: 'active' });
+    expect((await api(tutor, 'post', `${path}/publish`, {}).expect(200)).body).toEqual({ id: offeringId, status: 'active', moderation_status: 'approved' });
     expect((await api(tutor, 'get', path).expect(200)).body).toMatchObject({ status: 'active', feePerSessionMinor: '9007199254740993' });
     await api(tutor, 'patch', path, { title: 'Published edit' }).expect(409);
     await api(otherTutor, 'post', `${path}/archive`, {}).expect(404);

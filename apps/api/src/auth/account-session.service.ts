@@ -7,6 +7,7 @@ import {
   randomUUID,
 } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   HttpException,
@@ -418,6 +419,13 @@ export class AccountSessionService {
       throw new UnauthorizedException({
         code: 'AUTH_INVALID_CREDENTIALS',
         message: 'Invalid login credentials',
+      });
+    // Validate the current credential before rejecting reuse. A rejected change
+    // must not rotate the UID password or revoke sessions for either role.
+    if (currentPassword === newPassword)
+      throw new BadRequestException({
+        code: 'AUTH_INVALID_INPUT',
+        message: 'The new password must differ from the current password',
       });
     const encoded = await this.password(() => hashAccountPassword(newPassword));
     // Keyed digest binds a retry to the same new password without storing an offline password oracle.

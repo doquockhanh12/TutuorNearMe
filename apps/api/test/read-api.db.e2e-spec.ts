@@ -49,7 +49,10 @@ describe('Read APIs against configured DB (read-only integration)', () => {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`;
       const adapter = tx as unknown as PrismaService;
-      expect(await new WalletService(adapter).getOwnWallet(absentId)).toEqual({ data: [] });
+      expect(await new WalletService(adapter).getOwnWallet(absentId)).toEqual({
+        data: [], held_balance_minor: null, pending_balance_minor: null,
+        balance_source: 'posted_ledger', other_balances: 'not_attributable_from_current_ledger', sandbox: null,
+      });
       expect((await new WalletService(adapter).listOwnTransactions(absentId, new WalletTransactionsQueryDto())).data).toEqual([]);
       expect((await new NotificationsService(adapter).listOwn(absentId, new NotificationsQueryDto())).data).toEqual([]);
     }, { timeout: 20000 });
