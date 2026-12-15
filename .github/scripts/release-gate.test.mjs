@@ -7,7 +7,9 @@ function fixture(push = false) {
   const env = { GITHUB_REPOSITORY: repo, GITHUB_EVENT_NAME: push ? 'push' : 'pull_request', GITHUB_REF:'refs/heads/main', GITHUB_SHA:sha };
   const pr = { head: {repo:{full_name:repo}, ref:'staging', sha:head}, base:{ref:'main'}, merged_at:'date', merge_commit_sha:sha };
   const run = {head_sha:head, head_branch:'staging', event:'push', status:'completed', conclusion:'success', id:123};
-  const jobs = ['api','web','browser','Integration auth','Integration db','Integration scan','Supabase Staging','Full Staging']
+  const jobs = ['api','web','browser','Integration auth','Integration db','Integration scan','Supabase Staging','Test report',
+    ...['extra', 'demo', ...Array.from({ length: 10 }, (_, i) => 'live-' + i)].map(x => 'Additional tests (' + x + ')'),
+    'Full Staging']
     .map(name => ({name, conclusion:'success'}));
   const merge = {tree:{sha}, parents:[{}, {sha:head}]};
   const get = async path => {

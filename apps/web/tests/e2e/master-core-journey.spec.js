@@ -7,8 +7,8 @@ import { resetDemo, login, logout, fixedTime, confirmLearnerPost } from './demoH
 // Storage is initialized once by resetDemo. Every subsequent mutation is a UI action.
 const readState = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), DOMAIN_STORAGE_KEY);
 
-test('MASTER-CORE UI post → moderation → application → private offer → deposit → lessons → settlement → payout', async ({ page }) => {
-  test.skip(true, 'This legacy journey depends on in-chat offers deferred to the later MVP with AI Core V2.');
+// Preserved historical assertions; this flow requires deferred in-chat offers.
+async function deferredLegacyOfferJourney({ page }) {
   test.setTimeout(120_000);
   page.setDefaultTimeout(15_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -210,4 +210,49 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
     expect(finalState.messages.find(message => message.id === sent.id).offerData).toMatchObject({ status: 'accepted', requestId: request.id, escrowId: escrow.id });
   });
   expect(errors).toEqual([]);
+}
+
+// Current MVP scope: chat, in-chat offers and their settlement/payout path are
+// deferred. Exercise the supported approved class → application → learner
+// review path and verify that application alone creates no financial effects.
+test('MASTER-CORE approved class application is visible to its learner without deferred chat or premature settlement', async ({ page }) => {
+  const state = createDemoState(fixedTime);
+  state.proposals = state.proposals.filter(p => p.classPostId !== 'post-101');
+  const post = state.classPosts.find(p => p.id === 'post-101');
+  expect(post).toMatchObject({learnerId:'demo-learner', status:'open', moderationStatus:'approved'});
+  await resetDemo(page, {state});
+  await login(page, 'giabao', '/tutor/find-students');
+  await page.goto('/messages');
+  await expect(page).toHaveURL(/\/tutor\/dashboard$/);
+  await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
+  await page.goto('/tutor/find-students');
+  const card = page.locator('.tutor-find__class').filter({hasText:'Mã #post-101'});
+  await card.getByRole('button', {name:'Ứng tuyển nhận lớp', exact:true}).click();
+  const dialog = page.getByRole('dialog', {name:'Toán – Lớp 8', exact:true});
+  await expect(dialog).toContainText('220.000đ');
+  await expect(dialog.getByRole('spinbutton')).toHaveCount(0);
+  await dialog.getByLabel('Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *')
+    .fill('Tôi chấp nhận học phí và lịch học cố định của lớp.');
+  await dialog.getByRole('button', {name:'Gửi hồ sơ ứng tuyển', exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Ứng tuyển thành công');
+  const applied = await readState(page);
+  const proposal = applied.proposals.find(p => p.classPostId === post.id && p.tutorId === 'demo-tutor');
+  expect(proposal).toBeTruthy();
+  expect(proposal.proposedFee).toBe(220000);
+  expect(applied.lessons).toEqual(state.lessons);
+  expect(applied.escrowTransactions).toEqual(state.escrowTransactions);
+  expect(applied.wallets).toEqual(state.wallets);
+  await page.goto('/tutor/dashboard');
+  await logout(page);
+  await login(page, 'minhanh', '/learner/my-classes');
+  const ownClass = page.locator('.learner-owned-card').filter({hasText:'Toán'});
+  await expect(ownClass).toHaveCount(1);
+  await ownClass.getByRole('button', {name:/hồ sơ ứng tuyển/}).click();
+  const candidate = page.locator('.learner-application').filter({hasText:'Trần Gia Bảo'});
+  await expect(candidate).toBeVisible();
+  await expect(candidate.getByRole('link', {name:'Xem hồ sơ chi tiết'})).toHaveAttribute('href', /^\/tutors\/quoc-bao\?classPost=/);
+  await page.reload();
+  const persisted = await readState(page);
+  expect(persisted.proposals.find(p => p.id === proposal.id)).toBeTruthy();
+  expect(persisted.wallets).toEqual(state.wallets);
 });

@@ -67,26 +67,29 @@ test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked de
   expect(after.wallets['demo-learner'].availableBalance).toBe(paid.state.wallets['demo-learner'].availableBalance + lesson.sessionFee / 2);
 });
 
-test('UI-COMP-L18 concrete offer form remains scrollable and payable across roles', async ({ page }) => {
-  test.skip(true, 'In-chat offers are deferred to the later MVP with AI Core V2.');
-  const browserErrors = [];
-  page.on('pageerror', error => browserErrors.push(error.message));
-  await resetDemo(page); await login(page, 'giabao', '/messages');
-  await page.getByRole('button', { name: 'Gửi Đề xuất Học phí', exact: true }).first().click();
-  expect(browserErrors).toEqual([]);
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByLabel('Khối lớp / Trình độ').fill('THPT');
-  await page.getByLabel('Lịch học dự kiến').fill('Lịch cụ thể đã chọn');
-  await page.locator('.custom-offer-modal .offer-session-picker input').nth(0).check();
-  await page.locator('.custom-offer-modal .offer-session-picker input').nth(1).check();
-  await page.getByRole('button', { name: 'Xác nhận gửi đề xuất' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.goto('/tutor/dashboard'); await logout(page);
-  await login(page, 'minhanh', '/messages');
-  const offer = page.getByTestId('custom-offer-card').filter({ hasText: 'THPT' });
-  await offer.getByRole('button', { name: 'Đồng ý & Đặt cọc ngay' }).click();
-  await page.getByRole('button', { name: 'Xác nhận đặt cọc', exact: true }).click();
-  await expect(offer.locator('[data-status="accepted"]')).toBeVisible();
+// Current MVP: chat offers are deferred; verify the supported application route.
+test('UI-COMP-L18 deferred offer redirects safely and class applications retain fixed tuition', async ({ page }) => {
+  const state = createDemoState(fixedTime);
+  state.proposals = state.proposals.filter(p => p.classPostId !== 'post-101');
+  await resetDemo(page, { state });
+  await login(page, 'giabao', '/tutor/find-students');
+  await page.goto('/messages');
+  await expect(page).toHaveURL(/\/tutor\/dashboard$/);
+  await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
+  await page.goto('/tutor/find-students');
+  const card = page.locator('.tutor-find__class').filter({hasText:'Mã #post-101'});
+  await card.getByRole('button', {name:'Ứng tuyển nhận lớp', exact:true}).click();
+  const dialog = page.getByRole('dialog', {name:'Toán – Lớp 8', exact:true});
+  await expect(dialog).toContainText('220.000đ');
+  await expect(dialog.getByRole('spinbutton')).toHaveCount(0);
+  await dialog.getByLabel('Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *')
+    .fill('Tôi đồng ý học phí và lịch học cố định của lớp.');
+  await dialog.getByRole('button', {name:'Gửi hồ sơ ứng tuyển', exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Ứng tuyển thành công');
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  expect(after.proposals.find(p => p.classPostId === 'post-101' && p.tutorId === 'demo-tutor').proposedFee).toBe(220000);
+  expect(after.wallets).toEqual(state.wallets);
+  expect(after.escrowTransactions).toEqual(state.escrowTransactions);
 });
 
 test('Learner discovery blocks geography and filters by level without fabricated map data', async ({ page }) => {

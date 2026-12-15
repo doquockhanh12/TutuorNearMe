@@ -89,28 +89,31 @@ test('STITCH Tutor fits 305px usable width with classic scrollbar and can log ou
   await page.goto('/tutor/dashboard'); await expect(page).toHaveURL(/\/login\?redirect=/);
 });
 
-test('STITCH Tutor messages search, unread empty state, mobile navigation and keyboard dialog', async ({ page }) => {
-  test.skip(true, 'The inbox is deferred to the later MVP with AI Core V2.');
-  await resetDemo(page); await login(page, 'giabao', '/messages');
-  await page.getByLabel('Tìm kiếm cuộc trò chuyện').fill('không-có-hội-thoại');
-  await expect(page.getByText('Không có hội thoại phù hợp. Thử bộ lọc khác.')).toBeVisible();
-  await page.getByLabel('Tìm kiếm cuộc trò chuyện').fill('');
-  await page.getByRole('button', { name: 'Chưa đọc (0)', exact: true }).click();
-  await expect(page.getByText('Không có hội thoại phù hợp. Thử bộ lọc khác.')).toBeVisible();
-  await page.getByRole('button', { name: 'Tất cả', exact: true }).click();
-  await page.getByRole('button', { name: 'Gửi Đề xuất Học phí', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('Không dùng để thương lượng');
-  await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.setViewportSize({ width: 320, height: 844 });
-  await page.locator('.chat-thread-item').click();
-  await page.getByLabel('Nội dung tin nhắn').fill('Kiểm thử hội thoại cục bộ');
-  await page.getByRole('button', { name: 'Gửi', exact: true }).click();
-  await expect(page.getByText('Kiểm thử hội thoại cục bộ', { exact: true }).last()).toBeVisible();
-  await page.getByRole('button', { name: 'Trở lại danh sách hội thoại' }).click();
-  await expect(page.getByRole('heading', { name: 'Đoạn chat' })).toBeVisible();
-  await page.getByRole('button', { name: 'Mở menu', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Điều hướng gia sư' })).toBeVisible();
-  await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => Boolean(document.activeElement.closest('.tutor-sidebar')))).toBeTruthy();
-  await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
+// Current MVP: the inbox is deferred; class discovery is the supported path.
+test('STITCH Tutor deferred inbox redirects to dashboard and class search supports keyboard navigation', async ({page}) => {
+  await resetDemo(page);
+  await login(page, 'giabao', '/tutor/dashboard');
+  await page.goto('/messages');
+  await expect(page).toHaveURL(/\/tutor\/dashboard$/);
+  await expect(page.locator('.floating-chat-container')).toHaveCount(0);
+  await page.goto('/tutor/find-students');
+  const search = page.getByRole('searchbox', {name:'Tìm lớp học', exact:true});
+  await search.fill('không tồn tại');
+  await expect(page.getByText('Chưa có lớp phù hợp với bộ lọc')).toBeVisible();
+  await page.getByRole('button', {name:'Đặt lại bộ lọc', exact:true}).click();
+  const card = page.locator('.tutor-find__class').filter({hasText:'Mã #post-101'});
+  const apply = card.getByRole('button', {name:'Ứng tuyển nhận lớp', exact:true});
+  await apply.click();
+  await expect(page.getByRole('dialog', {name:'Toán – Lớp 8', exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(apply).toBeFocused();
+  await page.setViewportSize({width:320, height:844});
+  await page.getByRole('button', {name:'Mở menu', exact:true}).click();
+  const menu = page.getByRole('dialog', {name:'Điều hướng gia sư'});
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', {name:'Tin nhắn', exact:true})).toHaveCount(0);
+  await expect(menu.getByRole('link', {name:'Tìm lớp mới', exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
 });

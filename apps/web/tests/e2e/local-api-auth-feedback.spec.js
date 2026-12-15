@@ -2,6 +2,15 @@ import { expect, test } from '@playwright/test';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+async function openGuest(page, path) {
+  const refresh = page.waitForResponse(reply => reply.request().method() === 'POST' &&
+    new URL(reply.url()).pathname === '/api/auth/refresh');
+  await page.goto(path);
+  const response = await refresh;
+  expect(response.status()).toBe(401);
+  expect(await response.finished()).toBeNull();
+}
+
 for (const failure of ['503', 'network', 'expired']) {
   test(`consumed role selection recovers a ${failure} profile failure without replaying selection`, async ({ page }) => {
     const flowId = '10000000-0000-4000-8000-000000000081';
@@ -31,7 +40,7 @@ for (const failure of ['503', 'network', 'expired']) {
       if (endpoint === '/api/identity/verification/status' && selected) return route.fulfill({ json: { status: 'unverified' } });
       return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
     });
-    await page.goto('/login');
+    await openGuest(page, '/login');
     await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *', { exact: true }).fill('fixture@example.test');
     await page.getByLabel('Mật khẩu *', { exact: true }).fill('fixture-password');
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
@@ -92,7 +101,7 @@ for (const target of [
       if (endpoint === '/api/tutors/me/profile' && selected) return route.fulfill({ json: { occupation: null } });
       return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
     });
-    await page.goto('/login');
+    await openGuest(page, '/login');
     await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *', { exact: true }).fill('fixture@example.test');
     await page.getByLabel('Mật khẩu *', { exact: true }).fill('fixture-password');
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
@@ -145,7 +154,8 @@ test('API login separates outages from invalid credentials, handles password ret
       createPayloads.push(route.request().postDataJSON());
       if (createOutcome === 'reauth_failed') return route.fulfill({ status: 401, json: { code: 'AUTH_REAUTHENTICATION_REQUIRED' } });
       onboardingAuthenticated = true;
-      return route.fulfill({ json: { state: 'authenticated', user: { id: tutorId, role: 'tutor' }, context: tutorContext, csrfToken: 'fixture-onboarding' } });
+      return route.fulfill({ json: { state: 'authenticated', user: { id: tutorId, role: 'tutor' }, context: tutorContext,
+        accessScope: 'onboarding', csrfToken: 'fixture-onboarding' } });
     }
     if (path === '/api/auth/me' && onboardingAuthenticated) {
       return route.fulfill({ json: { user: { id: tutorId, role: 'tutor' }, context: tutorContext, accessScope: 'onboarding' } });
@@ -160,10 +170,11 @@ test('API login separates outages from invalid credentials, handles password ret
       profileCalls += 1;
       return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
     }
+    if (onboardingAuthenticated) return route.fulfill({ status: 403, json: { code: 'AUTH_ONBOARDING_SCOPE' } });
     return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
   });
 
-  await page.goto('/login');
+  await openGuest(page, '/login');
   const account = page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *', { exact: true });
   const secret = page.getByLabel('Mật khẩu *', { exact: true });
   const submit = page.getByRole('button', { name: 'Đăng nhập', exact: true });
@@ -228,7 +239,10 @@ test('API login separates outages from invalid credentials, handles password ret
   await confirmSubmit.click();
   await expect(page).toHaveURL(/\/auth\/create-role\?target=tutor&resume=1$/);
   await expect(page.getByRole('heading', { name: 'Hoàn tất hồ sơ Gia sư' })).toBeVisible();
-  await expect(page.getByLabel('Nghề nghiệp')).toBeVisible();
+  const occupation = page.getByRole('combobox', { name: /^Nghề nghiệp/u });
+  await expect(occupation).toBeVisible();
+  await expect(occupation).toHaveValue('student');
+  await expect(page.getByRole('button', { name: 'Lưu hồ sơ và tiếp tục' })).toBeVisible();
   expect(profileCalls).toBe(0);
   expect(createPayloads).toEqual([
     { flowId, role: 'tutor', initialLoginMethod: 'email_password', currentPassword: 'wrong-password' },
@@ -449,7 +463,7 @@ test('API role selection enforces L05 ordering, locked-method guidance, and real
     return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
   });
 
-  await page.goto('/login?redirect=%2Fhelp');
+  await openGuest(page, '/login?redirect=%2Fhelp');
   await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *', { exact: true }).fill('motion@example.test');
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('fixture-password');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
@@ -492,9 +506,10 @@ test('API role selection enforces L05 ordering, locked-method guidance, and real
   ]);
 
   // Direct staff login keeps green ticks gated until /api/users/me/profile succeeds.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   stage = 'admin';
   authenticated = false;
-  await page.goto('/login?redirect=%2Fhelp');
+  await openGuest(page, '/login?redirect=%2Fhelp');
   await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *', { exact: true }).fill('admin@example.test');
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('fixture-password');
   await page.getByLabel('Vai trò (bắt buộc khi khôi phục)').selectOption('admin');

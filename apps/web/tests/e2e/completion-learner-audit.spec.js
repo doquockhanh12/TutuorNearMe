@@ -70,35 +70,36 @@ test('UI-COMP-L04 refund without linked escrow never consumes unrelated class es
   expect(after.wallets).toEqual(before.wallets);
 });
 
-test('UI-COMP-L05 insufficient balance cannot mark offer deposit successful', {
-  annotation: { type: 'scope', description: 'In-chat offers are deferred to the later MVP with AI Core V2.' },
-}, async ({page}) => {
-  test.skip(true, 'In-chat offers are deferred to the later MVP.');
-  const state=seed();state.wallets['demo-learner'].availableBalance=0;
-  await setup(page,state);await page.goto('/messages');
-  await page.locator('.offer-session-picker input[type="checkbox"]').nth(0).check();
-  await page.locator('.offer-session-picker input[type="checkbox"]').nth(1).check();
-  await page.getByRole('button',{name:'Đồng ý & Đặt cọc ngay'}).click();
-  await page.getByRole('button',{name:'Xác nhận đặt cọc',exact:true}).click();
-  await expect(page.locator('[data-testid="custom-offer-card"] [data-status="accepted"]')).toHaveCount(0);
-  expect((await stateOf(page)).messages.find(m=>m.type==='custom_offer').offerData.status).toBe('pending');
+// Current MVP: in-chat offers are unavailable. Assert the safe redirect and
+// preserve balance/ownership checks through the supported class workspace.
+test('UI-COMP-L05 deferred offer cannot consume an insufficient learner balance', async ({page}) => {
+  const state = seed(); state.wallets['demo-learner'].availableBalance = 0;
+  await setup(page, state);
+  const before = await stateOf(page);
+  await page.goto('/messages');
+  await expect(page).toHaveURL(/\/learner\/dashboard$/);
+  await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
+  await page.goto('/learner/my-classes');
+  await expect(page.locator('main')).toBeVisible();
+  const after = await stateOf(page);
+  expect(after.wallets['demo-learner'].availableBalance).toBe(0);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(after.lessons).toEqual(before.lessons);
 });
 
-test('UI-COMP-L06 paid offer produces linked shared lessons visible to Tutor', async ({page}) => {
-  test.skip(true, 'In-chat offers are deferred to the later MVP with AI Core V2.');
-  await setup(page); await page.goto('/messages');
-  const before=await stateOf(page);const offer=before.messages.find(m=>m.type==='custom_offer');
-  await page.locator('.offer-session-picker input[type="checkbox"]').nth(0).check();
-  await page.locator('.offer-session-picker input[type="checkbox"]').nth(1).check();
-  await page.getByRole('button',{name:'Đồng ý & Đặt cọc ngay'}).click();
-  await page.getByRole('button',{name:'Xác nhận đặt cọc',exact:true}).click();
-  const after=await stateOf(page);
-  const newEscrow=after.escrowTransactions.find(e=>!before.escrowTransactions.some(old=>old.id===e.id));
-  expect(newEscrow,'Successful payment must create canonical escrow').toBeTruthy();
-  await page.goto('/learner/dashboard');await logout(page);
-  await login(page,'giabao','/tutor/timetable');
-  const tutorState=await stateOf(page);
-  expect(tutorState.lessons.filter(l=>l.escrowId===newEscrow.id||l.offerId===offer.id||l.messageId===offer.id)).toHaveLength(offer.offerData.sessionsCount);
+test('UI-COMP-L06 deferred offer leaves class applicants visible without creating lessons or escrow', async ({page}) => {
+  await setup(page);
+  const before = await stateOf(page);
+  await page.goto('/messages');
+  await expect(page).toHaveURL(/\/learner\/dashboard$/);
+  await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
+  await page.goto('/learner/my-classes');
+  await page.getByRole('button', {name:/hồ sơ ứng tuyển/}).first().click();
+  await expect(page.locator('.learner-application').filter({hasText:'Trần Gia Bảo'})).toBeVisible();
+  const after = await stateOf(page);
+  expect(after.lessons).toEqual(before.lessons);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(after.wallets).toEqual(before.wallets);
 });
 
 test('UI-COMP-L07 lesson modal supports keyboard Escape and focus return', async ({page}) => {
