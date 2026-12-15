@@ -293,6 +293,7 @@ describe('real search services with mocked ORM/provider boundaries', () => {
       $executeRaw: vi.fn(),
       $queryRaw: vi.fn().mockResolvedValue([]),
       class_posts: { findMany: vi.fn().mockResolvedValue(rows) },
+      class_applications: { findMany: vi.fn().mockResolvedValue([{ class_post_id: 'middle' }]) },
     };
     const service = new ClassesReadService(
       {
@@ -314,6 +315,10 @@ describe('real search services with mocked ORM/provider boundaries', () => {
       take: 201,
     });
     expect(result.data.map((row) => row.id)).toEqual(['middle']);
+    expect(result.data[0]).toMatchObject({ viewerHasActiveApplication: true });
+    expect(tx.class_applications.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ tutor_profiles: { user_id: 'tutor' } }),
+    }));
     expect(result.meta.hasMore).toBe(false);
     expect(JSON.stringify(result)).not.toMatch(
       /latitude|longitude|address_id|learner_id|address_line/,

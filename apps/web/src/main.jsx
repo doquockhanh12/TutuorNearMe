@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
+import { FirebaseAnalytics } from './features/analytics/FirebaseAnalytics.jsx';
 import { DemoAuthProvider } from './features/auth/DemoAuthContext.jsx';
 import { ThemeProvider } from './features/theme/ThemeContext.jsx';
 import '@astryxdesign/core/reset.css';
@@ -35,6 +36,7 @@ import './styles/ux-motion.css';
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
+      <FirebaseAnalytics />
       <ThemeProvider>
         <DemoAuthProvider><App /></DemoAuthProvider>
       </ThemeProvider>

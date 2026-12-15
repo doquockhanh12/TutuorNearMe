@@ -85,6 +85,67 @@ async function learnerClassLessons(requestId, classPostId) {
   }
 }
 
+// Cards are ordered posts first, then direct classes. The posts API has no total.
+// Only pages beyond the last post need to find where the direct classes start.
+async function directClassOffset(query, page, limit) {
+  let low = 1, high = page - 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const result = await learnerPage('/classes', { ...query, page: middle, limit });
+    if (result.meta.hasMore) low = middle + 1;
+    else if (!result.data.length) high = middle - 1;
+    else return (page - middle) * limit - result.data.length;
+  }
+  return (page - 1) * limit;
+}
+
+async function directClassPage(user, query, posts, meta) {
+  const { page = 1, limit = 20 } = meta;
+  const capacity = limit - posts.length;
+  const requests = [];
+  if (query.status === 'open' || meta.hasMore) return { requests, hasMore: meta.hasMore };
+  const completion = query.status === 'matched' ? 'incomplete'
+    : query.status === 'closed' || query.statuses?.includes('closed') ? 'completed' : undefined;
+  let skip = posts.length ? 0 : await directClassOffset(query, page, limit);
+  const seen = new Set(posts.map(post => post.requestId));
+  // The request endpoint also returns class applications. Count only direct
+  // courses and look ahead by one eligible row to avoid empty trailing pages.
+  for (let current = 1; ; current += 1) {
+    const result = await apiPage('/api/requests', {
+      status: 'accepted', completion, q: query.q, page: current, limit: 50,
+    });
+    if (!result.ok) return { requests: [], hasMore: false, error: { status: result.status, requestId: result.requestId } };
+    if (result.meta?.page !== current || typeof result.meta.hasMore !== 'boolean' || (result.meta.hasMore && !result.data.length)) {
+      return { requests: [], hasMore: false, error: { status: 502 } };
+    }
+    for (const row of result.data) {
+      if (!row.id || row.learner_id !== user.id || row.status !== 'accepted' || row.source_type !== 'direct' || seen.has(row.id)) continue;
+      if (completion && Boolean(row.completed) !== (completion === 'completed')) continue;
+      seen.add(row.id);
+      if (skip > 0) { skip -= 1; continue; }
+      if (requests.length === capacity) return { requests, hasMore: true };
+      requests.push(mapRequest(row));
+    }
+    if (!result.meta.hasMore) return { requests, hasMore: false };
+  }
+}
+
+async function directClassesWithLessons(user, query, posts, meta) {
+  const result = await directClassPage(user, query, posts, meta);
+  const loaded = await Promise.allSettled(result.requests.map(async request => {
+    const lessons = await learnerClassLessons(request.id);
+    return { request, lessons: lessons.filter(lesson => lesson.learnerId === user.id && lesson.requestId === request.id) };
+  }));
+  // A partial lesson list would understate progress. Keep the other cards available for review.
+  const courses = [];
+  let error = result.error ?? null;
+  for (const item of loaded) {
+    if (item.status === 'fulfilled') courses.push(item.value);
+    else error ??= { status: item.reason.status, requestId: item.reason.requestId };
+  }
+  return { courses, error, hasMore: result.hasMore };
+}
+
 export function mapClass(row, user, subjects = []) {
   return { id: row.id, requestId: row.request_id || null, learnerId: user.id, subject: row.disciplines?.name || subjects.find(item => item.id === row.discipline_id)?.name || row.title,
     title: row.title, grade: (row.class_post_education_levels || []).map(item => item.education_levels.name).join(', '),
@@ -155,15 +216,25 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
   if (dashboard || path === '/learner/my-classes') {
     const classQuery = dashboard ? { status: 'matched' } : queries.classes;
     await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), classQuery);
-    const linked = await Promise.all(state.classPosts.filter(post => post.status !== 'open' && post.requestId).map(async post => {
+    const linked = state.classPosts.filter(post => post.status !== 'open' && post.requestId).map(async post => {
       const [request, lessons] = await Promise.all([
         learnerRead(`/requests/${encodeURIComponent(post.requestId)}`),
         learnerClassLessons(post.requestId, post.id),
       ]);
       return { request: mapRequest(request), lessons };
-    }));
-    state.requests = linked.map(item => item.request);
-    state.lessons = linked.flatMap(item => item.lessons);
+    });
+    const [linkedClasses, direct] = await Promise.all([
+      Promise.all(linked),
+      dashboard ? null : directClassesWithLessons(user, classQuery ?? {}, state.classPosts, state.listMeta.classPosts),
+    ]);
+    state.listMeta.classes = state.listMeta.classPosts;
+    if (direct) {
+      state.listMeta.classes = { ...state.listMeta.classPosts, hasMore: direct.hasMore };
+      state.requestLoadError = direct.error;
+      linkedClasses.push(...direct.courses);
+    }
+    state.requests = linkedClasses.map(item => item.request);
+    state.lessons = linkedClasses.flatMap(item => item.lessons);
   }
   if (path.startsWith('/learner/classes/')) {
     const id = path.split('/').at(-1);
@@ -211,7 +282,6 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
       state.listMeta.lessons = result.meta;
     }
   }
-  if (state.listMeta.classPosts) state.listMeta.classes = state.listMeta.classPosts;
   return state;
 }
 

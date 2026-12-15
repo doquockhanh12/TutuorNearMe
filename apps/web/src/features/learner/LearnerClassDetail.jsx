@@ -358,7 +358,8 @@ export default function LearnerClassDetail() {
     setLiveApplications(null);
     setApplicationsError('');
     setApplicationsMeta(null);
-    learnerPage(`/classes/${post.id}/applications`, { page: applicationsPage, limit: 20 })
+    const controller = new AbortController();
+    learnerPage(`/classes/${post.id}/applications`, { page: applicationsPage, limit: 20 }, { signal: controller.signal })
       .then((result) => {
         if (active) {
           setLiveApplications(result.data.map(mapApplication));
@@ -370,6 +371,7 @@ export default function LearnerClassDetail() {
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, [apiMode, post?.id, post?.status, applicationsPage, applicationsReload]);
 

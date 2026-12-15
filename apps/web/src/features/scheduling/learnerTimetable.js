@@ -1,6 +1,14 @@
 const vietnamOffsetMs = 7 * 60 * 60 * 1000;
 const dayMs = 24 * 60 * 60 * 1000;
 
+export function learnerLessonClassHref(lesson, apiMode) {
+  const classId = lesson.classPostId || lesson.courseId;
+  const target = classId || (apiMode && lesson.requestId);
+  if (!target) return null;
+  const source = classId ? '' : '&source=request';
+  return `/learner/classes/${encodeURIComponent(target)}?lesson=${encodeURIComponent(lesson.id)}${source}`;
+}
+
 export function learnerTimetableWeek(offset = 0, now = new Date()) {
   const vietnam = new Date(now.getTime() + vietnamOffsetMs);
   const daysSinceMonday = (vietnam.getUTCDay() + 6) % 7;

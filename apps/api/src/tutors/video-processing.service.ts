@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { databaseErrorCode } from '../common/database-error.js';
 import { PrivateUploadStorage } from '../common/private-upload-storage.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { workerRetryDiagnostic } from '../prisma/background-worker.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { prepareVideoFile, videoMaximumBytes } from './video-content.js';
 
@@ -17,6 +18,7 @@ interface JobStatus { state: string; result?: Record<string, unknown>; errorCode
 const bucket = 'tutor-videos-private';
 const keyPattern = /^[a-f0-9-]{36}\/[a-f0-9-]{36}$/;
 const pending = () => new ServiceUnavailableException({ code: 'VIDEO_PROCESSING_PENDING', message: 'Video processing is pending; retry confirmation with the same operationId' });
+type QueueMetrics = { queued: number; running: number; succeeded: number; dead: number };
 
 @Injectable()
 export class VideoProcessingService extends PrivateUploadStorage implements OnModuleInit, OnModuleDestroy {
@@ -26,12 +28,15 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
   private stopped = false;
   private nextCleanupAt = 0;
   private nextJanitorAt = 0;
+  private reportedDead = 0;
+  private nextDeadWarningAt = 0;
   private activeWork?: Promise<void>;
   private readonly confirmations = new Map<string, Promise<Record<string, unknown>>>();
   constructor(private readonly prisma: PrismaService, config: ConfigService) { super(config, bucket, 'VIDEO'); }
 
   onModuleInit() {
     if (String(this.config.get('VIDEO_PROCESSING_WORKER_ENABLED') ?? 'true') === 'false') return;
+    this.nextCleanupAt = Date.now() + 16_000;
     this.timer = setInterval(() => { void this.tick(); }, 1000);
     this.timer.unref();
     void this.tick();
@@ -103,23 +108,31 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
   }
 
   private async work() {
+    let stage = 'temporary_file_cleanup';
     try {
       if (Date.now() >= this.nextJanitorAt) {
         this.nextJanitorAt = Date.now() + 3_600_000;
         await this.cleanupTemporaryFiles();
       }
-      const job = await this.run('', async tx => {
-        const [row] = await tx.$queryRaw<Array<{ data: Job | null }>>`SELECT tnm_private.tutor_video_processing_claim() AS data`;
-        return row?.data;
-      });
+      stage = 'claim';
+      // Worker grants authorize this atomic statement. The claim function never reads the actor setting.
+      const [claim] = await this.prisma.$queryRaw<Array<{ data: Job | null }>>`SELECT tnm_private.tutor_video_processing_claim() AS data`;
+      const job = claim?.data;
+      stage = 'process';
       if (job && !this.stopped) await this.process(job);
       if (!job && Date.now() >= this.nextCleanupAt) {
         this.nextCleanupAt = Date.now() + 60_000;
+        stage = 'orphan_claim';
         await this.cleanupObjects();
+        stage = 'queue_metrics';
         const metrics = await this.metrics();
-        if (metrics.dead > 0) this.logger.warn(`Video processing dead letters: ${metrics.dead}; queued: ${metrics.queued}; running: ${metrics.running}`);
+        if (metrics.dead > 0 && (metrics.dead !== this.reportedDead || Date.now() >= this.nextDeadWarningAt)) {
+          this.logger.warn(`Video processing dead letters: ${metrics.dead}; queued: ${metrics.queued}; running: ${metrics.running}`);
+          this.nextDeadWarningAt = Date.now() + 15 * 60_000;
+        }
+        this.reportedDead = metrics.dead;
       }
-    } catch { this.logger.error('Video worker requires retry'); }
+    } catch (error) { this.logger.error(workerRetryDiagnostic('VIDEO_WORKER_RETRY', stage, error)); }
     finally { this.working = false; }
   }
 
@@ -157,15 +170,15 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
       });
       // Keep the durable expiry cleanup record: an old upload grant may recreate the raw key.
       try { await this.deleteObjectAndVerify(job.rawKey); }
-      catch { this.logger.error('Raw video removal remains queued for expiry cleanup'); }
+      catch (error) { this.logger.error(workerRetryDiagnostic('VIDEO_RAW_CLEANUP_RETRY', 'storage_delete', error)); }
     } catch (error) {
       const response = error instanceof HttpException ? error.getResponse() : null;
       const errorCode = response && typeof response === 'object' && 'code' in response && typeof response.code === 'string' ? response.code : 'VIDEO_PROCESSOR_UNAVAILABLE';
       const retryable = !(error instanceof HttpException) || error.getStatus() >= 500 || error.getStatus() === 409;
+      if (retryable) this.logger.error(workerRetryDiagnostic('VIDEO_PROCESSING_RETRY', 'process', error));
       await this.run(job.userId, async tx => {
         await tx.$executeRaw`SELECT tnm_private.tutor_video_processing_failed(${job.id}::uuid,${job.lease}::uuid,${errorCode}::text,${retryable}::boolean)`;
-      }).catch(error => this.logger.error(JSON.stringify({ code: 'VIDEO_JOB_LEASE_RECOVERY_PENDING',
-        databaseCode: databaseErrorCode(error instanceof Error && error.cause ? error.cause : error) })));
+      }).catch(error => this.logger.error(workerRetryDiagnostic('VIDEO_JOB_LEASE_RECOVERY_PENDING', 'record_failure', error)));
     } finally {
       if (directory) await rm(directory, { recursive: true, force: true }).catch(() => this.logger.error('Video temporary file removal failed'));
     }
@@ -189,26 +202,24 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
   }
 
   private async cleanupObjects() {
-    const objects = await this.run('', async tx => {
-      const [row] = await tx.$queryRaw<Array<{ data: Array<{ key: string; lease: string }> }>>`SELECT tnm_private.tutor_video_processing_cleanup_claim() AS data`;
-      return row?.data ?? [];
-    });
+    const [claim] = await this.prisma.$queryRaw<Array<{ data: Array<{ key: string; lease: string }> }>>`SELECT tnm_private.tutor_video_processing_cleanup_claim() AS data`;
+    const objects = claim?.data ?? [];
     if (!Array.isArray(objects) || objects.length > 2) throw this.unavailable();
     for (const object of objects) {
       if (!keyPattern.test(object.key)) throw this.unavailable();
+      let stage = 'storage_delete';
       try {
         await this.deleteObjectAndVerify(object.key);
-        await this.run('', tx => tx.$executeRaw`SELECT tnm_private.tutor_video_processing_cleanup_complete(${object.key}::text,${object.lease}::uuid)`);
-      } catch { this.logger.error('Video orphan cleanup will retry after lease expiry'); }
+        stage = 'finalize';
+        await this.prisma.$executeRaw`SELECT tnm_private.tutor_video_processing_cleanup_complete(${object.key}::text,${object.lease}::uuid)`;
+      } catch (error) { this.logger.error(workerRetryDiagnostic('VIDEO_ORPHAN_CLEANUP_RETRY', stage, error)); }
     }
   }
 
-  async metrics(): Promise<{ queued: number; running: number; succeeded: number; dead: number }> {
-    return this.run('', async tx => {
-      const [row] = await tx.$queryRaw<Array<{ data: { queued: number; running: number; succeeded: number; dead: number } }>>`SELECT tnm_private.tutor_video_processing_metrics() AS data`;
-      if (!row?.data) throw this.unavailable();
-      return row.data;
-    });
+  async metrics(): Promise<QueueMetrics> {
+    const [row] = await this.prisma.$queryRaw<Array<{ data: QueueMetrics }>>`SELECT tnm_private.tutor_video_processing_metrics() AS data`;
+    if (!row?.data) throw this.unavailable();
+    return row.data;
   }
 
   private async cleanupTemporaryFiles() {

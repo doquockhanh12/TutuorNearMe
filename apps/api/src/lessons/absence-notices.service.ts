@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { assertScopedSession } from '../auth/auth-scope.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -24,24 +25,23 @@ const conflicts: Record<string, { code: string; message: string }> = {
 @Injectable()
 export class AbsenceNoticesService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AbsenceNoticesService.name);
-  private expiryTimer?: NodeJS.Timeout;
+  private expiryTimer?: () => void;
   private expiryRun?: Promise<void>;
   private stopping = false;
 
   constructor(private readonly prisma: PrismaService) {}
 
   onModuleInit() {
-    this.expiryTimer = setInterval(() => {
+    this.expiryTimer = scheduleBackgroundWorker(() => {
       if (!this.expiryRun) {
         this.expiryRun = this.expireDueNotices().finally(() => { this.expiryRun = undefined; });
       }
-    }, 1000);
-    this.expiryTimer.unref();
+    }, 1_000, 500);
   }
 
   async onModuleDestroy() {
     this.stopping = true;
-    clearInterval(this.expiryTimer);
+    this.expiryTimer?.();
     await this.expiryRun;
   }
 

@@ -21,6 +21,9 @@ export async function loadTutorDomain(user, options = {}) {
   const requestWorkspace = path === '/tutor/requests' || path.startsWith('/tutor/requests/');
   const postClass = path === '/tutor/post-class';
   const applicationTab = marketplace && new URLSearchParams(options.search).get('tab') === 'applications';
+  const applicationQuery = classList
+    ? { ...queries.applications, status: 'submitted' }
+    : queries.applications;
   const classSearch = queries.classes ?? catalogSearchIntent(options.search);
   const income = financeView(path, options.search) === 'income';
   const blank = { ok: true, data: [] };
@@ -38,7 +41,7 @@ export async function loadTutorDomain(user, options = {}) {
     timeline || classList || classes && path !== '/tutor/classes' || income || dashboard || profilePage
       ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }, { signal: options.lessonSignal }) : blank,
     marketplace && !applicationTab && classSearch ? tutorPages('/api/classes', classSearch) : blank,
-    applicationTab || classList ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
+    applicationTab || classList ? tutorPages('/api/tutors/me/applications', applicationQuery) : blank, blank,
     { ok: true, data: { slots: [] } },
     marketplace || profilePage || postClass ? apiClient('/api/catalog/disciplines') : blank,
     marketplace || profilePage || postClass ? apiClient('/api/catalog/education-levels') : blank,
@@ -67,7 +70,11 @@ export async function loadTutorDomain(user, options = {}) {
   const lessons = (lessonResult.ok ? lessonResult.data : []).map(mapLesson);
   const classSummaryLessons = classList && ['teaching', 'history'].includes(classTab)
     ? (classSummaryResult.ok ? classSummaryResult.data.map(mapLesson) : null) : lessons;
-  const rawClasses = [...(classResult.ok ? classResult.data : []), ...(applicationResult.ok ? applicationResult.data.flatMap(row=>row.classPost ? [row.classPost] : []) : [])];
+  const applicationRows = applicationResult.ok ? applicationResult.data : [];
+  const applications = classList
+    ? applicationRows.filter(row => row.status === 'submitted' && row.classPost?.status !== 'matched')
+    : applicationRows;
+  const rawClasses = [...(classResult.ok ? classResult.data : []), ...applications.flatMap(row => row.classPost ? [row.classPost] : [])];
   const classPosts = rawClasses.map(row => ({ ...row, subject: row.disciplines?.name || subject(row.discipline_id),
     grade: (row.class_post_education_levels || []).map(level => level.education_levels.name).join(', '),
     learningGoal: row.learning_goal, budgetMode: 'fixed', budgetAmount: feeNumber(row.feePerSessionMinor),
@@ -76,7 +83,7 @@ export async function loadTutorDomain(user, options = {}) {
     slots: (row.class_post_schedule_slots || []).map(slot => calendarSlot(slot, tutorId)),
     totalSessions: row.schedule?.totalLessons ?? row.class_post_schedule_slots?.length,
     sessionMinutes: row.session_minutes }));
-  const proposals = (applicationResult.ok ? applicationResult.data : []).map(row => ({ ...row,
+  const proposals = applications.map(row => ({ ...row,
     tutorId: user.id, classPostId: row.class_post_id, coverNote: row.cover_note,
     proposedFee: feeNumber(row.proposed_fee_minor), submittedAt: row.submitted_at,
     status: row.status === 'submitted' ? 'pending' : row.status }));
@@ -154,7 +161,7 @@ export function createTutorActions({ user, refresh, getState }) {
       const proposal = getState().proposals.find(item => item.id === id);
       return proposal ? mutateEndpoint(`/api/classes/${encodeURIComponent(proposal.classPostId)}/applications/${encodeURIComponent(id)}/withdraw`) : { error: 'Không tìm thấy ứng tuyển.' };
     },
-    loadLessonNotes: async id => apiClient(`/api/lessons/${id}/notes`),
+    loadLessonNotes: async (id, signal) => apiClient(`/api/lessons/${id}/notes`, { signal }),
     saveLessonNotes: async (id, privateNote, expectedRevision) => {
       if (expectedRevision === undefined || expectedRevision === null) return { error: 'Chưa tải phiên bản ghi chú. Đóng và mở lại buổi học.' };
       return operation(`notes:${id}`, { privateNote, expectedRevision }, operationId => mutateEndpoint(`/api/lessons/${encodeURIComponent(id)}/notes`, { operationId, privateNote, expectedRevision }, 'PATCH'));

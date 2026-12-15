@@ -235,6 +235,17 @@ describe('isolated learning file gate at the business boundary', () => {
 describe('private lesson material transport', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('retries only the material list when the transaction expires', async () => {
+    const h = storageFixture();
+    const expired = Object.assign(new Error('Transaction expired'), { code: 'P2028' });
+    h.command.mockRejectedValueOnce(expired);
+    await expect(h.service.list(actor, lessonId)).resolves.toEqual({ items: [metadata] });
+    h.command.mockRejectedValueOnce(expired);
+    await expect(h.service.upload(actor, lessonId, input, uploaded)).rejects.toBe(expired);
+    expect(h.command.mock.calls.map(([action]) => action)).toEqual(['list', 'list', 'intent']);
+    expect(h.transport).not.toHaveBeenCalled();
+  });
+
   it('recovers a duplicate only after a verified private read and strips storage fields', async () => {
     const h = storageFixture();
     await expect(h.service.upload(actor, lessonId, input, uploaded)).resolves.toEqual(metadata);

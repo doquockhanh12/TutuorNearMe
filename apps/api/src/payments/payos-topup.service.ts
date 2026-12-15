@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { PaymentLink, Webhook } from '@payos/node';
@@ -49,7 +50,7 @@ export function fullyPaidTransactions(payment: PaymentLink, expectedAmount: stri
 
 @Injectable()
 export class PayosTopupService implements OnModuleInit, OnModuleDestroy {
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private workerRun?: Promise<void>;
   private stopping = false;
   private readonly logger = new Logger(PayosTopupService.name);
@@ -168,14 +169,13 @@ export class PayosTopupService implements OnModuleInit, OnModuleDestroy {
   }
   onModuleInit() {
     if (!this.provider.project) return;
-    this.timer = setInterval(() => {
+    this.timer = scheduleBackgroundWorker(() => {
       if (!this.workerRun && !this.stopping) this.workerRun = this.retryPending().finally(() => { this.workerRun = undefined; });
-    }, 60_000);
-    this.timer.unref();
+    }, 60_000, 55_000);
   }
   async onModuleDestroy() {
     this.stopping = true;
-    if (this.timer) clearInterval(this.timer);
+    this.timer?.();
     await this.workerRun;
   }
   private async retryPending() {

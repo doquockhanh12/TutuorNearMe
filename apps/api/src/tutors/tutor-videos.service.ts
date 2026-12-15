@@ -1,4 +1,5 @@
-import { lockScopedSession } from '../auth/auth-scope.js';
+import { scheduleBackgroundWorker, workerRetryDiagnostic } from '../prisma/background-worker.js';
+import { authRequestScope, lockScopedSession } from '../auth/auth-scope.js';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, Optional, ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { databaseErrorCode } from '../common/database-error.js';
@@ -23,15 +24,14 @@ interface CleanupReference { id: string; storageKey: string; lease: string }
 @Injectable()
 export class TutorVideosService extends PrivateUploadStorage implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TutorVideosService.name);
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private cleaning = false;
   private readonly playback = new ResourceBulkhead(8, 32, 5000);
   constructor(private readonly prisma: PrismaService, config: ConfigService, @Optional() private readonly processing?: VideoProcessingService) { super(config, bucket, 'VIDEO'); }
   onModuleInit() {
-    this.timer = setInterval(() => { void this.cleanup().catch(() => this.logger.error('Video deletion requires retry')); }, 60_000);
-    this.timer.unref();
+    this.timer = scheduleBackgroundWorker(() => { void this.cleanup().catch(error => this.logger.error(workerRetryDiagnostic('VIDEO_CLEANUP_RETRY', 'claim', error))); }, 60_000, 5_000);
   }
-  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+  onModuleDestroy() { this.timer?.(); }
 
   private async run<T>(userId: string, work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
     try {
@@ -47,7 +47,7 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
       if (['TV003', 'TC003'].includes(code ?? '')) throw new NotFoundException({ code: 'VIDEO_NOT_FOUND', message: 'Video not found' });
       if (code === '22023') throw new BadRequestException({ code: 'VIDEO_INPUT_INVALID', message: 'Invalid video input' });
       if (['TV004', 'TV005', 'TC004', '23505', '23514', '40001', '40P01'].includes(code ?? '')) throw new ConflictException({ code: 'VIDEO_STATE_CONFLICT', message: 'Video state changed; refresh before retrying' });
-      throw new ServiceUnavailableException({ code: 'VIDEO_DATABASE_UNAVAILABLE', message: 'Videos are temporarily unavailable' });
+      throw new ServiceUnavailableException({ code: 'VIDEO_DATABASE_UNAVAILABLE', message: 'Videos are temporarily unavailable' }, { cause: error });
     }
   }
   private async command<T>(userId: string, action: string, id: string | null, operationId: string | null, payload: unknown): Promise<T> {
@@ -111,7 +111,7 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
     const result = await this.command<TutorVideo>(userId, 'remove', id, operationId, {});
     if (result.status === 'deleted') return result;
     let deleted = false;
-    try { deleted = await this.cleanup(id); } catch { this.logger.error('Video deletion requires retry'); }
+    try { deleted = await this.cleanup(id); } catch (error) { this.logger.error(workerRetryDiagnostic('VIDEO_CLEANUP_RETRY', 'claim', error)); }
     // The final cleanup repeats after outstanding upload capabilities expire.
     return { ...result, cleanupPending: !deleted };
   }
@@ -162,22 +162,27 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
     if (this.cleaning) return false;
     this.cleaning = true;
     try {
-      const records = await this.run('', async tx => {
+      const claim = async (tx: Pick<Prisma.TransactionClient, '$queryRaw'>) => {
         const [row] = await tx.$queryRaw<Array<{ data: CleanupReference[] }>>`SELECT tnm_private.tutor_video_cleanup_claim(${id}::uuid) AS data`;
         return row?.data ?? [];
-      });
+      };
+      const records = id === null && !authRequestScope.getStore()
+        ? await claim(this.prisma)
+        : await this.run('', claim);
       if (!Array.isArray(records) || records.length > 10) throw this.unavailable();
       let completed = records.length > 0;
       for (const record of records) {
         if (!/^[a-f0-9-]{36}$/.test(record.id) || !/^[a-f0-9-]{36}$/.test(record.lease) || !opaqueKey.test(record.storageKey)) throw this.unavailable();
+        let stage = 'storage_delete';
         try {
           await this.deleteObjectAndVerify(record.storageKey);
+          stage = 'finalize';
           await this.run('', tx => tx.$executeRaw`SELECT tnm_private.tutor_video_cleanup_complete(${record.id}::uuid,${record.lease}::uuid)`);
-        } catch {
+        } catch (error) {
           completed = false;
           await this.run('', tx => tx.$executeRaw`SELECT tnm_private.tutor_video_cleanup_failed(${record.id}::uuid,${record.lease}::uuid)`)
-            .catch(() => this.logger.error('Video deletion lease will retry after expiry'));
-          this.logger.error('Video deletion requires retry');
+            .catch(failure => this.logger.error(workerRetryDiagnostic('VIDEO_CLEANUP_LEASE_RECOVERY_PENDING', 'record_failure', failure)));
+          this.logger.error(workerRetryDiagnostic('VIDEO_CLEANUP_RETRY', stage, error));
         }
       }
       return completed;

@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { BadRequestException,ConflictException,ForbiddenException,HttpException,Injectable,Logger,NotFoundException,OnModuleDestroy,OnModuleInit,ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -54,11 +55,11 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private readonly classLedgerMode:'on'|'off'|'legacy';
   private readonly key:Buffer;
   private readonly callbackPort:number;
-  private timer?:ReturnType<typeof setInterval>;private processing=false;
-  private expiryTimer?:ReturnType<typeof setInterval>;private expiring=false;
-  private settlementTimer?:ReturnType<typeof setInterval>;private settling=false;
-  private closeoutMarkerTimer?:ReturnType<typeof setInterval>;private closingMarker=false;
-  private classSettlementTimer?:ReturnType<typeof setInterval>;
+  private timer?:()=>void;private processing=false;
+  private expiryTimer?:()=>void;private expiring=false;
+  private settlementTimer?:()=>void;private settling=false;
+  private closeoutMarkerTimer?:()=>void;private closingMarker=false;
+  private classSettlementTimer?:()=>void;
   private classSettlementRun?:Promise<void>;
   private classSettlementCursor:string|null=null;
   private stoppingClassSettlement=false;
@@ -383,33 +384,32 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   }
   onModuleInit(){
     if(this.enabled&&this.config.get('PAYMENTS_SANDBOX_AUTOPROCESS')==='on'){
-      this.timer=setInterval(()=>void this.deliverPending(),2500);this.timer.unref();
+      this.timer=scheduleBackgroundWorker(()=>void this.deliverPending(),2_500,750);
     }
     // Keep the historical single-Lesson sandbox worker isolated from canonical class settlement.
     if(this.enabled){
-      this.settlementTimer=setInterval(()=>void this.settleDueLessons(),60000);this.settlementTimer.unref();
+      this.settlementTimer=scheduleBackgroundWorker(()=>void this.settleDueLessons(),60_000,27_000);
     }
     const legacyClassWorkers=this.classLedgerMode==='legacy'&&this.enabled;
     if(this.classLedgerMode==='on'||legacyClassWorkers){
-      this.expiryTimer=setInterval(()=>void this.expireReservations(),60000);this.expiryTimer.unref();
-      this.closeoutMarkerTimer=setInterval(()=>void this.markDueClassCloseout(),60000);this.closeoutMarkerTimer.unref();
+      this.expiryTimer=scheduleBackgroundWorker(()=>void this.expireReservations(),60_000,35_000);
+      this.closeoutMarkerTimer=scheduleBackgroundWorker(()=>void this.markDueClassCloseout(),60_000,40_000);
     }
     if(this.classLedgerMode==='on'||(legacyClassWorkers&&this.config.get('PAYMENTS_SANDBOX_CLASS_SETTLEMENT')==='on')){
-      this.classSettlementTimer=setInterval(()=>{
+      this.classSettlementTimer=scheduleBackgroundWorker(()=>{
         if(!this.classSettlementRun&&!this.stoppingClassSettlement){
           this.classSettlementRun=this.settleDueClasses().finally(()=>{this.classSettlementRun=undefined;});
         }
-      },60000);
-      this.classSettlementTimer.unref();
+      },60_000,45_000);
     }
   }
   async onModuleDestroy(){
-    if(this.timer)clearInterval(this.timer);
-    if(this.expiryTimer)clearInterval(this.expiryTimer);
-    if(this.settlementTimer)clearInterval(this.settlementTimer);
-    if(this.closeoutMarkerTimer)clearInterval(this.closeoutMarkerTimer);
+    this.timer?.();
+    this.expiryTimer?.();
+    this.settlementTimer?.();
+    this.closeoutMarkerTimer?.();
     this.stoppingClassSettlement=true;
-    if(this.classSettlementTimer)clearInterval(this.classSettlementTimer);
+    this.classSettlementTimer?.();
     await this.classSettlementRun;
   }
   private async settleDueClasses(){
@@ -429,9 +429,7 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private async markDueClassCloseout(){
     if(this.closingMarker)return;this.closingMarker=true;
     try{
-      await this.run(()=>this.prisma.$transaction(async tx=>{
-        await tx.$queryRaw`SELECT tnm_private.finalize_due_class_closeout_marker()`;
-      },{maxWait:5000,timeout:15000}));
+      await this.run(()=>this.prisma.$queryRaw`SELECT tnm_private.finalize_due_class_closeout_marker()`);
     }catch{
       this.logger.error('Class closeout marker failed; eligible classes remain queued for retry');
     }finally{this.closingMarker=false;}
@@ -439,9 +437,9 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private async settleDueLessons(){
     if(this.settling)return;this.settling=true;
     try{
-      await this.run(()=>this.prisma.$transaction(async tx=>{
-        await tx.$queryRaw`SELECT tnm_private.finalize_due_lesson_escrows(20)`;
-      },{maxWait:5000,timeout:15000}));
+      // A single RPC is already atomic. Release locks with the statement, without
+      // waiting for a round trip to the worker to send COMMIT.
+      await this.run(()=>this.prisma.$queryRaw`SELECT tnm_private.finalize_due_lesson_escrows(20)`);
     }catch{
       this.logger.error('Lesson financial closeout failed; held escrows remain queued for retry');
     }finally{this.settling=false;}
@@ -449,9 +447,7 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private async expireReservations(){
     if(this.expiring)return;this.expiring=true;
     try{
-      await this.run(()=>this.prisma.$transaction(async tx=>{
-        await tx.$queryRaw`SELECT tnm_private.expire_request_tuitions(100)`;
-      },{maxWait:5000,timeout:15000}));
+      await this.run(()=>this.prisma.$queryRaw`SELECT tnm_private.expire_request_tuitions(100)`);
     }catch{
       // Do not log database errors, financial identifiers or credentials.
       this.logger.error('Request tuition expiry batch failed; durable reservations remain queued for retry');

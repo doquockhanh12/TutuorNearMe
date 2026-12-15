@@ -6,25 +6,31 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { LessonsQueryDto } from './lessons-query.dto.js';
 import { UpdateLessonMeetingUrlDto, UpdateLessonNotesDto } from './lesson-mutations.dto.js';
 import { lockActiveActor } from '../common/active-actor.js';
+import { retryLessonRead } from './retry-lesson-read.js';
 import { lockVerifiedUser } from '../authorization/identity-verification.policy.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { databaseErrorCode } from '../common/database-error.js';
 import { calculateClassCloseout, type CloseoutLesson } from '../payments/class-closeout.js';
 
-const lessonSelect = {
-  id: true, request_id: true, tutor_id: true, learner_id: true, discipline_id: true,
-  subject_id: true, education_level_id: true, education_level_ids_snapshot: true, learning_title_snapshot: true,
-  starts_at: true, ends_at: true, format: true, address_snapshot: true, meeting_url: true,
-  fee_per_session_minor: true, currency: true, status: true, completed_at: true,
-  created_at: true, updated_at: true,
-  users: { select: { display_name: true } },
-  tutor_profiles: { select: { users_tutor_profiles_user_idTousers: { select: { display_name: true } } } },
-  disciplines: { select: { name: true } }, subjects: { select: { name: true } },
-  education_levels: { select: { name: true } },
-  // Tutor-private notes/material object keys have no approved disclosure policy.
-} satisfies Prisma.lessonsSelect;
-
-type SelectedLesson = Prisma.lessonsGetPayload<{ select: typeof lessonSelect }>;
+type LessonFields = Pick<Prisma.lessonsGetPayload<object>,
+  'id' | 'request_id' | 'tutor_id' | 'learner_id' | 'discipline_id' | 'subject_id' |
+  'education_level_id' | 'education_level_ids_snapshot' | 'learning_title_snapshot' |
+  'starts_at' | 'ends_at' | 'format' | 'address_snapshot' | 'meeting_url' |
+  'fee_per_session_minor' | 'currency' | 'status' | 'completed_at' | 'created_at' | 'updated_at'>;
+type LessonReadRow = LessonFields & {
+  learner_name: string | null;
+  tutor_name: string | null;
+  discipline_name: string;
+  subject_name: string | null;
+  level_name: string | null;
+  outcome: 'completed' | 'not_completed' | null;
+  outcome_at: Date | null;
+  join_allowed: boolean;
+  group_lesson_ids: string[] | null;
+  group_revision: string | null;
+  group_starts_at: Date | null;
+  group_ends_at: Date | null;
+};
 type TutorCloseoutFacts = {
   request_id: string;
   expected_count: number;
@@ -33,21 +39,28 @@ type TutorCloseoutFacts = {
   chargeable_termination_role: 'learner' | 'tutor' | null;
   lessons: Array<Omit<CloseoutLesson, 'feeHundredths'> & { feeHundredths: string }>;
 };
-type LessonStatus = { id: string; status: string; outcome: 'completed' | 'not_completed' | null;
-  outcome_at: Date | null; completed_at: Date | null; join_allowed: boolean };
-const present = (row: SelectedLesson, status: LessonStatus, user: AuthPrincipal) => ({
-  ...row,
-  status: status.status,
-  completed_at: status.completed_at,
-  teachingOutcome: status.outcome ? { outcome: status.outcome, recordedAt: status.outcome_at } : null,
-  meeting_url: status.join_allowed && user.role === 'learner' && row.format === 'online'
-    && ['scheduled', 'in_progress'].includes(status.status) ? row.meeting_url : null,
-  fee_per_session_minor: row.fee_per_session_minor.toString(),
-});
+const lessonReadTransaction = { isolationLevel: 'RepeatableRead', maxWait: 5000, timeout: 10000 } as const;
 
-function scope(user: AuthPrincipal): Prisma.lessonsWhereInput {
-  if (user.role === 'learner') return { learner_id: user.userId };
-  if (user.role === 'tutor') return { tutor_profiles: { is: { user_id: user.userId } } };
+function present(row: LessonReadRow, role: 'learner' | 'tutor') {
+  const { learner_name, tutor_name, discipline_name, subject_name, level_name,
+    outcome, outcome_at, join_allowed, group_lesson_ids: _groupIds, group_revision: _groupRevision,
+    group_starts_at: _groupStartsAt, group_ends_at: _groupEndsAt, ...lesson } = row;
+  return {
+    ...lesson,
+    users: { display_name: learner_name },
+    tutor_profiles: { users_tutor_profiles_user_idTousers: { display_name: tutor_name } },
+    disciplines: { name: discipline_name },
+    subjects: subject_name === null ? null : { name: subject_name },
+    education_levels: level_name === null ? null : { name: level_name },
+    teachingOutcome: outcome ? { outcome, recordedAt: outcome_at } : null,
+    meeting_url: join_allowed && role === 'learner' && lesson.format === 'online'
+      && ['scheduled', 'in_progress'].includes(lesson.status) ? lesson.meeting_url : null,
+    fee_per_session_minor: lesson.fee_per_session_minor.toString(),
+  };
+}
+
+function participantRole(user: AuthPrincipal) {
+  if (user.role === 'learner' || user.role === 'tutor') return user.role;
   throw new ForbiddenException('Participant access required');
 }
 
@@ -69,14 +82,18 @@ export class LessonsService {
   }
 
   async notes(actor: AuthPrincipal, id: string) {
-    return this.prisma.$transaction(async tx=>{
+    return retryLessonRead(() => this.prisma.$transaction(async tx=>{
       await lockActiveActor(tx,actor);
-      await this.ownedTutorLesson(tx,actor,id);
-      const rows=await tx.$queryRaw<Array<{tutor_notes:string|null;note_revision:bigint;updated_at:Date}>>`
-        SELECT tutor_notes,note_revision,updated_at FROM public.lesson_learning_records WHERE lesson_id=${id}::uuid`;
-      return {lessonId:id,privateNote:rows[0]?.tutor_notes ?? '',revision:rows[0]?.note_revision.toString() ?? '0',
-        updatedAt:rows[0]?.updated_at.toISOString() ?? null};
-    });
+      if (actor.role !== 'tutor') throw new ForbiddenException('Tutor participant required');
+      const [record]=await tx.$queryRaw<Array<{tutor_notes:string|null;note_revision:bigint|null;updated_at:Date|null}>>`
+        SELECT n.tutor_notes,n.note_revision,n.updated_at
+        FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+        LEFT JOIN public.lesson_learning_records n ON n.lesson_id=l.id
+        WHERE l.id=${id}::uuid AND t.user_id=${actor.userId}::uuid`;
+      if (!record) throw new NotFoundException('Lesson not found');
+      return {lessonId:id,privateNote:record.tutor_notes ?? '',revision:record.note_revision?.toString() ?? '0',
+        updatedAt:record.updated_at?.toISOString() ?? null};
+    }, { maxWait: 5000, timeout: 15000 }));
   }
 
   async updateNotes(actor: AuthPrincipal, id: string, input: UpdateLessonNotesDto) {
@@ -152,43 +169,69 @@ export class LessonsService {
 
   async list(user: AuthPrincipal, query: LessonsQueryDto) {
     if (query.summary && user.role !== 'tutor') throw new ForbiddenException('Tutor income summary required');
-    const participant = scope(user);
-    const q = query.q?.trim();
+    const role = participantRole(user);
     const range = dateRange(query);
     const { skip, take } = pagination(query);
-    return this.prisma.$transaction(async tx => {
+    return retryLessonRead(() => this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
-      const statuses = await tx.$queryRaw<LessonStatus[]>`
-        SELECT effective.id,effective.status,effective.outcome,effective.outcome_at,effective.completed_at,
-          tnm_private.lesson_join_allowed(${user.userId}::uuid,l.id) AS join_allowed
-        FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
-        LEFT JOIN public.users learner ON learner.id=l.learner_id
-        LEFT JOIN public.disciplines d ON d.id=l.discipline_id
-        JOIN LATERAL tnm_private.lesson_participant_status(${user.userId}::uuid,l.id) effective ON true
-        WHERE (${user.role}='learner' AND l.learner_id=${user.userId}::uuid
-          OR ${user.role}='tutor' AND t.user_id=${user.userId}::uuid)
-          AND (${query.status??null}::text IS NULL OR effective.status=${query.status??null}::text)
-          AND (${query.statuses??null}::text[] IS NULL OR effective.status=ANY(${query.statuses??null}::text[]))
-          AND (${range?.gte??null}::timestamptz IS NULL OR l.starts_at>=${range?.gte??null}::timestamptz)
-          AND (${range?.lte??null}::timestamptz IS NULL OR l.starts_at<=${range?.lte??null}::timestamptz)
-          AND (${query.requestId??null}::uuid IS NULL OR l.request_id=${query.requestId??null}::uuid)
-          AND (${query.relationshipId??null}::uuid IS NULL OR ${query.relationshipId??null}::uuid IN (l.id,l.request_id))
-          AND (${q||null}::text IS NULL OR l.learning_title_snapshot ILIKE '%'||${q||null}||'%'
-            OR learner.display_name ILIKE '%'||${q||null}||'%' OR d.name ILIKE '%'||${q||null}||'%')
-        ORDER BY CASE WHEN ${query.order}='asc' THEN CASE WHEN ${query.sort}='created_at' THEN l.created_at ELSE l.starts_at END END ASC,
-          CASE WHEN ${query.order}='desc' THEN CASE WHEN ${query.sort}='created_at' THEN l.created_at ELSE l.starts_at END END DESC,
-          CASE WHEN ${query.order}='asc' THEN l.id END ASC,CASE WHEN ${query.order}='desc' THEN l.id END DESC
-        LIMIT ${take} OFFSET ${skip}`;
-      const rows = statuses.length ? await tx.lessons.findMany({
-        where: { ...participant, id: { in: statuses.map(item => item.id) } }, select: lessonSelect,
-      }) : [];
-      const byId = new Map(rows.map(row => [row.id, row]));
-      const page = pageResult(statuses.flatMap(status => {
-        const row = byId.get(status.id);
-        return row ? [present(row, status, user)] : [];
-      }), query);
+      const rows = await this.readLessons(tx, user.userId, role, { query, range, skip, take });
+      const page = pageResult(rows.map(row => present(row, role)), query);
       return { ...page, ...(query.summary ? { summary: await this.income(tx,user.userId) } : {}) };
-    }, { isolationLevel: 'RepeatableRead' });
+    }, lessonReadTransaction));
+  }
+
+  private readLessons(tx: Prisma.TransactionClient, userId: string, role: 'learner' | 'tutor', selection:
+    { id: string } | { query: LessonsQueryDto; range: ReturnType<typeof dateRange>; skip: number; take: number }) {
+    const id = 'id' in selection ? selection.id : null;
+    const { query, range, skip, take } = 'query' in selection ? selection : { skip: 0, take: 1 };
+    const search = query?.q?.trim() || null;
+    // Select only the participant-facing fields. Keep canonical status, link and attendance authorization in their existing SQL functions.
+    return tx.$queryRaw<LessonReadRow[]>`
+      WITH filters AS (
+        SELECT ${userId}::uuid AS actor_id, ${role}::text AS actor_role, ${id}::uuid AS lesson_id,
+          ${query?.status ?? null}::text AS status, ${query?.statuses ?? null}::text[] AS statuses,
+          ${range?.gte ?? null}::timestamptz AS since, ${range?.lte ?? null}::timestamptz AS until,
+          ${query?.requestId ?? null}::uuid AS request_id, ${query?.relationshipId ?? null}::uuid AS relationship_id,
+          ${search}::text AS search, ${query?.sort === 'created_at'}::boolean AS sort_by_created,
+          ${query?.order === 'asc'}::boolean AS ascending
+      )
+      SELECT l.id,l.request_id,l.tutor_id,l.learner_id,l.discipline_id,l.subject_id,l.education_level_id,
+        l.education_level_ids_snapshot,l.learning_title_snapshot,l.starts_at,l.ends_at,l.format,l.address_snapshot,
+        l.meeting_url,l.fee_per_session_minor,l.currency,l.created_at,l.updated_at,
+        learner.display_name AS learner_name,tutor.display_name AS tutor_name,d.name AS discipline_name,
+        subject.name AS subject_name,level.name AS level_name,effective.status,effective.completed_at,
+        effective.outcome,effective.outcome_at,
+        CASE WHEN f.actor_role='learner' AND l.format='online' AND effective.status IN ('scheduled','in_progress')
+          THEN tnm_private.lesson_join_allowed(f.actor_id,l.id) ELSE false END AS join_allowed,
+        attendance.lesson_ids AS group_lesson_ids,attendance.revision AS group_revision,
+        attendance.starts_at AS group_starts_at,attendance.ends_at AS group_ends_at
+      FROM filters f
+      JOIN public.lessons l ON f.lesson_id IS NULL OR l.id=f.lesson_id
+      JOIN public.tutor_profiles t ON t.id=l.tutor_id
+      LEFT JOIN public.users learner ON learner.id=l.learner_id
+      LEFT JOIN public.users tutor ON tutor.id=t.user_id
+      LEFT JOIN public.disciplines d ON d.id=l.discipline_id
+      LEFT JOIN public.subjects subject ON subject.id=l.subject_id
+      LEFT JOIN public.education_levels level ON level.id=l.education_level_id
+      JOIN LATERAL tnm_private.lesson_participant_status(f.actor_id,l.id) effective ON true
+      LEFT JOIN LATERAL (
+        SELECT g.lesson_ids,g.revision,g.starts_at,g.ends_at
+        FROM tnm_private.lesson_attendance_group(f.actor_id,f.lesson_id) g
+        WHERE f.lesson_id IS NOT NULL
+      ) attendance ON true
+      WHERE ((f.actor_role='learner' AND l.learner_id=f.actor_id) OR (f.actor_role='tutor' AND t.user_id=f.actor_id))
+        AND (f.status IS NULL OR effective.status=f.status)
+        AND (f.statuses IS NULL OR effective.status=ANY(f.statuses))
+        AND (f.since IS NULL OR l.starts_at>=f.since)
+        AND (f.until IS NULL OR l.starts_at<=f.until)
+        AND (f.request_id IS NULL OR l.request_id=f.request_id)
+        AND (f.relationship_id IS NULL OR f.relationship_id IN (l.id,l.request_id))
+        AND (f.search IS NULL OR l.learning_title_snapshot ILIKE '%'||f.search||'%'
+          OR learner.display_name ILIKE '%'||f.search||'%' OR d.name ILIKE '%'||f.search||'%')
+      ORDER BY CASE WHEN f.ascending THEN CASE WHEN f.sort_by_created THEN l.created_at ELSE l.starts_at END END ASC,
+        CASE WHEN NOT f.ascending THEN CASE WHEN f.sort_by_created THEN l.created_at ELSE l.starts_at END END DESC,
+        CASE WHEN f.ascending THEN l.id END ASC,CASE WHEN NOT f.ascending THEN l.id END DESC
+      LIMIT ${take} OFFSET ${skip}`;
   }
 
   private async expectedTeachingIncome(tx: Prisma.TransactionClient, userId: string, requestId: string | null = null) {
@@ -258,26 +301,19 @@ export class LessonsService {
   }
 
   async detail(user: AuthPrincipal, id: string) {
-    const participant = scope(user);
-    return this.prisma.$transaction(async tx => {
+    const role = participantRole(user);
+    return retryLessonRead(() => this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
-      const row = await tx.lessons.findFirst({ where: { id, ...participant }, select: lessonSelect });
+      const [row] = await this.readLessons(tx, user.userId, role, { id });
       if (!row) throw new NotFoundException('Lesson not found');
-      const [status] = await tx.$queryRaw<LessonStatus[]>`
-        SELECT id,status,outcome,outcome_at,completed_at,
-          tnm_private.lesson_join_allowed(${user.userId}::uuid,id) AS join_allowed
-        FROM tnm_private.lesson_participant_status(${user.userId}::uuid,${id}::uuid)`;
-      if (!status) throw new NotFoundException('Lesson not found');
-      const [group] = await tx.$queryRaw<Array<{
-        groupLessonIds: string[]; groupRevision: string; startsAt: Date; endsAt: Date;
-      }>>`
-        SELECT lesson_ids AS "groupLessonIds", revision AS "groupRevision",
-          starts_at AS "startsAt", ends_at AS "endsAt"
-        FROM tnm_private.lesson_attendance_group(${user.userId}::uuid,${id}::uuid)`;
-      const result = { ...present(row, status, user), attendanceGroup: group ?? null };
-      if (user.role !== 'tutor') return result;
+      const attendanceGroup = row.group_lesson_ids === null ? null : {
+        groupLessonIds: row.group_lesson_ids, groupRevision: row.group_revision,
+        startsAt: row.group_starts_at, endsAt: row.group_ends_at,
+      };
+      const result = { ...present(row, role), attendanceGroup };
+      if (role !== 'tutor') return result;
       const expectedTeachingIncomeHundredths = row.request_id ? await this.expectedTeachingIncome(tx, user.userId, row.request_id) : null;
       return { ...result, expectedTeachingIncomeHundredths };
-    }, { isolationLevel: 'RepeatableRead' });
+    }, lessonReadTransaction));
   }
 }

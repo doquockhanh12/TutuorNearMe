@@ -1,0 +1,128 @@
+name: TutorNearMe release
+on:
+  push:
+    branches: [main, rebuildallsrouce]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: ./node_modules/.bin/prisma generate --config prisma7.config.ts
+      - run: npm run build
+      - name: Check class, wallet, worker and upload regressions
+        run: >-
+          npm test -- --maxWorkers 2
+          src/prisma/background-worker.spec.ts src/classes/classes-read-transaction.spec.ts
+          src/lessons/lessons-read.spec.ts src/lessons/lesson-materials.spec.ts
+          src/lessons/completion-read.spec.ts src/lessons/lessons-cancelled-notes.spec.ts
+          src/lessons/lessons-status.migration.spec.ts src/lessons/tutor-closeout-scan.migration.spec.ts
+          src/payments/request-funding-expiry.spec.ts src/tutors/tutor-documents.spec.ts
+          src/tutors/tutor-videos.spec.ts src/tutors/video-processing.spec.ts
+          src/common/marketplace-distance.spec.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: api-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            apps/api/dist/
+            apps/api/package.json
+            apps/api/package-lock.json
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check class lists, schedules, privacy and analytics
+        run: >-
+          node --test tests/learner-direct-classes.test.js tests/learner-api.test.js
+          tests/learner-class-source.test.js tests/domainFlowParity.test.js
+          tests/v4/s2-class-lesson-pagination.test.mjs tests/tutor-waiting-applications.test.js
+          tests/tutor-api-adapters.test.js tests/tutor-grade-categories.test.js
+          tests/legal-compliance-ui.test.js tests/learner-class-form.test.js
+          tests/firebase-analytics.test.js
+      - run: npm run build
+        env:
+          VITE_DATA_MODE: API
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: web-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: error
+          path: apps/web/dist/
+
+  production:
+    name: Verify Vercel production delivery
+    needs: [api, web]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      deployments: read
+      contents: read
+    steps:
+      # The Vercel Git integration publishes main. Never deploy a second copy.
+      - name: Wait for this commit and check the public web entry point
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..55}; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&environment=Production" --jq '[.[] | select(.creator.login=="vercel[bot]")][0].id // empty')
+            if [[ -n "$id" ]]; then
+              status=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty')
+              case "$status" in
+                success)
+                  curl --fail --silent --show-error --location --max-time 20 --retry 2 https://tutuor-near-me.vercel.app/ -o /tmp/tnm-home.html
+                  grep -q 'id="root"' /tmp/tnm-home.html
+                  exit 0 ;;
+                error|failure) echo "::error::Vercel reported $status for $GITHUB_SHA"; exit 1 ;;
+              esac
+            fi
+            sleep 10
+          done
+          echo "::error::No successful production deployment for $GITHUB_SHA"
+          exit 1

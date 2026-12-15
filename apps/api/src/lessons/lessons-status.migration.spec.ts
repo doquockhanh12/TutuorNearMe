@@ -22,12 +22,15 @@ describe('participant Lesson status projection', () => {
       CREATE SCHEMA tnm_private; GRANT USAGE ON SCHEMA tnm_private TO tnm_backend;
       CREATE TABLE public.users(id uuid PRIMARY KEY,role text,status text,display_name text);
       CREATE TABLE public.lessons(id uuid PRIMARY KEY,request_id uuid,tutor_id uuid,learner_id uuid,status text,
-        starts_at timestamptz,created_at timestamptz,completed_at timestamptz,fee_per_session_minor bigint,
-        discipline_id uuid,subject_id uuid,learning_title_snapshot text,format text DEFAULT 'online',meeting_url text DEFAULT 'https://local.invalid/lesson');
+        starts_at timestamptz,ends_at timestamptz,created_at timestamptz,updated_at timestamptz,completed_at timestamptz,
+        fee_per_session_minor bigint,currency char(3) DEFAULT 'VND',discipline_id uuid,subject_id uuid,education_level_id uuid,
+        education_level_ids_snapshot uuid[] DEFAULT '{}',learning_title_snapshot text,address_snapshot text,
+        format text DEFAULT 'online',meeting_url text DEFAULT 'https://local.invalid/lesson');
       CREATE TABLE public.tutor_profiles(id uuid PRIMARY KEY,user_id uuid);
       CREATE TABLE public.lesson_reviews(lesson_id uuid,reviewer_id uuid,reviewee_id uuid,direction text,moderation_status text,rating smallint);
       CREATE TABLE public.disciplines(id uuid PRIMARY KEY,name text);
       CREATE TABLE public.subjects(id uuid PRIMARY KEY,name text);
+      CREATE TABLE public.education_levels(id uuid PRIMARY KEY,name text);
       CREATE TABLE public.tutoring_requests(id uuid PRIMARY KEY,tutor_id uuid,status text);
       CREATE TABLE tnm_private.lesson_teaching_outcomes(lesson_id uuid PRIMARY KEY,outcome text,recorded_at timestamptz);
       CREATE TABLE tnm_private.class_appeal_cases(id uuid PRIMARY KEY,request_id uuid,issue_kind text,lesson_id uuid,subject_id uuid,
@@ -70,13 +73,7 @@ describe('participant Lesson status projection', () => {
       const sql = parts.map((part,index) => index===parts.length-1 ? part : `${part}$${index+1}`).join('');
       return (await db.query(sql,args)).rows;
     };
-    // Hydration is mocked with intentionally unsorted public data. The same
-    // production SQL still owns status, participant scope, search and paging.
-    const tx = { $queryRaw:raw,$executeRaw:raw,lessons:{
-      findMany:async ({where}: {where:{id:{in:string[]}}}) => (await db.query(
-        'SELECT * FROM public.lessons WHERE id=ANY($1::uuid[]) ORDER BY id DESC',[where.id.in])).rows,
-      findFirst:async ({where}: {where:{id:string}}) => (await db.query('SELECT * FROM public.lessons WHERE id=$1',[where.id])).rows[0],
-    } };
+    const tx = { $queryRaw:raw,$executeRaw:raw };
     service = new LessonsService({$transaction:async (work:(database:typeof tx)=>Promise<unknown>) => {
       await db.exec('BEGIN');
       try { return await work(tx); } finally { await db.exec('ROLLBACK'); }

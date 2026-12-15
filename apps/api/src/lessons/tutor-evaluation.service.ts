@@ -18,7 +18,7 @@ export class TutorEvaluationService {
       const [row] = await tx.$queryRaw<Array<{ data: object }>>`SELECT tnm_private.lesson_no_show_summary(${actor.userId}::uuid,${lessonId}::uuid) AS data`;
       if (!row?.data) throw new ServiceUnavailableException('No-show case unavailable');
       return row.data;
-    }));
+    }, { maxWait: 5000, timeout: 10000 }));
   }
 
   async attendanceCase(actor: AuthPrincipal, lessonId: string) {

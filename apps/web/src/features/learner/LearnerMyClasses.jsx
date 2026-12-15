@@ -30,6 +30,7 @@ import { financialMoney, fundingLabel, wholeCourseAmount } from '../../api/payme
 import { learnerApplicationLabel, requestLabel, requestTone, resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isFutureSession, proposalLabel } from '../../data/tutorSchedule.js';
+import { learnerLessonClassHref } from '../scheduling/learnerTimetable.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { ScrollReveal, StaggerGroup, StaggerItem, Interactive3DCard } from '../../design-system/motion/MotionSystem.jsx';
 import './learner.css';
@@ -89,7 +90,8 @@ export default function LearnerMyClasses() {
   const [learnerRequests] = useLearnerRequests();
   const location = useLocation();
   const isRequestsRoute = location.pathname === '/requests';
-  const showRequestFeedback = isRequestsRoute && isApiMode() && (loading || requestLoadError);
+  const isApiClassList = isApiMode() && !isRequestsRoute;
+  const showRequestFeedback = isApiMode() && (loading || requestLoadError);
 
   const [activeTab, setActiveTab] = useState('all');
   const [query, setQuery] = useState('');
@@ -217,6 +219,9 @@ export default function LearnerMyClasses() {
           (profile) => profile.id === request.tutorId || profile.accountId === request.tutorId
         );
         const linkedLessons = ownedLessons.filter((lesson) => lesson.requestId === request.id);
+        const classMeta = isApiClassList && request.status === 'accepted'
+          ? resolvePostDisplayMeta({}, request, linkedLessons)
+          : null;
         const feeSource = isApiMode()
           ? request.feePerSessionMinor
           : (request.sessionFee ?? tutor?.price);
@@ -229,16 +234,16 @@ export default function LearnerMyClasses() {
           requestId: request.id,
           tutor,
           linkedLessons,
-          filterGroup: getRequestGroup(request),
-          statusLabel: requestLabel(request),
-          statusTone: requestTone(request),
+          filterGroup: classMeta?.group ?? getRequestGroup(request),
+          statusLabel: classMeta?.label ?? requestLabel(request),
+          statusTone: classMeta?.tone ?? requestTone(request),
           feeText: feeSource ? money(feeSource) : 'Chưa có học phí cố định',
           searchText: `${request.subject || ''} ${tutor?.name || request.tutorName || ''} ${request.goal || ''}`,
         };
       });
 
     return [...postItems, ...unlinkedRequestItems];
-  }, [ownedPosts, learnerRequests, profiles, ownedLessons]);
+  }, [ownedPosts, learnerRequests, profiles, ownedLessons, isApiClassList]);
 
   const displayedCompletedSessionsCount = useMemo(() => {
     const seenIds = new Set();
@@ -540,7 +545,7 @@ export default function LearnerMyClasses() {
                           {isApiMode() && <ClassPostModerationBadge post={post} />}
                           <span className={`learner-owned-kind-pill ${item.kind === 'direct_request' ? 'is-request' : 'is-post'}`}>
                             {item.kind === 'direct_request'
-                              ? 'Yêu cầu trực tiếp'
+                              ? (isDirectClass && isApiClassList ? 'Lớp đăng ký trực tiếp' : 'Yêu cầu trực tiếp')
                               : request
                                 ? 'Lớp & Yêu cầu học'
                                 : 'Tin tìm gia sư'}
@@ -715,12 +720,14 @@ export default function LearnerMyClasses() {
                       {(lesson.classPostId || lesson.requestId) && (
                         <Link
                           to={
-                            lesson.classPostId
-                              ? `/learner/classes/${encodeURIComponent(lesson.classPostId)}`
-                              : `/requests/${encodeURIComponent(lesson.requestId)}`
+                            isApiClassList
+                              ? learnerLessonClassHref(lesson, true)
+                              : lesson.classPostId
+                                ? `/learner/classes/${encodeURIComponent(lesson.classPostId)}`
+                                : `/requests/${encodeURIComponent(lesson.requestId)}`
                           }
                         >
-                          {lesson.classPostId ? 'Xem chi tiết lớp' : 'Xem yêu cầu học'} <ArrowRight size={14} aria-hidden="true" />
+                          {lesson.classPostId || isApiClassList ? 'Xem chi tiết lớp' : 'Xem yêu cầu học'} <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                       )}
                     </li>

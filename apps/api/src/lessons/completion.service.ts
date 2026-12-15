@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { BadRequestException,ConflictException,Injectable,Logger,OnModuleDestroy,OnModuleInit,Optional,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -11,6 +12,7 @@ import { DisputeResolveDto, DisputesQueryDto } from './completion.dto.js';
 import { AttendanceCaptureService } from './attendance-capture.service.js';
 import { evidenceImage } from './evidence-image.js';
 import { databaseErrorCode } from '../common/database-error.js';
+import { retryLessonRead } from './retry-lesson-read.js';
 type EvidenceRow={id:string;lesson_id:string;object_path:string;purpose:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
 type EvidenceMetadata={id:string;status:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null;purpose:string;ownedByMe:boolean};
 export interface CompletionCommandResult {
@@ -23,22 +25,21 @@ type CanonicalTeachingAppeal = { id: string; lessonId: string; revision: number 
 export class CompletionService implements OnModuleInit, OnModuleDestroy {
  private readonly bucket='lesson-evidence-private';
  private readonly logger = new Logger(CompletionService.name);
- private outcomeTimer?: NodeJS.Timeout;
+ private outcomeTimer?: () => void;
  private outcomeRun?: Promise<void>;
  private stopping = false;
  constructor(private readonly prisma:PrismaService,private readonly payments:PaymentsService,private readonly config:ConfigService,@Optional() private readonly attendance?:AttendanceCaptureService){}
  onModuleInit() {
   if (!this.payments.enabled) return;
-  this.outcomeTimer = setInterval(() => {
+  this.outcomeTimer = scheduleBackgroundWorker(() => {
    if (!this.outcomeRun) {
     this.outcomeRun = this.runDeadlines().finally(() => { this.outcomeRun = undefined; });
    }
-  }, 30000);
-  this.outcomeTimer.unref();
+  }, 30_000, 3_000);
  }
  async onModuleDestroy() {
   this.stopping = true;
-  clearInterval(this.outcomeTimer);
+  this.outcomeTimer?.();
   await this.outcomeRun;
  }
  private async closeElapsedCompletionWindows() {
@@ -72,7 +73,12 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
    await this.cleanExpiredAppealEvidence();
  }
  private async bind(tx:Prisma.TransactionClient,actor:AuthPrincipal,lessonId?:string){
-  await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+  // A dropped connection to the pooler can outlive Prisma's client deadline.
+  // Release participant locks on abandoned transactions without changing the pooled session.
+  await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true),
+    set_config('idle_in_transaction_session_timeout',
+      CASE WHEN current_setting('idle_in_transaction_session_timeout')='0'
+        THEN '15s' ELSE current_setting('idle_in_transaction_session_timeout') END,true)`;
   if(lessonId){
    // Match the workflow's complete participant lock order; never lock the Tutor before the Learner.
    await tx.$queryRaw`SELECT u.id FROM public.users u WHERE u.id=${actor.userId}::uuid OR u.id IN (
@@ -188,35 +194,62 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
  }
  async completion(actor:AuthPrincipal,id:string,appealCaseId?:string){
   this.payments.assertEnabled();
-  return this.payments.run(()=>this.prisma.$transaction(async tx=>{
+  return this.payments.run(()=>retryLessonRead(()=>this.prisma.$transaction(async tx=>{
    await this.bind(tx,actor,id);
    const [access]=await tx.$queryRaw<Array<{allowed:boolean}>>`SELECT tnm_private.lesson_workflow_access(${actor.userId}::uuid,${id}::uuid) AS allowed`;
    if(!access?.allowed)throw new NotFoundException('Lesson not found');
    if(appealCaseId&&!await this.canonicalAppeal(tx,actor,appealCaseId,id))throw new NotFoundException('Appeal not found');
-   const [c]=await tx.$queryRaw<Array<{status:string;report:string;submitted_at:Date}>>`SELECT status,report,submitted_at FROM tnm_private.lesson_completions WHERE lesson_id=${id}::uuid`;
-   const lessonEvidence=await tx.$queryRaw<EvidenceMetadata[]>`
-     SELECT id,status,sha256,size_bytes,mime_type,uploaded_at,purpose,owner_user_id=${actor.userId}::uuid AS "ownedByMe"
-     FROM tnm_private.lesson_evidence WHERE lesson_id=${id}::uuid AND purpose<>'appeal' ORDER BY created_at,id LIMIT 20`;
+   const [legacy]=await tx.$queryRaw<Array<{
+    status:string|null; report:string|null; submitted_at:Date|null;
+    assessment: {decision:string;assessment:string;rating:number|null;created_at:string}|null;
+    dispute: {id:string;status:string;reason:string;created_at:string}|null;
+    decision: {outcome:string;reason:string;created_at:string}|null;
+    evidence: Array<Omit<EvidenceMetadata,'uploaded_at'> & {uploaded_at:string|null}>;
+   }>>`
+    WITH target AS (SELECT ${id}::uuid AS lesson_id, ${actor.userId}::uuid AS actor_id)
+    SELECT c.status,c.report,c.submitted_at,
+      (SELECT to_jsonb(a) FROM (SELECT decision,assessment,rating,created_at
+        FROM tnm_private.lesson_completion_assessments WHERE lesson_id=t.lesson_id) a) AS assessment,
+      CASE WHEN d0.id IS NOT NULL THEN jsonb_build_object(
+        'id',d0.id,'status',d0.status,'reason',d0.reason,'created_at',d0.created_at) END AS dispute,
+      (SELECT to_jsonb(r) FROM (SELECT outcome,reason,created_at
+        FROM tnm_private.lesson_dispute_decisions WHERE dispute_id=d0.id) r) AS decision,
+      coalesce((SELECT jsonb_agg(jsonb_build_object('id',e.id,'status',e.status,'sha256',e.sha256,
+        'size_bytes',e.size_bytes,'mime_type',e.mime_type,'uploaded_at',e.uploaded_at,'purpose',e.purpose,
+        'ownedByMe',e.owner_user_id=t.actor_id) ORDER BY e.created_at,e.id)
+        FROM (SELECT id,status,sha256,size_bytes,mime_type,uploaded_at,purpose,owner_user_id,created_at
+          FROM tnm_private.lesson_evidence WHERE lesson_id=t.lesson_id AND purpose<>'appeal'
+          ORDER BY created_at,id LIMIT 20) e),'[]'::jsonb) AS evidence
+    FROM target t
+    LEFT JOIN tnm_private.lesson_completions c ON c.lesson_id=t.lesson_id
+    LEFT JOIN tnm_private.lesson_disputes d0 ON d0.lesson_id=t.lesson_id`;
    const appealEvidence=appealCaseId ? await tx.$queryRaw<EvidenceMetadata[]>`
      SELECT * FROM tnm_private.appeal_case_evidence_metadata(${actor.userId}::uuid,${appealCaseId}::uuid,${id}::uuid)` : [];
-   const evidence=[...lessonEvidence,...appealEvidence];
-   const [assessment]=await tx.$queryRaw<Array<{decision:string;assessment:string;rating:number|null;created_at:Date}>>`
-    SELECT decision,assessment,rating,created_at FROM tnm_private.lesson_completion_assessments WHERE lesson_id=${id}::uuid`;
-   const [dispute]=await tx.$queryRaw<Array<{id:string;status:string;reason:string;created_at:Date}>>`
-    SELECT id,status,reason,created_at FROM tnm_private.lesson_disputes WHERE lesson_id=${id}::uuid`;
-   const decisions=dispute?await tx.$queryRaw<Array<{outcome:string;reason:string;created_at:Date}>>`SELECT outcome,reason,created_at FROM tnm_private.lesson_dispute_decisions WHERE dispute_id=${dispute.id}::uuid`:[];
-   const [escrowRow]=await tx.$queryRaw<Array<{data:{id:string;status:string;amount_minor:string}|null}>>`SELECT tnm_private.lesson_completion_escrow(${actor.userId}::uuid,${id}::uuid) AS data`;
-   const escrow=escrowRow?.data;
-   const [window]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_financial_window(${actor.userId}::uuid,${id}::uuid) AS data`;
-   const [completionWindow]=await tx.$queryRaw<Array<{data:object|null}>>`SELECT tnm_private.lesson_completion_window(${actor.userId}::uuid,${id}::uuid) AS data`;
-   const [teachingOutcome]=completionWindow?.data ? await tx.$queryRaw<Array<{data:object|null}>>`
-    SELECT tnm_private.lesson_teaching_confirmation_state(${actor.userId}::uuid,${id}::uuid) AS data` : [];
-   const canonicalAppeal=completionWindow?.data ? await this.canonicalAppeal(tx,actor,null,id) : null;
-   const [lessonRating]=actor.role==='learner' ? await tx.$queryRaw<Array<{data:{canWrite:boolean;review:object|null}|null}>>`
-    SELECT tnm_private.learner_lesson_rating_state(${actor.userId}::uuid,${id}::uuid) AS data` : [];
+   const evidence=[...(legacy?.evidence??[]).map(row=>({...row,uploaded_at:row.uploaded_at===null?null:new Date(row.uploaded_at)})),...appealEvidence];
+   const assessment=legacy?.assessment ? {...legacy.assessment,created_at:new Date(legacy.assessment.created_at)} : null;
+   const decision=legacy?.decision ? {...legacy.decision,created_at:new Date(legacy.decision.created_at)} : null;
+   const dispute=legacy?.dispute ? {...legacy.dispute,created_at:new Date(legacy.dispute.created_at),decision} : null;
+   const [state]=await tx.$queryRaw<Array<{
+    escrow:{id:string;status:string;amount_minor:string}|null; financial_window:object|null; completion_window:object|null;
+    teaching_outcome:object|null; canonical_appeal:CanonicalTeachingAppeal|null; lesson_rating:{canWrite:boolean;review:object|null}|null;
+   }>>`
+    WITH target AS (SELECT ${actor.userId}::uuid AS actor_id,${id}::uuid AS lesson_id),
+    completion_context AS MATERIALIZED (
+      SELECT actor_id,lesson_id,tnm_private.lesson_completion_window(actor_id,lesson_id) AS completion_window FROM target
+    )
+    SELECT tnm_private.lesson_completion_escrow(actor_id,lesson_id) AS escrow,
+      tnm_private.lesson_financial_window(actor_id,lesson_id) AS financial_window,completion_window,
+      CASE WHEN completion_window IS NOT NULL THEN tnm_private.lesson_teaching_confirmation_state(actor_id,lesson_id) END AS teaching_outcome,
+      CASE WHEN completion_window IS NOT NULL THEN tnm_private.canonical_teaching_appeal_read(actor_id,NULL::uuid,lesson_id) END AS canonical_appeal,
+      CASE WHEN ${actor.role==='learner'}::boolean THEN tnm_private.learner_lesson_rating_state(actor_id,lesson_id) END AS lesson_rating
+    FROM completion_context`;
    const [attendance]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_attendance_summary(${actor.userId}::uuid,${id}::uuid) AS data`;
-   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,canonicalAppeal,escrow:escrow??null,financialWindow:window?.data??null,completionWindow:completionWindow?.data??null,teachingOutcome:teachingOutcome?.data??null,attendance:attendance?.data??null,...(actor.role==='learner'?{lessonRating:lessonRating?.data??null}:{})};
-  }));
+   return {lessonId:id,status:legacy?.status??'scheduled',report:legacy?.report??null,submittedAt:legacy?.submitted_at??null,
+    evidence,assessment,dispute,canonicalAppeal:state?.canonical_appeal??null,escrow:state?.escrow??null,
+    financialWindow:state?.financial_window??null,completionWindow:state?.completion_window??null,
+    teachingOutcome:state?.teaching_outcome??null,attendance:attendance?.data??null,
+    ...(actor.role==='learner'?{lessonRating:state?.lesson_rating??null}:{})};
+  },{maxWait:5000,timeout:15000})));
  }
  private async evidence(actor:AuthPrincipal,id:string,evidenceId:string){
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{

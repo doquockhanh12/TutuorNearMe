@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { Injectable, Logger, NotFoundException, ServiceUnavailableException, UnprocessableEntityException, type OnModuleInit, type OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -32,18 +33,17 @@ export function ekycImage(base64: string, claimedMime?: string): { buffer: Buffe
 @Injectable()
 export class EkycEvidenceService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('EkycEvidence');
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private purging = false;
   constructor(private readonly config: ConfigService, private readonly db: EkycDbService) {}
 
   onModuleInit() {
     if (this.config.get('EKYC_EVIDENCE_PURGE_ENABLED') !== 'true') return;
-    this.timer = setInterval(() => { void this.purgeExpired().catch(() => {
+    this.timer = scheduleBackgroundWorker(() => { void this.purgeExpired().catch(() => {
       this.logger.error(JSON.stringify({ code: 'KYC_RETENTION_RETRY_REQUIRED' }));
-    }); }, 60000);
-    this.timer.unref();
+    }); }, 60_000, 24_000);
   }
-  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+  onModuleDestroy() { this.timer?.(); }
 
   async purgeExpired() {
     if (this.config.get('EKYC_EVIDENCE_PURGE_ENABLED') !== 'true' || this.purging) return;

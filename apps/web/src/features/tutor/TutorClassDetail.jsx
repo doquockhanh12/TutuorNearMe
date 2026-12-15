@@ -390,7 +390,8 @@ export default function TutorClassDetail() {
     setApiNoteBusy(false);
     setApiNote('');
     setApiNoteRevision(null);
-    loadLessonNotes(currentLesson.id).then((res) => {
+    const controller = new AbortController();
+    loadLessonNotes(currentLesson.id, controller.signal).then((res) => {
       if (apiNotesScope.current !== scope) return;
       setApiNoteLoading(false);
       if (res?.ok && res.data) {
@@ -405,7 +406,7 @@ export default function TutorClassDetail() {
         setErrorMessage(err?.message || 'Không tải được ghi chú từ máy chủ.');
       }
     });
-    return () => { apiNotesScope.current = null; };
+    return () => { apiNotesScope.current = null; controller.abort(); };
   }, [apiMode, safeLessonIndex, currentLesson?.id]);
 
   const handleSaveApiNotes = async () => {

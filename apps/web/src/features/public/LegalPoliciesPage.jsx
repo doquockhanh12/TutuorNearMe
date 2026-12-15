@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from './PublicChrome.jsx';
+import { AnalyticsPreference } from '../analytics/FirebaseAnalytics.jsx';
 import {
   ADMINISTRATIVE_DOCUMENTS,
   DATA_COLLECTION_NOTICE,
@@ -186,6 +187,7 @@ export default function LegalPoliciesPage() {
           </p>
         </header>
 
+        <AnalyticsPreference />
         <nav className="lpp-tabs" aria-label="Danh mục tài liệu pháp lý và chính sách" role="tablist">
           {TABS.map((tab) => {
             const Icon = tab.icon;

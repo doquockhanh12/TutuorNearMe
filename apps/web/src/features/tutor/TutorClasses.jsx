@@ -341,7 +341,7 @@ export default function TutorClasses() {
         page: 1,
       });
     } else if (tab === 'applied') {
-      setListQuery('applications', { status: 'submitted', page: 1 });
+      setListQuery('applications', { page: 1 });
     } else if (tab !== 'created') {
       setListQuery('lessons', {
         q: debouncedQuery.trim() || undefined,
@@ -448,7 +448,7 @@ export default function TutorClasses() {
     ? requests
     : requests.filter((request) => request.status === 'pending');
   const applications = isApiMode()
-    ? proposals
+    ? proposals.filter((proposal) => proposal.status === 'pending')
     : proposals.filter(
         (proposal) =>
           (proposal.tutorId === (user?.id || tutorId) ||

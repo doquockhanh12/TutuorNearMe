@@ -60,12 +60,14 @@ export class PrismaService
   private readonly production:boolean;
   private readonly pool: Pool;
   private readonly databaseLatency: LatencyHistogram;
+  private readonly transactionStartLatency: LatencyHistogram;
   constructor(configService: ConfigService) {
     const connectionString = configService.getOrThrow<string>('DATABASE_URL');
     const production=configService.get<string>('NODE_ENV')==='production';
     if(production)validateProductionDatabaseUrl(connectionString);
     const pool = new Pool({ connectionString, ...databasePoolOptions(configService) });
     const databaseLatency = new LatencyHistogram();
+    const transactionStartLatency = new LatencyHistogram();
     // The adapter uses this single pool and owns its shutdown, including in-flight work.
     const adapter = new PrismaPg(pool, { disposeExternalPool: true });
     const connect = adapter.connect.bind(adapter);
@@ -74,9 +76,16 @@ export class PrismaService
       measureDatabaseQueries(driver, databaseLatency);
       const startTransaction = driver.startTransaction.bind(driver);
       driver.startTransaction = async (...args) => {
-        const transaction = await startTransaction(...args);
-        measureDatabaseQueries(transaction, databaseLatency);
-        return transaction;
+        const started = performance.now();
+        let failed = true;
+        try {
+          const transaction = await startTransaction(...args);
+          measureDatabaseQueries(transaction, databaseLatency);
+          failed = false;
+          return transaction;
+        } finally {
+          transactionStartLatency.observe(performance.now() - started, failed);
+        }
       };
       return driver;
     };
@@ -85,10 +94,12 @@ export class PrismaService
     this.production=production;
     this.pool=pool;
     this.databaseLatency=databaseLatency;
+    this.transactionStartLatency = transactionStartLatency;
   }
 
   takeDatabaseMetrics() {
-    return { ...this.databaseLatency.take(), pool: { total: this.pool.totalCount, idle: this.pool.idleCount,
+    return { ...this.databaseLatency.take(), transactionStart: this.transactionStartLatency.take(),
+      pool: { total: this.pool.totalCount, idle: this.pool.idleCount,
       waiting: this.pool.waitingCount, maximum: this.pool.options.max } };
   }
 

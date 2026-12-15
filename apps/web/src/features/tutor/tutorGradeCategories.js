@@ -31,8 +31,9 @@ export const TUTOR_GRADE_CATEGORIES = [
   },
 ];
 
-function classifyApiEducationLevel(name = '') {
+function classifyApiEducationLevel({ name, code }) {
   const lower = String(name || '').trim().toLowerCase();
+  if (/^UNIVERSITY_YEAR_\d+$/.test(code) || /^năm\s+\d+$/.test(lower)) return 'dai-hoc';
   if (/mầm non|nhà trẻ|chồi|lá|mẫu giáo/.test(lower)) return 'mam-non';
   if (/tiểu học|cấp 1|\blớp\s*[1-5]\b/.test(lower)) return 'cap-1';
   if (/thcs|cấp 2|\blớp\s*[6-9]\b/.test(lower)) return 'cap-2';
@@ -49,7 +50,7 @@ export function resolveTutorGradeCategories(apiEducationLevels = [], isApi = fal
 
   const grouped = new Map(TUTOR_GRADE_CATEGORIES.map((cat) => [cat.id, []]));
   for (const level of selectable) {
-    const bucketId = classifyApiEducationLevel(level.name);
+    const bucketId = classifyApiEducationLevel(level);
     const list = grouped.get(bucketId);
     if (list && !list.includes(level.name)) list.push(level.name);
   }

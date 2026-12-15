@@ -7,6 +7,8 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MarketplaceDistanceService, distanceSearch, geoBounds } from '../common/marketplace-distance.service.js';
 
+// Both projections load the same related records over multiple database round trips.
+const classReadBudget = { maxWait: 5_000, timeout: 15_000 };
 const selection = {
   id: true, title: true, learning_goal: true, discipline_id: true, format: true, address_id: true, learner_id: true,
   session_minutes: true, status: true, moderation_status: true, created_at: true, expires_at: true,
@@ -86,7 +88,7 @@ export class ClassesReadService {
           })
         : [];
       return { rows, schedules: byId, appliedClassIds: new Set(activeApplications.map(row => row.class_post_id)) };
-    });
+    }, classReadBudget);
     if (user.role !== 'tutor') return pageResult(read.rows.map(row => ({ ...this.present(row, user), schedule: read.schedules.get(row.id) ?? null })), query);
     // HERE requests run after the short read transaction releases its connection.
     const estimates = await this.distances.classes(anchor, read.rows.filter(row => row.format === 'in_person'));
@@ -116,7 +118,7 @@ export class ClassesReadService {
       if (!proposal) throw new NotFoundException('Class not found');
       return { ...result, ...proposal.ownerDeclaration, schedule: proposal.schedule ?? null,
         publicRevision: proposal.publicRevision, ...(proposal.editRevision ? { editRevision: proposal.editRevision } : {}), availabilityWarnings: [] };
-    }, { isolationLevel: 'RepeatableRead' });
+    }, { ...classReadBudget, isolationLevel: 'RepeatableRead' });
   }
 
   async applications(user: AuthPrincipal, query: ApplicationListQueryDto, classId?: string) {

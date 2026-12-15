@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { sandboxEnvironment } from '../payments/sandbox-provider.js';
@@ -8,7 +9,7 @@ type Candidate = { kind: number; relationship_id: string; outcome: string };
 @Injectable()
 export class RestrictedClassCleanupService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RestrictedClassCleanupService.name);
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private running?: Promise<void>;
   private stopping = false;
   private cursor?: Candidate;
@@ -17,17 +18,16 @@ export class RestrictedClassCleanupService implements OnModuleInit, OnModuleDest
 
   onModuleInit() {
     if (!sandboxEnvironment(this.config.get('NODE_ENV'), this.config.get('SUPABASE_URL'), this.config.get('DATABASE_URL'))) return;
-    this.timer = setInterval(() => {
+    this.timer = scheduleBackgroundWorker(() => {
       if (!this.running && !this.stopping) {
         this.running = this.closePendingRelationships().finally(() => { this.running = undefined; });
       }
-    }, 15_000);
-    this.timer.unref();
+    }, 15_000, 7_000);
   }
 
   async onModuleDestroy() {
     this.stopping = true;
-    if (this.timer) clearInterval(this.timer);
+    this.timer?.();
     await this.running;
   }
 
@@ -35,10 +35,9 @@ export class RestrictedClassCleanupService implements OnModuleInit, OnModuleDest
     let requiresReconciliation = false;
     try {
       for (let iteration = 0; iteration < 20 && !this.stopping; iteration++) {
-        const [candidate] = await this.prisma.$transaction(tx => tx.$queryRaw<Candidate[]>`
+        const [candidate] = await this.prisma.$queryRaw<Candidate[]>`
           SELECT * FROM tnm_private.close_next_restricted_class_relationship(
-            ${this.cursor?.kind ?? null}::integer, ${this.cursor?.relationship_id ?? null}::uuid)`,
-        { maxWait: 5000, timeout: 15000 });
+            ${this.cursor?.kind ?? null}::integer, ${this.cursor?.relationship_id ?? null}::uuid)`;
         this.cursor = candidate;
         if (!candidate) break;
         requiresReconciliation ||= candidate.outcome === 'reconciliation_required';

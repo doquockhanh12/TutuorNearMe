@@ -15,7 +15,7 @@ function setup() {
   const transaction = vi.fn(async (work: (tx: unknown) => Promise<unknown>) => work({ $queryRaw: raw, $executeRaw: execute }));
   const config = new ConfigService({ SUPABASE_URL: 'https://project.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-secret' });
   const processing = { enqueueAndWait: vi.fn().mockResolvedValue({ ...video, status: 'pending_review' }) };
-  const service = new TutorVideosService({ $transaction: transaction } as unknown as PrismaService, config, processing as unknown as VideoProcessingService);
+  const service = new TutorVideosService({ $transaction: transaction, $queryRaw: raw } as unknown as PrismaService, config, processing as unknown as VideoProcessingService);
   const fetch = vi.fn();
   vi.stubGlobal('fetch', async (url: URL, init: RequestInit) => {
     const response: Response = await fetch(url, init);

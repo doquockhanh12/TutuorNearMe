@@ -1,3 +1,5 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
+import { retryLessonRead } from './retry-lesson-read.js';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
@@ -56,7 +58,7 @@ export function materialAttachment(name: string) {
 @Injectable()
 export class LessonMaterialsService extends PrivateUploadStorage implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(LessonMaterialsService.name);
-  private cleanupTimer?: ReturnType<typeof setInterval>;
+  private cleanupTimer?: () => void;
   private cleanupRun?: Promise<void>;
 
   constructor(config: ConfigService, private readonly prisma: PrismaService, private readonly gate?: SecurityScanGateService) {
@@ -65,12 +67,11 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
 
   onModuleInit() {
     if (this.config.get('HOMEWORK_STORAGE_SWEEP_ENABLED') === 'false') return;
-    this.cleanupTimer = setInterval(() => this.scheduleCleanup(undefined, true), 60_000);
-    this.cleanupTimer.unref();
+    this.cleanupTimer = scheduleBackgroundWorker(() => this.scheduleCleanup(undefined, true), 60_000, 58_000);
   }
 
   async onModuleDestroy() {
-    clearInterval(this.cleanupTimer);
+    this.cleanupTimer?.();
     await this.cleanupRun;
   }
 
@@ -195,7 +196,8 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
   }
 
   async list(actor: AuthPrincipal, lessonId: string) {
-    const result = await this.command<{ items: MaterialMetadata[] }>(actor, lessonId, 'list', {});
+    const result = await retryLessonRead(() =>
+      this.command<{ items: MaterialMetadata[] }>(actor, lessonId, 'list', {}));
     return { items: result.items.map(safeMetadata) };
   }
 

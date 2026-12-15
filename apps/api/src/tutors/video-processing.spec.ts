@@ -15,9 +15,11 @@ const query = vi.fn((statement: TemplateStringsArray, ...values: unknown[]) => {
   return queryResult(statement, ...values);
 });
 const executeMock = vi.fn<(statement: TemplateStringsArray, ...values: unknown[]) => Promise<number>>();
+const directQuery = vi.fn((statement: TemplateStringsArray, ...values: unknown[]) => query(statement, ...values));
+const directExecute = vi.fn((statement: TemplateStringsArray, ...values: unknown[]) => executeMock(statement, ...values));
 const transaction = vi.fn(async (work: (tx: unknown) => Promise<unknown>) => work({ $executeRaw: executeMock, $queryRaw: query }));
 const service = () => {
-  const worker = new VideoProcessingService({ $transaction: transaction } as never, new ConfigService({ VIDEO_PROCESSING_WORKER_ENABLED: 'false' }));
+  const worker = new VideoProcessingService({ $transaction: transaction, $queryRaw: directQuery, $executeRaw: directExecute } as never, new ConfigService({ VIDEO_PROCESSING_WORKER_ENABLED: 'false' }));
   vi.spyOn(worker as unknown as { cleanupTemporaryFiles: () => Promise<void> }, 'cleanupTemporaryFiles').mockResolvedValue(undefined);
   return worker;
 };
@@ -70,6 +72,7 @@ describe('Durable video processing HTTP boundary', () => {
   it('does not run a worker when explicitly disabled', async () => {
     const worker = service(); worker.onModuleInit(); await worker.onModuleDestroy();
     expect(transaction).not.toHaveBeenCalled();
+    expect(directQuery).not.toHaveBeenCalled();
   });
   it('never claims concurrent work in one process', async () => {
     let release!: (rows: unknown) => void;
@@ -77,12 +80,13 @@ describe('Durable video processing HTTP boundary', () => {
     const worker = service(); const first = worker.tick();
     await Promise.resolve(); await Promise.resolve();
     await worker.tick();
-    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(directQuery).toHaveBeenCalledTimes(1);
     release([{ data: null }]);
     queryResult.mockResolvedValueOnce([{ data: [] }]);
     queryResult.mockResolvedValueOnce([{ data: { queued: 0, running: 0, succeeded: 0, dead: 0 } }]);
     await first;
-    expect(transaction).toHaveBeenCalledTimes(3);
+    expect(directQuery).toHaveBeenCalledTimes(3);
+    expect(transaction).not.toHaveBeenCalled();
   });
   it('waits for active work before module teardown closes database dependencies', async () => {
     let release!: () => void;
@@ -201,6 +205,7 @@ describe('Durable video processing HTTP boundary', () => {
     await worker.tick();
     expect(removed).toHaveBeenCalledWith(key);
     const completed = executeMock.mock.calls.find(call => call[0].join('').includes('tutor_video_processing_cleanup_complete'));
+    expect(directExecute).toHaveBeenCalledWith(...completed!);
     expect(completed?.slice(1)).toEqual([key, lease]);
     expect(query.mock.calls.some(call => call[0].join('').includes('tutor_video_processing_cleanup_complete'))).toBe(false);
   });

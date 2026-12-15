@@ -1,4 +1,5 @@
-import { lockScopedSession } from '../auth/auth-scope.js';
+import { scheduleBackgroundWorker, workerRetryDiagnostic } from '../prisma/background-worker.js';
+import { authRequestScope, lockScopedSession } from '../auth/auth-scope.js';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { databaseErrorCode } from '../common/database-error.js';
@@ -30,17 +31,14 @@ interface CleanupReference { id: string; storageKey: string; lease: string }
 @Injectable()
 export class TutorDocumentsService extends PrivateUploadStorage implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TutorDocumentsService.name);
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private cleaning = false;
   constructor(private readonly prisma: PrismaService, config: ConfigService) { super(config, bucket, 'DOCUMENT'); }
 
   onModuleInit() {
-    this.timer = setInterval(() => { void this.cleanupOrphans().catch(() => {
-      this.logger.error('Credential deletion cleanup requires retry');
-    }); }, 60000);
-    this.timer.unref();
+    this.timer = scheduleBackgroundWorker(() => { void this.cleanupOrphans().catch(error => this.logger.error(workerRetryDiagnostic('DOCUMENT_CLEANUP_RETRY', 'claim', error))); }, 60_000, 10_000);
   }
-  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+  onModuleDestroy() { this.timer?.(); }
 
   private async run<T>(userId: string, work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
     try {
@@ -56,7 +54,7 @@ export class TutorDocumentsService extends PrivateUploadStorage implements OnMod
       if (code === 'TC003') throw new NotFoundException({ code: 'DOCUMENT_NOT_FOUND', message: 'Document not found' });
       if (code === '22023') throw new BadRequestException({ code: 'DOCUMENT_INPUT_INVALID', message: 'Invalid document input' });
       if (['TC004', '23505', '23514', '40001', '40P01'].includes(code ?? '')) throw new ConflictException({ code: 'DOCUMENT_STATE_CONFLICT', message: 'Document state changed; refresh before retrying' });
-      throw new ServiceUnavailableException({ code: 'DOCUMENT_DATABASE_UNAVAILABLE', message: 'Documents are temporarily unavailable' });
+      throw new ServiceUnavailableException({ code: 'DOCUMENT_DATABASE_UNAVAILABLE', message: 'Documents are temporarily unavailable' }, { cause: error });
     }
   }
   private async command<T>(userId: string, action: string, id: string | null, operationId: string | null, payload: unknown): Promise<T> {
@@ -124,7 +122,7 @@ export class TutorDocumentsService extends PrivateUploadStorage implements OnMod
     if (result.status === 'deleted') return result;
     // Target only this request; enabling unrelated orphan cleanup is a separate opt-in.
     try { await this.cleanupQueue(id, false); }
-    catch { this.logger.error('Credential deletion requires retry'); }
+    catch (error) { this.logger.error(workerRetryDiagnostic('DOCUMENT_CLEANUP_RETRY', 'claim', error)); }
     return this.command<TutorDocumentDeletion>(userId, 'remove', id, operationId, {});
   }
 
@@ -155,23 +153,29 @@ export class TutorDocumentsService extends PrivateUploadStorage implements OnMod
     this.cleaning = true;
     let targetDeleted = false;
     try {
-      const records = await this.run('', async tx => {
+      const claim = async (tx: Pick<Prisma.TransactionClient, '$queryRaw'>) => {
         const [row] = await tx.$queryRaw<Array<{ data: CleanupReference[] }>>`SELECT tnm_private.tutor_credential_cleanup_claim(${id}::uuid,${includeOrphans}::boolean) AS data`;
         return row?.data ?? [];
-      });
+      };
+      // Only the autonomous batch has no request principal to bind or revalidate.
+      const records = id === null && !authRequestScope.getStore()
+        ? await claim(this.prisma)
+        : await this.run('', claim);
       if (!Array.isArray(records) || records.length > 10) throw this.unavailable();
       for (const record of records) {
         if (!/^[a-f0-9-]{36}$/.test(record.id) || !/^[a-f0-9-]{36}$/.test(record.lease)) throw this.unavailable();
+        let stage = 'storage_delete';
         try {
           await this.deleteObjectAndVerify(record.storageKey);
+          stage = 'finalize';
           // PostgreSQL void side effects must bypass Prisma's row deserializer.
           await this.run('', tx => tx.$executeRaw`SELECT tnm_private.tutor_credential_cleanup_complete(${record.id}::uuid,${record.lease}::uuid)`);
           if (record.id === id) targetDeleted = true;
-        } catch {
+        } catch (error) {
           // A failed finalization leaves the same lease/job recoverable even if Storage is already empty.
           await this.run('', tx => tx.$executeRaw`SELECT tnm_private.tutor_credential_cleanup_failed(${record.id}::uuid,${record.lease}::uuid)`)
-            .catch(() => this.logger.error('Credential deletion lease will retry after expiry'));
-          this.logger.error('Credential deletion requires retry');
+            .catch(failure => this.logger.error(workerRetryDiagnostic('DOCUMENT_CLEANUP_LEASE_RECOVERY_PENDING', 'record_failure', failure)));
+          this.logger.error(workerRetryDiagnostic('DOCUMENT_CLEANUP_RETRY', stage, error));
         }
       }
       return targetDeleted;

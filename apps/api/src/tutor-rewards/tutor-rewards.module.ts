@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { Injectable, Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AdminTutorRewardsController, CharityFundController, TutorRewardsController } from './tutor-rewards.controller.js';
@@ -6,20 +7,18 @@ import { TutorRewardsService } from './tutor-rewards.service.js';
 @Injectable()
 class TutorRewardsWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TutorRewardsWorker.name);
-  private timer?: NodeJS.Timeout;
+  private timer?: () => void;
   private inFlight?: Promise<void>;
 
   constructor(private readonly config: ConfigService, private readonly rewards: TutorRewardsService) {}
 
   onModuleInit() {
     if (this.config.get('TUTOR_REWARDS_SANDBOX_WORKER') !== 'on') return;
-    this.tick();
-    this.timer = setInterval(() => this.tick(), 60_000);
-    this.timer.unref();
+    this.timer = scheduleBackgroundWorker(() => this.tick(), 60_000, 12_000);
   }
 
   async onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.timer?.();
     await this.inFlight;
   }
 

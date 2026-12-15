@@ -45,7 +45,7 @@ describe('Learner API adapters', () => {
       assert.equal(state.classPosts.length,15); assert.deepEqual(state.proposals,[]);
       assert.equal(Object.hasOwn(state,'wallets'),false);
       assert.equal(paths.some(path=>path.includes('/applications') || path.includes('/wallet')),false);
-      assert.equal(paths.length,1);
+      assert.deepEqual(paths.map(path => path.split('?')[0]), ['/api/classes', '/api/requests']);
     } finally { globalThis.fetch=originalFetch; }
   });
   it('loads search catalogs without requesting tutors until a submitted query is provided', async () => {

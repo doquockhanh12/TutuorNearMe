@@ -30,7 +30,7 @@ import useDialogFocus from '../../hooks/useDialogFocus.js';
 import OfferSessionPicker from '../chat/OfferSessionPicker.jsx';
 import { weekDates, localDateKey, timeLabel, shortDate, overlaps } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
-import { learnerTimetableWeek } from '../scheduling/learnerTimetable.js';
+import { learnerLessonClassHref, learnerTimetableWeek } from '../scheduling/learnerTimetable.js';
 import * as demoDomain from '../domain/demoDomain.js';
 
 const { selectFourWeekCourses } = demoDomain;
@@ -512,10 +512,7 @@ function LearnerLessonDetailModal({
 
   const refundAmount = sessionFee === null ? 0 : Math.round((sessionFee * learnerRefundPercent) / 100);
   const compensationAmount = sessionFee === null ? 0 : Math.round((sessionFee * tutorCompensationPercent) / 100);
-  const classTargetId = lesson.classPostId || lesson.courseId || (isApiMode() ? lesson.requestId : null);
-  const classDetailHref = classTargetId
-    ? `/learner/classes/${encodeURIComponent(classTargetId)}?lesson=${encodeURIComponent(lesson.id)}`
-    : null;
+  const classDetailHref = learnerLessonClassHref(lesson, isApiMode());
   const renewalHref = isApiMode() ? learnerRenewalClassHref(lesson) : null;
 
   return createPortal(

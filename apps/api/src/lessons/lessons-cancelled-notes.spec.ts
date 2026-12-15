@@ -15,9 +15,12 @@ function fixture(initialStatus = 'cancelled') {
     $queryRaw: vi.fn(async (parts: TemplateStringsArray) => {
       const sql = parts.join('?');
       if (sql.includes('FROM public.users')) return [{ status: 'active', role: 'tutor', identity_verification_status: 'verified' }];
+      if (sql.includes('LEFT JOIN public.lesson_learning_records')) {
+        expect(sql).toContain('t.user_id=?::uuid');
+        return [{ tutor_notes: 'Existing note', note_revision: 1n, updated_at: time }];
+      }
       if (sql.includes('FROM public.lessons')) return [{ id: lessonId, status }];
       if (sql.includes('FROM public.core_api_mutation_receipts')) return receipts;
-      if (sql.includes('SELECT tutor_notes')) return [{ tutor_notes: 'Existing note', note_revision: 1n, updated_at: time }];
       if (sql.includes('INSERT INTO public.lesson_learning_records')) {
         writes();
         return [{ note_revision: 1n, updated_at: time }];
@@ -48,6 +51,17 @@ describe('cancelled Lesson private notes', () => {
   it('keeps the existing note readable for its Tutor', async () => {
     const { service, writes } = fixture();
     await expect(service.notes(actor, lessonId)).resolves.toMatchObject({ privateNote: 'Existing note', revision: '1' });
+    expect(writes).not.toHaveBeenCalled();
+  });
+
+  it('limits a timed-out read to two attempts and never replays an edit', async () => {
+    const { service, tx, writes } = fixture('scheduled');
+    const expired = Object.assign(new Error('Transaction expired'), { code: 'P2028' });
+    tx.$queryRaw.mockRejectedValue(expired);
+    await expect(service.notes(actor, lessonId)).rejects.toBe(expired);
+    expect(tx.$queryRaw).toHaveBeenCalledTimes(2);
+    await expect(service.updateNotes(actor, lessonId, input)).rejects.toBe(expired);
+    expect(tx.$queryRaw).toHaveBeenCalledTimes(3);
     expect(writes).not.toHaveBeenCalled();
   });
 

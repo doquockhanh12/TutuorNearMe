@@ -30,6 +30,20 @@ test('TGC-01: defines exactly 6 top-level categories in the exact required order
   );
 });
 
+test('University year choices retain their API names and resolve only to their own IDs', () => {
+  const levels = [
+    { id: 'parent', name: 'Đại học', is_selectable: false },
+    { id: 'first', name: 'Năm 1', code: 'UNIVERSITY_YEAR_1' },
+    { id: 'second', name: 'Năm 2' },
+    { id: 'adult', name: 'Người đi làm' },
+  ];
+  const categories = resolveTutorGradeCategories(levels, true);
+  const { selectedGrades } = selectGradeCategory({ categoryId: 'dai-hoc', categories });
+  assert.deepEqual(selectedGrades, ['Năm 1', 'Năm 2']);
+  assert.deepEqual(levels.filter(level => selectedGrades.includes(level.name)).map(level => level.id), ['first', 'second']);
+  assert.deepEqual(categories.find(cat => cat.id === 'nguoi-di-lam').grades, ['Người đi làm']);
+});
+
 test('TGC-02: clicking a category for the first time expands it and pre-checks all its grades', () => {
   const step1 = selectGradeCategory({
     expandedCategoryId: null,

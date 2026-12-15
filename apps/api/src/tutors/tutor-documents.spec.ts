@@ -15,11 +15,11 @@ function setup() {
   const raw = vi.fn(); const execute = vi.fn();
   const transaction = vi.fn(async (work: (tx: unknown) => Promise<unknown>) => work({ $queryRaw: raw, $executeRaw: execute }));
   const config = new ConfigService({ SUPABASE_URL: 'https://project.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-secret', TUTOR_CREDENTIAL_CLEANUP_ENABLED: 'true' });
-  const service = new TutorDocumentsService({ $transaction: transaction } as unknown as PrismaService, config);
+  const service = new TutorDocumentsService({ $transaction: transaction, $queryRaw: raw } as unknown as PrismaService, config);
   const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
   const internal = { document, storageKey: key, state: 'pending_upload', expiresAt: new Date(Date.now() + 2 * 3600000 + 60000).toISOString() };
   const bucket = () => new Response(JSON.stringify({ id: 'tutor-credentials-private', public: false }));
-  return { service, raw, execute, fetch, internal, bucket };
+  return { service, raw, execute, fetch, internal, bucket, transaction };
 }
 afterEach(() => vi.unstubAllGlobals());
 
@@ -147,6 +147,15 @@ describe('Tutor credential storage and owner RPC', () => {
     await expect(service.remove('intruder', id, operationId)).rejects.toMatchObject({ status: 404, response: { code: 'DOCUMENT_NOT_FOUND' } });
     raw.mockRejectedValueOnce(new Error('secret postgres password'));
     await expect(service.remove('owner', id, operationId)).rejects.toMatchObject({ status: 503, response: { code: 'DOCUMENT_DATABASE_UNAVAILABLE' } });
+  });
+  it('claims an empty scheduled batch atomically and keeps interactive deletion scoped', async () => {
+    const { service, raw, transaction } = setup();
+    raw.mockResolvedValue([{ data: [] }]);
+    await service.cleanupOrphans();
+    expect(raw).toHaveBeenCalledOnce();
+    expect(transaction).not.toHaveBeenCalled();
+    await service.retryDeletion(id);
+    expect(transaction).toHaveBeenCalledOnce();
   });
   it('orphan cleanup deletes only exact claimed keys then acknowledges lease', async () => {
     const { service, raw, execute, fetch, bucket } = setup(); raw.mockResolvedValueOnce([{ data: [{ id, storageKey: key, lease: operationId }] }]);

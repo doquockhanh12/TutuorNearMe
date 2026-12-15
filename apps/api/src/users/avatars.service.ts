@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker } from '../prisma/background-worker.js';
 import { lockScopedSession } from '../auth/auth-scope.js';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, ServiceUnavailableException, UnprocessableEntityException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,15 +20,14 @@ interface AvatarClaim { id: string; storageKey: string; lease: string }
 @Injectable()
 export class AvatarsService extends PrivateUploadStorage implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AvatarsService.name);
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private cleaning = false;
   constructor(private readonly prisma: PrismaService, config: ConfigService) { super(config, 'user-avatars-private', 'AVATAR'); }
 
   onModuleInit() {
-    this.timer = setInterval(() => { void this.cleanup().catch(() => this.logger.error('Avatar cleanup requires retry')); }, 60000);
-    this.timer.unref();
+    this.timer = scheduleBackgroundWorker(() => { void this.cleanup().catch(() => this.logger.error('Avatar cleanup requires retry')); }, 60_000, 50_000);
   }
-  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+  onModuleDestroy() { this.timer?.(); }
 
   private async run<T>(actor: string, work: (tx: Prisma.TransactionClient) => Promise<T>) {
     try {
@@ -35,7 +35,7 @@ export class AvatarsService extends PrivateUploadStorage implements OnModuleInit
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor},true)`;
         await lockScopedSession(tx, actor);
         return work(tx);
-      }, { maxWait: 3000, timeout: 15000 });
+      }, { maxWait: 5000, timeout: 15000 });
     } catch (error) {
       if (error instanceof HttpException) throw error;
       const code = databaseErrorCode(error);

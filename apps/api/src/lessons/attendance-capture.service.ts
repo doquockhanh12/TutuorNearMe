@@ -1,3 +1,4 @@
+import { scheduleBackgroundWorker, workerRetryDiagnostic } from '../prisma/background-worker.js';
 import { authRequestScope, lockScopedSession } from '../auth/auth-scope.js';
 import {
   BadRequestException,
@@ -66,7 +67,7 @@ export class AttendanceCaptureService
   implements OnModuleInit, OnModuleDestroy
 {
   private readonly logger = new Logger(AttendanceCaptureService.name);
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: () => void;
   private activeCleanup?: Promise<void>;
   constructor(
     private readonly prisma: PrismaService,
@@ -76,21 +77,20 @@ export class AttendanceCaptureService
   }
   onModuleInit() {
     if (this.config.get('ATTENDANCE_CLEANUP_ENABLED') === 'false') return;
-    this.timer = setInterval(() => {
+    this.timer = scheduleBackgroundWorker(() => {
       if (!this.activeCleanup)
         this.activeCleanup = this.cleanup()
           .then(() => undefined)
-          .catch(() => {
-            this.logger.error('Attendance capture cleanup requires retry');
+          .catch((error) => {
+            this.logger.error(workerRetryDiagnostic('ATTENDANCE_CLEANUP_RETRY', 'claim', error));
           })
           .finally(() => {
             this.activeCleanup = undefined;
           });
-    }, 60000);
-    this.timer.unref();
+    }, 60_000, 19_000);
   }
   async onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.timer?.();
     await this.activeCleanup;
   }
   protected override unavailable() {
@@ -606,19 +606,11 @@ export class AttendanceCaptureService
           '',
           (tx) =>
             tx.$queryRaw`SELECT tnm_private.attendance_capture_cleanup('failed',${item.captureId}::uuid,${item.lease}::uuid)`,
-        );
-        const response =
-          error instanceof HttpException ? error.getResponse() : null;
-        const code =
-          response && typeof response === 'object' && 'code' in response
-            ? response.code
-            : (databaseErrorCode(error) ?? 'UNCONFIRMED');
+        ).catch((failure) => {
+          this.logger.error(workerRetryDiagnostic('ATTENDANCE_CLEANUP_LEASE_RECOVERY_PENDING', 'record_failure', failure));
+        });
         this.logger.error(
-          JSON.stringify({
-            diagnostic: 'ATTENDANCE_CLEANUP_RETRY',
-            stage,
-            code,
-          }),
+          workerRetryDiagnostic('ATTENDANCE_CLEANUP_RETRY', stage, error),
         );
       }
     }

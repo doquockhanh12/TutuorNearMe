@@ -39,7 +39,8 @@ export default function LessonDetailModal({
   useEffect(() => {
     if (!isApiMode()) return;
     let current = true;
-    loadLessonNotes(liveLesson.id).then((result) => {
+    const controller = new AbortController();
+    loadLessonNotes(liveLesson.id, controller.signal).then((result) => {
       if (!current) return;
       if (!result.ok) setError(result.error);
       else {
@@ -49,6 +50,7 @@ export default function LessonDetailModal({
     });
     return () => {
       current = false;
+      controller.abort();
     };
   }, [liveLesson.id, loadLessonNotes]);
 

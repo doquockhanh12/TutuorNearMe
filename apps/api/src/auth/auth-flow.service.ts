@@ -1413,7 +1413,7 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
         };
         await this.store(f, p, outcome, true, client, tx);
         return outcome;
-      }),
+      }, { maxWait: 5000, timeout: 15000 }),
     );
   }
   private async replaceSourceSession(

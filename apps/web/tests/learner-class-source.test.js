@@ -1,10 +1,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadLearnerDomain } from '../src/api/learner.js';
+import { learnerLessonClassHref } from '../src/features/scheduling/learnerTimetable.js';
 
 const user = { id: 'learner' };
 const request = { id: 'direct', learner_id: user.id, status: 'accepted' };
 const post = { id: 'post', request_id: 'linked', status: 'matched' };
+
+test('a timetable request opens its lesson without a failed class lookup', async t => {
+  const calls = mockApi(t, { '/api/requests/direct': { body: request } });
+  const href = learnerLessonClassHref({ id: 'lesson/4', requestId: 'direct' }, true);
+  const url = new URL(href + '&action=absence', 'http://localhost');
+  assert.equal(url.searchParams.get('lesson'), 'lesson/4');
+  assert.equal(url.searchParams.get('action'), 'absence');
+  await loadLearnerDomain(user, { path: url.pathname, search: url.search });
+  assert.deepEqual(calls, ['/api/requests/direct', '/api/lessons']);
+});
+
+test('schedule class links keep class precedence and demo links never use request IDs', () => {
+  const lesson = { id: 'one', requestId: 'direct' };
+  assert.equal(learnerLessonClassHref(lesson, false), null);
+  assert.equal(learnerLessonClassHref({ ...lesson, classPostId: 'post' }, true), '/learner/classes/post?lesson=one');
+  assert.equal(learnerLessonClassHref({ ...lesson, courseId: 'course' }, false), '/learner/classes/course?lesson=one');
+});
 
 function mockApi(t, routes) {
   const calls = [];
