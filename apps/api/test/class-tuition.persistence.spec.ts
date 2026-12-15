@@ -97,7 +97,14 @@ describe.skipIf(!enabled)('creator tuition PostgreSQL execution (local DB opt-in
     await rejected(client, 'UPDATE public.tutor_offerings SET tutor_id=$1 WHERE id=$2', [randomUUID(), offeringId], /creator\/currency is immutable/i);
   }));
   it('does not publish a Tutor class without canonical tuition', async () => rollbackTest(async (client) => {
-    await client.query("UPDATE public.tutor_offerings SET status='active' WHERE id=$1", [offeringId]);
+    // The current moderation gate rejects a draft before the deferred tuition gate runs.
+    await rejected(client, "UPDATE public.tutor_offerings SET status='active' WHERE id=$1", [offeringId], /Current Offering publication decision required/i);
+    expect((await client.query('SELECT status FROM public.tutor_offerings WHERE id=$1', [offeringId])).rows[0].status).toBe('draft');
+    // Exercise the actual deferred constraint independently on an operator-created row.
+    // INSERT has no update-only moderation decision; no trigger or constraint is disabled.
+    const independentId = randomUUID();
+    await client.query(`INSERT INTO public.tutor_offerings (id,tutor_id,discipline_id,title,status,session_minutes)
+      VALUES ($1,$2,$3,'tuition constraint probe','active',45)`, [independentId, tutorId, disciplineId]);
     await rejected(client, 'SET CONSTRAINTS ALL IMMEDIATE', [], /fixed creator-set fee/i);
   }));
   it('Learner class inserts fixed canonical fee and rejects mismatched applications', async () => rollbackTest(async (client) => {

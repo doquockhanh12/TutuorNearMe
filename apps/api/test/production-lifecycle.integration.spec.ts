@@ -1,3 +1,7 @@
+import { AuthScopeMiddleware } from '../src/auth/auth-scope.js';
+import { seedV5FundingFixture } from './v5-funding-fixture.js';
+import { loginV5Fixture, v5Headers, type V5FixtureSession } from './v5-session-fixture.js';
+import { acceptRoleTerms } from './v5-class-fixture.js';
 import 'reflect-metadata';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
@@ -10,7 +14,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 
-type Actor = { userId: string; token: string; tutorId?: string };
+type Actor = V5FixtureSession & { userId: string; tutorId?: string };
 const enabled = process.env.AUTH02_LOCAL_INTEGRATION === '1';
 
 // Test-operator fixtures are synthetic and confined to the labelled disposable DB.
@@ -24,6 +28,7 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
   let otherTutor: Actor;
   let disciplineId: string;
   let day = 12;
+  let gradeId: string;
   const base = process.env.AUTH02_TEST_SUPABASE_URL!;
 
   function resourceId(body: Record<string, unknown>): string {
@@ -33,16 +38,17 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
   }
 
   function api(who: Actor, method: 'get' | 'put' | 'post' | 'patch' | 'delete', path: string, body?: object) {
-    const call = request(app.getHttpServer())[method](`/api/${path}`).set('Authorization', `Bearer ${who.token}`);
+    const call = request(app.getHttpServer())[method](`/api/${path}`).set(v5Headers(who));
     return body === undefined ? call : call.send(body);
   }
 
+  let phoneSequence = 30;
   async function actor(role: 'learner' | 'tutor'): Promise<Actor> {
     const email = `lifecycle-${randomUUID()}@example.test`;
     const password = randomBytes(20).toString('hex');
     const created = await fetch(`${base}/auth/v1/admin/users`, { method: 'POST',
       headers: { Authorization: `Bearer ${process.env.AUTH02_TEST_ADMIN_TOKEN}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, email_confirm: true }) });
+      body: JSON.stringify({ email, password, email_confirm: true, phone: '+131255501' + phoneSequence++, phone_confirm: true }) });
     expect(created.status).toBe(200);
     const owner = await created.json();
     const userId = (await admin.query(`INSERT INTO public.users(auth_user_id,role,full_name,display_name,email)
@@ -54,42 +60,44 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
     [userId, Buffer.from('synthetic-test-ciphertext'), randomBytes(32), '0'.repeat(64)]);
     const tutorId = role === 'tutor' ? (await admin.query(`INSERT INTO public.tutor_profiles(user_id,public_slug,
       moderation_status,session_minutes) VALUES($1,$2,'approved',45) RETURNING id`, [userId, `lifecycle-${randomUUID()}`])).rows[0].id : undefined;
-    const login = await fetch(`${base}/auth/v1/token?grant_type=password`, { method: 'POST',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
-    expect(login.status).toBe(200);
-    return { userId, tutorId, token: (await login.json()).access_token };
+    await acceptRoleTerms(admin, userId, tutorId);
+    await seedV5FundingFixture(admin, userId, role);
+    const session = await loginV5Fixture({ app, admin, authUserId: owner.id, userId, email, password, role });
+    return { userId, tutorId, ...session };
   }
 
-  async function slot(who = tutor) {
-    const next = new Date(); next.setUTCDate(next.getUTCDate() + day++); next.setUTCHours(4, 0, 0, 0);
-    const startsAt = next.toISOString();
-    const endsAt = new Date(next.getTime() + 45 * 60000).toISOString();
-    const range = { from: startsAt, to: new Date(next.getTime() + 86400000).toISOString() };
-    const current = await api(who, 'get', `tutors/me/availability?from=${range.from}&to=${range.to}`).expect(200);
-    const saved = await api(who, 'put', 'tutors/me/availability', { ...range,
-      expectedRevision: current.body.availability_revision, slots: [{ startsAt, endsAt }] }).expect(200);
-    return { startsAt, endsAt, slotId: resourceId(saved.body.slots.find((item: { status: string }) => item.status === 'available')) };
+  function weekly() {
+    return { timezone: 'Asia/Ho_Chi_Minh', slots: [{weekday: 1 + day++ % 7, startsAt: '11:00'}] };
   }
-
+  let publishedId: string | undefined;
+  let slotCursor = 0;
   async function offering(who = tutor) {
+    if (!publishedId) {
     const created = await api(who, 'post', 'tutors/me/offerings', { operationId: randomUUID(), disciplineId,
-      title: 'Synthetic fixed class', feePerSessionMinor: '210000', sessionMinutes: 45, formats: ['online'] }).expect(201);
-    return { id: resourceId(created.body) };
+      title: 'Synthetic fixed class ' + String.fromCharCode(65 + day), feePerSessionMinor: '210000', sessionMinutes: 45, formats: ['online'],
+      educationLevelIds: [gradeId], schedule: { timezone:'Asia/Ho_Chi_Minh', slots:Array.from({length:7},(_,n)=>({weekday:n+1,startsAt:'11:00'})) } }).expect(201);
+    expect(created.body.status).toBe('active');
+    publishedId = resourceId(created.body);
+    slotCursor = 0;
+    }
+    const id = publishedId;
+    const schedule = (await admin.query('SELECT tnm_private.offering_schedule_public($1::uuid) AS data',[id])).rows[0].data;
+    expect(schedule.weeklySlots).toHaveLength(7);
+    return { id, slotId: schedule.weeklySlots[slotCursor++].id as string };
   }
 
   async function direct(who = learner) {
-    const available = await slot(); const published = await offering();
+    const published = await offering();
     const proposed = await api(who, 'post', 'requests', { operationId: randomUUID(), offeringId: published.id,
-      availabilitySlotIds: [available.slotId], format: 'online' }).expect(201);
-    return { id: resourceId(proposed.body), offeringId: published.id, slot: available };
+      scheduleSlotIds: [published.slotId], format: 'online' }).expect(201);
+    return { id: resourceId(proposed.body), offeringId: published.id, slot: published };
   }
 
   async function listing(approved = false) {
-    const available = await slot();
     const created = await api(learner, 'post', 'classes', { operationId: randomUUID(), disciplineId,
-      title: 'Synthetic learner class', learningGoal: 'Synthetic goal', feePerSessionMinor: '220000',
-      sessionMinutes: 45, format: 'online', slots: [{ startsAt: available.startsAt, endsAt: available.endsAt }] }).expect(201);
-    if (approved) await admin.query("UPDATE public.class_posts SET moderation_status='approved' WHERE id=$1", [created.body.id]);
+      title: 'Synthetic learner class ' + String.fromCharCode(65 + day), learningGoal: 'Synthetic goal', feePerSessionMinor: '220000',
+      sessionMinutes: 45, format: 'online', educationLevelIds: [gradeId], schedule: weekly() }).expect(201);
+    await admin.query("UPDATE public.class_posts SET moderation_status=$2 WHERE id=$1", [created.body.id, approved ? 'approved' : 'pending']);
     return resourceId(created.body);
   }
 
@@ -116,11 +124,15 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
       AUTH_SESSION_ADMISSION_READY: 'true', APP_ORIGIN: 'https://127.0.0.1:3000', FRONTEND_URL: 'https://127.0.0.1:3000',
       CSRF_HMAC_KEY: randomBytes(32).toString('base64url') });
     const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(ConfigService).useValue(config).compile();
-    app = module.createNestApplication(); app.use(cookieParser()); app.setGlobalPrefix('api');
+    app = module.createNestApplication(); app.use(cookieParser()); const scope = new AuthScopeMiddleware(); app.use(scope.use.bind(scope)); app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.init();
+    // Reset the previous suite's persistent admission counters before fixture logins.
+    // The run marker and loopback database have already been verified above.
+    await admin.query('DELETE FROM tnm_private.api_rate_limit_buckets');
     learner = await actor('learner'); outsider = await actor('learner'); tutor = await actor('tutor'); otherTutor = await actor('tutor');
-    disciplineId = (await admin.query('SELECT id FROM public.disciplines WHERE is_active ORDER BY id LIMIT 1')).rows[0].id;
+    gradeId = (await admin.query("SELECT id FROM public.education_levels WHERE is_selectable AND code='GRADE_6'")).rows[0].id;
+    disciplineId = (await admin.query("SELECT id FROM public.disciplines WHERE is_active AND level_scheme='academic' ORDER BY id LIMIT 1")).rows[0].id;
   }, 60000);
 
   afterAll(async () => { if (app) await app.close(); if (admin) await admin.end(); if (backend) await backend.end(); });
@@ -200,28 +212,31 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
     const detail = await api(learner, 'get', `classes/${id}`).expect(200);
     expect(detail.body.title).toBe(payload.title); expect(detail.body.feePerSessionMinor).toBe('220000');
     await admin.query("UPDATE public.class_posts SET moderation_status='approved' WHERE id=$1", [id]);
-    await api(learner, 'patch', `classes/${id}`, { title: 'After publication' }).expect(409);
+    await api(learner, 'patch', `classes/${id}`, { title: 'After publication' }).expect(200);
+    expect((await api(learner, 'get', `classes/${id}`).expect(200)).body).toMatchObject({title:'After publication', feePerSessionMinor:'220000'});
     expect((await admin.query('SELECT count(*)::int AS n FROM public.users')).rows[0].n).toBeGreaterThan(3);
   });
 
   it('scopes applicant reads, rejects or withdraws pending applications idempotently, and prevents later selection', async () => {
+    await offering();
     const id = await listing(true);
     const apply = async () => (await api(tutor, 'post', `classes/${id}/applications`, { operationId: randomUUID(), coverNote: 'Synthetic note' }).expect(201)).body;
     const first = await apply();
     await api(outsider, 'get', `classes/${id}/applications`).expect(404);
-    expect((await api(otherTutor, 'get', `classes/${id}/applications`).expect(200)).body.data).toEqual([]);
+    await api(otherTutor, 'get', `classes/${id}/applications`).expect(404);
+    expect((await api(tutor, 'get', `classes/${id}/applications`).expect(200)).body.data.map((row: {id:string})=>row.id)).toEqual([first.id]);
     expect((await api(learner, 'get', `classes/${id}/applications`).expect(200)).body.data[0].id).toBe(first.id);
     await api(outsider, 'post', `classes/${id}/applications/${first.id}/reject`, {}).expect(404);
     await api(otherTutor, 'post', `classes/${id}/applications/${first.id}/withdraw`, {}).expect(404);
     const withdrawn = await api(tutor, 'post', `classes/${id}/applications/${first.id}/withdraw`, {}).expect(200);
     expect(withdrawn.body.status).toBe('withdrawn');
     expect((await api(tutor, 'post', `classes/${id}/applications/${first.id}/withdraw`, {}).expect(200)).body).toEqual(withdrawn.body);
-    await api(learner, 'post', `classes/${id}/applications/${first.id}/accept`, {}).expect(409);
+    await api(learner, 'post', `classes/${id}/applications/${first.id}/accept`, { operationId: randomUUID(), paymentConsent: true }).expect(409);
     const secondId = await listing(true);
     const second = await api(tutor, 'post', `classes/${secondId}/applications`, { operationId: randomUUID() }).expect(201);
     expect((await api(learner, 'post', `classes/${secondId}/applications/${second.body.id}/reject`, {}).expect(200)).body.status).toBe('rejected');
     await api(learner, 'post', `classes/${secondId}/applications/${second.body.id}/reject`, {}).expect(200);
-    await api(learner, 'post', `classes/${secondId}/applications/${second.body.id}/accept`, {}).expect(409);
+    await api(learner, 'post', `classes/${secondId}/applications/${second.body.id}/accept`, { operationId: randomUUID(), paymentConsent: true }).expect(409);
     expect((await admin.query('SELECT id FROM public.lessons WHERE request_id IN (SELECT id FROM public.tutoring_requests WHERE class_post_id IN ($1,$2))', [id, secondId])).rows).toEqual([]);
   });
 
@@ -232,18 +247,18 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
     const one = await api(learner, 'post', `requests/${cancelled.id}/cancel`, {}).expect(200);
     expect(one.body.status).toBe('cancelled');
     expect((await api(learner, 'post', `requests/${cancelled.id}/cancel`, {}).expect(200)).body).toEqual(one.body);
-    await api(tutor, 'post', `requests/${cancelled.id}/accept`, {}).expect(409);
+    await api(tutor, 'post', `requests/${cancelled.id}/accept`, { operationId: randomUUID() }).expect(409);
     const rejected = await direct();
     expect((await api(tutor, 'post', `requests/${rejected.id}/reject`, {}).expect(200)).body.status).toBe('rejected');
     await api(tutor, 'post', `requests/${rejected.id}/reject`, {}).expect(200);
-    await api(tutor, 'post', `requests/${rejected.id}/accept`, {}).expect(409);
+    await api(tutor, 'post', `requests/${rejected.id}/accept`, { operationId: randomUUID() }).expect(409);
     expect((await admin.query('SELECT id FROM public.lessons WHERE request_id IN ($1,$2)', [cancelled.id, rejected.id])).rows).toEqual([]);
-    expect((await admin.query('SELECT status FROM public.tutor_availability_slots WHERE id=$1', [cancelled.slot.slotId])).rows[0].status).toBe('available');
+    expect((await admin.query('SELECT tnm_private.offering_schedule_public($1::uuid) AS data',[cancelled.offeringId])).rows[0].data.weeklySlots.map((slot:{id:string})=>slot.id)).toContain(cancelled.slot.slotId);
   });
 
   it('serializes cancel versus acceptance and archives tutor listings without changing immutable snapshots', async () => {
     const proposed = await direct();
-    const results = await Promise.all([api(learner, 'post', `requests/${proposed.id}/cancel`, {}), api(tutor, 'post', `requests/${proposed.id}/accept`, {})]);
+    const results = await Promise.all([api(learner, 'post', `requests/${proposed.id}/cancel`, {}), api(tutor, 'post', `requests/${proposed.id}/accept`, { operationId: randomUUID() })]);
     expect(results.map(item => item.status).sort((a,b)=>a-b)).toEqual([200,409]);
     const stored = (await admin.query('SELECT status,fee_per_session_minor FROM public.tutoring_requests WHERE id=$1', [proposed.id])).rows[0];
     expect(stored.fee_per_session_minor).toBe('210000');
@@ -251,22 +266,29 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
     await api(otherTutor, 'post', `tutors/me/offerings/${proposed.offeringId}/archive`, {}).expect(404);
     await api(tutor, 'post', `tutors/me/offerings/${proposed.offeringId}/archive`, {}).expect(200);
     await api(tutor, 'post', `tutors/me/offerings/${proposed.offeringId}/archive`, {}).expect(200);
+    publishedId = undefined;
     expect((await api(tutor, 'get', 'tutors/me/offerings').expect(200)).body.data.find((row: { id: string }) => row.id === proposed.offeringId).feePerSessionMinor).toBe('210000');
     await api(learner, 'post', 'requests', { operationId: randomUUID(), offeringId: proposed.offeringId,
-      availabilitySlotIds: [proposed.slot.slotId], format: 'online' }).expect(404);
+      scheduleSlotIds: [proposed.slot.slotId], format: 'online' }).expect(404);
   });
 
   it('prevents two concurrent overlapping acceptances and leaves no partial losing booking', async () => {
-    const available = await slot(); const published = await offering();
+    const published = await offering();
     const create = async (who: Actor) => resourceId((await api(who, 'post', 'requests', { operationId: randomUUID(), offeringId: published.id,
-      availabilitySlotIds: [available.slotId], format: 'online' }).expect(201)).body);
+      scheduleSlotIds: [published.slotId], format: 'online' }).expect(201)).body);
     const ids = [await create(learner), await create(outsider)];
-    const results = await Promise.all(ids.map(id => api(tutor, 'post', `requests/${id}/accept`, {})));
-    expect(results.map(row => row.status).sort((a,b)=>a-b)).toEqual([200,409]);
-    expect((await admin.query('SELECT id FROM public.lessons WHERE request_id=ANY($1::uuid[])', [ids])).rowCount).toBe(1);
-    expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=ANY($1::uuid[])', [ids])).rowCount).toBe(1);
-    // The approved V3 reconciliation trigger marks competing pending requests schedule_conflict.
-    const loser = ids[results.findIndex(row => row.status === 409)];
+    const results = await Promise.all(ids.map(id => api(tutor, 'post', `requests/${id}/accept`, { operationId: randomUUID() })));
+    // Consent alone cannot book either request. The funded candidates compete in the scheduling batch.
+    expect(results.map(row => row.status)).toEqual([200,200]);
+    const booked = async () => (await admin.query('SELECT request_id FROM public.lessons WHERE request_id=ANY($1::uuid[])', [ids])).rows;
+    expect(await booked()).toEqual([]);
+    const funding = await Promise.all(ids.map((id,i) => api(i === 0 ? learner : outsider,'post',`requests/${id}/fund`,{operationId:randomUUID()})));
+    expect(funding.map(row => row.status)).toEqual([200,200]);
+    await expect.poll(async () => (await booked()).length, { timeout: 25000 }).toBe(4);
+    const winners = new Set((await booked()).map(row=>row.request_id));
+    expect(winners.size).toBe(1);
+    expect((await admin.query('SELECT id FROM public.confirmed_schedule_slots WHERE request_id=ANY($1::uuid[])', [ids])).rowCount).toBe(4);
+    const loser = ids.find(id => !winners.has(id))!;
     expect((await admin.query('SELECT status,fee_per_session_minor FROM public.tutoring_requests WHERE id=$1', [loser])).rows)
       .toEqual([{ status: 'schedule_conflict', fee_per_session_minor: '210000' }]);
     expect((await admin.query('SELECT id FROM public.lessons WHERE request_id=$1', [loser])).rowCount).toBe(0);
@@ -313,8 +335,10 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
 
   it('allows only completed owned lesson review, handles concurrent replay and keeps moderation pending/private', async () => {
     const proposed = await direct();
-    await api(tutor, 'post', `requests/${proposed.id}/accept`, {}).expect(200);
-    const lessonId = (await admin.query('SELECT id FROM public.lessons WHERE request_id=$1', [proposed.id])).rows[0].id;
+    await api(tutor, 'post', `requests/${proposed.id}/accept`, { operationId: randomUUID() }).expect(200);
+    await api(learner, 'post', `requests/${proposed.id}/fund`, {operationId:randomUUID()}).expect(200);
+    await expect.poll(async () => (await admin.query('SELECT id FROM public.lessons WHERE request_id=$1', [proposed.id])).rowCount,{timeout:25000}).toBe(4);
+    const lessonId = (await admin.query('SELECT id FROM public.lessons WHERE request_id=$1 ORDER BY starts_at', [proposed.id])).rows[0].id;
     const input = { operationId: randomUUID(), rating: 5, comment: 'Synthetic review' };
     await api(outsider, 'post', `lessons/${lessonId}/review`, input).expect(404);
     await api(tutor, 'post', `lessons/${lessonId}/review`, input).expect(403);
@@ -333,7 +357,13 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
     expect(retries[0].body.moderation_status).toBe('pending');
     expect((await admin.query('SELECT id FROM public.lesson_reviews WHERE lesson_id=$1', [lessonId])).rowCount).toBe(1);
     await api(learner, 'post', `lessons/${lessonId}/review`, { ...input, rating: 4 }).expect(409);
-    await api(learner, 'post', `lessons/${lessonId}/review`, { ...input, operationId: randomUUID() }).expect(409);
+    // Section 4.7 permits an update before settlement, with a new operation key.
+    const update = { ...input, rating: 8, operationId: randomUUID() };
+    const updated = await api(learner, 'post', `lessons/${lessonId}/review`, update).expect(201);
+    expect(updated.body).toMatchObject({ id: retries[0].body.id, rating: 8, moderation_status: 'pending' });
+    expect((await api(learner, 'post', `lessons/${lessonId}/review`, update).expect(201)).body).toEqual(updated.body);
+    expect((await admin.query('SELECT id,rating FROM public.lesson_reviews WHERE lesson_id=$1', [lessonId])).rows)
+      .toEqual([{ id: retries[0].body.id, rating: 8 }]);
     expect((await api(learner, 'get', `tutors/${tutor.tutorId}/reviews`).expect(200)).body.data).toEqual([]);
     expect((await api(tutor, 'get', 'tutors/me/reviews').expect(200)).body.data).toEqual([]);
   });
