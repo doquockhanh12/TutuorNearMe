@@ -71,6 +71,8 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check release safeguards
+        run: node --test ../../.github/scripts/deploy-vercel.test.mjs
       - name: Check class lists, schedules, privacy and analytics
         run: >-
           node --test tests/learner-direct-classes.test.js tests/learner-api.test.js
@@ -95,25 +97,38 @@ jobs:
           path: apps/web/dist/
 
   production:
-    name: Verify Vercel production delivery
+    name: Deploy tested commit to Vercel and verify production
     needs: [api, web]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: >-
+      success() && github.repository_id == '1406280434' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    permissions: {}
+    permissions:
+      contents: read
     steps:
-      - name: Wait for this commit and check the public web entry point
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Check that the tested commit is still main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          origin=https://tutuor-near-me.vercel.app
-          for attempt in {1..55}; do
-            nonce="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
-            if sha=$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "$origin/release.txt?check=$nonce") && [[ "$sha" == "$GITHUB_SHA" ]]; then
-              curl -fsS --max-time 20 --retry 2 "$origin/?check=$nonce" -o /tmp/tnm-home.html
-              grep -q 'id="root"' /tmp/tnm-home.html
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::No successful production deployment for $GITHUB_SHA"
-          exit 1
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping an older commit because main has advanced"
+          fi
+      - name: Request production deployment and check its public version
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node .github/scripts/deploy-vercel.mjs
