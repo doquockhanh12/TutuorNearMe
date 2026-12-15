@@ -100,27 +100,18 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    permissions:
-      deployments: read
-      contents: read
+    permissions: {}
     steps:
-      # The Vercel Git integration publishes main. Never deploy a second copy.
       - name: Wait for this commit and check the public web entry point
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          origin=https://tutuor-near-me.vercel.app
           for attempt in {1..55}; do
-            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&environment=Production" --jq '[.[] | select(.creator.login=="vercel[bot]")][0].id // empty')
-            if [[ -n "$id" ]]; then
-              status=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty')
-              case "$status" in
-                success)
-                  curl --fail --silent --show-error --location --max-time 20 --retry 2 https://tutuor-near-me.vercel.app/ -o /tmp/tnm-home.html
-                  grep -q 'id="root"' /tmp/tnm-home.html
-                  exit 0 ;;
-                error|failure) echo "::error::Vercel reported $status for $GITHUB_SHA"; exit 1 ;;
-              esac
+            nonce="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+            if sha=$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "$origin/release.txt?check=$nonce") && [[ "$sha" == "$GITHUB_SHA" ]]; then
+              curl -fsS --max-time 20 --retry 2 "$origin/?check=$nonce" -o /tmp/tnm-home.html
+              grep -q 'id="root"' /tmp/tnm-home.html
+              exit 0
             fi
             sleep 10
           done

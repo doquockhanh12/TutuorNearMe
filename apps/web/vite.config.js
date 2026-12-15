@@ -7,7 +7,16 @@ export default defineConfig(({ mode }) => {
  const url = new URL(target);
  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || url.pathname !== '/' || url.username || url.password || url.search || url.hash) throw new Error('TNM_LOCAL_API_URL must be a local loopback HTTP origin');
  return {
-  plugins: [react()],
+  plugins: [react(), {
+   name: 'release-sha',
+   apply: 'build',
+   generateBundle() {
+    const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
+    if (sha && /^[a-f0-9]{40}$/.test(sha)) {
+     this.emitFile({ type: 'asset', fileName: 'release.txt', source: sha });
+    }
+   },
+  }],
   define: { 'import.meta.env.VITE_DATA_MODE': JSON.stringify(mode === 'demo' ? 'DEMO' : env.VITE_DATA_MODE || 'API') },
   server: { proxy: { '/api': { target, changeOrigin: false } } },
  };
