@@ -60,9 +60,15 @@ export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) 
   invoke(bin('initdb'), ['-D', data, '-U', user, '--encoding=UTF8', '--no-locale',
     '--auth-host=scram-sha-256', '--auth-local=scram-sha-256', `--pwfile=${passwordFile}`]);
   const port = await availablePort();
-  const server = spawn(bin('postgres'), ['-D', data, '-h', host, '-p', String(port), '-c', 'timezone=UTC'], {
-    stdio: 'ignore', windowsHide: true,
+  // All clients use loopback TCP. Packaged Linux builds may default to a socket
+  // directory owned by the system postgres user rather than the CI runner.
+  const server = spawn(bin('postgres'), ['-D', data, '-h', host, '-p', String(port),
+    '-c', 'timezone=UTC', '-c', 'unix_socket_directories='], {
+    stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true,
   });
+  let startupLog = '';
+  const collectStartup = chunk => { startupLog = (startupLog + chunk).slice(-2048); };
+  server.stderr.setEncoding('utf8').on('data', collectStartup);
   const failure = new Promise((_, reject) => server.once('error', reject));
   const connection = database => ({ host, port, user, password, database, connectionTimeoutMillis });
   const connect = async (database = 'postgres') => {
@@ -86,16 +92,23 @@ export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) 
         try {
           client = await connect();
         } catch (error) {
-          if (server.exitCode !== null || attempt === 59) throw error;
+          if (server.exitCode !== null || server.signalCode || attempt === 59) {
+            const reason = startupLog.split(/\r?\n/).filter(line => /FATAL:|PANIC:|could not bind/.test(line)).slice(-3);
+            const state = server.signalCode ?? server.exitCode ?? 'timeout';
+            throw new Error(`Local PostgreSQL startup failed (${state}): ${reason.join(' ') || error.message}`, { cause: error });
+          }
           await sleep(100);
           continue;
         }
         try {
           const { rows: [identity] } = await client.query(`SELECT current_user AS username,
-            current_setting('data_directory') AS directory, current_setting('listen_addresses') AS addresses`);
-          if (identity.username !== user || resolve(identity.directory) !== resolve(data) || identity.addresses !== host) {
+            current_setting('data_directory') AS directory, current_setting('listen_addresses') AS addresses,
+            current_setting('unix_socket_directories') AS sockets`);
+          if (identity.username !== user || resolve(identity.directory) !== resolve(data) || identity.addresses !== host || identity.sockets !== '') {
             throw new Error('S0 will only use the local PostgreSQL process it started.');
           }
+          server.stderr.off('data', collectStartup);
+          server.stderr.resume();
           return;
         } finally {
           await client.end();

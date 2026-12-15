@@ -98,6 +98,9 @@ jobs:
       - name: Check release safeguards
         run: node --test ../../.github/scripts/deploy-vercel.test.mjs
       - name: Discover and run all web Node tests without browser or live services
+        env:
+          # The fixed demo schedules use local calendar dates anchored at UTC+07.
+          TZ: Asia/Ho_Chi_Minh
         run: node ../../.github/scripts/test-web.mjs web
       - run: npm run build
         env:
