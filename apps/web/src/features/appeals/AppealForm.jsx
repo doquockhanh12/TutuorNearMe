@@ -266,7 +266,7 @@ export default function AppealForm({
         <p>
           {allowFiles
             ? 'Cung cấp liên kết hoặc tải ảnh/PDF. Tối đa 3 bằng chứng; tệp ≤ 500 KB, tổng tệp ≤ 1 MB trong bản demo.'
-            : 'API hiện nhận liên kết bằng chứng. Tải ảnh/PDF chưa được hỗ trợ.'}
+            : 'Biểu mẫu này chỉ nhận bằng chứng qua liên kết.'}
         </p>
 
         <label>

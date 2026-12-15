@@ -1,0 +1,50 @@
+TAP version 13
+# (node:22660) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: WEB-021 / WEB-027 / WEB-051 / API-306: guest /charity shows intro and login CTA with zero balance requests; guest API returns 401 and legacy path 404
+ok 1 - WEB-021 / WEB-027 / WEB-051 / API-306: guest /charity shows intro and login CTA with zero balance requests; guest API returns 401 and legacy path 404
+  ---
+  duration_ms: 14059.8894
+  type: 'test'
+  ...
+# Subtest: API-306 / FIN-22: authenticated learner and tutor read exact 0.00 VND from isolated ledger with private, no-store and strict context/query rejection
+ok 2 - API-306 / FIN-22: authenticated learner and tutor read exact 0.00 VND from isolated ledger with private, no-store and strict context/query rejection
+  ---
+  duration_ms: 202.0832
+  type: 'test'
+  ...
+# Subtest: WEB-021 / WEB-027 / WEB-051: authenticated desktop routes render live 0.00 VND balance without demo fallback and enforce role guards
+ok 3 - WEB-021 / WEB-027 / WEB-051: authenticated desktop routes render live 0.00 VND balance without demo fallback and enforce role guards
+  ---
+  duration_ms: 2425.735
+  type: 'test'
+  ...
+# Subtest: WEB-021 / WEB-027 [controlled fault]: desktop 503 unavailable state renders explicit status error and never fabricates 0 đ or demo data
+ok 4 - WEB-021 / WEB-027 [controlled fault]: desktop 503 unavailable state renders explicit status error and never fabricates 0 đ or demo data
+  ---
+  duration_ms: 1014.1685
+  type: 'test'
+  ...
+# Subtest: WEB-021 / WEB-027 / WEB-051: controlled 125000.50 VND response renders exact decimals for learner and tutor
+ok 5 - WEB-021 / WEB-027 / WEB-051: controlled 125000.50 VND response renders exact decimals for learner and tutor
+  ---
+  duration_ms: 1502.4014
+  type: 'test'
+  ...
+# (node:5012) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: WEB-051: Tutor /tutor/charity desktop shows live 0.00 balance, explicit 503 unavailable state, and restores 0 after unroute
+ok 6 - WEB-051: Tutor /tutor/charity desktop shows live 0.00 balance, explicit 503 unavailable state, and restores 0 after unroute
+  ---
+  duration_ms: 15291.2214
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42517.1441

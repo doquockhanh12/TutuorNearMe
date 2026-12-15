@@ -1,0 +1,10 @@
+{
+  "accepted": true,
+  "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+  "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+    "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+    "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+  ]
+}

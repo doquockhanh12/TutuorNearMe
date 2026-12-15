@@ -1,0 +1,31 @@
+TAP version 13
+# (node:45592) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: Admin report UI and separate tutor profile API actions persist with scoped audit history
+    # Subtest: issue status is submitted from the Admin UI and survives reload
+    ok 1 - issue status is submitted from the Admin UI and survives reload
+      ---
+      duration_ms: 1939.8652
+      type: 'test'
+      ...
+    # Subtest: separate Admin API tutor decision is reflected in the scoped directory
+    ok 2 - separate Admin API tutor decision is reflected in the scoped directory
+      ---
+      duration_ms: 2259.3835
+      type: 'test'
+      ...
+    1..2
+ok 1 - Admin report UI and separate tutor profile API actions persist with scoped audit history
+  ---
+  duration_ms: 17689.8686
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21087.4626

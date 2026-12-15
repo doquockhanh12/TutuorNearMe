@@ -40,6 +40,7 @@ import {
 } from '../domain/statusMetadata.js';
 import LessonHomework from '../domain/LessonHomework.jsx';
 import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
+import ClassTerminationPanel from '../wallet/ClassTerminationPanel.jsx';
 import LessonAbsenceNoticePanel from './LessonAbsenceNoticePanel.jsx';
 import ClassRenewalPanel from '../classes/ClassRenewalPanel.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
@@ -236,6 +237,7 @@ export default function LearnerClassDetail() {
 
   const [absenceReason, setAbsenceReason] = useState('');
   const [absenceError, setAbsenceError] = useState('');
+  const [detailReload, setDetailReload] = useState(0);
 
   const initializedPostRef = useRef(null);
 
@@ -677,6 +679,14 @@ export default function LearnerClassDetail() {
     !applications.length &&
     applicationsMeta?.page === 1 &&
     !applicationsMeta?.hasMore;
+  const acceptedRequestId =
+    apiMode &&
+    !isUnassignedOpen &&
+    !isAwaitingDeposit &&
+    post?.requestId &&
+    (request ? request.status === 'accepted' : ['matched', 'closed'].includes(post.status))
+      ? post.requestId
+      : null;
   const classSubject = post && (post.grade ? post.subject + ' – ' + post.grade : post.subject);
   const displayTitle = (apiMode && post?.title) || classSubject;
 
@@ -748,6 +758,14 @@ export default function LearnerClassDetail() {
 
             {apiMode && post.requestId && (post.status === 'matched' || post.status === 'closed') && linked.length > 0 && (
               <ClassRenewalPanel key={post.requestId} requestId={post.requestId} role="learner" />
+            )}
+            {acceptedRequestId && (
+              <ClassTerminationPanel
+                key={`termination-${acceptedRequestId}`}
+                requestId={acceptedRequestId}
+                role="learner"
+                onChanged={() => setDetailReload((v) => v + 1)}
+              />
             )}
 
             {notice && (
@@ -1006,7 +1024,16 @@ export default function LearnerClassDetail() {
                           </div>
                         )}
                         <LessonCompletionPanel key={`completion-${currentSession.id}`} lessonId={currentSession.id} role="learner" enableRating />
-                        <LessonAbsenceNoticePanel key={`absence-${currentSession.id}`} lessonId={currentSession.id} endsAt={currentSession.rawLesson.endsAt} />
+                        <LessonAbsenceNoticePanel
+                          key={`absence-${currentSession.id}`}
+                          lessonId={currentSession.id}
+                          role="learner"
+                          startsAt={currentSession.rawLesson.startsAt}
+                          endsAt={currentSession.rawLesson.endsAt}
+                          lessonStatus={currentSession.rawStatus}
+                          refreshKey={detailReload}
+                          onChanged={() => setDetailReload((v) => v + 1)}
+                        />
                         <LessonHomework key={`homework-${currentSession.id}`} lessonId={currentSession.id} role="learner" />
                       </section>
                     ) : currentSession?.isLocked ? (

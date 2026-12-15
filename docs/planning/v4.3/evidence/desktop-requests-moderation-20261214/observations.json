@@ -1,0 +1,101 @@
+{
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "6604a25880cf076dc80256b4261531b662b9ee055fc43b630f2cc74c6da8aa00"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 710,
+      "sha256": "01101beb6af66eb627b0e5cb247b50bc7d12dd40cd7fd72c446ec345f7c3f91d"
+    }
+  ],
+  "webFilesCompared": 412,
+  "cases": [
+    {
+      "key": "w11-4",
+      "logDigest": "680ad8302b470ec28a122bfa7a933f0d1afa9777952bf329ebad5227daba0b98",
+      "durationMs": 23398.3379,
+      "checks": [
+        "reads click [ 'requests' ] 4",
+        "reads reload [ 'requests' ] 4",
+        "progress inspected click 4/4",
+        "progress inspected reload 4/4",
+        "INSPECTION []",
+        "old link to lesson 3 opened"
+      ],
+      "observations": [
+        "learner 200 GET /api/identity/verification/status",
+        "learner 200 GET /api/requests",
+        "learner 200 GET /api/requests",
+        "learner 200 GET /api/requests/:id",
+        "learner 200 GET /api/lessons",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/renewal-proposals",
+        "learner 200 GET /api/lessons/:id/materials",
+        "learner 200 GET /api/lessons/:id/completion",
+        "learner 200 GET /api/lessons/:id/absence-notices",
+        "learner 200 GET /api/lessons/:id",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/identity/verification/status",
+        "learner 200 GET /api/requests/:id",
+        "learner 200 GET /api/lessons",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/renewal-proposals",
+        "learner 200 GET /api/lessons/:id/absence-notices",
+        "learner 200 GET /api/lessons/:id/materials",
+        "learner 200 GET /api/lessons/:id/completion",
+        "learner 200 GET /api/lessons/:id",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/identity/verification/status",
+        "learner 404 GET /api/classes/:id",
+        "learner 200 GET /api/requests/:id",
+        "learner 200 GET /api/lessons",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/renewal-proposals",
+        "learner 200 GET /api/lessons/:id/no-show",
+        "learner 200 GET /api/lessons/:id/absence-notices",
+        "learner 200 GET /api/lessons/:id/materials",
+        "learner 200 GET /api/lessons/:id/completion",
+        "learner 200 GET /api/lessons/:id"
+      ]
+    },
+    {
+      "key": "b8-mod",
+      "logDigest": "58257a6f90bee37cb419e205bc0370c9d582480e863964cdb1c587d0a1dc9230",
+      "durationMs": 27266.1734,
+      "checks": [
+        "new-class open pending",
+        "admin 200 GET /api/admin/classes/moderation-queue",
+        "admin 200 GET /api/admin/classes/:id/moderation",
+        "admin 200 POST /api/admin/classes/:id/moderation",
+        "] rejected open",
+        "reloaded queue 0"
+      ],
+      "observations": [
+        "admin 200 GET /api/admin/classes",
+        "admin 200 GET /api/catalog/disciplines",
+        "admin 200 GET /api/admin/classes/moderation-queue",
+        "admin 200 GET /api/admin/classes/:id/moderation",
+        "admin 200 POST /api/admin/classes/:id/moderation",
+        "admin 200 GET /api/admin/classes/:id/moderation",
+        "admin 200 GET /api/admin/classes/moderation-queue",
+        "admin 200 GET /api/admin/classes",
+        "admin 200 GET /api/admin/classes",
+        "admin 200 GET /api/catalog/disciplines",
+        "admin 200 GET /api/admin/classes/moderation-queue"
+      ]
+    }
+  ]
+}

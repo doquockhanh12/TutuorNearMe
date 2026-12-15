@@ -1,0 +1,64 @@
+{
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "6604a25880cf076dc80256b4261531b662b9ee055fc43b630f2cc74c6da8aa00"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 710,
+      "sha256": "01101beb6af66eb627b0e5cb247b50bc7d12dd40cd7fd72c446ec345f7c3f91d"
+    }
+  ],
+  "webFilesCompared": 412,
+  "cases": [
+    {
+      "key": "b8-settings",
+      "logDigest": "4060bd98964a21c5c4963907651b4716b3e81a573fe035f07551d33c9505db2c",
+      "durationMs": 19553.4345,
+      "checks": [
+        "settings saved 200",
+        "new revision and percent verified after reload",
+        "admin finance read-only parity",
+        "super 200 /api/super-admin/audit",
+        "INSPECTION []"
+      ],
+      "observations": [
+        "super 200 /api/super-admin/settings",
+        "super 200 /api/super-admin/settings",
+        "super 200 /api/super-admin/settings",
+        "admin 200 GET /api/admin/finance",
+        "admin 200 GET /api/admin/finance/disputes",
+        "super 200 /api/super-admin/audit"
+      ]
+    },
+    {
+      "key": "b8-education",
+      "logDigest": "625da37867591a43caf38b5c621a0f0eb0cccfc5b39f4e4584794fcf88dddbbc",
+      "durationMs": 19746.0619,
+      "checks": [
+        "education save 200",
+        "education classification after reload confirmed"
+      ],
+      "observations": [
+        "admin 200 GET /api/catalog/disciplines",
+        "admin 200 GET /api/catalog/education-levels",
+        "admin 200 GET /api/catalog/skill-levels",
+        "admin 200 GET /api/admin/catalog/education-content",
+        "admin 200 PATCH /api/admin/catalog/education-content/:id",
+        "admin 200 GET /api/admin/catalog/education-content",
+        "admin 200 GET /api/catalog/disciplines",
+        "admin 200 GET /api/catalog/education-levels",
+        "admin 200 GET /api/catalog/skill-levels",
+        "admin 200 GET /api/admin/catalog/education-content"
+      ]
+    }
+  ]
+}

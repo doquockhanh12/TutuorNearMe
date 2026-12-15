@@ -1,0 +1,23 @@
+{
+  "build": "s4:4c167085f39e0a01557dcc345b39429522e3cba4a0a814a199ac2362e785ba24",
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "sha256": "c091c7da11131050d3fea270b2a893fc53e34d1e3b3874b676f3a63b5b008f1a"
+    }
+  ],
+  "runs": [
+    {
+      "file": "wallet-03.tap",
+      "pass": 1,
+      "tests": 2,
+      "sha256": "18768f2e0822beab5648a4ede03674f29fde2aeaf1f11b7aa3d2b5913d0b1c99",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

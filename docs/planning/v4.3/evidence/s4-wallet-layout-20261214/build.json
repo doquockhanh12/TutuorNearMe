@@ -1,0 +1,52 @@
+{
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "c29b82c0e50e4052d9f6961028c7ce93d33ef034fa65a7205acb38853ff636c2"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 408,
+      "sha256": "d4f28921ccc382e7ca21bd3d41ca8f9e1fcaaadab835122871477f3b0ee47732"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 414,
+      "sha256": "5c4e4bf3a11f1e5075db4d063bb9f889738206d77a4f154454aff66542a04642"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "sha256": "142a7a7cf7b5cfdc90b496a4c8f3b6c7ef490f98dcf9ade8602b7be9db824c1c"
+    },
+    {
+      "path": "apps/web/src/features/learner/wallet.css",
+      "sha256": "2c022b281814519f0171da237e3a7b786b847750b2b42de9e6025278f06d0984"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-actions.live.test.mjs",
+      "sha256": "cfc21828ef98e67b980315eee10f24a362b9c43cd8a2bc48cae84a79c8823d9b"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "sha256": "c091c7da11131050d3fea270b2a893fc53e34d1e3b3874b676f3a63b5b008f1a"
+    }
+  ],
+  "runs": [
+    {
+      "file": "actions-02.tap",
+      "pass": 3,
+      "tests": 3,
+      "sha256": "05f732f662a052a6894300a73beed6c7c2342d8d763ad16f145c522e59228354",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-actions.live.test.mjs apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

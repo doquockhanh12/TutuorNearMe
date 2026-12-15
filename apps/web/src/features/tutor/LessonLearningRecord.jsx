@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Video, FileText } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
@@ -7,7 +8,12 @@ import { isApiMode } from '../../api/mode.js';
 import { linkedEscrow } from '../domain/commerce.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
-export default function LessonLearningRecord({ lesson }) {
+export default function LessonLearningRecord({
+  lesson,
+  classDetailHref,
+  hasClassDetail = Boolean(classDetailHref),
+  showClassDetailLink = Boolean(classDetailHref),
+}) {
   const domain = useDemoDomain();
   const {
     saveLessonLearningRecord,
@@ -120,13 +126,19 @@ export default function LessonLearningRecord({ lesson }) {
           <TNMIcon name="lesson_evidence" size={24} />
           <h3 style={{ margin: 0 }}>Nội dung và tiến độ buổi học</h3>
         </div>
-        <p>
-          Ghi chú riêng tư được lưu bằng nút phía dưới. Tài liệu, đánh giá
-          Tutor, hủy, đổi lịch và bồi thường chưa có API được duyệt.
+        <p style={{ margin: 0 }}>
+          Tài liệu, bài tập về nhà, liên kết phòng học trực tuyến và báo vắng của buổi học này được quản lý tại trang chi tiết lớp học.
+          {hasClassDetail
+            ? ' Chọn "Mở chi tiết lớp học" bên dưới để giao bài, chấm bài hoặc cập nhật liên kết phòng học.'
+            : ''}
         </p>
-        <Button disabled variant="secondary">
-          Tài liệu và bài tập · Chưa hỗ trợ
-        </Button>
+        {classDetailHref && showClassDetailLink && (
+          <div>
+            <Link className="button button--secondary button--md" to={classDetailHref}>
+              Mở chi tiết lớp học
+            </Link>
+          </div>
+        )}
       </section>
     );
 

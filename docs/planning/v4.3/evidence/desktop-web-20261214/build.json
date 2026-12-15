@@ -1,0 +1,108 @@
+{
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "6604a25880cf076dc80256b4261531b662b9ee055fc43b630f2cc74c6da8aa00"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 710,
+      "sha256": "01101beb6af66eb627b0e5cb247b50bc7d12dd40cd7fd72c446ec345f7c3f91d"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/admin-appeals.api.test.js",
+      "sha256": "d3da2760da1cb5c7b1b910ac75732ade9408b3cce9d8676e29f7cc72fe7d3621"
+    },
+    {
+      "path": "apps/web/tests/audit-report-section8-fixes.test.js",
+      "sha256": "31aa8d874a75c9939b42de38c3adb0d3d8f0181626bb317c840a82ff7634387a"
+    },
+    {
+      "path": "apps/web/tests/learner-api.test.js",
+      "sha256": "2d26c31db0b08e4aab9bb68afc6d5283559bda8029f7d17b8f4484cdec9685ae"
+    },
+    {
+      "path": "apps/web/tests/learner-class-source.test.js",
+      "sha256": "eaa4dc5da53b2416a6f5225fc6b18c3f533a43d392b2397b792941ac4a46359e"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-account-routes.live.test.mjs",
+      "sha256": "4336cfbb8f8fdb93ecf09f06954d8582c95e9cc30f7ba16575c584e9d7b1a022"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-deposit-limits.live.test.mjs",
+      "sha256": "701a6a11a96af40be64734360b6c5c8c6589a92c190e94932f3b903e616ba0bf"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-deposit-outcomes.live.test.mjs",
+      "sha256": "1b213a3913fb8f1fb81ea86e1255733c2a17b97bd96d90b8d7c1aef21855ccaa"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payments.live.test.mjs",
+      "sha256": "fe89f04adfd477003a12908f3dc3db9dcde68b6c90aff59bba60f60434573458"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-topup-capabilities.live.test.mjs",
+      "sha256": "cd2cde4803f4fdc2cde0ed0b2cb13760e65c021efca2d401d16c2a937f76af53"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-actions.live.test.mjs",
+      "sha256": "cfc21828ef98e67b980315eee10f24a362b9c43cd8a2bc48cae84a79c8823d9b"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "sha256": "c091c7da11131050d3fea270b2a893fc53e34d1e3b3874b676f3a63b5b008f1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-guards.live.test.mjs",
+      "sha256": "68187d2ff7f68bc7eeada392603817e41987c7b01dce94ce47596826d560f2c8"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-history.live.test.mjs",
+      "sha256": "c749b82a4c29e3e29d0c41248c17d9efb8c54bd7afa8738ca89d15bc77b4992a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-network.live.test.mjs",
+      "sha256": "980b22f1c12eb0d8349b3aa388612ce8b02bec640cc9efa09432388faa47c615"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs",
+      "sha256": "0e39533e9363f17f54c9ccfeb53e45b591f1bd333c9ecd597a0dafdd6ab682bf"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-reads.live.test.mjs",
+      "sha256": "efbfe3a60a97652cc8df297c97d587074c0f0841f167e22904666a6e743cac73"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b8-web-final.tap",
+      "pass": 250,
+      "tests": 250,
+      "sha256": "48cbde377d66cde0d3946a8d6e986487a756bc1a3ea5a96f585feabc5c266dc0",
+      "cmd": "Set-Location -LiteralPath apps/web\nnode --test --test-reporter=tap --test-concurrency=1 tests/legal-compliance-ui.test.js tests/appeals-api.test.js tests/appeals.test.js tests/admin*.test.js tests/api-contract-transport.test.js tests/attendance-api.test.js tests/identity-review-api.test.js tests/income-api.test.js tests/incomeSelectors.test.js tests/learner-api.test.js tests/payments-api.test.js tests/super-admin-system-ui.test.js tests/tutor-api-adapters.test.js tests/tutor-evaluation-api.test.js tests/tutor-rewards.test.js tests/walletSafetySchedule.test.js tests/tutorFlowParity.test.js tests/audit-report-section8-fixes.test.js tests/learner-class-source.test.js",
+      "simulated": true
+    },
+    {
+      "file": "b8-wallet.tap",
+      "pass": 31,
+      "tests": 31,
+      "sha256": "1d644b29312a16137375591f8b963dba5dfc49c4a25215eaf5571c5f4063a8a9",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-guards.live.test.mjs apps/web/tests/v4/s4-payments.live.test.mjs apps/web/tests/v4/s4-deposit-limits.live.test.mjs apps/web/tests/v4/s4-wallet-history.live.test.mjs apps/web/tests/v4/s4-wallet-network.live.test.mjs apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs apps/web/tests/v4/s4-wallet-reads.live.test.mjs apps/web/tests/v4/s4-account-routes.live.test.mjs apps/web/tests/v4/s4-wallet-balances.live.test.mjs apps/web/tests/v4/s4-wallet-actions.live.test.mjs apps/web/tests/v4/s4-topup-capabilities.live.test.mjs apps/web/tests/v4/s4-deposit-outcomes.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

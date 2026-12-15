@@ -1,0 +1,40 @@
+{
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "c29b82c0e50e4052d9f6961028c7ce93d33ef034fa65a7205acb38853ff636c2"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 408,
+      "sha256": "d4f28921ccc382e7ca21bd3d41ca8f9e1fcaaadab835122871477f3b0ee47732"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 414,
+      "sha256": "5c4e4bf3a11f1e5075db4d063bb9f889738206d77a4f154454aff66542a04642"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-income-period.live.test.mjs",
+      "sha256": "ea49704c0250c26c978f9ec1316b24ef8500f26ac2d7baa215fc8bcfbc9b937e"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    }
+  ],
+  "runs": [
+    {
+      "file": "income-04.tap",
+      "pass": 0,
+      "tests": 3,
+      "sha256": "e9e909ca26fb3d08be23982ac3ff0d942533a8c847851caab98ee3a754c6e0bc",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-income-period.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

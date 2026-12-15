@@ -35,6 +35,8 @@ import { financialHundredths } from '../../api/payments.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import LessonHomework from '../domain/LessonHomework.jsx';
 import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
+import ClassTerminationPanel from '../wallet/ClassTerminationPanel.jsx';
+import LessonAbsenceNoticePanel from '../learner/LessonAbsenceNoticePanel.jsx';
 import { formatFee } from '../../data/tutorClassSearch.js';
 import { timeLabel, localDateKey } from '../../data/tutorSchedule.js';
 import { canonicalShortFallbackPdfDataUrl } from '../../data/canonicalDemoData.js';
@@ -354,6 +356,7 @@ export default function TutorClassDetail() {
   const safeLessonIndex = Math.min(Math.max(0, selectedLessonIndex), Math.max(0, customLessons.length - 1));
   const currentLesson = customLessons[safeLessonIndex] || customLessons[0] || null;
   const [projection, setProjection] = useState(null);
+  const [detailReload, setDetailReload] = useState(0);
   useEffect(() => {
     const lessonId = currentLesson?.id;
     if (!apiMode || !lessonId) return;
@@ -364,7 +367,7 @@ export default function TutorClassDetail() {
       if (active) setProjection({ lessonId, accountId: user?.id, context: user?.context, value: result.ok ? result.data?.expectedTeachingIncomeHundredths : null });
     }).catch(() => { if (active) setProjection(null); });
     return () => { active = false; controller.abort(); };
-  }, [apiMode, currentLesson?.id, user?.id, user?.context]);
+  }, [apiMode, currentLesson?.id, user?.id, user?.context, detailReload]);
   const projectedIncome = projection?.lessonId === currentLesson?.id
     && projection?.accountId === user?.id && projection?.context === user?.context ? projection?.value : null;
 
@@ -863,6 +866,14 @@ export default function TutorClassDetail() {
         {apiMode && first.requestId && (
           <ClassRenewalPanel key={first.requestId} requestId={first.requestId} role="tutor" previousHome={!isOnline} />
         )}
+        {apiMode && first.requestId && (
+          <ClassTerminationPanel
+            key={`termination-${first.requestId}`}
+            requestId={first.requestId}
+            role="tutor"
+            onChanged={() => setDetailReload(v => v + 1)}
+          />
+        )}
 
         {isCourseReadOnly && (
           <div className="tutor-course-archive-banner" role="status">
@@ -1031,6 +1042,16 @@ export default function TutorClassDetail() {
                     <MeetingUrlEditor key={currentLesson.id} lesson={currentLesson} save={saveLessonMeetingUrl} />
                   )}
                   <LessonCompletionPanel key={`completion-${currentLesson.id}`} lessonId={currentLesson.id} role="tutor" />
+                  <LessonAbsenceNoticePanel
+                    key={`absence-${currentLesson.id}`}
+                    lessonId={currentLesson.id}
+                    role="tutor"
+                    startsAt={currentLesson.startsAt || currentLesson.starts_at}
+                    endsAt={currentLesson.endsAt || currentLesson.ends_at}
+                    lessonStatus={resolvedGroup?.lessons?.[safeLessonIndex]?.status || currentLesson.status}
+                    refreshKey={detailReload}
+                    onChanged={() => setDetailReload(v => v + 1)}
+                  />
                   <LessonHomework key={`homework-${currentLesson.id}`} lessonId={currentLesson.id} role="tutor" />
                   {(listMeta?.lessons?.hasMore || listMeta?.lessons?.page > 1) && (
                     <ApiPagination resource="lessons" label="Danh sách buổi học" onPageChange={page => {

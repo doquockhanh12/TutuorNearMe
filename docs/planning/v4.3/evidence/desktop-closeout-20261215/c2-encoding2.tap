@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CC-SEC-01 tutor biography survives a reread as plain text
+ok 1 - CC-SEC-01 tutor biography survives a reread as plain text
+  ---
+  duration_ms: 2337.3606
+  type: 'test'
+  ...
+# Subtest: CC-SEC-01 class title is plain text on the owner list and class detail
+ok 2 - CC-SEC-01 class title is plain text on the owner list and class detail
+  ---
+  duration_ms: 2828.8538
+  type: 'test'
+  ...
+# Subtest: CC-SEC-01 homework feedback remains plain text beside the actual score
+ok 3 - CC-SEC-01 homework feedback remains plain text beside the actual score
+  ---
+  duration_ms: 2025.1165
+  type: 'test'
+  ...
+# Subtest: CC-SEC-01 appeal history and the reflected form value keep all characters literal
+ok 4 - CC-SEC-01 appeal history and the reflected form value keep all characters literal
+  ---
+  duration_ms: 748.6137
+  type: 'test'
+  ...
+# Subtest: CC-SEC-01 Admin class detail and permitted appeal metadata remain literal without private appeal content
+ok 5 - CC-SEC-01 Admin class detail and permitted appeal metadata remain literal without private appeal content
+  ---
+  duration_ms: 3940.6992
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12448.7329

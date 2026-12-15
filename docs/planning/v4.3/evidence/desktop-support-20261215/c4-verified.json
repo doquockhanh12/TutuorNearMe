@@ -1,0 +1,15 @@
+{
+  "runId": "desktop-support-20261215-c4-verified",
+  "build": "s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d",
+  "status": "PASS",
+  "tests": {
+    "T-API-041-CONTRACT": "PASS",
+    "T-API-041-AUTH-RBAC": "PASS",
+    "T-API-041-QUERY-EDGE": "PASS",
+    "T-API-104-CONTRACT": "PASS",
+    "T-API-104-AUTH-RBAC": "PASS",
+    "T-API-104-QUERY-EDGE": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-support-20261215/c4-verified.tap",
+  "sha256": "c19a10bee138816756e2883294300dca526b23d43e6955de85f5f948b947cb70"
+}

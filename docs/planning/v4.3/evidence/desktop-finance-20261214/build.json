@@ -1,0 +1,108 @@
+{
+  "build": "s4:31f4b877392700d847b1bcbb2815ddf5b41550d95e9494e1919adffdc3daaf79",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "c23f83aaad7dbd1c3e4906a78f225e6d3b836f60afd32e7e44898cb7f61cfffa"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 646,
+      "sha256": "d3577501283ff7550e68fe038e3f667353db6fbfdafa80bd1991d1ba361b6c4e"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-admin-finance.live.test.mjs",
+      "sha256": "2e4e9fcd3655089c17e9cdb49b6fe592997aff50d64ba5258028b83938ff0448"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-charity.live.test.mjs",
+      "sha256": "efabaa6e762518bff6228da1f04f66bb4c83c985adcf2db98297202198876fe9"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-fixture.mjs",
+      "sha256": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-finance-outages.live.test.mjs",
+      "sha256": "b0032689d990e7382ce4a2b2266defa8ecbc8a31906e96c67c53118561a63c67"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-finance-role-boundaries.live.test.mjs",
+      "sha256": "1544471a3983e4263d818b03596950b628695409d06399b4e3790947e2724f0a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-financial-notice.live.test.mjs",
+      "sha256": "a5f04f83cf264ec5ed64c2a9703a91672c7340f106028f15cca9eeb33604e835"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-historical-finance.live.test.mjs",
+      "sha256": "1b7530f25033d7fd066288ef1cdff05c83994697091afd46f42ea233f5cd4153"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-income-period.live.test.mjs",
+      "sha256": "ea49704c0250c26c978f9ec1316b24ef8500f26ac2d7baa215fc8bcfbc9b937e"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards-desktop.live.test.mjs",
+      "sha256": "3fada188d8341dc86caa46131105c5d33dbc857361961cfcb00342a39f35053b"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards-reload.live.test.mjs",
+      "sha256": "64bd92b68d0ed921f679c6bb88fa2511cfd9df01d1a32e5328a9701105428614"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards-routes.live.test.mjs",
+      "sha256": "dae1139fff9782d0eb01ece256a0e8eacb75818256e17a7ab17cff486aff3ce0"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "sha256": "d979e776b174ed0ff919c45427aa38dbab5927bdd3310ae75fd9628b6832b502"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-termination-bridge.live.test.mjs",
+      "sha256": "4c9dfc2691ec79aa6df402e3a69883099e623e8d380b2b508861c3a801c982a5"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b7-finance.tap",
+      "pass": 34,
+      "tests": 34,
+      "sha256": "d364bee5dbdc2590cc04fa569ee05f680520fff44796515e72b40a7f92f54d04",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-admin-finance.live.test.mjs apps/web/tests/v4/s4-charity.live.test.mjs apps/web/tests/v4/s4-finance-outages.live.test.mjs apps/web/tests/v4/s4-finance-role-boundaries.live.test.mjs apps/web/tests/v4/s4-financial-notice.live.test.mjs apps/web/tests/v4/s4-rewards-reload.live.test.mjs apps/web/tests/v4/s4-rewards-routes.live.test.mjs apps/web/tests/v4/s4-rewards-desktop.live.test.mjs apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b7-history.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "ac420b45681aa21360fc9ad9100992c75f7d221eeffbd677b11920a3f56795c7",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-income-period.live.test.mjs apps/web/tests/v4/s4-historical-finance.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b7-s5.tap",
+      "pass": 2,
+      "tests": 2,
+      "sha256": "7c2700708bb034405a9504c5f5dfada75c76485a98442245d444b267d49c6dbd",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s5-termination-bridge.live.test.mjs apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

@@ -497,7 +497,7 @@ export default function LearnerMyClasses() {
 
                 const primaryHref =
                   item.kind === 'class_post' || isDirectClass
-                    ? `/learner/classes/${encodeURIComponent(post?.id || request.classPostId || request.id)}`
+                    ? `/learner/classes/${encodeURIComponent(post?.id || request.classPostId || request.id)}${item.kind === 'direct_request' && !request.classPostId ? '?source=request' : ''}`
                     : `/requests/${encodeURIComponent(request.id)}`;
 
                 const tutorName =

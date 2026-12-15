@@ -1,0 +1,156 @@
+{
+  "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "c29b82c0e50e4052d9f6961028c7ce93d33ef034fa65a7205acb38853ff636c2"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 408,
+      "sha256": "84b33553d7bd34e4549f1d46a0d705faced54e676c4fbca8635bdf1badf641fa"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 410,
+      "sha256": "fc80e36d04ee98c72a696672b148f689c749af711d9ec513fea60023ebf87646"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "sha256": "142a7a7cf7b5cfdc90b496a4c8f3b6c7ef490f98dcf9ade8602b7be9db824c1c"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-evaluation-admin-ui.live.test.mjs",
+      "sha256": "439953d014c0a1811e9bfb398b799ec8d8e539ab6e322fba50085acb1a5f3b88"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-evaluation-settled-ui.live.test.mjs",
+      "sha256": "607b308cedbdad537b9d7c6b2467ad4922b2d4aadaec9724801d9c02e5d4353b"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-evaluation.live.test.mjs",
+      "sha256": "d9227cc8c99f28a0e484937710d22b424c8ec9aa529b53d6ec176474fb4167fe"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-settlement-clock.live.test.mjs",
+      "sha256": "1faef58a412098229dd0b51a5f866f81b4f2a4a06ce94b19e7abb56ea2f034d7"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-e04-match.live.test.mjs",
+      "sha256": "75651a09342660534745e0b5046414741c7e55f6dd059eafca86b9b43e7fc52e"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-accept-balance.live.test.mjs",
+      "sha256": "b4fb7e6756c0c88f0dcdf5e667395374cd5eab43ae61a87c755a19af7420d9fc"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-account-routes.live.test.mjs",
+      "sha256": "4336cfbb8f8fdb93ecf09f06954d8582c95e9cc30f7ba16575c584e9d7b1a022"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-01.live.test.mjs",
+      "sha256": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-02.live.test.mjs",
+      "sha256": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-fee-change.live.test.mjs",
+      "sha256": "d318f4d5724457f3a1241c62afe90047d313f959f4a290aaba37444be0a85281"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "sha256": "f5d26e6949b7c3c4896e890336e9e26fda49251509267920cb9db5dc08cbad11"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-race.live.test.mjs",
+      "sha256": "01099bf6c8bb06bfa326395c1a5e75a4f5957790073cb1ab4b80e6f5bb806e96"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-choice.live.test.mjs",
+      "sha256": "1ee77759f50a1d27c93f3ee1a18ab3e971348c75ec74abd1e660f18311780ace"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-requests.live.test.mjs",
+      "sha256": "bfd5c5d60823cd37b93d71477d322c63aa46a56406a1f00afe7eb171779fe1d2"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-actions.live.test.mjs",
+      "sha256": "cfc21828ef98e67b980315eee10f24a362b9c43cd8a2bc48cae84a79c8823d9b"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "sha256": "c091c7da11131050d3fea270b2a893fc53e34d1e3b3874b676f3a63b5b008f1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-guards.live.test.mjs",
+      "sha256": "68187d2ff7f68bc7eeada392603817e41987c7b01dce94ce47596826d560f2c8"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-history.live.test.mjs",
+      "sha256": "c749b82a4c29e3e29d0c41248c17d9efb8c54bd7afa8738ca89d15bc77b4992a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-network.live.test.mjs",
+      "sha256": "980b22f1c12eb0d8349b3aa388612ce8b02bec640cc9efa09432388faa47c615"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs",
+      "sha256": "0e39533e9363f17f54c9ccfeb53e45b591f1bd333c9ecd597a0dafdd6ab682bf"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-reads.live.test.mjs",
+      "sha256": "efbfe3a60a97652cc8df297c97d587074c0f0841f167e22904666a6e743cac73"
+    }
+  ],
+  "runs": [
+    {
+      "file": "wallet-green-02.tap",
+      "pass": 15,
+      "tests": 15,
+      "sha256": "e04c61e035c62f4162ee52eba417fbf4247e74e7891b723dbba6a3d65b7baf79",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-balances.live.test.mjs apps/web/tests/v4/s4-wallet-history.live.test.mjs apps/web/tests/v4/s4-wallet-reads.live.test.mjs apps/web/tests/v4/s4-account-routes.live.test.mjs apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs apps/web/tests/v4/s4-wallet-network.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "payout-green-01.tap",
+      "pass": 14,
+      "tests": 14,
+      "sha256": "b7f905c1036e6e4a34a582aab34ef4815c754d4d44722f1659a2e91747cd4bbd",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-payout-requests.live.test.mjs apps/web/tests/v4/s4-accept-balance.live.test.mjs apps/web/tests/v4/s4-e07-01.live.test.mjs apps/web/tests/v4/s4-e07-02.live.test.mjs apps/web/tests/v4/s4-fee-change.live.test.mjs apps/web/tests/v4/s4-payout-choice.live.test.mjs apps/web/tests/v4/s4-funding-race.live.test.mjs apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "payout-disabled-02.tap",
+      "pass": 3,
+      "tests": 3,
+      "sha256": "8a6a613fc1cfa79248642e8994e5870061d79be7e949d7b2c1babd72418ad922",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-payout-requests.live.test.mjs apps/web/tests/v4/s4-wallet-guards.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "rank-class-01.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "d705fd5901f2b75d3920dd6fb575ca8d1dad3c44c70683bd07a90366c346f0bf",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s3-class-evaluation-admin-ui.live.test.mjs apps/web/tests/v4/s3-class-evaluation-settled-ui.live.test.mjs apps/web/tests/v4/s3-class-evaluation.live.test.mjs apps/web/tests/v4/s3-class-settlement-clock.live.test.mjs apps/web/tests/v4/s3-e04-match.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "actions-red-01.tap",
+      "pass": 0,
+      "tests": 1,
+      "sha256": "75d81f32ef1abc192e23ff92f3f727164b9d1ca8f2bfdfd905feadaf1e8873aa",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-actions.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

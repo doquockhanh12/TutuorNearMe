@@ -1,0 +1,10 @@
+{
+  "runId": "s4-concurrency-20261214-b2-wallet",
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "status": "PASS",
+  "tests": {
+    "FIN-14": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-concurrency-20261214/b2-wallet.tap",
+  "sha256": "205420875ad92b713feba45ab6ab3bc1e592c4a46b2c9416fdb583216f826f31"
+}

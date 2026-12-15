@@ -1,0 +1,178 @@
+TAP version 13
+# (node:40728) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# S4_ROUTE_GUARD {"anonymousHits":[],"learnerHits":[],"wrongRoleHits":[]}
+# Subtest: WEB-036 WEB-067 WEB-064 desktop unauthorized routes redirect cleanly without wrong-role API calls
+ok 1 - WEB-036 WEB-067 WEB-064 desktop unauthorized routes redirect cleanly without wrong-role API calls
+  ---
+  duration_ms: 16858.2684
+  type: 'test'
+  ...
+# (node:20900) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: FIN-06 FIN-01: sandbox deposit validation, limits 1..5000000, and single pending protection
+ok 2 - FIN-06 FIN-01: sandbox deposit validation, limits 1..5000000, and single pending protection
+  ---
+  duration_ms: 17935.0549
+  type: 'test'
+  ...
+# Subtest: FIN-06 FIN-01: 429 RATE_LIMITED keeps input and retries with same operationId
+ok 3 - FIN-06 FIN-01: 429 RATE_LIMITED keeps input and retries with same operationId
+  ---
+  duration_ms: 2234.9107
+  type: 'test'
+  ...
+# Subtest: FIN-01: financialMoney and financialHundredths formatting
+ok 4 - FIN-01: financialMoney and financialHundredths formatting
+  ---
+  duration_ms: 3.4577
+  type: 'test'
+  ...
+# (node:41416) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery
+    # Subtest: [API-101, API-102, API-265, API-266][FIN-01, FIN-04, FIN-07] UI /learner/wallet staging sandbox topup via /process, list/detail, history, amountExact, independent ledger, and reload consistency
+    ok 1 - [API-101, API-102, API-265, API-266][FIN-01, FIN-04, FIN-07] UI /learner/wallet staging sandbox topup via /process, list/detail, history, amountExact, independent ledger, and reload consistency
+      ---
+      duration_ms: 2970.3288
+      type: 'test'
+      ...
+    # Subtest: [API-101, API-264, API-265, API-266][FIN-01, FIN-05, FIN-06] UI lost-response recovery via Xử lý sandbox and sandbox refund-request ledger reversal
+    ok 2 - [API-101, API-264, API-265, API-266][FIN-01, FIN-05, FIN-06] UI lost-response recovery via Xử lý sandbox and sandbox refund-request ledger reversal
+      ---
+      duration_ms: 1584.7883
+      type: 'test'
+      ...
+    # Subtest: [API-101, API-102, API-264, API-266][FIN-05, FIN-06, FIN-07] API idempotency, lost-response retry without double credit, and operationId payload conflict
+    ok 3 - [API-101, API-102, API-264, API-266][FIN-05, FIN-06, FIN-07] API idempotency, lost-response retry without double credit, and operationId payload conflict
+      ---
+      duration_ms: 637.9043
+      type: 'test'
+      ...
+    # Subtest: [API-101, API-102, API-264, API-265, API-266][FIN-04, FIN-05] API input, state, and query rejections leave ledger unchanged
+    ok 4 - [API-101, API-102, API-264, API-265, API-266][FIN-04, FIN-05] API input, state, and query rejections leave ledger unchanged
+      ---
+      duration_ms: 437.5869
+      type: 'test'
+      ...
+    # Subtest: [API-101, API-264, API-266][FIN-04, FIN-05, FIN-06] Concurrency: parallel intent creation, parallel /process, and parallel /refund-request preserve single-post ledger parity
+    ok 5 - [API-101, API-264, API-266][FIN-04, FIN-05, FIN-06] Concurrency: parallel intent creation, parallel /process, and parallel /refund-request preserve single-post ledger parity
+      ---
+      duration_ms: 348.7563
+      type: 'test'
+      ...
+    # Subtest: [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-24] Ownership, sandbox eligibility, and role boundaries across unauthenticated, ineligible learner, second learner, and tutor
+    ok 6 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-24] Ownership, sandbox eligibility, and role boundaries across unauthenticated, ineligible learner, second learner, and tutor
+      ---
+      duration_ms: 2630.8016
+      type: 'test'
+      ...
+    1..6
+ok 5 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery
+  ---
+  duration_ms: 29102.2087
+  type: 'suite'
+  ...
+# (node:33304) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S4 [simulated] API-297/298 WEB-0CALL browser funding skips legacy escrow POST endpoints
+ok 6 - S4 [simulated] API-297/298 WEB-0CALL browser funding skips legacy escrow POST endpoints
+  ---
+  duration_ms: 24139.0969
+  type: 'test'
+  ...
+# Subtest: S4 [simulated] API-264/265/266/269/270 POST guards return 401 guest, 403 missing CSRF, 400 ApiError
+ok 7 - S4 [simulated] API-264/265/266/269/270 POST guards return 401 guest, 403 missing CSRF, 400 ApiError
+  ---
+  duration_ms: 364.921
+  type: 'test'
+  ...
+# (node:15848) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: WEB-036 FIN-02/03: learner wallet history pagination, detail, isolation and reload
+ok 8 - WEB-036 FIN-02/03: learner wallet history pagination, detail, isolation and reload
+  ---
+  duration_ms: 19808.6229
+  type: 'test'
+  ...
+# Subtest: WEB-067 FIN-02/03: tutor wallet history pagination, detail, isolation and reload
+ok 9 - WEB-067 FIN-02/03: tutor wallet history pagination, detail, isolation and reload
+  ---
+  duration_ms: 1885.8513
+  type: 'test'
+  ...
+# (node:30248) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: [API-101, API-102, API-264, API-266][FIN-05, FIN-24] Wallet deposit /process lost-response recovery on desktop
+ok 10 - [API-101, API-102, API-264, API-266][FIN-05, FIN-24] Wallet deposit /process lost-response recovery on desktop
+  ---
+  duration_ms: 22880.5974
+  type: 'test'
+  ...
+# (node:26868) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: T-API-101-WEB-LIVE: learner payment detail GET and 500 requestId
+ok 11 - T-API-101-WEB-LIVE: learner payment detail GET and 500 requestId
+  ---
+  duration_ms: 17271.7316
+  type: 'test'
+  ...
+# Subtest: T-API-101-WEB-LIVE: tutor payment detail GET and 500 requestId
+ok 12 - T-API-101-WEB-LIVE: tutor payment detail GET and 500 requestId
+  ---
+  duration_ms: 1180.9836
+  type: 'test'
+  ...
+# (node:3328) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-103,146-150: guest 401 and role restrictions
+ok 13 - API-103,146-150: guest 401 and role restrictions
+  ---
+  duration_ms: 15715.1974
+  type: 'test'
+  ...
+# Subtest: API-146,149,150: posted balance, ownership, pagination and time boundaries
+ok 14 - API-146,149,150: posted balance, ownership, pagination and time boundaries
+  ---
+  duration_ms: 482.7378
+  type: 'test'
+  ...
+# Subtest: API-103,147,148: list pagination and query validation
+ok 15 - API-103,147,148: list pagination and query validation
+  ---
+  duration_ms: 419.0431
+  type: 'test'
+  ...
+# Subtest: API-297/298: direct legacy mutation guards
+ok 16 - API-297/298: direct legacy mutation guards
+  ---
+  duration_ms: 104.1985
+  type: 'test'
+  ...
+# Subtest: WEB-036 FIN-02/03/15: learner wallet, detail, escrow tab and reload
+ok 17 - WEB-036 FIN-02/03/15: learner wallet, detail, escrow tab and reload
+  ---
+  duration_ms: 2206.0836
+  type: 'test'
+  ...
+# Subtest: WEB-067 FIN-02/03/15: tutor wallet, detail, income and reload
+ok 18 - WEB-067 FIN-02/03/15: tutor wallet, detail, income and reload
+  ---
+  duration_ms: 2433.6504
+  type: 'test'
+  ...
+# Subtest: FIN-01/24: 503 wallet read shows error without fixture or demo balance
+ok 19 - FIN-01/24: 503 wallet read shows error without fixture or demo balance
+  ---
+  duration_ms: 270.6028
+  type: 'test'
+  ...
+1..19
+# tests 24
+# suites 1
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203480.6229

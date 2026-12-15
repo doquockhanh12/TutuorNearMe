@@ -1,0 +1,10 @@
+ok 1 - S4 FIN-18: historical class without snapshot displays unknown without backfill, admin only reads fee, and totals match posted journal
+ok 2 - S4 FIN-23: reading wallet, class, and finance preserves immutable postings, pending escrow/payout, historical balances, and fee snapshots across reload after current transactions
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 286965.0552

@@ -1,0 +1,56 @@
+TAP version 13
+# (node:29888) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: DV-19/20 and LES-18: both participants at and after the absence cutoff
+ok 1 - DV-19/20 and LES-18: both participants at and after the absence cutoff
+  ---
+  duration_ms: 29901.8817
+  type: 'test'
+  ...
+# (node:48996) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: TE-E07-03: appeal HOLD, bilateral closure and eligible class settlement
+ok 2 - TE-E07-03: appeal HOLD, bilateral closure and eligible class settlement
+  ---
+  duration_ms: 26424.4305
+  type: 'test'
+  ...
+# Subtest: FIN-21: settled course reward review is audited once without creating a draw or cash movement
+ok 3 - FIN-21: settled course reward review is audited once without creating a draw or cash movement
+  ---
+  duration_ms: 293.4275
+  type: 'test'
+  ...
+# (node:37268) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: both participants submit new case-bound evidence after initial appeal decision
+ok 4 - both participants submit new case-bound evidence after initial appeal decision
+  ---
+  duration_ms: 22474.5134
+  type: 'test'
+  ...
+# (node:29320) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S5 support bridge: learner /appeals submit after settlement, owner read, forbidden unauthorized access, and /admin/appeals AdminSupportPanel
+ok 5 - S5 support bridge: learner /appeals submit after settlement, owner read, forbidden unauthorized access, and /admin/appeals AdminSupportPanel
+  ---
+  duration_ms: 25110.791
+  type: 'test'
+  ...
+# (node:38716) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S5 accepted class termination interactive happy/negative lifecycle (API-112/280/281/282)
+ok 6 - S5 accepted class termination interactive happy/negative lifecycle (API-112/280/281/282)
+  ---
+  duration_ms: 25416.445
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145110.7179

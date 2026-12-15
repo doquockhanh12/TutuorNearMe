@@ -1,0 +1,13 @@
+ok 1 - API-187 Admin Finance dispatches real class evaluation and displays its rejection
+ok 2 - API-187 Finance opens a settled class and records the official assessment
+ok 3 - class evaluation remains provisional before settlement and respects roles
+ok 4 - rating edits stay attached to their lesson and settlement enables one official assessment
+ok 5 - TE-E04-01 desktop rejects B, selects A and binds one paid schedule
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123087.2624

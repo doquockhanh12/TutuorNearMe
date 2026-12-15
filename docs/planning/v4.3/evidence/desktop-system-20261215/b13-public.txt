@@ -1,0 +1,15 @@
+ok 1 - TF-PUBLIC-01 discovers the active catalog as a guest on /learner
+ok 2 - TF-PUBLIC-01 /learner search honors catalog intent after the matching business role is selected
+ok 3 - TF-PUBLIC-01 discovers the active catalog as a guest on /tutor
+ok 4 - TF-PUBLIC-01 /tutor search honors catalog intent after the matching business role is selected
+ok 5 - TF-PUBLIC-04 refreshes archived catalog entries and distinguishes empty data from an unavailable source
+ok 6 - TF-PUBLIC-03 PUB-08 the public desktop routes stay accessible across hard navigation and reload
+ok 7 - TF-PUBLIC-02 PUB-04 public navigation distinguishes 403, 404 and service failures
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15308.7147

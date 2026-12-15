@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Tutor rewards bridge keeps qualified weeks separate from posted money and exposes read-only cycle status
+ok 1 - Tutor rewards bridge keeps qualified weeks separate from posted money and exposes read-only cycle status
+  ---
+  duration_ms: 4244.592
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4671.3441

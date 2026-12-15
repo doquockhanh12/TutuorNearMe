@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+  "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+    "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+    "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+    "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+  ]
+}

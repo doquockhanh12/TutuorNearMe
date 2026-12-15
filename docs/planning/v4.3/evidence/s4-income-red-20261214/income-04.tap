@@ -1,0 +1,76 @@
+TAP version 13
+# (node:41836) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S4 FIN-15 API: posted income types, period boundaries, and pending/held/refund exclusion
+not ok 1 - S4 FIN-15 API: posted income types, period boundaries, and pending/held/refund exclusion
+  ---
+  duration_ms: 23163.7056
+  type: 'test'
+  location: 'D:\\IE106_tutor_near_me\\apps\\web\\tests\\v4\\s4-income-period.live.test.mjs:513:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    settled class must produce exactly one posted class earning row
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    captureRawStack (apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    callMatcherAsStep (apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    Object.toHaveLength (apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    TestContext.<anonymous> (apps\web\tests\v4\s4-income-period.live.test.mjs:570:95)
+  ...
+# Subtest: S4 FIN-15 Desktop UI: Income tab, period & machine timezone switch (VN vs UTC), ledger & detail parity
+not ok 2 - S4 FIN-15 Desktop UI: Income tab, period & machine timezone switch (VN vs UTC), ledger & detail parity
+  ---
+  duration_ms: 1698.6129
+  type: 'test'
+  location: 'D:\\IE106_tutor_near_me\\apps\\web\\tests\\v4\\s4-income-period.live.test.mjs:596:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    settled class must produce exactly one posted class earning row in TutorEarningsPanel
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    captureRawStack (apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    callMatcherAsStep (apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    Object.toHaveLength (apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    TestContext.<anonymous> (apps\web\tests\v4\s4-income-period.live.test.mjs:731:5)
+  ...
+# Subtest: S4 FIN-15 labels: real tutorTransactionLabel source maps posted contract types clearly (no false-green)
+not ok 3 - S4 FIN-15 labels: real tutorTransactionLabel source maps posted contract types clearly (no false-green)
+  ---
+  duration_ms: 0.5746
+  type: 'test'
+  location: 'D:\\IE106_tutor_near_me\\apps\\web\\tests\\v4\\s4-income-period.live.test.mjs:818:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    tutorTransactionLabel('lesson_settlement') must be a clear specific label, not fallback 'Giao dịch sổ cái'
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "Giao dịch sổ cái"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    captureRawStack (apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    callMatcherAsStep (apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    Object.toBe (apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    TestContext.<anonymous> (apps\web\tests\v4\s4-income-period.live.test.mjs:826:12)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27849.5782

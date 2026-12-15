@@ -1,0 +1,10 @@
+{
+  "runId": "s4-topup-20261214-b2-disabled",
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "status": "PASS",
+  "tests": {
+    "FIN-07": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-topup-20261214/b2-disabled.tap",
+  "sha256": "fcb6a22fd06b32e8873345d2439171f8be7c2728d39381d5d3db53eb665ee3c1"
+}

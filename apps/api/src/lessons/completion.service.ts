@@ -12,6 +12,7 @@ import { AttendanceCaptureService } from './attendance-capture.service.js';
 import { evidenceImage } from './evidence-image.js';
 import { databaseErrorCode } from '../common/database-error.js';
 type EvidenceRow={id:string;lesson_id:string;object_path:string;purpose:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
+type EvidenceMetadata={id:string;status:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null;purpose:string;ownedByMe:boolean};
 export interface CompletionCommandResult {
  lessonId:string;status?:string|null;evidenceId?:string|null;evidenceStatus?:string|null;disputeId?:string|null;
  attendanceId?:string;eventType?:'check_in'|'check_out';recordedAt?:string;verificationResult?:'verified'|'review_required'|'rejected';
@@ -63,11 +64,12 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
    for (let processed = 0; processed < 20 && !this.stopping; processed++) {
     const [result] = await this.prisma.$queryRaw<Array<{ written: number }>>`
      SELECT tnm_private.finalize_due_teaching_appeals() AS written`;
-    if (!result?.written) return;
+     if (!result?.written) break;
    }
   } catch (error) {
    this.logger.error(`Teaching appeal deadline worker failed (${databaseErrorCode(error) ?? 'unknown'})`);
   }
+   await this.cleanExpiredAppealEvidence();
  }
  private async bind(tx:Prisma.TransactionClient,actor:AuthPrincipal,lessonId?:string){
   await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
@@ -184,15 +186,20 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
    },()=>this.canonicalCommand(tx,actor,id,action,payload));
   },{maxWait:5000,timeout:15000}));
  }
- async completion(actor:AuthPrincipal,id:string){
+ async completion(actor:AuthPrincipal,id:string,appealCaseId?:string){
   this.payments.assertEnabled();
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{
    await this.bind(tx,actor,id);
    const [access]=await tx.$queryRaw<Array<{allowed:boolean}>>`SELECT tnm_private.lesson_workflow_access(${actor.userId}::uuid,${id}::uuid) AS allowed`;
    if(!access?.allowed)throw new NotFoundException('Lesson not found');
+   if(appealCaseId&&!await this.canonicalAppeal(tx,actor,appealCaseId,id))throw new NotFoundException('Appeal not found');
    const [c]=await tx.$queryRaw<Array<{status:string;report:string;submitted_at:Date}>>`SELECT status,report,submitted_at FROM tnm_private.lesson_completions WHERE lesson_id=${id}::uuid`;
-   const evidence=await tx.$queryRaw<Array<{id:string;status:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null;purpose:string}>>`
-    SELECT id,status,sha256,size_bytes,mime_type,uploaded_at,purpose FROM tnm_private.lesson_evidence WHERE lesson_id=${id}::uuid ORDER BY created_at,id LIMIT 20`;
+   const lessonEvidence=await tx.$queryRaw<EvidenceMetadata[]>`
+     SELECT id,status,sha256,size_bytes,mime_type,uploaded_at,purpose,owner_user_id=${actor.userId}::uuid AS "ownedByMe"
+     FROM tnm_private.lesson_evidence WHERE lesson_id=${id}::uuid AND purpose<>'appeal' ORDER BY created_at,id LIMIT 20`;
+   const appealEvidence=appealCaseId ? await tx.$queryRaw<EvidenceMetadata[]>`
+     SELECT * FROM tnm_private.appeal_case_evidence_metadata(${actor.userId}::uuid,${appealCaseId}::uuid,${id}::uuid)` : [];
+   const evidence=[...lessonEvidence,...appealEvidence];
    const [assessment]=await tx.$queryRaw<Array<{decision:string;assessment:string;rating:number|null;created_at:Date}>>`
     SELECT decision,assessment,rating,created_at FROM tnm_private.lesson_completion_assessments WHERE lesson_id=${id}::uuid`;
    const [dispute]=await tx.$queryRaw<Array<{id:string;status:string;reason:string;created_at:Date}>>`
@@ -272,10 +279,98 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
     headers,signal:AbortSignal.timeout(10000)});}catch{throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNCONFIRMED',message:'Evidence storage outcome is not confirmed; retry the same evidence'});}
   return response;
  }
- async upload(actor:AuthPrincipal,id:string,evidenceId:string,file?:{buffer:Buffer;mimetype:string},captureNonce?:string){
+ private async appealEvidenceCommand(actor:AuthPrincipal,lessonId:string,caseId:string,action:'reserve'|'prepare'|'record',id:string,
+   image?:ReturnType<typeof evidenceImage>,etag?:string){
+  this.payments.assertEnabled();
+  return this.payments.run(async()=>{
+   try {
+    return await this.prisma.$transaction(async tx=>{
+     await this.bind(tx,actor,lessonId);
+     const [result]=await tx.$queryRaw<Array<{data:CompletionCommandResult}>>`
+       SELECT tnm_private.appeal_evidence_intake(${actor.userId}::uuid,${actor.sessionId}::uuid,${lessonId}::uuid,
+         ${caseId}::uuid,${action},${id}::uuid,${image?.sha256??null},${image?.size??null}::integer,${etag??null}) AS data`;
+     if(!result?.data?.evidenceId)throw new ServiceUnavailableException('Appeal evidence intake is unavailable');
+     return result.data;
+    });
+   } catch (error) {
+    // Translate appeal errors before PaymentsService applies its finance defaults.
+    switch(databaseErrorCode(error)){
+     case 'TF001': throw new BadRequestException({code:'INVALID_APPEAL_EVIDENCE',message:'Use new and valid evidence for this appeal'});
+     case 'TF002': case 'TF003': throw new NotFoundException('Appeal evidence not found');
+     case 'TF004': case '23505': case '40001': case '40P01': case 'P2034':
+      throw new ConflictException({code:'APPEAL_EVIDENCE_STATE_CHANGED',message:'The evidence or appeal state has changed'});
+     default: throw error;
+    }
+   }
+  });
+ }
+ reserveAppealEvidence(actor:AuthPrincipal,lessonId:string,caseId:string,operationId:string){
+  this.storageConfig();
+  return this.appealEvidenceCommand(actor,lessonId,caseId,'reserve',operationId);
+ }
+ private async cleanExpiredAppealEvidence(){
+  if(this.stopping)return;
+  try {
+   const rows=await this.prisma.$queryRaw<Array<{id:string}>>`SELECT id FROM tnm_private.claim_expired_appeal_evidence()`;
+   await Promise.all(rows.map(async ({id})=>{
+    try {
+     const response=await this.storage(`object/${this.bucket}`,{method:'DELETE',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prefixes:[`appeals/${id}.png`]})});
+     await response.body?.cancel();
+     if(!response.ok)return;
+     const check=await this.storage(`object/authenticated/${this.bucket}/appeals/${id}.png`,{method:'HEAD'});
+     await check.body?.cancel();
+     if(check.status===404)await this.prisma.$queryRaw`SELECT tnm_private.complete_expired_appeal_evidence(${id}::uuid)`;
+    } catch (error) {
+     this.logger.error(`Appeal evidence object cleanup failed (${databaseErrorCode(error)??'unknown'})`);
+    }
+   }));
+  } catch (error) {
+   this.logger.error(`Appeal evidence cleanup worker failed (${databaseErrorCode(error)??'unknown'})`);
+  }
+ }
+ private async uploadAppealEvidence(actor:AuthPrincipal,id:string,evidenceId:string,caseId:string,file:{buffer:Buffer;mimetype:string}){
+  if(file.mimetype!=='image/png')throw new BadRequestException({code:'INVALID_EVIDENCE_IMAGE',message:'PNG content type required'});
+  const image=evidenceImage(file.buffer);
+  const intake=await this.appealEvidenceCommand(actor,id,caseId,'prepare',evidenceId,image);
+  if(intake.evidenceStatus==='ready')return intake;
+  const unavailable=()=>new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNCONFIRMED',message:'Upload could not be confirmed'});
+  const bucket=await this.storage(`bucket/${this.bucket}`,{method:'GET'});
+  if(!bucket.ok){await bucket.body?.cancel();throw unavailable();}
+  const bucketInfo=await bucket.json().catch(()=>null) as {id?:unknown;public?:unknown}|null;
+  if(bucketInfo?.id!==this.bucket||bucketInfo.public!==false)throw unavailable();
+  const path=`appeals/${intake.evidenceId}.png`;
+  const upload=await this.storage(`object/${this.bucket}/${path}`,{
+   method:'POST',headers:{'Content-Type':'image/png','x-upsert':'false'},body:new Uint8Array(image.buffer),
+  });
+  await upload.body?.cancel();
+  const readPath=`object/authenticated/${this.bucket}/${path}`;
+  const head=await this.storage(readPath,{method:'HEAD'});
+  await head.body?.cancel();
+  const etag=head.headers.get('etag');
+  if(!head.ok||!etag||etag.length>256||Number(head.headers.get('content-length'))!==image.size)throw unavailable();
+  const read=await this.storage(readPath,{method:'GET',headers:{'If-Match':etag}});
+  const reader=read.body?.getReader();
+  if(!read.ok||!reader||read.headers.get('etag')!==etag){await reader?.cancel();throw unavailable();}
+  let offset=0;
+  try {
+   for(;;){
+    const {value,done}=await reader.read();
+    if(done)break;
+    const end=offset+value.length;
+    if(end>image.size||!image.buffer.subarray(offset,end).equals(value))throw unavailable();
+    offset=end;
+   }
+  } catch {throw unavailable();}
+  finally {await reader.cancel().catch(()=>undefined);}
+  if(offset!==image.size)throw unavailable();
+  return this.appealEvidenceCommand(actor,id,caseId,'record',evidenceId,image,etag);
+ }
+ async upload(actor:AuthPrincipal,id:string,evidenceId:string,file?:{buffer:Buffer;mimetype:string},captureNonce?:string,caseId?:string){
   if(!file)throw new BadRequestException('Image file required');
+  if(caseId)return this.uploadAppealEvidence(actor,id,evidenceId,caseId,file);
   const row=await this.evidence(actor,id,evidenceId);
-  if(row.owner_user_id!==actor.userId)throw new NotFoundException('Evidence not found');
+  if(row.owner_user_id!==actor.userId||row.purpose==='appeal')throw new NotFoundException('Evidence not found');
   if(row.purpose==='attendance'){await this.assertUploadOpen(actor,id,row.purpose);return this.attendanceService().upload(actor,id,evidenceId,file,captureNonce);}
   if(file.mimetype!=='image/png')throw new BadRequestException({code:'INVALID_EVIDENCE_IMAGE',message:'PNG content type required'});
   if(row.status!=='ready')await this.assertUploadOpen(actor,id,row.purpose);
@@ -333,7 +428,7 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
  }
  async dispute(actor:AuthPrincipal,id:string){
   const {lessonId,canonical}=await this.prisma.$transaction(async tx=>{await this.bind(tx,actor);const canonical=await this.canonicalAppeal(tx,actor,id,null);if(canonical)return {lessonId:canonical.lessonId,canonical};const [r]=await tx.$queryRaw<Array<{lesson_id:string}>>`SELECT lesson_id FROM tnm_private.lesson_disputes WHERE id=${id}::uuid`;if(!r)throw new NotFoundException('Dispute not found');return {lessonId:r.lesson_id,canonical:null};});
-  const result=await this.completion(actor,lessonId);
+  const result=await this.completion(actor,lessonId,canonical?.id);
   return canonical?{...result,canonicalAppeal:canonical}:result;
  }
 }

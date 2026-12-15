@@ -22,6 +22,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import LessonHomework from '../domain/LessonHomework.jsx';
 import { isApiMode } from '../../api/mode.js';
+import { learnerRenewalClassHref } from '../../api/renewal-proposals.js';
 import { classOperation } from './learnerClassForm.js';
 import LearnerHeader from './LearnerHeader.jsx';
 import Badge from '../../components/Badge.jsx';
@@ -76,7 +77,7 @@ export default function LearnerSchedule() {
   const datesKeys = dates.map(localDateKey);
   const getEffectiveStatus = (lesson) =>
     isApiMode() ? (lesson?.status || 'confirmed') : resolveEffectiveLessonStatus(lesson);
-  const weekLessons = isApiMode() ? learnerLessons : learnerLessons.filter(lesson => datesKeys.includes(lesson.date));
+  const weekLessons = learnerLessons.filter(lesson => datesKeys.includes(lesson.date));
   const activeWeekLessons = weekLessons.filter(lesson => getEffectiveStatus(lesson) !== 'cancelled');
   const conflicts = activeWeekLessons.flatMap((lesson, index) =>
     activeWeekLessons
@@ -85,7 +86,7 @@ export default function LearnerSchedule() {
       .map((other) => [lesson, other])
   );
   const nextLessons = isApiMode()
-    ? learnerLessons
+    ? weekLessons
     : learnerLessons
         .filter(
           (lesson) =>
@@ -163,7 +164,7 @@ export default function LearnerSchedule() {
           <div>
             <CalendarDays size={20} />
             <strong>{weekLessons.filter(lesson => getEffectiveStatus(lesson) !== 'cancelled').length}</strong>
-            <span>Buổi học tuần này{isApiMode() ? ' (trong trang)' : ''}</span>
+            <span>{weekOffset === 0 ? 'Buổi học tuần này' : 'Buổi học tuần đang xem'}{isApiMode() ? ' (trong trang)' : ''}</span>
           </div>
           <div>
             <Clock size={20} />
@@ -172,12 +173,12 @@ export default function LearnerSchedule() {
           </div>
           <div>
             <CheckCircle2 size={20} />
-            <strong>{learnerLessons.filter(lesson => getEffectiveStatus(lesson) === 'completed').length}</strong>
-            <span>Buổi hoàn tất (lịch sử 6 tháng){isApiMode() ? ' · trong trang' : ''}</span>
+            <strong>{(isApiMode() ? weekLessons : learnerLessons).filter(lesson => getEffectiveStatus(lesson) === 'completed').length}</strong>
+            <span>{isApiMode() ? 'Buổi hoàn tất tuần đang xem (trong trang)' : 'Buổi hoàn tất trong lịch sử'}</span>
           </div>
           <div>
             <FileText size={20} />
-            <strong>{learnerLessons.filter(lesson => lesson.materials?.length).length}</strong>
+            <strong>{(isApiMode() ? weekLessons : learnerLessons).filter(lesson => lesson.materials?.length).length}</strong>
             <span>Buổi có tài liệu{isApiMode() ? ' (trong trang)' : ''}</span>
           </div>
         </div>}
@@ -515,6 +516,7 @@ function LearnerLessonDetailModal({
   const classDetailHref = classTargetId
     ? `/learner/classes/${encodeURIComponent(classTargetId)}?lesson=${encodeURIComponent(lesson.id)}`
     : null;
+  const renewalHref = isApiMode() ? learnerRenewalClassHref(lesson) : null;
 
   return createPortal(
     <div className="wallet-modal-overlay learner-stitch stitch-workspace-modal" onClick={onClose}>
@@ -647,14 +649,15 @@ function LearnerLessonDetailModal({
           </div>
         </section>}
 
-        {isApiMode() && <LessonCompletionPanel lessonId={lesson.id} role="learner" />}
+        {isApiMode() && <LessonCompletionPanel lessonId={lesson.id} role="learner" enableRating />}
         {effectiveStatus === 'completed' && (
           <section className="lesson-section-box">
-            <h3 className="lesson-section-title">Đánh giá &amp; Gia hạn khóa học</h3>
+            <h3 className="lesson-section-title">{isApiMode() ? 'Gia hạn khóa học' : 'Đánh giá & Gia hạn khóa học'}</h3>
+            {!isApiMode() && <>
             <label htmlFor="lesson-rating">Đánh giá gia sư</label>
             <select id="lesson-rating" value={rating} onChange={event => setRating(Number(event.target.value))}>
-              {(isApiMode() ? [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] : [5, 4, 3, 2, 1]).map(value => (
-                <option key={value} value={value}>{value} / {isApiMode() ? 10 : 5}</option>
+              {[5, 4, 3, 2, 1].map(value => (
+                <option key={value} value={value}>{value} / 5</option>
               ))}
             </select>
             <label htmlFor="lesson-review">Nhận xét</label>
@@ -670,6 +673,10 @@ function LearnerLessonDetailModal({
             >
               Gửi đánh giá buổi học
             </button>
+            </>}
+            {isApiMode() ? (renewalHref ? (
+              <Link className="button button--secondary" to={renewalHref}>Mở chi tiết lớp để gia hạn</Link>
+            ) : <p>Không tìm thấy lớp liên kết để gia hạn.</p>) : <>
             <label htmlFor="renew-count">Gia hạn với gia sư {tutor?.name}</label>
             <select
               id="renew-count"
@@ -695,8 +702,6 @@ function LearnerLessonDetailModal({
             <button
               type="button"
               className="button button--primary"
-              disabled={isApiMode()}
-              title={isApiMode() ? 'Gia hạn trực tuyến chưa khả dụng trong chế độ máy chủ' : undefined}
               onClick={() => {
                 const result = renewLesson(lesson.id, { sessionsCount: renewCount, proposals: renewSessions });
                 setLessonFeedback(result.error || 'Đã giữ học phí và gia hạn các buổi học đã chọn.');
@@ -704,6 +709,7 @@ function LearnerLessonDetailModal({
             >
               Đặt cọc gia hạn
             </button>
+            </>}
             {lessonFeedback && <p role="status">{lessonFeedback}</p>}
           </section>
         )}

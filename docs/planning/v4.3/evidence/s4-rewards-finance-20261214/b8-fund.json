@@ -1,0 +1,10 @@
+{
+  "runId": "s4-rewards-finance-20261214-b8-fund",
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "status": "PASS",
+  "tests": {
+    "TE-E11-04": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-fund.tap",
+  "sha256": "fc8bac060c412263edb345ec0ded9bce2ab155ec2a1dc99f18bb065669c6b37a"
+}

@@ -1,0 +1,180 @@
+{
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "6604a25880cf076dc80256b4261531b662b9ee055fc43b630f2cc74c6da8aa00"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 710,
+      "sha256": "01101beb6af66eb627b0e5cb247b50bc7d12dd40cd7fd72c446ec345f7c3f91d"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/api/src/tutor-rewards/charity-fund.spec.ts",
+      "sha256": "bb52ff994f030024caa96edf47af4605062656f67c132f1c95e8c41c2c18fe07"
+    },
+    {
+      "path": "apps/api/src/tutor-rewards/qualified-weeks-pool.migration.spec.ts",
+      "sha256": "0a6af4e92af322c0cd1b30ab8970e5dee1fec7467976a000f0dfcaa9e8fbc391"
+    },
+    {
+      "path": "apps/api/src/tutor-rewards/tutor-rewards-independent.spec.ts",
+      "sha256": "d3cba444cc35df469ec103146617b721eeaf3d965ae0fb014a4d132df8e36106"
+    },
+    {
+      "path": "apps/api/src/tutor-rewards/tutor-rewards-policy.migration.spec.ts",
+      "sha256": "0ee249c0e9b953662daeb5fadfa99238ade20b3c990b382cd303d56e13ed5365"
+    },
+    {
+      "path": "apps/api/src/tutor-rewards/tutor-rewards-runtime.migration.spec.ts",
+      "sha256": "5909fdcb42f404c36fd1c31d1f51c151428cdfb62a130d77cba1c7d89ff82f54"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-evaluation-admin-ui.live.test.mjs",
+      "sha256": "439953d014c0a1811e9bfb398b799ec8d8e539ab6e322fba50085acb1a5f3b88"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-evaluation-settled-ui.live.test.mjs",
+      "sha256": "607b308cedbdad537b9d7c6b2467ad4922b2d4aadaec9724801d9c02e5d4353b"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-evaluation.live.test.mjs",
+      "sha256": "d9227cc8c99f28a0e484937710d22b424c8ec9aa529b53d6ec176474fb4167fe"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-class-settlement-clock.live.test.mjs",
+      "sha256": "1faef58a412098229dd0b51a5f866f81b4f2a4a06ce94b19e7abb56ea2f034d7"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-e04-match.live.test.mjs",
+      "sha256": "75651a09342660534745e0b5046414741c7e55f6dd059eafca86b9b43e7fc52e"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-accept-balance.live.test.mjs",
+      "sha256": "b4fb7e6756c0c88f0dcdf5e667395374cd5eab43ae61a87c755a19af7420d9fc"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-admin-finance.live.test.mjs",
+      "sha256": "2e4e9fcd3655089c17e9cdb49b6fe592997aff50d64ba5258028b83938ff0448"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-charity.live.test.mjs",
+      "sha256": "efabaa6e762518bff6228da1f04f66bb4c83c985adcf2db98297202198876fe9"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-01.live.test.mjs",
+      "sha256": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-02.live.test.mjs",
+      "sha256": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-fixture.mjs",
+      "sha256": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-fee-change.live.test.mjs",
+      "sha256": "d318f4d5724457f3a1241c62afe90047d313f959f4a290aaba37444be0a85281"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "sha256": "f5d26e6949b7c3c4896e890336e9e26fda49251509267920cb9db5dc08cbad11"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-race.live.test.mjs",
+      "sha256": "01099bf6c8bb06bfa326395c1a5e75a4f5957790073cb1ab4b80e6f5bb806e96"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-choice.live.test.mjs",
+      "sha256": "1ee77759f50a1d27c93f3ee1a18ab3e971348c75ec74abd1e660f18311780ace"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-requests.live.test.mjs",
+      "sha256": "bfd5c5d60823cd37b93d71477d322c63aa46a56406a1f00afe7eb171779fe1d2"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards.live.test.mjs",
+      "sha256": "b7e6765ebfea7d79080f8ddfacaf6c45f69d053ddb25202dd20a23746689e1dc"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "sha256": "d979e776b174ed0ff919c45427aa38dbab5927bdd3310ae75fd9628b6832b502"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-guards.live.test.mjs",
+      "sha256": "68187d2ff7f68bc7eeada392603817e41987c7b01dce94ce47596826d560f2c8"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-termination-bridge.live.test.mjs",
+      "sha256": "4c9dfc2691ec79aa6df402e3a69883099e623e8d380b2b508861c3a801c982a5"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b8-rewards.tap",
+      "pass": 18,
+      "tests": 18,
+      "sha256": "13c6ca978754d621b89b2181f8695f60336f0724415af1f8318e4ee08853c35b",
+      "cmd": "pwsh -NoProfile -File tmp/run-local-s4.ps1 -Rewards",
+      "simulated": true
+    },
+    {
+      "file": "b8-payout.tap",
+      "pass": 14,
+      "tests": 14,
+      "sha256": "6bd338b205235de0414468c761e5267cf55b98a0dda47d61f9d9b0f187264471",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-payout-requests.live.test.mjs apps/web/tests/v4/s4-accept-balance.live.test.mjs apps/web/tests/v4/s4-e07-01.live.test.mjs apps/web/tests/v4/s4-e07-02.live.test.mjs apps/web/tests/v4/s4-fee-change.live.test.mjs apps/web/tests/v4/s4-payout-choice.live.test.mjs apps/web/tests/v4/s4-funding-race.live.test.mjs apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b8-fund.tap",
+      "pass": 6,
+      "tests": 6,
+      "sha256": "fc8bac060c412263edb345ec0ded9bce2ab155ec2a1dc99f18bb065669c6b37a",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-charity.live.test.mjs apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b8-disabled.tap",
+      "pass": 3,
+      "tests": 3,
+      "sha256": "501ed55abc545018fe097eb2644ff3ebaa0d8474c8ce338ff5daa21818c880fc",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-guards.live.test.mjs apps/web/tests/v4/s4-payout-requests.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "b8-rank.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "cc72ebb6bb48a635f14be0421ed5b3ac58559eb3b62243ba01a85a6968932a5e",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s3-class-evaluation-admin-ui.live.test.mjs apps/web/tests/v4/s3-class-evaluation-settled-ui.live.test.mjs apps/web/tests/v4/s3-class-evaluation.live.test.mjs apps/web/tests/v4/s3-class-settlement-clock.live.test.mjs apps/web/tests/v4/s3-e04-match.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "b8-cross.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "3126efe293cbce3f64a8b3bbf78f699c4c893d717ef26b2ccb77df2ce366f6b0",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-admin-finance.live.test.mjs apps/web/tests/v4/s5-termination-bridge.live.test.mjs apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

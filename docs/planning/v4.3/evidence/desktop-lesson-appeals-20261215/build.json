@@ -1,0 +1,112 @@
+{
+  "build": "s4:9a81bb45041fc5343a24c8f63d0042b1ad1644e8ed94c48e5b70c8334a9ae23b",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "8bd69c9bbf513fdab84cd9e682188b6cab9937afbef1f0aaca4973c33922dc47"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "1968a7c35955256673b40ef433eb52dda26575ef04a145178a60cd4a718bf4d4"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 910,
+      "sha256": "48a180690c0609a0e93ff4495421d10e4adcf67be15bea11f0830d683ad34de3"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/appeal-closeout.live.test.mjs",
+      "sha256": "7216e3b2e1bc167ba341a6cf02bb0c1d91aef36ee9e62fda06b3e10fe17f58da"
+    },
+    {
+      "path": "apps/web/tests/appeal-evidence.live.test.mjs",
+      "sha256": "8d44ac34b1285b9cba3e4bf9b9848ecb83cd80fec72bd8391f4c0bf797d8d93e"
+    },
+    {
+      "path": "apps/web/tests/renewal-reject.live.test.mjs",
+      "sha256": "a42124aa355de036558a7666e85475717c929fcec60e8c62a01384e20fe20ec2"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs",
+      "sha256": "b72d022050c55286215cb44425238fab03df9ddd70925c13343a2d9a867089b4"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-notifications-pagination.live.test.mjs",
+      "sha256": "5ffa57f44872aba69065b9bc155e522f3a2e57e32b96818742cc7e734afb890b"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-renewal.live.test.mjs",
+      "sha256": "5bd4e212bb8f6b306bdc1f1fc04b21626d822612c5b6ed78254fb633daaa01e8"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-calendar-routes.live.test.mjs",
+      "sha256": "66318d51fa28c17669e76521ac6727df7d776050fac5e758163157976db8dfee"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-calendar-shared-identity.live.test.mjs",
+      "sha256": "cc2367b8c08fda577d389d3e85fcc5be93a3494950dc33c797e3bcab4493387f"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-lesson-keyboard.live.test.mjs",
+      "sha256": "29f24e242f2400bccb45656ecb1802eda721f39dcf41ba24c839e7d955f82d1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-tutor-mode-parity.live.test.mjs",
+      "sha256": "cb9dfa3ed7b7963f4f80a49fc5ccd3ff6c332d57d70791c6b55b5c78b88a2566"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-tutor-timetable-preview.live.test.mjs",
+      "sha256": "50c9873ea86a0a369ff76a16cbab7c26406808af474e015f3770e02416372afe"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-termination-bridge.live.test.mjs",
+      "sha256": "4c9dfc2691ec79aa6df402e3a69883099e623e8d380b2b508861c3a801c982a5"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b13-s5.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "1fcdba2ac726c6fecd87437ba8b657ee64e277fbdfd95c3a94fc80093338d603",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s5-termination-bridge.live.test.mjs apps/web/tests/v4/s5-support-bridge.live.test.mjs apps/web/tests/appeal-closeout.live.test.mjs apps/web/tests/appeal-evidence.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b13-renew.tap",
+      "pass": 10,
+      "tests": 10,
+      "sha256": "35b6f586bfad709f107da8224e207574e4eb05248842442e6e4236f9aebcd816",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-renewal.live.test.mjs apps/web/tests/renewal-reject.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "b13-df.tap",
+      "pass": 12,
+      "tests": 12,
+      "sha256": "39c97d0d56b4ced4c4199bff9a85c2184b353679d67b027b9f1456c610efb215",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs apps/web/tests/v4/s3-tutor-mode-parity.live.test.mjs apps/web/tests/v4/s3-calendar-routes.live.test.mjs apps/web/tests/v4/s3-calendar-shared-identity.live.test.mjs apps/web/tests/v4/s3-lesson-keyboard.live.test.mjs apps/web/tests/v4/s3-tutor-timetable-preview.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "b13-notify.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "6199588adf62ba999e06b60325661c83686463fe81e2edfa4e798792cd13d191",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-notifications-pagination.live.test.mjs",
+      "simulated": false
+    }
+  ]
+}

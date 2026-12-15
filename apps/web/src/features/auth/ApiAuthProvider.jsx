@@ -23,6 +23,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pendingFlow, setPendingFlow] = useState(null);
+  const [consumedSelectionFlow, setConsumedSelectionFlow] = useState(null);
   const [accounts, setAccounts] = useState([]);
   const pendingUser = useRef(null);
   const hadSession = useRef(false);
@@ -107,6 +108,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       setUser(null);
       setAccounts([]);
       setPendingFlow(null);
+      setConsumedSelectionFlow(null);
       if (hadSession.current) setError('Phiên đăng nhập đã hết hạn hoặc bị thu hồi.');
       hadSession.current = false;
     };
@@ -133,7 +135,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
     return result;
   }, [loadUser]);
 
-  const completeResult = async result => {
+  const completeResult = async (result, { selectionFlowId = null } = {}) => {
     if (!result.ok) return result;
     if (result.data?.authorizationUrl) {
       try {
@@ -144,12 +146,17 @@ export default function ApiAuthProvider({ context: Context, children }) {
       }
     }
     if (result.data?.state === 'authenticated') {
+      if (selectionFlowId) setConsumedSelectionFlow(selectionFlowId);
       setAccounts([]);
       setPendingFlow(null);
       const loaded = await loadUser();
-      return !loaded.ok && loaded.status >= 500 ? { ...loaded, code: 'AUTH_PROFILE_LOAD_UNAVAILABLE' } : loaded;
+      if (!loaded.ok) return { ...loaded,
+        ...(loaded.status === 0 || loaded.status >= 500 ? { code: 'AUTH_PROFILE_LOAD_UNAVAILABLE' } : {}),
+        ...(selectionFlowId ? { selectionConsumed: true } : {}) };
+      return loaded;
     }
     if (result.data?.state === 'account_selection_required') {
+      setConsumedSelectionFlow(null);
       clearApiSession(true);
       setUser(null);
       setAccounts(result.data.accounts || []);
@@ -163,7 +170,9 @@ export default function ApiAuthProvider({ context: Context, children }) {
     setLoading(true);
     try {
       if (pendingUser.current) await pendingUser.current.promise;
-      return await completeResult(await apiClient(endpoint, { method: 'POST', body }));
+      return await completeResult(await apiClient(endpoint, { method: 'POST', body }), {
+        selectionFlowId: endpoint === '/api/auth/account/select' ? body.flowId : null,
+      });
     } finally {
       setLoading(false);
     }
@@ -347,6 +356,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
     loading,
     error,
     pendingFlow,
+    consumedSelectionFlow,
     accounts,
     login,
     loginProvider,
@@ -395,7 +405,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       return result;
     },
     loginForAppeal: () => ({ ok: false, error: 'Vui lòng dùng luồng xác thực kháng cáo được hỗ trợ.' }),
-  }), [user, loading, error, pendingFlow, accounts, loadUser, readFlow, completeSignup, submitConsents]);
+  }), [user, loading, error, pendingFlow, consumedSelectionFlow, accounts, loadUser, readFlow, completeSignup, submitConsents]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

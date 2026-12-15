@@ -1,0 +1,52 @@
+TAP version 13
+# (node:39424) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# EVALUATION_REJECTION {"status":409,"code":"FINANCIAL_STATE_CONFLICT","requestId":"9be9c3ab-83d4-459c-bd3d-3f7939290623"}
+# Subtest: API-187 Admin Finance dispatches real class evaluation and displays its rejection
+ok 1 - API-187 Admin Finance dispatches real class evaluation and displays its rejection
+  ---
+  duration_ms: 17320.987
+  type: 'test'
+  ...
+# (node:44132) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-187 Finance opens a settled class and records the official assessment
+ok 2 - API-187 Finance opens a settled class and records the official assessment
+  ---
+  duration_ms: 21186.2715
+  type: 'test'
+  ...
+# (node:25364) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: class evaluation remains provisional before settlement and respects roles
+ok 3 - class evaluation remains provisional before settlement and respects roles
+  ---
+  duration_ms: 24921.8749
+  type: 'test'
+  ...
+# (node:16052) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: rating edits stay attached to their lesson and settlement enables one official assessment
+ok 4 - rating edits stay attached to their lesson and settlement enables one official assessment
+  ---
+  duration_ms: 18176.2245
+  type: 'test'
+  ...
+# (node:38908) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# TE-E04-01 rejected B and selected A; one exact hold and four matching paid lesson IDs on both timetables
+# Subtest: TE-E04-01 desktop rejects B, selects A and binds one paid schedule
+ok 5 - TE-E04-01 desktop rejects B, selects A and binds one paid schedule
+  ---
+  duration_ms: 24288.6618
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119231.6071

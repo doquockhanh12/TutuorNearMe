@@ -1,0 +1,23 @@
+{
+  "runId": "s4-wallet-desktop-20261214-payout-green-01",
+  "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+  "status": "PASS",
+  "tests": {
+    "FIN-09": "PASS",
+    "FIN-16": "PASS",
+    "T-API-269-MUTATION": "PASS",
+    "T-API-269-AUTH-CSRF": "PASS",
+    "T-API-269-DTO-400": "PASS",
+    "T-API-269-SCOPE-OWN": "PASS",
+    "T-API-269-RACE-STATE": "PASS",
+    "T-API-269-WEB-SYNC": "PASS",
+    "T-API-270-MUTATION": "PASS",
+    "T-API-270-AUTH-CSRF": "PASS",
+    "T-API-270-DTO-400": "PASS",
+    "T-API-270-SCOPE-OWN": "PASS",
+    "T-API-270-RACE-STATE": "PASS",
+    "T-API-270-WEB-SYNC": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.tap",
+  "sha256": "b7f905c1036e6e4a34a582aab34ef4815c754d4d44722f1659a2e91747cd4bbd"
+}

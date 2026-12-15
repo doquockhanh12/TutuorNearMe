@@ -1,0 +1,111 @@
+TAP version 13
+# (node:35300) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# FIN-09 short balance rejected cleanly; concurrent accept bound one winner, one balanced hold, four unique sessions and idempotent replays
+# Subtest: FIN-09 short balance leaves no phantom class/hold; concurrent accept binds one winner, one hold, four unique sessions and safe replays
+ok 1 - FIN-09 short balance leaves no phantom class/hold; concurrent accept binds one winner, one hold, four unique sessions and safe replays
+  ---
+  duration_ms: 22646.5444
+  type: 'test'
+  ...
+# (node:37964) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: TE-E07-01 + TF-WALLET-01: desktop sandbox deposit, class HOLD, clean settlement, fee snapshot, payout cancel and valid payout (FIN-08/12/16)
+ok 2 - TE-E07-01 + TF-WALLET-01: desktop sandbox deposit, class HOLD, clean settlement, fee snapshot, payout cancel and valid payout (FIN-08/12/16)
+  ---
+  duration_ms: 27256.0464
+  type: 'test'
+  ...
+# (node:40088) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: TE-E07-02: signed simulator replay and disabled PayOS preserve one credit
+ok 3 - TE-E07-02: signed simulator replay and disabled PayOS preserve one credit
+  ---
+  duration_ms: 17662.4781
+  type: 'test'
+  ...
+# (node:35888) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S4 DV-25 FIN-12 platform fee change isolates class fee snapshots across settlement
+ok 4 - S4 DV-25 FIN-12 platform fee change isolates class fee snapshots across settlement
+  ---
+  duration_ms: 20861.7312
+  type: 'test'
+  ...
+# (node:39052) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: FIN-10: funding expiry releases unscheduled reservation once after retry
+ok 5 - FIN-10: funding expiry releases unscheduled reservation once after retry
+  ---
+  duration_ms: 14902.1023
+  type: 'test'
+  ...
+# (node:36120) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: DV-24: concurrent fund race allows single reserve and idempotent retry
+ok 6 - DV-24: concurrent fund race allows single reserve and idempotent retry
+  ---
+  duration_ms: 16657.8808
+  type: 'test'
+  ...
+# (node:39024) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: FIN-17: invalid amounts blocked, 0.50 prompts 409, edit invalidates prompt
+ok 7 - FIN-17: invalid amounts blocked, 0.50 prompts 409, edit invalidates prompt
+  ---
+  duration_ms: 17895.7508
+  type: 'test'
+  ...
+# Subtest: FIN-17: decline remainder sends false -> 200 no_payout, no ledger writes
+ok 8 - FIN-17: decline remainder sends false -> 200 no_payout, no ledger writes
+  ---
+  duration_ms: 1049.5612
+  type: 'test'
+  ...
+# Subtest: FIN-17: accept remainder sends true -> 503 FRACTIONAL_PAYOUT_UNAVAILABLE, no ledger writes
+ok 9 - FIN-17: accept remainder sends true -> 503 FRACTIONAL_PAYOUT_UNAVAILABLE, no ledger writes
+  ---
+  duration_ms: 1053.7309
+  type: 'test'
+  ...
+# (node:39568) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: [API-269, API-270][T-API-269-AUTH-CSRF, T-API-269-SCOPE-OWN, T-API-270-AUTH-CSRF, T-API-270-SCOPE-OWN][simulated] CSRF, Origin, forged account context, and role boundaries leave ledger untouched
+ok 10 - [API-269, API-270][T-API-269-AUTH-CSRF, T-API-269-SCOPE-OWN, T-API-270-AUTH-CSRF, T-API-270-SCOPE-OWN][simulated] CSRF, Origin, forged account context, and role boundaries leave ledger untouched
+  ---
+  duration_ms: 21170.4052
+  type: 'test'
+  ...
+# Subtest: [API-269, API-270][T-API-269-DTO-400, T-API-270-DTO-400][simulated] bad DTO, malformed IDs, unexpected query params, and unknown cancel ID
+ok 11 - [API-269, API-270][T-API-269-DTO-400, T-API-270-DTO-400][simulated] bad DTO, malformed IDs, unexpected query params, and unknown cancel ID
+  ---
+  duration_ms: 172.6089
+  type: 'test'
+  ...
+# Subtest: [API-269][T-API-269-MUTATION, FIN-16][simulated] held/disputed escrows and test credits are non-withdrawable; no self-settlement; fractional-declined reserves whole VND only
+ok 12 - [API-269][T-API-269-MUTATION, FIN-16][simulated] held/disputed escrows and test credits are non-withdrawable; no self-settlement; fractional-declined reserves whole VND only
+  ---
+  duration_ms: 212.014
+  type: 'test'
+  ...
+# Subtest: [API-269, API-270][T-API-269-RACE-STATE, T-API-270-RACE-STATE, T-API-270-SCOPE-OWN, FIN-16][simulated] atomic reserve race, payload conflict, UNKNOWN webhook remains held, cross-owner cancel 404, and concurrent cancel releases once
+ok 13 - [API-269, API-270][T-API-269-RACE-STATE, T-API-270-RACE-STATE, T-API-270-SCOPE-OWN, FIN-16][simulated] atomic reserve race, payload conflict, UNKNOWN webhook remains held, cross-owner cancel 404, and concurrent cancel releases once
+  ---
+  duration_ms: 311.677
+  type: 'test'
+  ...
+# Subtest: [API-269, API-270][T-API-269-WEB-SYNC, T-API-270-WEB-SYNC, FIN-16][simulated] desktop /tutor/wallet: fractional keep-remainder, unconfirmed /process stays held without blind retry, server status governs buttons, paid cancel 409, reload and drift=0
+ok 14 - [API-269, API-270][T-API-269-WEB-SYNC, T-API-270-WEB-SYNC, FIN-16][simulated] desktop /tutor/wallet: fractional keep-remainder, unconfirmed /process stays held without blind retry, server status governs buttons, paid cancel 409, reload and drift=0
+  ---
+  duration_ms: 3549.4719
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184546.2736

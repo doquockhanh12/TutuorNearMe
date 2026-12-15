@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "s4:7096f9121ffa8d19fe391453e7e98b55c666e037f59b6c8528d5303ea7507faa",
+  "criteria": "docs/planning/v4.3/evidence/rewards-review-20261215/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/rewards-review-20261215/b11-fin21.json",
+    "docs/planning/v4.3/evidence/rewards-review-20261215/b11-reward-presentation.json"
+  ]
+}

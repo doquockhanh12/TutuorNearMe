@@ -171,7 +171,9 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
       if (error.status !== 404) throw error;
       return null;
     });
-    const row = await readOptional(`/classes/${encodeURIComponent(id)}`);
+    const requestFirst = new URLSearchParams(search).get('source') === 'request';
+    const directRequest = requestFirst ? await readOptional(`/requests/${encodeURIComponent(id)}`) : null;
+    const row = directRequest ? null : await readOptional(`/classes/${encodeURIComponent(id)}`);
     if (row) state.classPosts = [mapClass(row, user)];
     const requestId = row ? row.request_id : id;
     if (row && requestId) {
@@ -182,7 +184,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
       state.requests = [mapRequest(request)];
       state.lessons = lessons;
     } else if (!row && requestId) {
-      const request = await readOptional(`/requests/${encodeURIComponent(requestId)}`);
+      const request = directRequest || (!requestFirst ? await readOptional(`/requests/${encodeURIComponent(requestId)}`) : null);
       if (request) {
         state.requests = [mapRequest(request)];
         state.lessons = await learnerClassLessons(requestId);

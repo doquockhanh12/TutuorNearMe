@@ -1,0 +1,191 @@
+TAP version 13
+# (node:29300) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# S4_GET_DIAGNOSTIC {"classification":"http_response","status":200,"elapsedMs":31,"role":"tutor"}
+# Subtest: S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, TE-E07-04 & TE-E11-04
+    # Subtest: TF-REWARDS-01 [API-050/051/117/118/188]: auth 401, role 403, path/query 400, CSRF 403, DTO & no manual F/R
+        # Subtest: API-117 GET /api/tutor/rewards enforces 401/403/400 and returns 200 private,no-store for tutor
+        ok 1 - API-117 GET /api/tutor/rewards enforces 401/403/400 and returns 200 private,no-store for tutor
+          ---
+          duration_ms: 124.011
+          type: 'test'
+          ...
+        # Subtest: API-118 GET /api/tutor/rewards/cycles/:cycleId enforces 401/403/400/404
+        ok 2 - API-118 GET /api/tutor/rewards/cycles/:cycleId enforces 401/403/400/404
+          ---
+          duration_ms: 117.6726
+          type: 'test'
+          ...
+        # Subtest: API-050 GET /api/admin/tutor-rewards enforces 401/403, pagination bounds & NoUnknownQuery 400, returns array
+        ok 3 - API-050 GET /api/admin/tutor-rewards enforces 401/403, pagination bounds & NoUnknownQuery 400, returns array
+          ---
+          duration_ms: 271.8543
+          type: 'test'
+          ...
+        # Subtest: API-051 GET /api/admin/tutor-rewards/tutors/:tutorId enforces 401/403/400/404 and returns 200 for real tutor
+        ok 4 - API-051 GET /api/admin/tutor-rewards/tutors/:tutorId enforces 401/403/400/404 and returns 200 for real tutor
+          ---
+          duration_ms: 130.7814
+          type: 'test'
+          ...
+        # Subtest: API-188 POST .../decisions enforces 401, role 403, CSRF 403, UUID/query 400, state whitelist & rejects manual F/R/T/D/P
+        ok 5 - API-188 POST .../decisions enforces 401, role 403, CSRF 403, UUID/query 400, state whitelist & rejects manual F/R/T/D/P
+          ---
+          duration_ms: 678.2904
+          type: 'test'
+          ...
+        1..5
+    ok 1 - TF-REWARDS-01 [API-050/051/117/118/188]: auth 401, role 403, path/query 400, CSRF 403, DTO & no manual F/R
+      ---
+      duration_ms: 1323.77
+      type: 'test'
+      ...
+# S4_PERIOD 0 3363
+# S4_PERIOD 1 3417
+# S4_PERIOD 2 3629
+# S4_PERIOD 3 3738
+# S4_PERIOD 4 3840
+# S4_PERIOD 5 4400
+# S4_PERIOD 6 4428
+# S4_PERIOD 7 4344
+# S4_PERIOD 8 4237
+# S4_PERIOD 9 4418
+# S4_PERIOD 10 4820
+# S4_PERIOD 11 5381
+# S4_PERIOD 24 2400
+# [TF-REWARDS-02] qualified periods diagnostic counts: {
+#   seededClasses: 12,
+#   totalRows: 12,
+#   qualifiedRows: 12,
+#   distinctQualifiedPeriods: 12
+# }
+    # Subtest: TF-REWARDS-02 [Drive 4.18 / API-117/118/051]: 12 periods/48w, posted fees only, F=T+D+P once, 40M cap & net charity VND
+        # Subtest: completes exactly 12 settled+evaluated 4-week periods (48w) and 1 unposted-fee class
+        ok 1 - completes exactly 12 settled+evaluated 4-week periods (48w) and 1 unposted-fee class
+          ---
+          duration_ms: 52422.4239
+          type: 'test'
+          ...
+# S4_TICK qualified -
+# S4_TICK draw_recorded -
+# S4_TICK completed -
+# S4_TICK waiting_for_qualified_weeks -
+# S4_GET_DIAGNOSTIC {"classification":"http_response","status":200,"elapsedMs":1887,"role":"tutor"}
+        # Subtest: cycle job posts F = T + D + P once per cycle, excludes unposted fees, and keeps net charity VND separate from D
+        ok 2 - cycle job posts F = T + D + P once per cycle, excludes unposted fees, and keeps net charity VND separate from D
+          ---
+          duration_ms: 18030.0116
+          type: 'test'
+          ...
+# S4_PERIOD 0 3145
+# S4_PERIOD 1 3598
+# S4_PERIOD 2 3559
+# S4_PERIOD 3 3760
+# S4_PERIOD 4 4088
+# S4_PERIOD 5 4654
+# S4_PERIOD 6 4486
+# S4_PERIOD 7 4839
+# S4_PERIOD 8 4454
+# S4_PERIOD 9 5147
+# S4_PERIOD 10 4847
+# S4_PERIOD 11 5124
+# S4_TICK qualified -
+# S4_TICK draw_recorded -
+# S4_TICK completed -
+# S4_GET_DIAGNOSTIC {"classification":"http_response","status":200,"elapsedMs":1285,"role":"tutor"}
+        # Subtest: enforces deterministic 40,000,000 VND reward cap (T === 40M) when 12-period F*R exceeds cap
+        ok 3 - enforces deterministic 40,000,000 VND reward cap (T === 40M) when 12-period F*R exceeds cap
+          ---
+          duration_ms: 60296.841
+          type: 'test'
+          ...
+        1..3
+    ok 2 - TF-REWARDS-02 [Drive 4.18 / API-117/118/051]: 12 periods/48w, posted fees only, F=T+D+P once, 40M cap & net charity VND
+      ---
+      duration_ms: 130798.1673
+      type: 'test'
+      ...
+# S4_PERIOD 12 6404
+# S4_PERIOD 13 5718
+# S4_PERIOD 14 5952
+# S4_PERIOD 15 6483
+# S4_PERIOD 16 5861
+# S4_PERIOD 17 6543
+# S4_PERIOD 18 6758
+# S4_PERIOD 19 6661
+# S4_PERIOD 20 6982
+# S4_PERIOD 21 7553
+# S4_PERIOD 22 7688
+# S4_PERIOD 23 8618
+# S4_TICK qualified -
+    # Subtest: TF-REWARDS-03 [API-050/051/188]: admin decisions hold/cleared/ineligible, replay/race, conflict 409 & tampered reconciliation rejection
+        # Subtest: API-188 hold decision, idempotent parallel race, mutated/cross-admin replay 409, cleared & ineligible transitions
+        ok 1 - API-188 hold decision, idempotent parallel race, mutated/cross-admin replay 409, cleared & ineligible transitions
+          ---
+          duration_ms: 93438.3398
+          type: 'test'
+          ...
+        # Subtest: rejects tampered ledger reconciliation (reward liability isolation, unbalanced posting, single-entry posting, mutating/deleting posted reward & ordinary tx)
+        ok 2 - rejects tampered ledger reconciliation (reward liability isolation, unbalanced posting, single-entry posting, mutating/deleting posted reward & ordinary tx)
+          ---
+          duration_ms: 37.4653
+          type: 'test'
+          ...
+        1..2
+    ok 3 - TF-REWARDS-03 [API-050/051/188]: admin decisions hold/cleared/ineligible, replay/race, conflict 409 & tampered reconciliation rejection
+      ---
+      duration_ms: 93476.3966
+      type: 'test'
+      ...
+    # Subtest: TF-REWARDS-04: Independent Desktop Live Browser E2E (no mock API)
+        # Subtest: TE-E07-04a [Tutor /tutor/rewards]: renders without pageerror and calls live GET /api/tutor/rewards (not /evaluation)
+        ok 1 - TE-E07-04a [Tutor /tutor/rewards]: renders without pageerror and calls live GET /api/tutor/rewards (not /evaluation)
+          ---
+          duration_ms: 3298.6256
+          type: 'test'
+          ...
+        # Subtest: TE-E07-04b [Tutor /tutor/rewards]: opening a posted cycle calls live GET /api/tutor/rewards/cycles/:cycleId
+        ok 2 - TE-E07-04b [Tutor /tutor/rewards]: opening a posted cycle calls live GET /api/tutor/rewards/cycles/:cycleId
+          ---
+          duration_ms: 4037.7945
+          type: 'test'
+          ...
+        # Subtest: TE-E11-04a [Admin /admin/finance Xét thưởng & Quỹ]: tab calls live GET /api/admin/tutor-rewards (not /api/admin/finance/rewards 404)
+        ok 3 - TE-E11-04a [Admin /admin/finance Xét thưởng & Quỹ]: tab calls live GET /api/admin/tutor-rewards (not /api/admin/finance/rewards 404)
+          ---
+          duration_ms: 1068.3176
+          type: 'test'
+          ...
+        # Subtest: TE-E11-04b [Admin /admin/finance Xét thưởng & Quỹ]: tutor detail calls live GET /api/admin/tutor-rewards/tutors/:tutorId with no manual F/R inputs
+        ok 4 - TE-E11-04b [Admin /admin/finance Xét thưởng & Quỹ]: tutor detail calls live GET /api/admin/tutor-rewards/tutors/:tutorId with no manual F/R inputs
+          ---
+          duration_ms: 4621.0051
+          type: 'test'
+          ...
+        # Subtest: TE-E11-04c [Admin /admin/finance Xét thưởng & Quỹ]: course decision calls POST /api/admin/tutor-rewards/tutors/:tutorId/courses/:courseId/decisions (hold/cleared/ineligible only)
+        ok 5 - TE-E11-04c [Admin /admin/finance Xét thưởng & Quỹ]: course decision calls POST /api/admin/tutor-rewards/tutors/:tutorId/courses/:courseId/decisions (hold/cleared/ineligible only)
+          ---
+          duration_ms: 4596.3411
+          type: 'test'
+          ...
+        1..5
+    ok 4 - TF-REWARDS-04: Independent Desktop Live Browser E2E (no mock API)
+      ---
+      duration_ms: 17622.6594
+      type: 'suite'
+      ...
+    1..4
+ok 1 - S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, TE-E07-04 & TE-E11-04
+  ---
+  duration_ms: 329890.4383
+  type: 'suite'
+  ...
+1..1
+# tests 18
+# suites 2
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 336191.0596

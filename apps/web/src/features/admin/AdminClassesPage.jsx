@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BookOpen, Eye, RotateCcw, Search, ShieldAlert, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, BookOpen, Eye, RefreshCw, RotateCcw, Search, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import AdminModerationQueues from './AdminModerationQueues.jsx';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { fetchTutorOfferings, updateTutorOffering } from '../../api/tutorOfferings.js';
@@ -27,7 +28,156 @@ const visibilityLabel = post =>
         : 'Đăng trực tiếp';
 const cellStyle = { padding: '0.9rem 1rem', verticalAlign: 'top' };
 
-export default function AdminClassesPage() { return isApiMode() ? <AdminApiWorkspace kind="classes" /> : <AdminClassesPageDemo />; }
+export default function AdminClassesPage() {
+  return isApiMode() ? <AdminClassesApiPage /> : <AdminClassesPageDemo />;
+}
+
+function AdminClassesApiPage() {
+  const [activeQueue, setActiveQueue] = useState(null);
+  const [listVersion, setListVersion] = useState(0);
+  const [queueReloadVersion, setQueueReloadVersion] = useState(0);
+  const [queueStatus, setQueueStatus] = useState({ loading: false, submitting: false });
+  const classesButtonRef = useRef(null);
+  const offeringsButtonRef = useRef(null);
+
+  const collapseQueue = () => {
+    const lastKind = activeQueue;
+    setActiveQueue(null);
+    setQueueStatus({ loading: false, submitting: false });
+    requestAnimationFrame(() => {
+      const target = lastKind === 'offerings' ? offeringsButtonRef.current : classesButtonRef.current;
+      target?.focus();
+    });
+  };
+
+  const toggleQueue = kind => {
+    if (queueStatus.submitting) return;
+    if (activeQueue === kind) {
+      collapseQueue();
+      return;
+    }
+    setActiveQueue(kind);
+  };
+
+  const handleModerationApplied = kind => {
+    if (kind === 'classes') {
+      setListVersion(v => v + 1);
+    }
+  };
+
+  return (
+    <AdminShell title="Lớp học">
+      <div className="admin-page-container">
+        <div className="admin-page-head">
+          <div className="admin-page-head__title-group">
+            <div className="admin-header-icon-box">
+              <TNMIcon name="my_classes" size={30} />
+            </div>
+            <div>
+              <h1>Lớp học &amp; Kiểm duyệt nội dung công khai</h1>
+              <p>
+                Theo dõi danh sách lớp học và rà soát bài đăng lớp hoặc gói dạy gia sư trong hàng chờ.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <section
+          className="admin-section"
+          style={{ marginBottom: 20, boxShadow: 'none' }}
+          aria-labelledby="admin-moderation-launcher-heading"
+        >
+          <div className="admin-section__heading" style={{ padding: '16px 20px', minHeight: 0 }}>
+            <div>
+              <h2 id="admin-moderation-launcher-heading" style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>
+                Hàng chờ kiểm duyệt
+              </h2>
+              <p className="admin-api-muted" style={{ margin: '4px 0 0' }}>
+                {activeQueue === 'offerings'
+                  ? 'Đang mở hàng chờ gói dạy gia sư.'
+                  : activeQueue === 'classes'
+                    ? 'Đang mở hàng chờ bài đăng tìm lớp.'
+                    : 'Chọn loại nội dung cần rà soát.'}
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div
+                role="group"
+                aria-label="Chọn hàng chờ kiểm duyệt"
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+              >
+                <Button
+                  ref={classesButtonRef}
+                  type="button"
+                  size="sm"
+                  variant={activeQueue === 'classes' ? 'primary' : 'secondary'}
+                  aria-expanded={activeQueue === 'classes'}
+                  aria-controls={activeQueue === 'classes' ? 'admin-moderation-queue-panel' : undefined}
+                  disabled={queueStatus.submitting}
+                  style={{ boxShadow: 'none' }}
+                  onClick={() => toggleQueue('classes')}
+                >
+                  Kiểm duyệt bài đăng lớp
+                </Button>
+                <Button
+                  ref={offeringsButtonRef}
+                  type="button"
+                  size="sm"
+                  variant={activeQueue === 'offerings' ? 'primary' : 'secondary'}
+                  aria-expanded={activeQueue === 'offerings'}
+                  aria-controls={activeQueue === 'offerings' ? 'admin-moderation-queue-panel' : undefined}
+                  disabled={queueStatus.submitting}
+                  style={{ boxShadow: 'none' }}
+                  onClick={() => toggleQueue('offerings')}
+                >
+                  Kiểm duyệt gói dạy gia sư
+                </Button>
+              </div>
+              {activeQueue && (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={queueStatus.loading || queueStatus.submitting}
+                    style={{ boxShadow: 'none' }}
+                    onClick={() => setQueueReloadVersion(v => v + 1)}
+                  >
+                    <RefreshCw size={15} aria-hidden="true" /> Tải lại hàng chờ
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="quiet"
+                    disabled={queueStatus.submitting}
+                    style={{ boxShadow: 'none' }}
+                    onClick={collapseQueue}
+                  >
+                    Thu gọn
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {activeQueue && (
+            <AdminModerationQueues
+              panelId="admin-moderation-queue-panel"
+              embedded
+              queueKind={activeQueue}
+              reloadVersion={queueReloadVersion}
+              onStatusChange={setQueueStatus}
+              onClose={collapseQueue}
+              onModerationApplied={handleModerationApplied}
+            />
+          )}
+        </section>
+
+        <AdminApiWorkspace key={listVersion} kind="classes" embedded />
+      </div>
+    </AdminShell>
+  );
+}
 function AdminClassesPageDemo() {
   const { classPosts = [], moderateClass, setClassPostStatus, logAudit } = useDemoDomain();
   const [activeTab, setActiveTab] = useState('Tất cả');

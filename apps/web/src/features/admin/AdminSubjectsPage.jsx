@@ -1,14 +1,35 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Search, Check, X, Edit2, BookOpen, GitBranch, RefreshCw, Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Search, Check, X, Edit2, BookOpen, GitBranch, RefreshCw, Plus, ExternalLink } from 'lucide-react';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminSlideOver from './AdminSlideOver.jsx';
+import AdminEducationContent from './AdminEducationContent.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { formatRecordCount } from './AdminTutorsPage.jsx';
 import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
+import {
+  SCHOOL_LEVEL_OPTIONS,
+  SCHOOL_STATUS_OPTIONS,
+  SCHOOL_TYPE_OPTIONS,
+  adminCatalogErrorMessage,
+  archiveAdminSchool,
+  createAdminSchool,
+  hasMixedSchoolLevelCategories,
+  isValidAdminReason,
+  isValidHttpsUrl,
+  isValidSchoolRevision,
+  listAdminSchools,
+  normalizeSchoolLevels,
+  safeHttpsHostname,
+  schoolLevelLabel,
+  schoolStatusLabel,
+  schoolTypeLabel,
+  updateAdminSchool,
+} from '../../api/adminCatalog.js';
 import {
   SCHOOL_CATALOG_NODES,
   SCHOOL_TREE_GROUPS,
@@ -62,8 +83,8 @@ function normalizeSchoolNode(raw) {
   };
 }
 
-function loadInitialSchoolNodes(apiMode) {
-  if (!apiMode && typeof localStorage !== 'undefined') {
+function loadInitialSchoolNodes() {
+  if (typeof localStorage !== 'undefined') {
     try {
       const raw = localStorage.getItem(SCHOOL_CATALOG_STORAGE_KEY);
       if (raw) {
@@ -109,10 +130,8 @@ function curriculumBadge(curriculumType) {
   );
 }
 
-function SchoolCatalogTab({ apiMode = false }) {
-  const [nodes, setNodes] = useState(() => loadInitialSchoolNodes(apiMode));
-  const [loadingApi, setLoadingApi] = useState(false);
-  const [busy, setBusy] = useState(false);
+function SchoolCatalogTab() {
+  const [nodes, setNodes] = useState(() => loadInitialSchoolNodes());
   const [groupFilter, setGroupFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -133,33 +152,6 @@ function SchoolCatalogTab({ apiMode = false }) {
   const [mergeTargetId, setMergeTargetId] = useState('');
   const [mergeError, setMergeError] = useState('');
   const [feedback, setFeedback] = useState(null);
-  const [statusNotice, setStatusNotice] = useState('');
-
-  useEffect(() => {
-    if (!apiMode) return;
-    let active = true;
-    setLoadingApi(true);
-    apiClient('/api/admin/schools').then((res) => {
-      if (!active) return;
-      if (res.ok) {
-        const list = Array.isArray(res.data?.data)
-          ? res.data.data
-          : Array.isArray(res.data?.schools)
-            ? res.data.schools
-            : Array.isArray(res.data)
-              ? res.data
-              : null;
-        if (list) {
-          const normalized = list.map(normalizeSchoolNode).filter(Boolean);
-          if (normalized.length > 0) setNodes(normalized);
-        }
-      } else if (![404, 501].includes(res.status)) {
-        setStatusNotice(res.error || 'Chưa đồng bộ được danh sách cơ sở giáo dục từ máy chủ; đang hiển thị danh mục chuẩn.');
-      }
-      setLoadingApi(false);
-    });
-    return () => { active = false; };
-  }, [apiMode]);
 
   const schoolById = useMemo(
     () => Object.fromEntries(nodes.map((n) => [n.schoolId, n])),
@@ -172,7 +164,7 @@ function SchoolCatalogTab({ apiMode = false }) {
   const updateNodes = (updater) => {
     setNodes((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      if (!apiMode) persistDemoSchoolNodes(next);
+      persistDemoSchoolNodes(next);
       return next;
     });
   };
@@ -249,9 +241,8 @@ function SchoolCatalogTab({ apiMode = false }) {
     setMergeError('');
   };
 
-  const handleSaveSchool = async (e) => {
+  const handleSaveSchool = (e) => {
     e.preventDefault();
-    if (busy) return;
     const schoolName = schoolForm.schoolName.trim();
     const schoolCode = schoolForm.schoolCode.trim();
     const administrativeArea = schoolForm.administrativeArea.trim();
@@ -291,49 +282,6 @@ function SchoolCatalogTab({ apiMode = false }) {
       aliases,
     };
 
-    if (apiMode) {
-      setBusy(true);
-      setEditorError('');
-      setStatusNotice('');
-      const endpoint = editingSchoolId
-        ? `/api/admin/schools/${encodeURIComponent(editingSchoolId)}`
-        : '/api/admin/schools';
-      const res = await apiClient(endpoint, {
-        method: editingSchoolId ? 'PATCH' : 'POST',
-        body: payload,
-      });
-      setBusy(false);
-      if (res.ok) {
-        const returned = normalizeSchoolNode(res.data?.school || res.data?.data || res.data);
-        if (editingSchoolId) {
-          updateNodes((prev) =>
-            prev.map((n) => (n.schoolId === editingSchoolId ? returned || { ...n, ...payload } : n))
-          );
-          showBanner('success', `Đã cập nhật cơ sở "${schoolName}".`);
-        } else {
-          const created = returned || {
-            ...payload,
-            schoolId: `sch-${institutionGroup}-${Date.now().toString(36)}`,
-            status: 'active',
-            successorId: null,
-          };
-          updateNodes((prev) => [created, ...prev]);
-          showBanner('success', `Đã thêm cơ sở "${schoolName}" vào cây danh mục.`);
-        }
-        setEditorOpen(false);
-      } else if ([403, 404, 501].includes(res.status)) {
-        setStatusNotice(
-          res.status === 403
-            ? 'Tài khoản chưa được cấp quyền cập nhật danh mục trường học trên máy chủ.'
-            : 'Endpoint ghi danh mục trường học trên máy chủ hiện chưa kích hoạt.'
-        );
-        setEditorOpen(false);
-      } else {
-        setEditorError(res.error || 'Không lưu được thông tin cơ sở giáo dục.');
-      }
-      return;
-    }
-
     if (editingSchoolId) {
       updateNodes((prev) =>
         prev.map((n) => (n.schoolId === editingSchoolId ? { ...n, ...payload } : n))
@@ -353,45 +301,9 @@ function SchoolCatalogTab({ apiMode = false }) {
     setEditorOpen(false);
   };
 
-  const handleToggleArchive = async (node) => {
-    if (busy) return;
+  const handleToggleArchive = (node) => {
     const nextStatus = node.status === 'active' ? 'archived' : 'active';
     const nextSuccessorId = nextStatus === 'active' ? null : node.successorId;
-
-    if (apiMode) {
-      setBusy(true);
-      setStatusNotice('');
-      const res = await apiClient(`/api/admin/schools/${encodeURIComponent(node.schoolId)}/archive`, {
-        method: 'POST',
-        body: { status: nextStatus, archived: nextStatus === 'archived' },
-      });
-      setBusy(false);
-      if (res.ok) {
-        const returned = normalizeSchoolNode(res.data?.school || res.data?.data || res.data);
-        updateNodes((prev) =>
-          prev.map((n) =>
-            n.schoolId === node.schoolId
-              ? returned || { ...n, status: nextStatus, successorId: nextSuccessorId }
-              : n
-          )
-        );
-        showBanner(
-          'info',
-          nextStatus === 'archived'
-            ? `Đã lưu trữ "${node.schoolName}" (bảo toàn toàn bộ hồ sơ liên kết).`
-            : `Đã khôi phục "${node.schoolName}" về trạng thái hoạt động.`
-        );
-      } else if ([403, 404, 501].includes(res.status)) {
-        setStatusNotice(
-          res.status === 403
-            ? 'Tài khoản chưa có quyền lưu trữ / khôi phục cơ sở giáo dục.'
-            : 'Endpoint lưu trữ cơ sở giáo dục trên máy chủ chưa kích hoạt.'
-        );
-      } else {
-        setStatusNotice(res.error || 'Không thể cập nhật trạng thái cơ sở giáo dục.');
-      }
-      return;
-    }
 
     updateNodes((prev) =>
       prev.map((n) =>
@@ -408,9 +320,9 @@ function SchoolCatalogTab({ apiMode = false }) {
     );
   };
 
-  const handleConfirmMerge = async (e) => {
+  const handleConfirmMerge = (e) => {
     e.preventDefault();
-    if (!mergeSource || busy) return;
+    if (!mergeSource) return;
     if (!mergeTargetId) {
       setMergeError('Vui lòng chọn cơ sở đích đang hoạt động để kế thừa.');
       return;
@@ -432,42 +344,6 @@ function SchoolCatalogTab({ apiMode = false }) {
         ...(mergeSource.aliases || []),
       ].filter((a) => a && a !== target.schoolName))
     );
-
-    if (apiMode) {
-      setBusy(true);
-      setMergeError('');
-      setStatusNotice('');
-      const res = await apiClient(`/api/admin/schools/${encodeURIComponent(mergeSource.schoolId)}/merge`, {
-        method: 'POST',
-        body: { targetSchoolId: target.schoolId },
-      });
-      setBusy(false);
-      if (res.ok) {
-        updateNodes((prev) =>
-          prev.map((n) => {
-            if (n.schoolId === mergeSource.schoolId) {
-              return { ...n, status: 'archived', successorId: target.schoolId };
-            }
-            if (n.schoolId === target.schoolId) {
-              return { ...n, aliases: mergedAliases };
-            }
-            return n;
-          })
-        );
-        showBanner('success', `Đã hợp nhất "${mergeSource.schoolName}" vào "${target.schoolName}".`);
-        setMergeSourceId(null);
-      } else if ([403, 404, 501].includes(res.status)) {
-        setStatusNotice(
-          res.status === 403
-            ? 'Tài khoản chưa có quyền hợp nhất cơ sở giáo dục.'
-            : 'Endpoint hợp nhất / kế thừa cơ sở giáo dục trên máy chủ chưa kích hoạt.'
-        );
-        setMergeSourceId(null);
-      } else {
-        setMergeError(res.error || 'Không thể hợp nhất cơ sở giáo dục.');
-      }
-      return;
-    }
 
     updateNodes((prev) =>
       prev.map((n) => {
@@ -493,15 +369,6 @@ function SchoolCatalogTab({ apiMode = false }) {
         >
           <Check size={18} />
           <span>{feedback.message}</span>
-        </div>
-      )}
-
-      {statusNotice && (
-        <div className="admin-info-callout" role="status" style={{ marginBottom: 16 }}>
-          <div>
-            <strong>Trạng thái đồng bộ cây trường học</strong>
-            <p>{statusNotice}</p>
-          </div>
         </div>
       )}
 
@@ -552,7 +419,7 @@ function SchoolCatalogTab({ apiMode = false }) {
       </div>
 
       <div className="admin-record-counter">
-        {loadingApi ? 'Đang đồng bộ danh mục trường học…' : formatRecordCount(filteredSchools.length, nodes.length)}
+        {formatRecordCount(filteredSchools.length, nodes.length)}
       </div>
 
       <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng cây danh mục trường học">
@@ -639,7 +506,6 @@ function SchoolCatalogTab({ apiMode = false }) {
                           type="button"
                           size="sm"
                           variant="secondary"
-                          disabled={busy}
                           onClick={() => handleToggleArchive(node)}
                         >
                           {node.status === 'active' ? 'Lưu trữ' : 'Khôi phục'}
@@ -649,7 +515,6 @@ function SchoolCatalogTab({ apiMode = false }) {
                             type="button"
                             size="sm"
                             variant="secondary"
-                            disabled={busy}
                             onClick={() => openMergeDrawer(node)}
                           >
                             Hợp nhất / Kế thừa
@@ -696,7 +561,6 @@ function SchoolCatalogTab({ apiMode = false }) {
                 type="button"
                 size="sm"
                 variant="secondary"
-                disabled={busy}
                 onClick={() => handleToggleArchive(selectedSchool)}
               >
                 {selectedSchool.status === 'active' ? 'Lưu trữ' : 'Khôi phục'}
@@ -706,7 +570,6 @@ function SchoolCatalogTab({ apiMode = false }) {
                   type="button"
                   size="sm"
                   variant="primary"
-                  disabled={busy}
                   onClick={() => {
                     const target = selectedSchool;
                     setSelectedSchoolId(null);
@@ -893,11 +756,11 @@ function SchoolCatalogTab({ apiMode = false }) {
           </div>
 
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
-            <Button type="button" variant="secondary" disabled={busy} onClick={() => setEditorOpen(false)}>
+            <Button type="button" variant="secondary" onClick={() => setEditorOpen(false)}>
               Hủy
             </Button>
-            <Button type="submit" variant="primary" disabled={busy}>
-              {busy ? 'Đang lưu…' : editingSchoolId ? 'Lưu thay đổi' : 'Tạo cơ sở giáo dục'}
+            <Button type="submit" variant="primary">
+              {editingSchoolId ? 'Lưu thay đổi' : 'Tạo cơ sở giáo dục'}
             </Button>
           </div>
         </form>
@@ -940,11 +803,1506 @@ function SchoolCatalogTab({ apiMode = false }) {
               </select>
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
-              <Button type="button" variant="secondary" disabled={busy} onClick={() => setMergeSourceId(null)}>
+              <Button type="button" variant="secondary" onClick={() => setMergeSourceId(null)}>
                 Hủy
               </Button>
-              <Button type="submit" variant="primary" disabled={busy || !mergeTargetId}>
-                {busy ? 'Đang xử lý…' : 'Xác nhận hợp nhất'}
+              <Button type="submit" variant="primary" disabled={!mergeTargetId}>
+                Xác nhận hợp nhất
+              </Button>
+            </div>
+          </form>
+        )}
+      </AdminSlideOver>
+    </section>
+  );
+}
+
+function normalizeApiSchoolRow(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.schoolId !== 'string') return null;
+  return {
+    schoolId: raw.schoolId,
+    schoolCode: typeof raw.schoolCode === 'string' && raw.schoolCode.trim() ? raw.schoolCode : null,
+    schoolName: typeof raw.schoolName === 'string' ? raw.schoolName : '',
+    schoolLevels: Array.isArray(raw.schoolLevels) ? raw.schoolLevels : [],
+    schoolType: raw.schoolType === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC',
+    administrativeArea: typeof raw.administrativeArea === 'string' ? raw.administrativeArea : '',
+    revision: Number.isInteger(raw.revision) ? raw.revision : 0,
+    status: raw.status === 'archived' ? 'archived' : 'active',
+    sourceRef: typeof raw.sourceRef === 'string' ? raw.sourceRef : '',
+    aliases: Array.isArray(raw.aliases) ? raw.aliases.filter((a) => typeof a === 'string' && a.trim()) : [],
+    successorId: typeof raw.successorId === 'string' && raw.successorId.trim() ? raw.successorId : null,
+    isSelectable: Boolean(raw.isSelectable),
+  };
+}
+
+function sameStringArray(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every((item, idx) => item === b[idx]);
+}
+
+function AdminSchoolCatalogApiTab({ accountKey = '' }) {
+  const [schools, setSchools] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, limit: 20, hasMore: false });
+  const [knownById, setKnownById] = useState({});
+
+  const [statusFilter, setStatusFilter] = useState('');
+  const [groupFilter, setGroupFilter] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [committedSearch, setCommittedSearch] = useState('');
+  const [areaInput, setAreaInput] = useState('');
+  const [committedArea, setCommittedArea] = useState('');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [feedback, setFeedback] = useState(null);
+
+  const [selectedSchool, setSelectedSchool] = useState(null);
+  const [successorDetail, setSuccessorDetail] = useState(null);
+  const [successorLoading, setSuccessorLoading] = useState(false);
+
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingSchool, setEditingSchool] = useState(null);
+  const [editorForm, setEditorForm] = useState({
+    schoolName: '',
+    schoolCode: '',
+    schoolLevels: ['UPPER_SECONDARY'],
+    schoolType: 'PUBLIC',
+    administrativeArea: '',
+    sourceRef: '',
+    reason: '',
+  });
+  const [editorError, setEditorError] = useState('');
+  const [editorConflict, setEditorConflict] = useState(false);
+
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiveMode, setArchiveMode] = useState('archive');
+  const [archiveSuccessorId, setArchiveSuccessorId] = useState('');
+  const [archiveSourceRef, setArchiveSourceRef] = useState('');
+  const [archiveReason, setArchiveReason] = useState('');
+  const [archiveError, setArchiveError] = useState('');
+  const [archiveConflict, setArchiveConflict] = useState(false);
+
+  const [candidateQuery, setCandidateQuery] = useState('');
+  const [committedCandidateQuery, setCommittedCandidateQuery] = useState('');
+  const [candidates, setCandidates] = useState([]);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidatesError, setCandidatesError] = useState('');
+
+  const [busy, setBusy] = useState(false);
+
+  const listSeqRef = useRef(0);
+  const listAbortRef = useRef(null);
+  const successorSeqRef = useRef(0);
+  const successorAbortRef = useRef(null);
+  const candidateSeqRef = useRef(0);
+  const candidateAbortRef = useRef(null);
+  const inFlightRef = useRef(false);
+  const pendingOpRef = useRef(null);
+  const feedbackTimerRef = useRef(null);
+
+  const showBanner = useCallback((type, message) => {
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    setFeedback({ type, message });
+    feedbackTimerRef.current = setTimeout(() => {
+      setFeedback(null);
+      feedbackTimerRef.current = null;
+    }, 5000);
+  }, []);
+
+  const resetForContextChange = useCallback(() => {
+    listAbortRef.current?.abort();
+    listAbortRef.current = null;
+    successorAbortRef.current?.abort();
+    successorAbortRef.current = null;
+    candidateAbortRef.current?.abort();
+    candidateAbortRef.current = null;
+    listSeqRef.current += 1;
+    successorSeqRef.current += 1;
+    candidateSeqRef.current += 1;
+    pendingOpRef.current = null;
+    inFlightRef.current = false;
+    setBusy(false);
+    setSchools([]);
+    setGroups([]);
+    setKnownById({});
+    setMeta({ page: 1, limit: 20, hasMore: false });
+    setSelectedSchool(null);
+    setSuccessorDetail(null);
+    setEditorOpen(false);
+    setEditingSchool(null);
+    setEditorError('');
+    setEditorConflict(false);
+    setArchiveTarget(null);
+    setArchiveError('');
+    setArchiveConflict(false);
+    setCandidates([]);
+    setCandidatesError('');
+    setLoadError('');
+  }, []);
+
+  const loadSchools = useCallback(async (overridePage = null) => {
+    listAbortRef.current?.abort();
+    const controller = new AbortController();
+    listAbortRef.current = controller;
+    const seq = ++listSeqRef.current;
+    const targetPage = overridePage ?? page;
+
+    setLoading(true);
+    setLoadError('');
+
+    const res = await listAdminSchools(
+      {
+        page: targetPage,
+        limit,
+        group: groupFilter || undefined,
+        status: statusFilter || undefined,
+        administrativeArea: committedArea || undefined,
+        q: committedSearch || undefined,
+      },
+      { signal: controller.signal },
+    );
+
+    if (controller.signal.aborted || seq !== listSeqRef.current) return null;
+
+    if (!res.ok) {
+      setSchools([]);
+      setMeta({ page: targetPage, limit, hasMore: false });
+      setLoadError(adminCatalogErrorMessage(res, 'school'));
+      setLoading(false);
+      return null;
+    }
+
+    const rawRows = Array.isArray(res.data?.data) ? res.data.data : [];
+    const normalized = rawRows.map(normalizeApiSchoolRow).filter(Boolean);
+    const nextMeta = {
+      page: Number.isInteger(res.data?.meta?.page) ? res.data.meta.page : targetPage,
+      limit: Number.isInteger(res.data?.meta?.limit) ? res.data.meta.limit : limit,
+      hasMore: Boolean(res.data?.meta?.hasMore),
+    };
+    const serverGroups = Array.isArray(res.data?.groups) ? res.data.groups : [];
+
+    setSchools(normalized);
+    setMeta(nextMeta);
+    if (serverGroups.length > 0) setGroups(serverGroups);
+    setKnownById((prev) => {
+      const next = { ...prev };
+      for (const row of normalized) next[row.schoolId] = row;
+      return next;
+    });
+    setLoading(false);
+    return { rows: normalized, meta: nextMeta };
+  }, [page, limit, groupFilter, statusFilter, committedArea, committedSearch]);
+
+  useEffect(() => {
+    resetForContextChange();
+  }, [accountKey, resetForContextChange]);
+
+  useEffect(() => {
+    loadSchools();
+    return () => {
+      listAbortRef.current?.abort();
+    };
+  }, [accountKey, loadSchools]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handleContextReset = () => {
+      resetForContextChange();
+    };
+    window.addEventListener('tnm:account-context', handleContextReset);
+    window.addEventListener('tnm:context-stale', handleContextReset);
+    window.addEventListener('tnm:unauthorized', handleContextReset);
+    return () => {
+      window.removeEventListener('tnm:account-context', handleContextReset);
+      window.removeEventListener('tnm:context-stale', handleContextReset);
+      window.removeEventListener('tnm:unauthorized', handleContextReset);
+    };
+  }, [resetForContextChange]);
+
+  useEffect(() => () => {
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+  }, []);
+
+  // Resolve successor school name for the opened detail drawer without exposing raw UUIDs.
+  useEffect(() => {
+    successorAbortRef.current?.abort();
+    successorAbortRef.current = null;
+    const seq = ++successorSeqRef.current;
+
+    const successorId = selectedSchool?.successorId;
+    if (!successorId) {
+      setSuccessorDetail(null);
+      setSuccessorLoading(false);
+      return undefined;
+    }
+
+    if (knownById[successorId]) {
+      setSuccessorDetail(knownById[successorId]);
+      setSuccessorLoading(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    successorAbortRef.current = controller;
+    setSuccessorDetail(null);
+    setSuccessorLoading(true);
+
+    listAdminSchools({ schoolId: successorId, limit: 1 }, { signal: controller.signal }).then((res) => {
+      if (controller.signal.aborted || seq !== successorSeqRef.current) return;
+      if (res.ok && Array.isArray(res.data?.data) && res.data.data[0]) {
+        const found = normalizeApiSchoolRow(res.data.data[0]);
+        if (found) {
+          setSuccessorDetail(found);
+          setKnownById((prev) => ({ ...prev, [found.schoolId]: found }));
+        }
+      }
+      setSuccessorLoading(false);
+    });
+
+    return () => controller.abort();
+  }, [selectedSchool?.schoolId, selectedSchool?.successorId, knownById]);
+
+  // Search active successor candidates on the server when merging.
+  useEffect(() => {
+    candidateAbortRef.current?.abort();
+    candidateAbortRef.current = null;
+    const seq = ++candidateSeqRef.current;
+
+    if (!archiveTarget || archiveMode !== 'merge') {
+      setCandidates([]);
+      setCandidatesLoading(false);
+      setCandidatesError('');
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    candidateAbortRef.current = controller;
+    setCandidatesLoading(true);
+    setCandidatesError('');
+
+    listAdminSchools(
+      {
+        status: 'active',
+        limit: 20,
+        page: 1,
+        q: committedCandidateQuery || undefined,
+      },
+      { signal: controller.signal },
+    ).then((res) => {
+      if (controller.signal.aborted || seq !== candidateSeqRef.current) return;
+      if (!res.ok) {
+        setCandidates([]);
+        setCandidatesError(adminCatalogErrorMessage(res, 'school'));
+        setCandidatesLoading(false);
+        return;
+      }
+      const raw = Array.isArray(res.data?.data) ? res.data.data : [];
+      const activeList = raw
+        .map(normalizeApiSchoolRow)
+        .filter((item) => item && item.status === 'active' && item.schoolId !== archiveTarget.schoolId);
+      setCandidates(activeList);
+      setKnownById((prev) => {
+        const next = { ...prev };
+        for (const item of activeList) next[item.schoolId] = item;
+        return next;
+      });
+      setCandidatesLoading(false);
+    });
+
+    return () => controller.abort();
+  }, [archiveTarget?.schoolId, archiveMode, committedCandidateQuery]);
+
+  const groupOptions = useMemo(() => {
+    if (groups.length > 0) {
+      return groups.map((group) => ({ id: group.id, label: group.name }));
+    }
+    return SCHOOL_LEVEL_OPTIONS.map((item) => ({ id: item.id, label: item.label }));
+  }, [groups]);
+
+  const hasActiveFilters = Boolean(statusFilter || groupFilter || committedSearch || committedArea);
+
+  const handleApplySearch = (e) => {
+    e.preventDefault();
+    setCommittedSearch(searchInput.trim());
+    setCommittedArea(areaInput.trim());
+    setPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setStatusFilter('');
+    setGroupFilter('');
+    setSearchInput('');
+    setCommittedSearch('');
+    setAreaInput('');
+    setCommittedArea('');
+    setPage(1);
+  };
+
+  const openCreateDrawer = () => {
+    pendingOpRef.current = null;
+    setEditingSchool(null);
+    setEditorForm({
+      schoolName: '',
+      schoolCode: '',
+      schoolLevels: ['UPPER_SECONDARY'],
+      schoolType: 'PUBLIC',
+      administrativeArea: '',
+      sourceRef: '',
+      reason: '',
+    });
+    setEditorError('');
+    setEditorConflict(false);
+    setEditorOpen(true);
+  };
+
+  const openEditDrawer = (school) => {
+    pendingOpRef.current = null;
+    setEditingSchool(school);
+    setEditorForm({
+      schoolName: school.schoolName || '',
+      schoolCode: school.schoolCode || '',
+      schoolLevels: normalizeSchoolLevels(school.schoolLevels),
+      schoolType: school.schoolType === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC',
+      administrativeArea: school.administrativeArea || '',
+      sourceRef: school.sourceRef || '',
+      reason: '',
+    });
+    setEditorError('');
+    setEditorConflict(false);
+    setEditorOpen(true);
+  };
+
+  const closeEditorDrawer = () => {
+    if (busy) return;
+    pendingOpRef.current = null;
+    setEditorOpen(false);
+    setEditingSchool(null);
+    setEditorError('');
+    setEditorConflict(false);
+  };
+
+  const openArchiveDrawer = (school, mode = 'archive') => {
+    pendingOpRef.current = null;
+    setArchiveTarget(school);
+    setArchiveMode(mode);
+    setArchiveSuccessorId('');
+    setArchiveSourceRef('');
+    setArchiveReason('');
+    setArchiveError('');
+    setArchiveConflict(false);
+    setCandidateQuery('');
+    setCommittedCandidateQuery('');
+  };
+
+  const closeArchiveDrawer = () => {
+    if (busy) return;
+    pendingOpRef.current = null;
+    setArchiveTarget(null);
+    setArchiveError('');
+    setArchiveConflict(false);
+  };
+
+  const toggleEditorLevel = (levelId) => {
+    setEditorForm((prev) => {
+      const exists = prev.schoolLevels.includes(levelId);
+      if (exists) {
+        return { ...prev, schoolLevels: prev.schoolLevels.filter((id) => id !== levelId) };
+      }
+      if (prev.schoolLevels.length >= 3) return prev;
+      return { ...prev, schoolLevels: [...prev.schoolLevels, levelId] };
+    });
+    if (editorError) setEditorError('');
+  };
+
+  const refreshSingleSchoolAfterConflict = async (schoolId, targetKind) => {
+    const seq = listSeqRef.current;
+    const res = await listAdminSchools({ schoolId, limit: 1 });
+    if (seq !== listSeqRef.current) return;
+    await loadSchools();
+    pendingOpRef.current = null;
+    if (res.ok && Array.isArray(res.data?.data) && res.data.data[0]) {
+      const fresh = normalizeApiSchoolRow(res.data.data[0]);
+      if (!fresh) return;
+      if (targetKind === 'editor') {
+        setEditingSchool(fresh);
+        setEditorForm((prev) => ({
+          schoolName: fresh.schoolName,
+          schoolCode: fresh.schoolCode || '',
+          schoolLevels: normalizeSchoolLevels(fresh.schoolLevels),
+          schoolType: fresh.schoolType,
+          administrativeArea: fresh.administrativeArea,
+          sourceRef: fresh.sourceRef,
+          reason: prev.reason,
+        }));
+        setEditorConflict(false);
+        setEditorError('');
+      } else if (targetKind === 'archive') {
+        if (fresh.status !== 'active') {
+          setArchiveTarget(null);
+          showBanner('info', `Cơ sở "${fresh.schoolName}" đã ở trạng thái lưu trữ trên máy chủ.`);
+        } else {
+          setArchiveTarget(fresh);
+          setArchiveConflict(false);
+          setArchiveError('');
+        }
+      }
+    }
+  };
+
+  const handleSaveSchool = async (e) => {
+    e.preventDefault();
+    if (inFlightRef.current || busy) return;
+
+    const schoolName = editorForm.schoolName.trim();
+    const schoolCode = editorForm.schoolCode.trim();
+    const schoolLevels = normalizeSchoolLevels(editorForm.schoolLevels);
+    const schoolType = editorForm.schoolType;
+    const administrativeArea = editorForm.administrativeArea.trim();
+    const sourceRef = editorForm.sourceRef.trim();
+    const reason = editorForm.reason.trim();
+
+    if (!schoolName || schoolName.length > 250) {
+      setEditorError('Vui lòng nhập tên trường / cơ sở giáo dục (tối đa 250 ký tự).');
+      return;
+    }
+    if (schoolCode.length > 80) {
+      setEditorError('Mã trường tối đa 80 ký tự.');
+      return;
+    }
+    if (schoolLevels.length < 1 || schoolLevels.length > 3) {
+      setEditorError('Vui lòng chọn từ 1 đến 3 cấp học hoặc loại cơ sở.');
+      return;
+    }
+    if (hasMixedSchoolLevelCategories(schoolLevels)) {
+      setEditorError('Cơ sở đại học / cao đẳng phải tách riêng, không ghép chung cấp học phổ thông.');
+      return;
+    }
+    if (!administrativeArea || administrativeArea.length > 160) {
+      setEditorError('Vui lòng nhập địa bàn hành chính (tối đa 160 ký tự).');
+      return;
+    }
+    if (!isValidHttpsUrl(sourceRef, { disallowAuth: true })) {
+      setEditorError('Liên kết nguồn chính thức phải bắt đầu bằng https:// và hợp lệ.');
+      return;
+    }
+    if (!isValidAdminReason(reason)) {
+      setEditorError('Lý do thực hiện cần có từ 10 đến 500 ký tự.');
+      return;
+    }
+
+    const isEdit = Boolean(editingSchool);
+    let payloadWithoutOp;
+    if (isEdit) {
+      if (!isValidSchoolRevision(editingSchool.revision)) {
+        setEditorError('Phiên bản bản ghi không hợp lệ. Vui lòng tải lại danh sách.');
+        return;
+      }
+      const patch = {};
+      if (schoolName !== editingSchool.schoolName) patch.schoolName = schoolName;
+      const nextCode = schoolCode || null;
+      if (nextCode !== (editingSchool.schoolCode || null)) patch.schoolCode = nextCode;
+      if (!sameStringArray(schoolLevels, normalizeSchoolLevels(editingSchool.schoolLevels))) {
+        patch.schoolLevels = schoolLevels;
+      }
+      if (schoolType !== editingSchool.schoolType) patch.schoolType = schoolType;
+      if (administrativeArea !== editingSchool.administrativeArea) patch.administrativeArea = administrativeArea;
+      if (sourceRef !== editingSchool.sourceRef) patch.sourceRef = sourceRef;
+
+      if (Object.keys(patch).length === 0) {
+        setEditorError('Chưa có thông tin nào thay đổi so với bản ghi hiện tại.');
+        return;
+      }
+
+      payloadWithoutOp = {
+        expectedRevision: editingSchool.revision,
+        reason,
+        ...patch,
+      };
+    } else {
+      payloadWithoutOp = {
+        reason,
+        schoolName,
+        schoolLevels,
+        schoolType,
+        administrativeArea,
+        sourceRef,
+        ...(schoolCode ? { schoolCode } : {}),
+      };
+    }
+
+    const opKey = JSON.stringify([isEdit ? 'schools.update' : 'schools.create', editingSchool?.schoolId || 'new', payloadWithoutOp]);
+    if (pendingOpRef.current?.key !== opKey) {
+      pendingOpRef.current = { key: opKey, id: crypto.randomUUID() };
+    }
+
+    const seqAtStart = listSeqRef.current;
+    inFlightRef.current = true;
+    setBusy(true);
+    setEditorError('');
+    setEditorConflict(false);
+
+    try {
+      const res = isEdit
+        ? await updateAdminSchool(editingSchool.schoolId, { ...payloadWithoutOp, operationId: pendingOpRef.current.id })
+        : await createAdminSchool({ ...payloadWithoutOp, operationId: pendingOpRef.current.id });
+
+      if (seqAtStart !== listSeqRef.current) return;
+
+      if (res.ok) {
+        pendingOpRef.current = null;
+        setEditorOpen(false);
+        setEditingSchool(null);
+        setSelectedSchool(null);
+        showBanner(
+          'success',
+          isEdit
+            ? `Đã cập nhật cơ sở "${schoolName}" trên máy chủ.`
+            : `Đã bổ sung cơ sở "${schoolName}" vào cây danh mục.`,
+        );
+        await loadSchools();
+      } else {
+        if (res.status > 0 && res.status < 500) {
+          pendingOpRef.current = null;
+        }
+        if (res.status === 409 && isEdit) {
+          setEditorConflict(true);
+        }
+        setEditorError(adminCatalogErrorMessage(res, 'school'));
+      }
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmArchiveOrMerge = async (e) => {
+    e.preventDefault();
+    if (!archiveTarget || inFlightRef.current || busy) return;
+
+    const reason = archiveReason.trim();
+    const sourceRef = archiveSourceRef.trim();
+
+    if (!isValidSchoolRevision(archiveTarget.revision)) {
+      setArchiveError('Phiên bản bản ghi không hợp lệ. Vui lòng tải lại danh sách.');
+      return;
+    }
+    if (archiveMode === 'merge') {
+      if (!archiveSuccessorId) {
+        setArchiveError('Vui lòng chọn cơ sở kế thừa đang hoạt động.');
+        return;
+      }
+      if (archiveSuccessorId === archiveTarget.schoolId) {
+        setArchiveError('Không thể hợp nhất một cơ sở giáo dục vào chính nó.');
+        return;
+      }
+    }
+    if (sourceRef && !isValidHttpsUrl(sourceRef, { disallowAuth: true })) {
+      setArchiveError('Liên kết nguồn chính thức phải bắt đầu bằng https:// và hợp lệ.');
+      return;
+    }
+    if (!isValidAdminReason(reason)) {
+      setArchiveError('Lý do thực hiện cần có từ 10 đến 500 ký tự.');
+      return;
+    }
+
+    const payloadWithoutOp = {
+      expectedRevision: archiveTarget.revision,
+      reason,
+      ...(archiveMode === 'merge' ? { successorId: archiveSuccessorId } : {}),
+      ...(sourceRef ? { sourceRef } : {}),
+    };
+
+    const opKey = JSON.stringify(['schools.archive', archiveTarget.schoolId, payloadWithoutOp]);
+    if (pendingOpRef.current?.key !== opKey) {
+      pendingOpRef.current = { key: opKey, id: crypto.randomUUID() };
+    }
+
+    const seqAtStart = listSeqRef.current;
+    inFlightRef.current = true;
+    setBusy(true);
+    setArchiveError('');
+    setArchiveConflict(false);
+
+    try {
+      const res = await archiveAdminSchool(archiveTarget.schoolId, {
+        ...payloadWithoutOp,
+        operationId: pendingOpRef.current.id,
+      });
+
+      if (seqAtStart !== listSeqRef.current) return;
+
+      if (res.ok) {
+        const sourceName = archiveTarget.schoolName;
+        const targetCandidate = archiveMode === 'merge'
+          ? (candidates.find((c) => c.schoolId === archiveSuccessorId) || knownById[archiveSuccessorId])
+          : null;
+        pendingOpRef.current = null;
+        setArchiveTarget(null);
+        setSelectedSchool(null);
+        showBanner(
+          'success',
+          archiveMode === 'merge'
+            ? `Đã hợp nhất "${sourceName}" vào "${targetCandidate?.schoolName || 'cơ sở kế thừa'}".`
+            : `Đã lưu trữ "${sourceName}" (ngừng chọn mới, bảo toàn hồ sơ cũ).`,
+        );
+        const reloaded = await loadSchools();
+        if (reloaded && reloaded.rows.length === 0 && page > 1) {
+          setPage((prev) => Math.max(1, prev - 1));
+        }
+      } else {
+        if (res.status > 0 && res.status < 500) {
+          pendingOpRef.current = null;
+        }
+        if (res.status === 409) {
+          setArchiveConflict(true);
+        }
+        setArchiveError(adminCatalogErrorMessage(res, 'school'));
+      }
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const editorReasonLen = editorForm.reason.trim().length;
+  const archiveReasonLen = archiveReason.trim().length;
+
+  return (
+    <section aria-label="Quản trị cây danh mục Trường học">
+      {feedback && (
+        <div
+          className={`admin-feedback-banner ${feedback.type === 'success' ? 'admin-feedback-banner--success' : 'admin-feedback-banner--info'}`}
+          role="status"
+        >
+          <Check size={18} aria-hidden="true" />
+          <span>{feedback.message}</span>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="admin-callout admin-callout--danger" role="alert" style={{ marginBottom: 16 }}>
+          <span>{loadError}</span>
+        </div>
+      )}
+
+      <div className="admin-filter-bar" style={{ flexWrap: 'wrap', gap: 12 }}>
+        <div className="admin-tabs" role="tablist" aria-label="Trạng thái cơ sở giáo dục">
+          {SCHOOL_STATUS_OPTIONS.map((tab) => (
+            <button
+              key={tab.id || 'all'}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === tab.id}
+              className={`admin-tab ${statusFilter === tab.id ? 'is-active' : ''}`}
+              onClick={() => {
+                setStatusFilter(tab.id);
+                setPage(1);
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <select
+          aria-label="Lọc theo nhóm cấp học / loại cơ sở"
+          className="admin-select"
+          style={{ width: 'auto', minWidth: 210 }}
+          value={groupFilter}
+          onChange={(e) => {
+            setGroupFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Tất cả nhóm cơ sở (chỉ lọc)</option>
+          {groupOptions.map((group) => (
+            <option key={group.id} value={group.id}>
+              {group.label}
+            </option>
+          ))}
+        </select>
+
+        <Button type="button" variant="primary" size="sm" disabled={busy} onClick={openCreateDrawer}>
+          <Plus size={15} aria-hidden="true" /> Thêm cơ sở giáo dục
+        </Button>
+      </div>
+
+      <form
+        className="admin-filter-bar"
+        onSubmit={handleApplySearch}
+        style={{ flexWrap: 'wrap', gap: 10, marginTop: 8 }}
+        aria-label="Tìm kiếm và lọc cây danh mục trường học"
+      >
+        <label className="admin-filter-bar__search" style={{ flex: '1 1 260px' }}>
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Tìm tên trường, mã trường hoặc tên gọi khác"
+            placeholder="Tìm tên trường, mã trường, tên gọi khác..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            maxLength={120}
+          />
+        </label>
+
+        <input
+          type="text"
+          className="admin-input"
+          aria-label="Lọc chính xác địa bàn hành chính"
+          placeholder="Địa bàn hành chính (VD: Quận 5, TP. Hồ Chí Minh)"
+          value={areaInput}
+          onChange={(e) => setAreaInput(e.target.value)}
+          maxLength={160}
+          style={{ minWidth: 240 }}
+        />
+
+        <Button type="submit" size="sm" variant="secondary" disabled={loading}>
+          Tìm kiếm
+        </Button>
+
+        {hasActiveFilters && (
+          <Button type="button" size="sm" variant="secondary" disabled={loading} onClick={handleResetFilters}>
+            Xóa lọc
+          </Button>
+        )}
+
+        <Button type="button" size="sm" variant="secondary" disabled={loading || busy} onClick={() => loadSchools()}>
+          <RefreshCw size={15} aria-hidden="true" /> Tải lại
+        </Button>
+      </form>
+
+      <div className="admin-record-counter" role="status" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <span>
+          {loading
+            ? 'Đang tải cây danh mục trường học từ máy chủ…'
+            : `Trang ${meta.page} · Hiển thị ${schools.length} cơ sở giáo dục${meta.hasMore ? ' (còn trang tiếp theo)' : ''}`}
+        </span>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem' }}>
+          <span>Số dòng mỗi trang</span>
+          <select
+            aria-label="Số dòng mỗi trang"
+            className="admin-select"
+            style={{ width: 'auto', minHeight: 32, padding: '2px 8px' }}
+            value={limit}
+            onChange={(e) => {
+              setLimit(Number(e.target.value));
+              setPage(1);
+            }}
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
+        </label>
+      </div>
+
+      <div
+        className="admin-table-container admin-table-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Bảng cây danh mục trường học từ máy chủ"
+      >
+        <table
+          className="admin-table admin-table--schools admin-table--api"
+          style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 920 }}
+        >
+          <thead>
+            <tr>
+              <th>Tên trường / Cơ sở</th>
+              <th>Cấp học / Loại cơ sở</th>
+              <th>Địa bàn hành chính</th>
+              <th>Tên gọi khác &amp; Kế thừa</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={6} className="admin-table__empty">
+                  <p className="admin-empty-text" role="status">Đang tải dữ liệu từ máy chủ…</p>
+                </td>
+              </tr>
+            ) : schools.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="admin-table__empty">
+                  <div className="admin-empty-wrap">
+                    <TNMIcon name="empty_search" size={48} />
+                    <p className="admin-empty-text">
+                      {hasActiveFilters
+                        ? 'Không tìm thấy cơ sở giáo dục phù hợp điều kiện lọc.'
+                        : 'Chưa có cơ sở giáo dục nào trong danh mục trên máy chủ.'}
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              schools.map((node) => {
+                const knownSuccessor = node.successorId ? knownById[node.successorId] : null;
+                return (
+                  <tr key={node.schoolId} data-school-id={node.schoolId} data-revision={node.revision}>
+                    <td>
+                      <strong>{node.schoolName}</strong>
+                      <div className="admin-api-muted" style={{ fontSize: '0.78rem' }}>
+                        {node.schoolCode ? `${node.schoolCode} · ` : ''}
+                        {schoolTypeLabel(node.schoolType)} · Phiên bản {node.revision}
+                      </div>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                        {node.schoolLevels.map((lvl) => (
+                          <span key={lvl} className="admin-category-tag">
+                            {schoolLevelLabel(lvl, groups)}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td>{node.administrativeArea}</td>
+                    <td>
+                      <div style={{ display: 'grid', gap: 4 }}>
+                        {node.aliases.length > 0 && (
+                          <span style={{ fontSize: '0.82rem' }}>
+                            Tên gọi khác: {node.aliases.join(', ')}
+                          </span>
+                        )}
+                        {node.successorId && (
+                          <span style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <GitBranch size={14} aria-hidden="true" />
+                            Kế thừa bởi:{' '}
+                            <strong>{knownSuccessor ? knownSuccessor.schoolName : 'Cơ sở kế thừa (mở Xem để tra cứu)'}</strong>
+                          </span>
+                        )}
+                        {node.aliases.length === 0 && !node.successorId && (
+                          <span className="admin-api-muted" style={{ fontSize: '0.82rem' }}>Không có tên gọi khác</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <Badge tone={node.status === 'active' ? 'success' : 'warning'} dot>
+                        {schoolStatusLabel(node.status)}
+                      </Badge>
+                    </td>
+                    <td className="admin-table__actions-cell">
+                      <div className="admin-row-actions admin-row-actions--text">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setSelectedSchool(node)}
+                        >
+                          Xem
+                        </Button>
+                        {node.status === 'active' && (
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              disabled={busy}
+                              onClick={() => openEditDrawer(node)}
+                            >
+                              Sửa
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              disabled={busy}
+                              onClick={() => openArchiveDrawer(node, 'archive')}
+                            >
+                              Lưu trữ
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              disabled={busy}
+                              onClick={() => openArchiveDrawer(node, 'merge')}
+                            >
+                              Hợp nhất / Kế thừa
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        className="admin-section__filter"
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 4px', marginTop: 8 }}
+        aria-label="Phân trang cây danh mục trường học"
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={page <= 1 || loading}
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+        >
+          Trang trước
+        </Button>
+        <span className="admin-api-muted" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+          Trang {meta.page}
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={!meta.hasMore || loading}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Trang sau
+        </Button>
+      </div>
+
+      <AdminSlideOver
+        open={Boolean(selectedSchool)}
+        onClose={() => setSelectedSchool(null)}
+        title={selectedSchool?.schoolName || 'Chi tiết cơ sở giáo dục'}
+        subtitle={selectedSchool?.schoolCode || 'Chưa có mã trường'}
+        badge={
+          selectedSchool && (
+            <Badge tone={selectedSchool.status === 'active' ? 'success' : 'warning'} dot>
+              {schoolStatusLabel(selectedSchool.status)}
+            </Badge>
+          )
+        }
+        footer={
+          selectedSchool && selectedSchool.status === 'active' && (
+            <div className="admin-drawer-actions">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={busy}
+                onClick={() => {
+                  const target = selectedSchool;
+                  setSelectedSchool(null);
+                  openEditDrawer(target);
+                }}
+              >
+                Sửa
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={busy}
+                onClick={() => {
+                  const target = selectedSchool;
+                  setSelectedSchool(null);
+                  openArchiveDrawer(target, 'archive');
+                }}
+              >
+                Lưu trữ
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="primary"
+                disabled={busy}
+                onClick={() => {
+                  const target = selectedSchool;
+                  setSelectedSchool(null);
+                  openArchiveDrawer(target, 'merge');
+                }}
+              >
+                Hợp nhất / Kế thừa
+              </Button>
+            </div>
+          )
+        }
+      >
+        {selectedSchool && (
+          <div className="admin-drawer-detail">
+            <div className="admin-detail-group">
+              <h3 className="admin-detail-group__title">Thông tin cơ sở giáo dục</h3>
+              <dl className="admin-detail-grid">
+                <div>
+                  <dt>Mã trường</dt>
+                  <dd>{selectedSchool.schoolCode || 'Chưa có mã trường'}</dd>
+                </div>
+                <div>
+                  <dt>Loại hình</dt>
+                  <dd>{schoolTypeLabel(selectedSchool.schoolType)}</dd>
+                </div>
+                <div>
+                  <dt>Cấp học / Loại cơ sở</dt>
+                  <dd>{selectedSchool.schoolLevels.map((lvl) => schoolLevelLabel(lvl, groups)).join(', ') || 'Chưa xác định'}</dd>
+                </div>
+                <div>
+                  <dt>Địa bàn hành chính</dt>
+                  <dd>{selectedSchool.administrativeArea}</dd>
+                </div>
+                <div>
+                  <dt>Phiên bản dữ liệu</dt>
+                  <dd>Lần {selectedSchool.revision}</dd>
+                </div>
+                <div>
+                  <dt>Trạng thái lựa chọn mới</dt>
+                  <dd>{selectedSchool.isSelectable ? 'Được chọn trên biểu mẫu' : 'Ngừng chọn mới (giữ bản lưu cũ)'}</dd>
+                </div>
+                <div>
+                  <dt>Tên gọi khác / Tên cũ</dt>
+                  <dd>{selectedSchool.aliases.length > 0 ? selectedSchool.aliases.join(', ') : 'Không có'}</dd>
+                </div>
+                <div>
+                  <dt>Nguồn chính thức</dt>
+                  <dd>
+                    {safeHttpsHostname(selectedSchool.sourceRef) ? (
+                      <a
+                        href={selectedSchool.sourceRef}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--brand-primary, #d83d2e)', fontWeight: 600 }}
+                        title={selectedSchool.sourceRef}
+                      >
+                        <span>{safeHttpsHostname(selectedSchool.sourceRef)}</span>
+                        <ExternalLink size={13} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      'Chưa có liên kết hợp lệ'
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {selectedSchool.successorId && (
+              <div className="admin-detail-group admin-detail-group--warning">
+                <h3 className="admin-detail-group__title">Liên kết kế thừa / Sáp nhập</h3>
+                <p className="admin-detail-text">
+                  {successorLoading
+                    ? 'Đang tra cứu thông tin cơ sở kế thừa…'
+                    : successorDetail
+                      ? (
+                        <>
+                          Cơ sở đã được hợp nhất sang:{' '}
+                          <strong>{successorDetail.schoolName}</strong>
+                          {successorDetail.schoolCode ? ` (${successorDetail.schoolCode})` : ''}
+                          {successorDetail.administrativeArea ? ` — ${successorDetail.administrativeArea}` : ''}.
+                        </>
+                      )
+                      : 'Cơ sở đã được chuyển tiếp sang một cơ sở kế thừa hợp lệ trên hệ thống.'}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </AdminSlideOver>
+
+      <AdminSlideOver
+        open={editorOpen}
+        onClose={closeEditorDrawer}
+        title={editingSchool ? 'Chỉnh sửa cơ sở giáo dục' : 'Thêm cơ sở giáo dục mới'}
+        subtitle={editingSchool ? `${editingSchool.schoolName} · Phiên bản ${editingSchool.revision}` : undefined}
+      >
+        <form onSubmit={handleSaveSchool} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} noValidate>
+          {editorError && (
+            <div className="admin-callout admin-callout--danger" role="alert" style={{ flexDirection: 'column', gap: 8 }}>
+              <span>{editorError}</span>
+              {editorConflict && editingSchool && (
+                <div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy || loading}
+                    onClick={() => refreshSingleSchoolAfterConflict(editingSchool.schoolId, 'editor')}
+                  >
+                    <RefreshCw size={14} aria-hidden="true" /> Tải phiên bản mới nhất
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="api-school-name" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+              Tên trường / Cơ sở giáo dục *
+            </label>
+            <input
+              id="api-school-name"
+              type="text"
+              className="admin-input"
+              style={{ width: '100%' }}
+              value={editorForm.schoolName}
+              onChange={(e) => {
+                setEditorForm((prev) => ({ ...prev, schoolName: e.target.value }));
+                if (editorError) setEditorError('');
+              }}
+              placeholder="Ví dụ: Trường THPT Chuyên Lê Hồng Phong"
+              maxLength={250}
+              disabled={busy}
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="api-school-code" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+              Mã trường chính thức (nếu có)
+            </label>
+            <input
+              id="api-school-code"
+              type="text"
+              className="admin-input"
+              style={{ width: '100%' }}
+              value={editorForm.schoolCode}
+              onChange={(e) => {
+                setEditorForm((prev) => ({ ...prev, schoolCode: e.target.value }));
+                if (editorError) setEditorError('');
+              }}
+              placeholder="Ví dụ: HCM-THPT-001 (để trống nếu chưa có)"
+              maxLength={80}
+              disabled={busy}
+            />
+          </div>
+
+          <fieldset style={{ border: '1px solid var(--border-default-color, #e8e4dc)', borderRadius: 12, padding: '10px 12px', margin: 0 }}>
+            <legend style={{ fontWeight: 600, fontSize: '0.875rem', padding: '0 6px' }}>
+              Cấp học / Loại cơ sở * (chọn 1–3 mục)
+            </legend>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8 }}>
+              {SCHOOL_LEVEL_OPTIONS.map((option) => {
+                const checked = editorForm.schoolLevels.includes(option.id);
+                const disableUnchecked = !checked && editorForm.schoolLevels.length >= 3;
+                return (
+                  <label
+                    key={option.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      fontSize: '0.85rem',
+                      cursor: busy || disableUnchecked ? 'not-allowed' : 'pointer',
+                      opacity: disableUnchecked ? 0.6 : 1,
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={busy || disableUnchecked}
+                      onChange={() => toggleEditorLevel(option.id)}
+                    />
+                    <span>{schoolLevelLabel(option.id, groups)}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <small className="admin-api-muted" style={{ display: 'block', marginTop: 6 }}>
+              Trường liên cấp phổ thông có thể chọn nhiều cấp phổ thông; cơ sở đại học / cao đẳng tách riêng với trường phổ thông.
+            </small>
+          </fieldset>
+
+          <div>
+            <label htmlFor="api-school-type" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+              Loại hình *
+            </label>
+            <select
+              id="api-school-type"
+              className="admin-select"
+              style={{ width: '100%' }}
+              value={editorForm.schoolType}
+              onChange={(e) => {
+                setEditorForm((prev) => ({ ...prev, schoolType: e.target.value }));
+                if (editorError) setEditorError('');
+              }}
+              disabled={busy}
+              required
+            >
+              {SCHOOL_TYPE_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="api-school-area" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+              Địa bàn hành chính *
+            </label>
+            <input
+              id="api-school-area"
+              type="text"
+              className="admin-input"
+              style={{ width: '100%' }}
+              value={editorForm.administrativeArea}
+              onChange={(e) => {
+                setEditorForm((prev) => ({ ...prev, administrativeArea: e.target.value }));
+                if (editorError) setEditorError('');
+              }}
+              placeholder="Ví dụ: Quận 5, TP. Hồ Chí Minh"
+              maxLength={160}
+              disabled={busy}
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="api-school-source-ref" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+              Liên kết nguồn chính thức (https://) *
+            </label>
+            <input
+              id="api-school-source-ref"
+              type="url"
+              className="admin-input"
+              style={{ width: '100%' }}
+              value={editorForm.sourceRef}
+              onChange={(e) => {
+                setEditorForm((prev) => ({ ...prev, sourceRef: e.target.value }));
+                if (editorError) setEditorError('');
+              }}
+              placeholder="https://moet.gov.vn/..."
+              maxLength={2048}
+              disabled={busy}
+              required
+            />
+          </div>
+
+          {editingSchool && editingSchool.aliases.length > 0 && (
+            <p className="admin-api-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+              Tên gọi khác hiện có: <strong>{editingSchool.aliases.join(', ')}</strong> (hệ thống tự động lưu tên cũ khi đổi tên hoặc hợp nhất).
+            </p>
+          )}
+
+          <div>
+            <label htmlFor="api-school-reason" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+              {editingSchool ? 'Lý do cập nhật * (10–500 ký tự)' : 'Lý do bổ sung * (10–500 ký tự)'}
+            </label>
+            <textarea
+              id="api-school-reason"
+              className="admin-input"
+              style={{ width: '100%', minHeight: 88, resize: 'vertical' }}
+              value={editorForm.reason}
+              onChange={(e) => {
+                setEditorForm((prev) => ({ ...prev, reason: e.target.value }));
+                if (editorError) setEditorError('');
+              }}
+              placeholder="Nêu rõ nguồn xác minh hoặc căn cứ thêm / điều chỉnh cơ sở giáo dục..."
+              minLength={10}
+              maxLength={500}
+              disabled={busy}
+              required
+            />
+            <small className="admin-api-muted" style={{ display: 'block', marginTop: 4 }}>
+              {editorReasonLen}/500 ký tự (tối thiểu 10 ký tự)
+            </small>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+            <Button type="button" variant="secondary" disabled={busy} onClick={closeEditorDrawer}>
+              Hủy
+            </Button>
+            <Button type="submit" variant="primary" disabled={busy}>
+              {busy ? 'Đang lưu…' : editingSchool ? 'Lưu thay đổi' : 'Tạo cơ sở giáo dục'}
+            </Button>
+          </div>
+        </form>
+      </AdminSlideOver>
+
+      <AdminSlideOver
+        open={Boolean(archiveTarget)}
+        onClose={closeArchiveDrawer}
+        title={archiveMode === 'merge' ? 'Hợp nhất / Kế thừa cơ sở giáo dục' : 'Lưu trữ cơ sở giáo dục'}
+        subtitle={archiveTarget ? `${archiveTarget.schoolName} · Phiên bản ${archiveTarget.revision}` : undefined}
+      >
+        {archiveTarget && (
+          <form onSubmit={handleConfirmArchiveOrMerge} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} noValidate>
+            {archiveError && (
+              <div className="admin-callout admin-callout--danger" role="alert" style={{ flexDirection: 'column', gap: 8 }}>
+                <span>{archiveError}</span>
+                {archiveConflict && (
+                  <div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy || loading}
+                      onClick={() => refreshSingleSchoolAfterConflict(archiveTarget.schoolId, 'archive')}
+                    >
+                      <RefreshCw size={14} aria-hidden="true" /> Tải phiên bản mới nhất
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <p className="admin-detail-text" style={{ margin: 0 }}>
+              Hệ thống không xóa vật lý bản ghi đã tham chiếu. Cơ sở <strong>{archiveTarget.schoolName}</strong> sẽ ngừng chọn mới nhưng các hồ sơ và hợp đồng cũ vẫn giữ nguyên bản lưu.
+            </p>
+
+            <fieldset style={{ border: '1px solid var(--border-default-color, #e8e4dc)', borderRadius: 12, padding: '10px 12px', margin: 0 }}>
+              <legend style={{ fontWeight: 600, fontSize: '0.875rem', padding: '0 6px' }}>
+                Hình thức xử lý
+              </legend>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer' }}>
+                  <input
+                    type="radio"
+                    name="school-archive-mode"
+                    value="archive"
+                    checked={archiveMode === 'archive'}
+                    disabled={busy}
+                    onChange={() => {
+                      setArchiveMode('archive');
+                      setArchiveError('');
+                    }}
+                  />
+                  <span>Chỉ lưu trữ (ngừng sử dụng, không gộp sang trường khác)</span>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer' }}>
+                  <input
+                    type="radio"
+                    name="school-archive-mode"
+                    value="merge"
+                    checked={archiveMode === 'merge'}
+                    disabled={busy}
+                    onChange={() => {
+                      setArchiveMode('merge');
+                      setArchiveError('');
+                    }}
+                  />
+                  <span>Hợp nhất / chuyển tiếp sang cơ sở kế thừa đang hoạt động</span>
+                </label>
+              </div>
+            </fieldset>
+
+            {archiveMode === 'merge' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <label htmlFor="api-merge-candidate-search" style={{ fontWeight: 600, fontSize: '0.875rem' }}>
+                  Tìm cơ sở kế thừa đang hoạt động
+                </label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    id="api-merge-candidate-search"
+                    type="search"
+                    className="admin-input"
+                    style={{ flex: 1 }}
+                    value={candidateQuery}
+                    onChange={(e) => setCandidateQuery(e.target.value)}
+                    placeholder="Nhập tên trường hoặc mã trường để tìm..."
+                    maxLength={120}
+                    disabled={busy}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy || candidatesLoading}
+                    onClick={() => setCommittedCandidateQuery(candidateQuery.trim())}
+                  >
+                    Tìm
+                  </Button>
+                </div>
+
+                {candidatesError && (
+                  <p className="auth-message auth-message--error" role="alert" style={{ margin: 0 }}>
+                    {candidatesError}
+                  </p>
+                )}
+
+                <label htmlFor="api-merge-successor-select" style={{ fontWeight: 600, fontSize: '0.875rem' }}>
+                  Chọn cơ sở kế thừa *
+                </label>
+                <select
+                  id="api-merge-successor-select"
+                  className="admin-select"
+                  style={{ width: '100%' }}
+                  value={archiveSuccessorId}
+                  onChange={(e) => {
+                    setArchiveSuccessorId(e.target.value);
+                    if (archiveError) setArchiveError('');
+                  }}
+                  disabled={busy || candidatesLoading}
+                  required
+                >
+                  <option value="">
+                    {candidatesLoading ? 'Đang tìm cơ sở đang hoạt động…' : '-- Chọn cơ sở kế thừa --'}
+                  </option>
+                  {candidates.map((cand) => (
+                    <option key={cand.schoolId} value={cand.schoolId}>
+                      {cand.schoolName}
+                      {cand.schoolCode ? ` (${cand.schoolCode})` : ''}
+                      {cand.administrativeArea ? ` — ${cand.administrativeArea}` : ''}
+                    </option>
+                  ))}
+                </select>
+                {!candidatesLoading && !candidatesError && candidates.length === 0 && (
+                  <small className="admin-api-muted">
+                    Không tìm thấy cơ sở đang hoạt động phù hợp. Hãy thử từ khóa khác.
+                  </small>
+                )}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="api-archive-source-ref" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+                Liên kết nguồn chính thức (tùy chọn, https://)
+              </label>
+              <input
+                id="api-archive-source-ref"
+                type="url"
+                className="admin-input"
+                style={{ width: '100%' }}
+                value={archiveSourceRef}
+                onChange={(e) => {
+                  setArchiveSourceRef(e.target.value);
+                  if (archiveError) setArchiveError('');
+                }}
+                placeholder="https://moet.gov.vn/... (để trống nếu giữ nguồn cũ)"
+                maxLength={2048}
+                disabled={busy}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="api-archive-reason" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>
+                Lý do ngừng sử dụng / hợp nhất * (10–500 ký tự)
+              </label>
+              <textarea
+                id="api-archive-reason"
+                className="admin-input"
+                style={{ width: '100%', minHeight: 88, resize: 'vertical' }}
+                value={archiveReason}
+                onChange={(e) => {
+                  setArchiveReason(e.target.value);
+                  if (archiveError) setArchiveError('');
+                }}
+                placeholder="Nêu rõ quyết định sáp nhập, đổi tên hoặc ngừng hoạt động..."
+                minLength={10}
+                maxLength={500}
+                disabled={busy}
+                required
+              />
+              <small className="admin-api-muted" style={{ display: 'block', marginTop: 4 }}>
+                {archiveReasonLen}/500 ký tự (tối thiểu 10 ký tự)
+              </small>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+              <Button type="button" variant="secondary" disabled={busy} onClick={closeArchiveDrawer}>
+                Hủy
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={busy || (archiveMode === 'merge' && !archiveSuccessorId)}
+              >
+                {busy
+                  ? 'Đang xử lý…'
+                  : archiveMode === 'merge'
+                    ? 'Xác nhận hợp nhất'
+                    : 'Xác nhận lưu trữ'}
               </Button>
             </div>
           </form>
@@ -959,6 +2317,8 @@ export default function AdminSubjectsPage() {
 }
 
 function AdminSubjectsPageApi() {
+  const { user } = useDemoAuth();
+  const accountKey = `${user?.id || ''}:${user?.context || ''}:${user?.role || ''}`;
   const [sectionTab, setSectionTab] = useState('subjects');
   const [searchQuery, setSearchQuery] = useState('');
   const [schemeFilter, setSchemeFilter] = useState('all');
@@ -970,28 +2330,31 @@ function AdminSubjectsPageApi() {
   const [reloadVersion, setReloadVersion] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
     setLoading(true);
     setError('');
     Promise.all([
-      apiClient('/api/catalog/disciplines'),
-      apiClient('/api/catalog/education-levels'),
-      apiClient('/api/catalog/skill-levels'),
+      apiClient('/api/catalog/disciplines', { signal: controller.signal }),
+      apiClient('/api/catalog/education-levels', { signal: controller.signal }),
+      apiClient('/api/catalog/skill-levels', { signal: controller.signal }),
     ]).then(([dRes, eRes, sRes]) => {
-      if (!active) return;
+      if (!active || controller.signal.aborted) return;
       if (!dRes.ok) {
-        setError(dRes.error || 'Không tải được danh mục môn học từ máy chủ.');
+        setError(adminCatalogErrorMessage(dRes, 'general'));
+        setDisciplines([]);
       } else {
         setDisciplines(Array.isArray(dRes.data) ? dRes.data : []);
       }
-      if (eRes.ok) setEducationLevels(Array.isArray(eRes.data) ? eRes.data : []);
-      if (sRes.ok) setSkillLevels(Array.isArray(sRes.data) ? sRes.data : []);
+      setEducationLevels(eRes.ok && Array.isArray(eRes.data) ? eRes.data : []);
+      setSkillLevels(sRes.ok && Array.isArray(sRes.data) ? sRes.data : []);
       setLoading(false);
     });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [reloadVersion]);
+  }, [reloadVersion, accountKey]);
 
   const filteredDisciplines = useMemo(() => {
     const q = searchQuery.trim().toLocaleLowerCase('vi-VN');
@@ -999,7 +2362,7 @@ function AdminSubjectsPageApi() {
       const curriculumType = item.level_scheme === 'skill' ? 'arts_sports_skills' : 'general_curriculum';
       if (schemeFilter !== 'all' && curriculumType !== schemeFilter) return false;
       if (!q) return true;
-      return `${item.name || ''} ${item.slug || ''}`.toLocaleLowerCase('vi-VN').includes(q);
+      return `${item.name || ''}`.toLocaleLowerCase('vi-VN').includes(q);
     });
   }, [disciplines, schemeFilter, searchQuery]);
 
@@ -1015,13 +2378,13 @@ function AdminSubjectsPageApi() {
               <span className="eyebrow">CHUẨN HÓA HỌC THUẬT</span>
               <h1 className="admin-page-title">Danh mục Giáo dục &amp; Trường học</h1>
               <p className="admin-page-subtitle">
-                Tra cứu danh mục môn học, bậc học, trình độ kỹ năng trực tiếp từ máy chủ và cây danh mục trường học chuẩn.
+                Tra cứu danh mục môn học công khai, quản trị phân loại nội dung giáo dục và cây danh mục trường học chuẩn từ máy chủ.
               </p>
             </div>
           </div>
           {sectionTab === 'subjects' && (
             <Button variant="secondary" size="sm" disabled={loading} onClick={() => setReloadVersion((v) => v + 1)}>
-              <RefreshCw size={15} /> Tải lại danh mục
+              <RefreshCw size={15} aria-hidden="true" /> Tải lại danh mục
             </Button>
           )}
         </div>
@@ -1034,7 +2397,16 @@ function AdminSubjectsPageApi() {
             className={`admin-tab ${sectionTab === 'subjects' ? 'is-active' : ''}`}
             onClick={() => setSectionTab('subjects')}
           >
-            Môn học &amp; Phân loại nội dung
+            Danh mục môn học &amp; cấp học
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sectionTab === 'education-content'}
+            className={`admin-tab ${sectionTab === 'education-content' ? 'is-active' : ''}`}
+            onClick={() => setSectionTab('education-content')}
+          >
+            Phân loại nội dung giáo dục
           </button>
           <button
             type="button"
@@ -1049,12 +2421,12 @@ function AdminSubjectsPageApi() {
 
         {sectionTab === 'subjects' ? (
           <>
-            <div className="admin-info-callout" role="status" style={{ marginBottom: 16 }}>
+            <div className="admin-info-callout" style={{ marginBottom: 16 }}>
               <BookOpen size={20} aria-hidden="true" />
               <div>
-                <strong>Dữ liệu danh mục trực tiếp từ máy chủ</strong>
+                <strong>Dữ liệu danh mục công khai từ máy chủ</strong>
                 <p>
-                  Danh mục đang hiển thị dữ liệu thật từ hệ thống Catalog. Thao tác thêm/sửa danh mục từ giao diện quản trị chưa mở trên backend hiện tại.
+                  Thẻ này hiển thị danh mục môn học, bậc học và trình độ kỹ năng đang áp dụng công khai. Để cập nhật phân loại nội dung giáo dục hoặc quản trị cây trường học, hãy chuyển sang các thẻ quản trị tương ứng.
                 </p>
               </div>
             </div>
@@ -1087,7 +2459,8 @@ function AdminSubjectsPageApi() {
                     <Search size={16} aria-hidden="true" />
                     <input
                       type="search"
-                      placeholder="Tìm môn học theo tên hoặc mã..."
+                      aria-label="Tìm môn học theo tên"
+                      placeholder="Tìm môn học theo tên..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -1099,11 +2472,10 @@ function AdminSubjectsPageApi() {
                 </div>
 
                 <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng môn học từ máy chủ">
-                  <table className="admin-table admin-table--subjects" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 680 }}>
+                  <table className="admin-table admin-table--subjects" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 620 }}>
                     <thead>
                       <tr>
                         <th>Môn học / Lĩnh vực</th>
-                        <th>Mã định danh</th>
                         <th>Phân loại nội dung</th>
                         <th>Lọc theo độ tuổi</th>
                       </tr>
@@ -1111,7 +2483,7 @@ function AdminSubjectsPageApi() {
                     <tbody>
                       {filteredDisciplines.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="admin-table__empty">
+                          <td colSpan={3} className="admin-table__empty">
                             <div className="admin-empty-wrap">
                               <TNMIcon name="empty_search" size={48} />
                               <p className="admin-empty-text">Không có môn học phù hợp.</p>
@@ -1122,9 +2494,8 @@ function AdminSubjectsPageApi() {
                         filteredDisciplines.map((d) => {
                           const curriculumType = d.level_scheme === 'skill' ? 'arts_sports_skills' : 'general_curriculum';
                           return (
-                            <tr key={d.id}>
+                            <tr key={d.id} data-discipline-id={d.id}>
                               <td><strong>{d.name}</strong></td>
-                              <td><code>{d.slug}</code></td>
                               <td>{curriculumBadge(curriculumType)}</td>
                               <td>{d.supports_age_filter ? 'Có hỗ trợ' : 'Không áp dụng'}</td>
                             </tr>
@@ -1168,8 +2539,10 @@ function AdminSubjectsPageApi() {
               </>
             )}
           </>
+        ) : sectionTab === 'education-content' ? (
+          <AdminEducationContent accountKey={accountKey} />
         ) : (
-          <SchoolCatalogTab apiMode />
+          <AdminSchoolCatalogApiTab accountKey={accountKey} />
         )}
       </div>
     </AdminShell>

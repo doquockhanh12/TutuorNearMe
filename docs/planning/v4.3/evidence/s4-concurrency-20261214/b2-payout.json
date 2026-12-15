@@ -1,0 +1,10 @@
+{
+  "runId": "s4-concurrency-20261214-b2-payout",
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "status": "PASS",
+  "tests": {
+    "FIN-14": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-concurrency-20261214/b2-payout.tap",
+  "sha256": "4555de038b0b76e016854f361f787f5709150231eb08a6d52719821f37417fe6"
+}

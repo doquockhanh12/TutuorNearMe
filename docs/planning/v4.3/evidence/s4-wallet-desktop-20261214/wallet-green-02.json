@@ -1,0 +1,11 @@
+{
+  "runId": "s4-wallet-desktop-20261214-wallet-green-02",
+  "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+  "status": "PASS",
+  "tests": {
+    "FIN-02": "PASS",
+    "FIN-03": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.tap",
+  "sha256": "e04c61e035c62f4162ee52eba417fbf4247e74e7891b723dbba6a3d65b7baf79"
+}

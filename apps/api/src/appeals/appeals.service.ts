@@ -161,6 +161,7 @@ export class AppealsService {
         case 'TF001': throw new BadRequestException('Invalid class appeal or lesson evidence');
         case 'TF002': throw new ForbiddenException('Class appeal access denied');
         case 'TF003': throw new NotFoundException('Class appeal or lesson not found');
+        case 'TF013': throw new ConflictException({code:'DISPUTE_WINDOW_CLOSED',message:'The class dispute window has closed'});
         case 'TF004': case 'TF011': case '23505': case '40001':
           throw new ConflictException({code:'CLASS_APPEAL_STATE_CHANGED',message:'The class appeal is closed or has changed'});
         default: throw error;

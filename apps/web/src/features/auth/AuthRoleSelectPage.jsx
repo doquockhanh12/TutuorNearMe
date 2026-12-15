@@ -156,11 +156,14 @@ export default function AuthRoleSelectPage() {
   const fromSource = search.get('from') || location.state?.fromEntry || 'login';
   const apiMode = isApiMode();
   const flowId = search.get('flow');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [recovery, setRecovery] = useState(null);
   const selection = auth.pendingFlow?.flowId === flowId && auth.pendingFlow?.state === 'account_selection_required'
     ? auth.pendingFlow : null;
   const [unavailableFlow, setUnavailableFlow] = useState(null);
   useEffect(() => {
-    if (!apiMode || !flowId || selection) return;
+    if (!apiMode || !flowId || selection || busy || recovery || auth.consumedSelectionFlow === flowId) return;
     let active = true;
     auth.readFlow(flowId).then(result => {
       if (active && (!result.ok || result.data?.state !== 'account_selection_required')) {
@@ -169,7 +172,7 @@ export default function AuthRoleSelectPage() {
       }
     });
     return () => { active = false; };
-  }, [apiMode, flowId, selection, auth.readFlow]);
+  }, [apiMode, flowId, selection, busy, recovery, auth.consumedSelectionFlow, auth.readFlow]);
 
   const uidRoles = useMemo(
     () => (!isApiMode() && auth.getUidRoles ? auth.getUidRoles(auth.user) : []),
@@ -204,8 +207,25 @@ export default function AuthRoleSelectPage() {
   }, [options]);
   const currentOption = options.find((opt) => opt.id === selectedId) || options[0];
 
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const openLoadedUser = user => {
+    const target = user.accessScope === 'onboarding'
+      ? authPath(`/auth/create-role?target=${user.role}&resume=1`, redirect)
+      : user.accessScope === 'limited' ? '/appeals' : authSuccessTarget(location.search, user.role);
+    navigate(target, { replace: true });
+  };
+
+  const retryProfile = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await auth.refreshUser();
+      if (result.ok && result.user) openLoadedUser(result.user);
+      else {
+        const failure = result.status === 0 || result.status >= 500 ? { ...result, code: 'AUTH_PROFILE_LOAD_UNAVAILABLE' } : result;
+        setRecovery(authErrorMessage(failure, 'session'));
+      }
+    } finally { setBusy(false); }
+  };
 
   const handleProceed = async () => {
     setError('');
@@ -226,15 +246,11 @@ export default function AuthRoleSelectPage() {
       try {
         const res = await auth.selectAccount(flowId, currentOption.accountId);
         if (!res.ok) {
-          setError(authErrorMessage(res, 'login'));
+          if (res.selectionConsumed) setRecovery(authErrorMessage(res, 'session'));
+          else setError(authErrorMessage(res, 'login'));
           return;
         }
-        if (res.user) {
-          const target = res.user.accessScope === 'onboarding'
-            ? authPath(`/auth/create-role?target=${res.user.role}&resume=1`, redirect)
-            : res.user.accessScope === 'limited' ? '/appeals' : authSuccessTarget(location.search, res.user.role);
-          navigate(target, { replace: true });
-        }
+        if (res.user) openLoadedUser(res.user);
       } finally {
         setBusy(false);
       }
@@ -251,6 +267,19 @@ export default function AuthRoleSelectPage() {
 
     navigate(authSuccessTarget(location.search, currentOption.role), { replace: true });
   };
+
+  if (recovery) return (
+    <AuthFrame kind="login">
+      <section className="auth-card">
+        <h2>Chưa mở được hồ sơ</h2>
+        <p role="alert" className="auth-message auth-message--error">{recovery}</p>
+        <button type="button" className="auth-button auth-button--primary" disabled={busy} onClick={retryProfile}>
+          {busy ? 'Đang tải hồ sơ…' : 'Thử tải lại hồ sơ'}
+        </button>
+        <Link to={authPath('/login', redirect)}>Quay lại đăng nhập</Link>
+      </section>
+    </AuthFrame>
+  );
 
   if (!currentOption) return (
     <AuthFrame kind="login">

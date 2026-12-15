@@ -1,0 +1,74 @@
+TAP version 13
+# (node:49376) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: Learner proposal rejected by Tutor via mounted UI persists across reload with guards and zero funding or request changes
+ok 1 - Learner proposal rejected by Tutor via mounted UI persists across reload with guards and zero funding or request changes
+  ---
+  duration_ms: 18906.8382
+  type: 'test'
+  ...
+# Subtest: Cross-role Tutor proposal rejected by Learner via mounted UI persists and allows a fresh proposal
+ok 2 - Cross-role Tutor proposal rejected by Learner via mounted UI persists and allows a fresh proposal
+  ---
+  duration_ms: 2963.5808
+  type: 'test'
+  ...
+# Subtest: Reject idempotent replay and conflict on same or wrong operation across reject and accept
+ok 3 - Reject idempotent replay and conflict on same or wrong operation across reject and accept
+  ---
+  duration_ms: 438.3424
+  type: 'test'
+  ...
+# Subtest: Concurrent reject vs accept race resolves atomically with a single winner
+ok 4 - Concurrent reject vs accept race resolves atomically with a single winner
+  ---
+  duration_ms: 279.3013
+  type: 'test'
+  ...
+# (node:27408) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request
+ok 5 - API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request
+  ---
+  duration_ms: 14921.0916
+  type: 'test'
+  ...
+# Subtest: API-107/108 desktop reads renewal terms with an explicit source error and retry
+ok 6 - API-107/108 desktop reads renewal terms with an explicit source error and retry
+  ---
+  duration_ms: 1143.4937
+  type: 'test'
+  ...
+# Subtest: API-279/273 Tutor proposes a four-week cycle and Learner consents without funding
+ok 7 - API-279/273 Tutor proposes a four-week cycle and Learner consents without funding
+  ---
+  duration_ms: 3324.8574
+  type: 'test'
+  ...
+# Subtest: API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation
+ok 8 - API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation
+  ---
+  duration_ms: 2399.9655
+  type: 'test'
+  ...
+# Subtest: supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure
+ok 9 - supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure
+  ---
+  duration_ms: 2539.5736
+  type: 'test'
+  ...
+# Subtest: supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation
+ok 10 - supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation
+  ---
+  duration_ms: 2255.3479
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56719.8231

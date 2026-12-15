@@ -237,13 +237,22 @@ export default function LessonDetailModal({
           </p>
         )}
         {error && <p role="alert">{error}</p>}
-        <LessonLearningRecord lesson={liveLesson} />
+        <LessonLearningRecord
+          lesson={liveLesson}
+          classDetailHref={classDetailHref}
+          hasClassDetail={Boolean(classDetailHref)}
+          showClassDetailLink={false}
+        />
         {isApiMode() && (
           <LessonCompletionPanel lessonId={liveLesson.id} role="tutor" />
         )}
         <footer>
           {classDetailHref && (
-            <Link className="button button--secondary button--md" to={classDetailHref}>
+            <Link
+              className="button button--secondary button--md"
+              to={classDetailHref}
+              onClick={onClose}
+            >
               Mở chi tiết lớp học
             </Link>
           )}

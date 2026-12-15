@@ -1,0 +1,10 @@
+{
+  "runId": "rewards-review-20261215-b11-reward-presentation",
+  "build": "s4:7096f9121ffa8d19fe391453e7e98b55c666e037f59b6c8528d5303ea7507faa",
+  "status": "PASS",
+  "tests": {
+    "FIN-19": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/rewards-review-20261215/b11-reward-presentation.tap",
+  "sha256": "391a1c1db81a612bf91d281ea13ffd0cf27fc8d6df597ca01762577bbfcebc50"
+}

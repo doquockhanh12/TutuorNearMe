@@ -1,0 +1,139 @@
+TAP version 13
+# Subtest: TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload
+ok 1 - TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload
+  ---
+  duration_ms: 2724.7941
+  type: 'test'
+  ...
+# Subtest: TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes
+ok 2 - TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes
+  ---
+  duration_ms: 1214.1375
+  type: 'test'
+  ...
+# Subtest: TF-NOTICE-04 browser fixture: initial badge is consistent across mobile routes
+ok 3 - TF-NOTICE-04 browser fixture: initial badge is consistent across mobile routes
+  ---
+  duration_ms: 1223.6541
+  type: 'test'
+  ...
+# Subtest: TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls
+ok 4 - TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls
+  ---
+  duration_ms: 1119.0086
+  type: 'test'
+  ...
+# Subtest: TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired
+ok 5 - TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired
+  ---
+  duration_ms: 700.3042
+  type: 'test'
+  ...
+# Subtest: TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list
+ok 6 - TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list
+  ---
+  duration_ms: 2619.7048
+  type: 'test'
+  ...
+# Subtest: DV-30 discards a learner response released after the tutor notification list is visible
+ok 7 - DV-30 discards a learner response released after the tutor notification list is visible
+  ---
+  duration_ms: 2060.3765
+  type: 'test'
+  ...
+# Subtest: T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications
+ok 8 - T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications
+  ---
+  duration_ms: 3061.253
+  type: 'test'
+  ...
+# Subtest: T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list
+ok 9 - T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list
+  ---
+  duration_ms: 1467.3025
+  type: 'test'
+  ...
+# (node:40172) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: LRN-35 native desktop reports absence for its scheduled lesson through the real API
+ok 10 - LRN-35 native desktop reports absence for its scheduled lesson through the real API
+  ---
+  duration_ms: 18090.1584
+  type: 'test'
+  ...
+# (node:42280) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: DF-01 desktop recruiting cards and details show no assigned Tutor or Lessons
+ok 11 - DF-01 desktop recruiting cards and details show no assigned Tutor or Lessons
+  ---
+  duration_ms: 19120.6656
+  type: 'test'
+  ...
+# Subtest: LRN-27 and LRN-40 desktop funded class cards agree with the class detail after reload
+ok 12 - LRN-27 and LRN-40 desktop funded class cards agree with the class detail after reload
+  ---
+  duration_ms: 2006.8603
+  type: 'test'
+  ...
+# Subtest: LRN-28 LRN-40 TUT-13 official schedules open all four funded lessons in server order
+ok 13 - LRN-28 LRN-40 TUT-13 official schedules open all four funded lessons in server order
+  ---
+  duration_ms: 1943.4232
+  type: 'test'
+  ...
+# Subtest: LRN-29 desktop Learner can follow a timetable event to the same Lesson and reopen its link
+ok 14 - LRN-29 desktop Learner can follow a timetable event to the same Lesson and reopen its link
+  ---
+  duration_ms: 2853.7923
+  type: 'test'
+  ...
+# Subtest: WEB-052 WEB-053 TUT-12 desktop Tutor list opens funded class detail after reload and excludes other Tutor
+ok 15 - WEB-052 WEB-053 TUT-12 desktop Tutor list opens funded class detail after reload and excludes other Tutor
+  ---
+  duration_ms: 3115.6535
+  type: 'test'
+  ...
+# WEB-050 WEB-053 desktop PASS: 1440×900, alias/F5, scoped lessons, 4/4 timetable events, 4/4 class tabs, guest/wrong role/other Tutor denied
+# Subtest: WEB-050 WEB-053 API-mode desktop checks alias, reload, scoped rendering and every funded Lesson
+ok 16 - WEB-050 WEB-053 API-mode desktop checks alias, reload, scoped rendering and every funded Lesson
+  ---
+  duration_ms: 8363.6305
+  type: 'test'
+  ...
+# (node:34308) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-248 attendance appeal on real review-required evidence
+ok 17 - API-248 attendance appeal on real review-required evidence
+  ---
+  duration_ms: 25946.6481
+  type: 'test'
+  ...
+# (node:21660) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# LES25_TEXT {"label":"1440 light lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":179.328125,"scrollWidth":140,"clientWidth":140}
+# LES25_REFLOW {"width":1440,"theme":"light","zoom":1.25,"scroll":1440,"focus":179.328125}
+# LES25_TEXT {"label":"1024 dark lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":162.328125,"scrollWidth":127,"clientWidth":127}
+# LES25_REFLOW {"width":1024,"theme":"dark","zoom":1.25,"scroll":1024,"focus":162.328125}
+# Subtest: LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus
+ok 18 - LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus
+  ---
+  duration_ms: 21158.3644
+  type: 'test'
+  ...
+# (node:1620) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-087 API-088 participant lesson list and detail read with desktop error boundary
+ok 19 - API-087 API-088 participant lesson list and detail read with desktop error boundary
+  ---
+  duration_ms: 23253.1872
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159456.9841

@@ -1,0 +1,12 @@
+{
+  "runId": "s4-rewards-finance-20261214-b8-rewards",
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "status": "PASS",
+  "tests": {
+    "TE-E07-04": "PASS",
+    "TE-E11-04": "PASS",
+    "FIN-20": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-rewards.tap",
+  "sha256": "13c6ca978754d621b89b2181f8695f60336f0724415af1f8318e4ee08853c35b"
+}

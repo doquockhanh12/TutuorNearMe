@@ -1,0 +1,226 @@
+{
+  "dayInVietnam": "2026-12-15",
+  "matrixClock": "UTC on 2026-12-14",
+  "gitBase": "9e7d360",
+  "uncommittedChanges": true,
+  "matrix": [
+    {
+      "time": "22:19:32",
+      "label": "seeded",
+      "learners": 10,
+      "tutors": 10,
+      "uniqueIdentities": 20
+    },
+    {
+      "time": "22:19:38",
+      "label": "signed-in",
+      "total": 5,
+      "errors": 0
+    },
+    {
+      "time": "22:20:41",
+      "label": "signed-in",
+      "total": 10,
+      "errors": 0
+    },
+    {
+      "time": "22:21:43",
+      "label": "signed-in",
+      "total": 15,
+      "errors": 0
+    },
+    {
+      "time": "22:22:47",
+      "label": "signed-in",
+      "total": 20,
+      "errors": 0
+    },
+    {
+      "time": "22:22:47",
+      "label": "seed-market"
+    },
+    {
+      "time": "22:22:47",
+      "label": "create-classes"
+    },
+    {
+      "time": "22:22:48",
+      "label": "classes",
+      "open": 10
+    },
+    {
+      "time": "22:22:48",
+      "label": "visible-classes",
+      "pairs": 100
+    },
+    {
+      "time": "22:22:52",
+      "label": "applications",
+      "http201": 100,
+      "privateTutorLists": 10
+    },
+    {
+      "time": "22:22:54",
+      "label": "ownership",
+      "privateOwnerLists": 10,
+      "otherLearner404": 90,
+      "replays": 10,
+      "dbPairs": 100
+    },
+    {
+      "time": "22:22:55",
+      "label": "selected",
+      "learners": 10,
+      "acceptedChoices": 10,
+      "rejections": 10
+    },
+    {
+      "time": "22:23:01",
+      "label": "scheduling",
+      "lessons": 40
+    },
+    {
+      "time": "22:23:01",
+      "label": "reconciliation",
+      "matches": 10,
+      "holds": 10,
+      "balanced": true,
+      "allocations": 40,
+      "uniqueLessons": 40
+    },
+    {
+      "time": "22:23:02",
+      "label": "request-ownership",
+      "participant200": 20,
+      "nonparticipant404": 20
+    },
+    {
+      "time": "22:23:03",
+      "label": "pair-calendars",
+      "pair": 1,
+      "pages": 2,
+      "links": 8
+    },
+    {
+      "time": "22:23:04",
+      "label": "pair-calendars",
+      "pair": 2,
+      "pages": 4,
+      "links": 16
+    },
+    {
+      "time": "22:23:06",
+      "label": "pair-calendars",
+      "pair": 3,
+      "pages": 6,
+      "links": 24
+    },
+    {
+      "time": "22:23:08",
+      "label": "pair-calendars",
+      "pair": 4,
+      "pages": 8,
+      "links": 32
+    },
+    {
+      "time": "22:23:10",
+      "label": "pair-calendars",
+      "pair": 5,
+      "pages": 10,
+      "links": 40
+    },
+    {
+      "time": "22:23:12",
+      "label": "pair-calendars",
+      "pair": 6,
+      "pages": 12,
+      "links": 48
+    },
+    {
+      "time": "22:23:13",
+      "label": "pair-calendars",
+      "pair": 7,
+      "pages": 14,
+      "links": 56
+    },
+    {
+      "time": "22:23:15",
+      "label": "pair-calendars",
+      "pair": 8,
+      "pages": 16,
+      "links": 64
+    },
+    {
+      "time": "22:23:17",
+      "label": "pair-calendars",
+      "pair": 9,
+      "pages": 18,
+      "links": 72
+    },
+    {
+      "time": "22:23:19",
+      "label": "pair-calendars",
+      "pair": 10,
+      "pages": 20,
+      "links": 80
+    },
+    {
+      "time": "22:23:19",
+      "label": "completed",
+      "errors": 0
+    },
+    {
+      "time": "22:23:21",
+      "label": "cleanup"
+    }
+  ],
+  "here": [
+    {
+      "stage": "search",
+      "http": 200,
+      "records": [
+        {
+          "http": 200,
+          "metres": 1621,
+          "seconds": 374
+        }
+      ]
+    },
+    {
+      "stage": "verified",
+      "km": 1.621,
+      "minutes": 7,
+      "snippet": "1,6 km · khoảng 7 phút",
+      "privateCoordinatesHidden": true
+    },
+    {
+      "stage": "learner-list",
+      "http": 200,
+      "rows": 1,
+      "km": 1.621,
+      "status": "available"
+    },
+    {
+      "stage": "learner-ui",
+      "distanceShown": true,
+      "externalRequests": 1
+    }
+  ],
+  "hereSeparateServiceProbe": {
+    "geocode": {
+      "http": 200,
+      "matches": 1,
+      "type": "houseNumber",
+      "score": 0.99
+    },
+    "matrixHttp": [
+      200,
+      200,
+      200
+    ],
+    "outboundKm": 1.688,
+    "inboundKm": 1.533,
+    "cacheHit": true,
+    "timedRouteSec": 378
+  }
+}

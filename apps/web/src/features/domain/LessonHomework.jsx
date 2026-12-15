@@ -2,9 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { BookOpen, FileCheck, Plus } from 'lucide-react';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import {
-  assignLessonHomework, deleteHomeworkSubmission, downloadHomeworkAssignment,
+  assignLessonHomework, deleteHomeworkSubmission, downloadHomeworkAssignment, downloadLessonMaterial,
   downloadHomeworkSubmission, fetchHomeworkSubmissions, fetchLessonMaterials,
-  gradeHomeworkSubmission, replaceHomeworkSubmission, submitHomework,
+  gradeHomeworkSubmission, replaceHomeworkSubmission, submitHomework, uploadLessonMaterial,
 } from '../../api/lessons.js';
 
 const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
@@ -239,11 +239,15 @@ function HomeworkAssignment({ lessonId, assignment, tutor, readOnly }) {
 
 export default function LessonHomework({ lessonId, role, readOnly = false }) {
   const tutor = role === 'tutor';
+  const materialKindId = useId();
   const [showAssignment, setShowAssignment] = useState(false);
+  const [showMaterial, setShowMaterial] = useState(false);
+  const [materialKind, setMaterialKind] = useState('lesson_material');
   const read = useCallback(signal => fetchLessonMaterials(lessonId, signal), [lessonId]);
   const state = useHomeworkRead(read);
   const write = useHomeworkWrite(state.refresh);
   const assignments = state.value?.items.filter(item => item.kind === 'homework');
+  const materials = state.value?.items.filter(item => item.kind === 'lesson_material' || item.kind === 'reference');
 
   return <section className={tutor ? 'tutor-class-detail__panel tutor-homework-panel' : 'session-block session-block--homework'}>
     {tutor ? <div className="tutor-class-detail__section-title">
@@ -266,5 +270,34 @@ export default function LessonHomework({ lessonId, role, readOnly = false }) {
     <div className={tutor ? 'tutor-homework-list' : 'session-homework-list'}>
       {assignments?.map(assignment => <HomeworkAssignment key={assignment.id} lessonId={lessonId} assignment={assignment} tutor={tutor} readOnly={readOnly} />)}
     </div>
+    <section aria-label="Tài liệu buổi học">
+      <h3>Tài liệu buổi học</h3>
+      {tutor && !readOnly && <>
+        <button type="button" className="button button--secondary button--sm" disabled={write.busy} onClick={() => setShowMaterial(open => !open)}>
+          {showMaterial ? 'Đóng tải tài liệu' : 'Thêm tài liệu'}
+        </button>
+        {showMaterial && <>
+          <label htmlFor={materialKindId}>Loại tài liệu</label>
+          <select id={materialKindId} value={materialKind} disabled={write.busy} onChange={event => setMaterialKind(event.target.value)}>
+            <option value="lesson_material">Tài liệu chính</option>
+            <option value="reference">Tài liệu bổ sung</option>
+          </select>
+          <p>Tài liệu chính cần hoàn tất trước giờ bắt đầu buổi học. Tài liệu bổ sung cần hoàn tất trước buổi tiếp theo hoặc trong 24 giờ sau khi buổi cuối kết thúc. Tài liệu nộp muộn vẫn có thể sử dụng.</p>
+          <FileForm key={materialKind} label="Chọn tệp tài liệu" action="Tải tài liệu lên" disabled={write.busy} onSubmit={async file => {
+            const saved = await write.save('material', [materialKind, file], operationId => uploadLessonMaterial(lessonId, file, materialKind, operationId), 'Đã tải tài liệu lên.');
+            if (saved) setShowMaterial(false);
+            return saved;
+          }} />
+        </>}
+      </>}
+      {materials?.length === 0 && <p>Chưa có tài liệu cho buổi học này.</p>}
+      <div className={tutor ? 'tutor-homework-list' : 'session-homework-list'}>
+        {materials?.map(material => <article key={material.id} className={tutor ? 'tutor-homework-card' : 'session-homework-card'}>
+          <h4>{material.originalName}</h4>
+          <p>{material.kind === 'lesson_material' ? 'Tài liệu chính' : 'Tài liệu bổ sung'}{material.readyAt ? ` · Hoàn tất lúc ${dateLabel(material.readyAt)}` : ''}{material.onTime === true ? ' · Đúng hạn' : material.onTime === false ? ' · Nộp muộn' : ''}</p>
+          <DownloadButton label="Tải tài liệu" name={material.originalName} getFile={() => downloadLessonMaterial(lessonId, material.id)} />
+        </article>)}
+      </div>
+    </section>
   </section>;
 }

@@ -118,24 +118,51 @@ test('formatAvatarIdentity resolves learner, parent, tutor, fallback names and i
 });
 
 test('buildAvatarMenuItems returns role-specific items, theme anchor, optional apiMode security, and logout footer', () => {
+  const forbiddenAdminLabels = new Set(['Cài đặt hệ thống', 'Nhật ký hoạt động']);
+  const forbiddenAdminLinks = new Set([
+    '/admin/settings',
+    '/admin/logs',
+    '/super-admin/settings',
+    '/super-admin/logs',
+  ]);
+  const assertNoForbiddenAdminItems = (items) => {
+    for (const item of items) {
+      assert.ok(!['settings', 'logs'].includes(item.id), `unexpected admin menu id: ${item.id}`);
+      assert.ok(!forbiddenAdminLabels.has(item.label), `unexpected admin menu label: ${item.label}`);
+      assert.ok(!forbiddenAdminLinks.has(item.to), `unexpected admin menu link: ${item.to}`);
+      assert.ok(!String(item.to || '').startsWith('/super-admin/'), `unexpected super-admin link: ${item.to}`);
+      assert.ok(!String(item.to || '').includes('/logs'), `unexpected logs link: ${item.to}`);
+    }
+  };
+
   const adminDemo = buildAvatarMenuItems({ role: 'admin', apiMode: false });
   assert.deepEqual(
     adminDemo.map((item) => item.id),
-    ['dashboard', 'settings', 'theme', 'logs', 'logout'],
+    ['dashboard', 'theme', 'logout'],
   );
   assert.equal(adminDemo.find((i) => i.id === 'dashboard').to, '/admin/dashboard');
-  assert.equal(adminDemo.find((i) => i.id === 'settings').to, '/admin/settings');
   assert.equal(adminDemo.find((i) => i.id === 'theme').to, '/admin/settings#theme-settings');
-  assert.equal(adminDemo.find((i) => i.id === 'logs').to, '/admin/logs');
   assert.ok(adminDemo.filter((i) => i.to).every((i) => i.to.startsWith('/admin/')));
+  assert.deepEqual(adminDemo.at(-1), {
+    id: 'logout',
+    label: 'Đăng xuất',
+    action: 'logout',
+    icon: 'logout',
+    danger: true,
+    dividerBefore: true,
+  });
+  assertNoForbiddenAdminItems(adminDemo);
 
   const adminApi = buildAvatarMenuItems({ role: 'admin', apiMode: true });
   assert.deepEqual(
     adminApi.map((item) => item.id),
-    ['dashboard', 'settings', 'theme', 'logs', 'security', 'logout'],
+    ['dashboard', 'theme', 'security', 'logout'],
   );
+  assert.equal(adminApi.find((i) => i.id === 'dashboard').to, '/admin/dashboard');
+  assert.equal(adminApi.find((i) => i.id === 'theme').to, '/admin/settings#theme-settings');
   assert.equal(adminApi.find((i) => i.id === 'security').to, '/account/security');
   assert.equal(adminApi.at(-1).id, 'logout');
+  assertNoForbiddenAdminItems(adminApi);
   const learnerDemo = buildAvatarMenuItems({ role: 'learner', apiMode: false });
   assert.deepEqual(
     learnerDemo.map((item) => item.id),

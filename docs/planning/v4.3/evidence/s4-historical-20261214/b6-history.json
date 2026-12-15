@@ -1,0 +1,12 @@
+{
+  "runId": "s4-historical-20261214-b6-history",
+  "build": "s4:035e2768f2bfcead071594782440bb468ff40253da4af20725d8e0ba34049c25",
+  "status": "PASS",
+  "tests": {
+    "FIN-15": "PASS",
+    "FIN-18": "PASS",
+    "FIN-23": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-historical-20261214/b6-history.tap",
+  "sha256": "f49bf86f728045005f8a5378f73998f640f2f350024087c10f73fe05ae334c19"
+}

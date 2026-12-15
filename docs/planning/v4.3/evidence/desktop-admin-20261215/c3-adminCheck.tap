@@ -1,0 +1,42 @@
+TAP version 13
+# (node:41272) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: isolated profile setup on loopback
+ok 1 - isolated profile setup on loopback
+  ---
+  duration_ms: 12355.7628
+  type: 'test'
+  ...
+# Subtest: API-019 dashboard SQL counts and months, RBAC, UI 500, request identifier
+ok 2 - API-019 dashboard SQL counts and months, RBAC, UI 500, request identifier
+  ---
+  duration_ms: 1383.0129
+  type: 'test'
+  ...
+# Subtest: API-057 GET contract, auth, filter boundaries and 500 UI recovery
+ok 3 - API-057 GET contract, auth, filter boundaries and 500 UI recovery
+  ---
+  duration_ms: 1235.1513
+  type: 'test'
+  ...
+# Subtest: API-058 detail returns correct account, missing ID 404, role denial, UI 500
+ok 4 - API-058 detail returns correct account, missing ID 404, role denial, UI 500
+  ---
+  duration_ms: 1021.7054
+  type: 'test'
+  ...
+# Subtest: close guest context
+ok 5 - close guest context
+  ---
+  duration_ms: 4.3732
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18394.946

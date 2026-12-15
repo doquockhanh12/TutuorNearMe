@@ -1,0 +1,18 @@
+TAP version 13
+# (node:33044) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: LRN-36 desktop reads two authorized pages, handles source failures, and preserves other Learner data
+ok 1 - LRN-36 desktop reads two authorized pages, handles source failures, and preserves other Learner data
+  ---
+  duration_ms: 16093.1811
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19958.3987

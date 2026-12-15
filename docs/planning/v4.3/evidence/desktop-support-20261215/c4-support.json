@@ -1,0 +1,11 @@
+{
+  "runId": "desktop-support-20261215-c4-support",
+  "build": "s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d",
+  "status": "PASS",
+  "tests": {
+    "T-API-041-WEB-LIVE": "PASS",
+    "T-API-104-WEB-LIVE": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-support-20261215/c4-support.tap",
+  "sha256": "4071855926deb4408bd1e9a1de0e0c9295243b328919e0376d090da5d6030454"
+}

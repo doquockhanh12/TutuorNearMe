@@ -1,0 +1,12 @@
+node --test --test-reporter=tap --test-concurrency=1 "tests/*.test.js"
+Working directory apps/web
+Build s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d
+Local TAP SHA-256 
+D5F6A85641B5EBD239923FA9A6143B50F443FCE1029A891023226CF3C47B275D
+# tests 511
+# pass 511
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64289.6668

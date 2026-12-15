@@ -6,19 +6,27 @@ const lessonPath = id => `/api/lessons/${encodeURIComponent(id)}`;
 export const fetchLessons = (params = {}) => tutorPages('/api/lessons', params);
 export const fetchLessonDetail = (id, signal) => apiClient(lessonPath(id), { signal });
 export const fetchLessonCompletion = (id, signal) => apiClient(`${lessonPath(id)}/completion`, { signal });
+export const fetchLessonDisputes = (id, signal) => apiClient(`${lessonPath(id)}/disputes`, { signal, cache: 'no-store' });
+export const createLessonEvidenceUploadIntent = (id, input) =>
+  apiClient(`${lessonPath(id)}/evidence/upload-intent`, { method: 'POST', body: input });
+export const uploadLessonEvidenceContent = (id, evidenceId, formData, appealCaseId) => {
+  const query = appealCaseId ? `?${new URLSearchParams({ appealCaseId })}` : '';
+  return apiClient(`${lessonPath(id)}/evidence/${encodeURIComponent(evidenceId)}/content${query}`, { method: 'POST', body: formData });
+};
 export const completeLessonApi = (id, input) => apiClient(`${lessonPath(id)}/completion-submit`, { method: 'POST', body: input });
 export const reviewLessonCompletion = (id, input) => apiClient(`${lessonPath(id)}/completion-review`, { method: 'POST', body: input });
 export const createLessonDispute = (id, input) => apiClient(`${lessonPath(id)}/disputes`, { method: 'POST', body: input });
 export const attachLessonDisputeEvidence = (id, input) => apiClient(`${lessonPath(id)}/disputes/evidence`, { method: 'POST', body: input });
 
-export const fetchLessonEvidence = (id, evidenceId, variant) => {
+export const fetchLessonEvidence = (id, evidenceId, variant, signal) => {
   const query = variant ? `?variant=${encodeURIComponent(variant)}` : '';
-  return apiClient(`${lessonPath(id)}/evidence/${encodeURIComponent(evidenceId)}${query}`);
+  return apiClient(`${lessonPath(id)}/evidence/${encodeURIComponent(evidenceId)}${query}`, signal ? { signal } : undefined);
 };
 
-export const fetchAdminDispute = disputeId => apiClient(`/api/admin/finance/disputes/${encodeURIComponent(disputeId)}`);
-export const fetchAdminDisputeEvidence = (disputeId, evidenceId) =>
-  apiClient(`/api/admin/finance/disputes/${encodeURIComponent(disputeId)}/evidence/${encodeURIComponent(evidenceId)}`);
+export const fetchAdminDispute = (disputeId, signal) =>
+  apiClient(`/api/admin/finance/disputes/${encodeURIComponent(disputeId)}`, signal ? { signal } : undefined);
+export const fetchAdminDisputeEvidence = (disputeId, evidenceId, signal) =>
+  apiClient(`/api/admin/finance/disputes/${encodeURIComponent(disputeId)}/evidence/${encodeURIComponent(evidenceId)}`, signal ? { signal } : undefined);
 
 const materialsPath = lessonId => `/api/lessons/${encodeURIComponent(lessonId)}/materials`;
 const assignmentPath = (lessonId, assignmentId) => `${materialsPath(lessonId)}/${encodeURIComponent(assignmentId)}`;
@@ -48,6 +56,10 @@ async function downloadAttachment(path) {
 }
 
 export const fetchLessonMaterials = (lessonId, signal) => apiClient(materialsPath(lessonId), { signal, cache: 'no-store' });
+export const uploadLessonMaterial = (lessonId, file, kind, operationId) =>
+  apiClient(materialsPath(lessonId), { method: 'POST', body: uploadBody(file, { kind, operationId }) });
+export const downloadLessonMaterial = (lessonId, materialId) =>
+  downloadAttachment(`${assignmentPath(lessonId, materialId)}/download`);
 export const assignLessonHomework = (lessonId, file, submissionDeadlineAt, operationId) =>
   apiClient(materialsPath(lessonId), { method: 'POST', body: uploadBody(file, { kind: 'homework', submissionDeadlineAt, operationId }) });
 export const downloadHomeworkAssignment = (lessonId, assignmentId) =>

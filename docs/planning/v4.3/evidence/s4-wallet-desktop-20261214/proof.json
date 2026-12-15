@@ -1,0 +1,10 @@
+{
+  "accepted": true,
+  "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+  "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+    "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+    "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+  ]
+}

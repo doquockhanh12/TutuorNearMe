@@ -50,6 +50,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: none;
 }
 
+.session-file-input {
+  transition: none;
+}
+
+input[type="file"].session-file-input:focus-visible,
+.tutor-stitch input[type="file"].session-file-input:focus-visible {
+  outline: 3px solid #d83d2e;
+  outline-offset: 2px;
+  transition: none;
+}
+
+:root[data-theme="dark"] input[type="file"].session-file-input:focus-visible,
+:root[data-theme="dark"] .tutor-stitch input[type="file"].session-file-input:focus-visible {
+  outline-color: #ff8a7a;
+}
+
 input::placeholder, textarea::placeholder {
   color: var(--color-text-muted);
   opacity: 1;

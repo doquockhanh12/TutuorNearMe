@@ -1,0 +1,86 @@
+TAP version 13
+# (node:18164) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+not ok 1 - FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+  ---
+  duration_ms: 19899.2661
+  type: 'test'
+  location: 'D:\\IE106_tutor_near_me\\apps\\web\\tests\\v4\\s4-wallet-balances.live.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    [values] Expected a distinct pending balance card in .wallet-cards-grid
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ })
+    Expected: 1
+    Received: 0
+    Timeout:  1500ms
+
+    Call log:
+      - [values] Expected a distinct pending balance card in .wallet-cards-grid locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ }) with timeout 1500ms
+      - waiting for locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ })
+        15 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+    [nulls] Expected a distinct pending balance card in .wallet-cards-grid
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ })
+    Expected: 1
+    Received: 0
+    Timeout:  1500ms
+
+    Call log:
+      - [nulls] Expected a distinct pending balance card in .wallet-cards-grid locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ }) with timeout 1500ms
+      - waiting for locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ })
+        15 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+    [zeros] Expected a distinct pending balance card in .wallet-cards-grid
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ })
+    Expected: 1
+    Received: 0
+    Timeout:  1500ms
+
+    Call log:
+      - [zeros] Expected a distinct pending balance card in .wallet-cards-grid locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ }) with timeout 1500ms
+      - waiting for locator('.wallet-cards-grid .wallet-card:not(.wallet-card--available):not(.wallet-card--escrow)').filter({ hasText: /Đang xử lý|Đang chờ|Chờ xử lý|Chờ giải ngân|Chờ rút/ })
+        15 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+    3 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (apps/web/tests/v4/s4-wallet-balances.live.test.mjs:201:12)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+ok 2 - FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+  ---
+  duration_ms: 1938.6095
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24206.0202

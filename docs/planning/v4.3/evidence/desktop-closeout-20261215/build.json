@@ -1,0 +1,224 @@
+{
+  "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "2a444043fe24f7623637af984e61d8f74cffc2d98988318b0d172c83ddee91f9"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "1968a7c35955256673b40ef433eb52dda26575ef04a145178a60cd4a718bf4d4"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 910,
+      "sha256": "48a180690c0609a0e93ff4495421d10e4adcf67be15bea11f0830d683ad34de3"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/absence-boundary.live.test.mjs",
+      "sha256": "cb71482d8abfc9f94476804a13612c86a007e3d54a0ead4e0174c96852ff0180"
+    },
+    {
+      "path": "apps/web/tests/appeal-closeout.live.test.mjs",
+      "sha256": "562a6a1bf1856ea44269f832ef7c04b041e7d8d263c1bffe29cf8e824f46f977"
+    },
+    {
+      "path": "apps/web/tests/appeal-evidence.live.test.mjs",
+      "sha256": "8d44ac34b1285b9cba3e4bf9b9848ecb83cd80fec72bd8391f4c0bf797d8d93e"
+    },
+    {
+      "path": "apps/web/tests/appeal-expiry.live.test.mjs",
+      "sha256": "84d3f5f9fe0025d6217bd0dfa0a5e83ae75842e7a3b6ccb475b1be9a214bb3d4"
+    },
+    {
+      "path": "apps/web/tests/renewal-reject.live.test.mjs",
+      "sha256": "a42124aa355de036558a7666e85475717c929fcec60e8c62a01384e20fe20ec2"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs",
+      "sha256": "b72d022050c55286215cb44425238fab03df9ddd70925c13343a2d9a867089b4"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-offering-report.live.test.mjs",
+      "sha256": "4cc91e50cd57aa064db47c37b22fdd15b699bd9b462750805fcaca7f6422945a"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-output-encoding.api.test.js",
+      "sha256": "c50eabbe793e3d0337f9d958017c49e543c0db6b6bc2c270a1d372bcf5b3f640"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-renewal.live.test.mjs",
+      "sha256": "5bd4e212bb8f6b306bdc1f1fc04b21626d822612c5b6ed78254fb633daaa01e8"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-video-final.live.test.mjs",
+      "sha256": "427c6e0cde7679e01777965a1a29a147c7c8e41599af8f37fa1058b09731e7c7"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-admin-read-roles.live.test.mjs",
+      "sha256": "9897c790dabc21015e768820a40415e6f1fc546ebd365b42586e8e12e824de3e"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-calendar-routes.live.test.mjs",
+      "sha256": "66318d51fa28c17669e76521ac6727df7d776050fac5e758163157976db8dfee"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-calendar-shared-identity.live.test.mjs",
+      "sha256": "cc2367b8c08fda577d389d3e85fcc5be93a3494950dc33c797e3bcab4493387f"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-lesson-keyboard.live.test.mjs",
+      "sha256": "29f24e242f2400bccb45656ecb1802eda721f39dcf41ba24c839e7d955f82d1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-tutor-mode-parity.live.test.mjs",
+      "sha256": "cb9dfa3ed7b7963f4f80a49fc5ccd3ff6c332d57d70791c6b55b5c78b88a2566"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-tutor-timetable-preview.live.test.mjs",
+      "sha256": "50c9873ea86a0a369ff76a16cbab7c26406808af474e015f3770e02416372afe"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-charity.live.test.mjs",
+      "sha256": "efabaa6e762518bff6228da1f04f66bb4c83c985adcf2db98297202198876fe9"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-01.live.test.mjs",
+      "sha256": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-02.live.test.mjs",
+      "sha256": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-finance-outages.live.test.mjs",
+      "sha256": "b0032689d990e7382ce4a2b2266defa8ecbc8a31906e96c67c53118561a63c67"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards-desktop.live.test.mjs",
+      "sha256": "3fada188d8341dc86caa46131105c5d33dbc857361961cfcb00342a39f35053b"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards-routes.live.test.mjs",
+      "sha256": "dae1139fff9782d0eb01ece256a0e8eacb75818256e17a7ab17cff486aff3ce0"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards.live.test.mjs",
+      "sha256": "b7e6765ebfea7d79080f8ddfacaf6c45f69d053ddb25202dd20a23746689e1dc"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "sha256": "d979e776b174ed0ff919c45427aa38dbab5927bdd3310ae75fd9628b6832b502"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-balances.live.test.mjs",
+      "sha256": "c091c7da11131050d3fea270b2a893fc53e34d1e3b3874b676f3a63b5b008f1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-network.live.test.mjs",
+      "sha256": "980b22f1c12eb0d8349b3aa388612ce8b02bec640cc9efa09432388faa47c615"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-termination-bridge.live.test.mjs",
+      "sha256": "4c9dfc2691ec79aa6df402e3a69883099e623e8d380b2b508861c3a801c982a5"
+    },
+    {
+      "path": "supabase/migrations/20261214173000_teaching_appeal_closeout_error.sql",
+      "sha256": "84803f36ef50514abcf1e7970879678d6c459c47adc7d91d8ae954cabdc5778a"
+    }
+  ],
+  "runs": [
+    {
+      "file": "c2-absence3.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "7c8830a89ad4cf07406bb42075d76f124bcee07582ea674f3e9a3a25a8f822ea",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/absence-boundary.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c2-s5.tap",
+      "pass": 6,
+      "tests": 6,
+      "sha256": "b7a99a48b6e40e0d338e13fb948c8b07cfbb53da6241bdb39edb78f551af8d74",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s5-termination-bridge.live.test.mjs apps/web/tests/v4/s5-support-bridge.live.test.mjs apps/web/tests/appeal-closeout.live.test.mjs apps/web/tests/appeal-evidence.live.test.mjs apps/web/tests/absence-boundary.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c2-expiry2.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "358d81d7ec360739427cfafe26e3893e7385ba00810e369ed2ed8a9d65d81d84",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/appeal-expiry.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c2-e07.tap",
+      "pass": 8,
+      "tests": 8,
+      "sha256": "4bb1fb590979154091a2cde1b5350abcc683835eb686af481dcdd1ca38e5cae8",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-e07-01.live.test.mjs apps/web/tests/v4/s4-e07-02.live.test.mjs apps/web/tests/v4/s4-charity.live.test.mjs apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c2-coverage.tap",
+      "pass": 25,
+      "tests": 25,
+      "sha256": "a164611c3be92c1e398b7f49d2544b400168b5c04bc8ae55842b94e6945fe40c",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-finance-outages.live.test.mjs apps/web/tests/v4/s4-rewards-desktop.live.test.mjs apps/web/tests/v4/s4-wallet-network.live.test.mjs apps/web/tests/v4/s4-wallet-balances.live.test.mjs apps/web/tests/v4/s4-rewards-routes.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c2-rewards.tap",
+      "pass": 18,
+      "tests": 18,
+      "sha256": "2ffae8cfd86e8b14d7c5f6bd6d9051e29b33cfd3135d6c7f92133f88ce74727b",
+      "cmd": "pwsh -NoProfile -File tmp/run-local-s4.ps1 -Rewards",
+      "simulated": true
+    },
+    {
+      "file": "c2-encoding2.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "28a5aded2e2c4e5f63dfae5ccf5d2cf53406d8b92ee263007dbd37a6dc3bd353",
+      "cmd": "node --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s2-output-encoding.api.test.js",
+      "simulated": false
+    },
+    {
+      "file": "c2-renew.tap",
+      "pass": 10,
+      "tests": 10,
+      "sha256": "d5facec2fb9859ea06a8f4d5f27340da5597016138aee97837468db61e1edc0f",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-renewal.live.test.mjs apps/web/tests/renewal-reject.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "c2-domain.tap",
+      "pass": 12,
+      "tests": 12,
+      "sha256": "ddc1399499fe6ef266510658eba6cf80ecb80d84eb9a62cae6c4c3040e26dae7",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-learner-class-status-matrix.live.test.mjs apps/web/tests/v4/s3-tutor-mode-parity.live.test.mjs apps/web/tests/v4/s3-calendar-routes.live.test.mjs apps/web/tests/v4/s3-calendar-shared-identity.live.test.mjs apps/web/tests/v4/s3-lesson-keyboard.live.test.mjs apps/web/tests/v4/s3-tutor-timetable-preview.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "c2-media.tap",
+      "pass": 7,
+      "tests": 7,
+      "sha256": "0d50d9ef81583b03ac72a5a70d80c94ae4e00e1e8ac96cf09d0594bfd1bbf410",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-video-final.live.test.mjs apps/web/tests/v4/s2-offering-report.live.test.mjs apps/web/tests/v4/s3-admin-read-roles.live.test.mjs",
+      "simulated": false
+    }
+  ]
+}

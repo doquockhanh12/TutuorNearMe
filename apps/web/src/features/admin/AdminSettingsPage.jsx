@@ -8,6 +8,8 @@ import {
   ShieldCheck,
   UserRoundCheck,
   BookOpen,
+  FileWarning,
+  Scale,
   ScrollText,
   Download,
   ExternalLink,
@@ -24,7 +26,10 @@ import { isApiMode } from '../../api/mode.js';
 import { apiClient } from '../../api/client.js';
 import {
   ADMINISTRATIVE_DOCUMENTS,
+  OFFICIAL_LEGAL_DOCUMENTS,
+  PLATFORM_POLICY_SECTIONS,
   POLICY_VERSIONS,
+  REWARDS_V2_ARTICLES,
   TERMS_OF_SERVICE_ARTICLES,
 } from '../../data/legalPolicyDocuments.js';
 
@@ -258,8 +263,218 @@ function persistDemoPoliciesState(next) {
   }
 }
 
-export function AdminPoliciesView() {
-  const apiMode = isApiMode();
+const PUBLIC_LEGAL_CENTER_SECTIONS = [
+  {
+    id: 'terms',
+    title: 'Điều khoản sử dụng',
+    scope: `${TERMS_OF_SERVICE_ARTICLES.length} điều khoản chung cho Người học, Phụ huynh và Gia sư`,
+    to: '/policies?tab=terms',
+  },
+  {
+    id: 'policies',
+    title: 'Chính sách vận hành',
+    scope: `${PLATFORM_POLICY_SECTIONS.length} nhóm quy định về tài khoản, lớp học, điểm danh, vi phạm, dữ liệu và đánh giá`,
+    to: '/policies?tab=policies',
+  },
+  {
+    id: 'commitments',
+    title: 'Bản cam kết & Biểu mẫu hành chính',
+    scope: `${ADMINISTRATIVE_DOCUMENTS.length} bản cam kết và Mẫu số 03 định dạng Word (.docx) chính thức`,
+    to: '/policies?tab=commitments',
+  },
+  {
+    id: 'rewards',
+    title: 'Khen thưởng Gia sư & Quỹ Trẻ Em',
+    scope: `${REWARDS_V2_ARTICLES.length} điều thể lệ chương trình khen thưởng và cơ chế phân bổ quỹ`,
+    to: '/policies?tab=rewards',
+  },
+  {
+    id: 'laws',
+    title: 'Văn bản pháp luật tham chiếu',
+    scope: `${OFFICIAL_LEGAL_DOCUMENTS.length} văn bản quy phạm pháp luật Việt Nam công bố nguồn tra cứu chính thức`,
+    to: '/policies?tab=laws',
+  },
+];
+
+const administrativeDocAudience = (doc) => {
+  if (doc.category === 'tutor_commitment') return 'Gia sư';
+  if (doc.category === 'learner_commitment') return 'Người học / Phụ huynh';
+  if (doc.category === 'regulatory_form') return 'Giáo viên công tác';
+  return 'Chung';
+};
+
+function AdminPoliciesApiView() {
+  let authUser = null;
+  try {
+    authUser = useDemoAuth()?.user || null;
+  } catch {
+    authUser = null;
+  }
+  const role = String(authUser?.role || '').toLowerCase();
+  const showAdminActions = !authUser || role === 'admin' || role === 'super_admin';
+
+  return (
+    <div className="admin-page-container" style={{ maxWidth: 1020, margin: '0 auto' }}>
+      <div className="admin-page-header">
+        <div className="admin-page-head__title-group">
+          <div className="admin-header-icon-box">
+            <TNMIcon name="id_verified" size={30} />
+          </div>
+          <div>
+            <span className="eyebrow">Pháp lý &amp; Tuân thủ</span>
+            <h1 className="admin-page-title">Pháp lý &amp; Chính sách</h1>
+            <p className="admin-page-subtitle">
+              Tra cứu nguồn tài liệu công khai từ Trung tâm Pháp lý TutorNearMe, tải biểu mẫu hành chính và truy cập các màn hình xử lý sự cố, kháng cáo và hỗ trợ pháp lý.
+            </p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link to="/policies" className="admin-link-more">
+            <ExternalLink size={15} aria-hidden="true" /> Mở Trung tâm Pháp lý công khai
+          </Link>
+        </div>
+      </div>
+
+      <div className="admin-info-callout" style={{ marginBottom: 20 }}>
+        <ScrollText size={18} aria-hidden="true" />
+        <div>
+          <strong>Chế độ tra cứu chỉ đọc</strong>
+          <p>
+            Khu vực quản trị hiện chưa hỗ trợ tạo, chỉnh sửa, phát hành phiên bản chính sách hoặc hiển thị siêu dữ liệu phát hành riêng. Toàn bộ điều khoản và chính sách hiện hành được công bố tại Trung tâm Pháp lý công khai.
+          </p>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gap: 20 }}>
+        <section className="admin-card" aria-labelledby="public-legal-center-heading">
+          <h2 id="public-legal-center-heading" style={{ margin: '0 0 12px', fontSize: '1.05rem' }}>
+            Trung tâm Pháp lý công khai ({PUBLIC_LEGAL_CENTER_SECTIONS.length} danh mục)
+          </h2>
+          <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Danh mục tài liệu Trung tâm Pháp lý công khai">
+            <table className="admin-table" style={{ width: '100%', minWidth: 560 }}>
+              <thead>
+                <tr>
+                  <th>Danh mục tài liệu</th>
+                  <th>Phạm vi công bố</th>
+                  <th>Tra cứu</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PUBLIC_LEGAL_CENTER_SECTIONS.map((section) => (
+                  <tr key={section.id}>
+                    <td><strong>{section.title}</strong></td>
+                    <td style={{ fontVariantNumeric: 'tabular-nums' }}>{section.scope}</td>
+                    <td>
+                      <Link
+                        to={section.to}
+                        className="admin-link-more"
+                        aria-label={`Xem ${section.title} tại Trung tâm Pháp lý`}
+                      >
+                        <ExternalLink size={14} aria-hidden="true" /> Xem tài liệu
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="admin-card" aria-labelledby="admin-docs-heading">
+          <h2 id="admin-docs-heading" style={{ margin: '0 0 12px', fontSize: '1.05rem' }}>
+            Bộ Biểu mẫu &amp; Cam kết chính thức ({ADMINISTRATIVE_DOCUMENTS.length} tệp .docx)
+          </h2>
+          <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Danh sách biểu mẫu chính thức">
+            <table className="admin-table" style={{ width: '100%', minWidth: 640 }}>
+              <thead>
+                <tr>
+                  <th>Tên biểu mẫu / cam kết</th>
+                  <th>Đối tượng</th>
+                  <th>Tải xuống</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ADMINISTRATIVE_DOCUMENTS.map((doc) => (
+                  <tr key={doc.id}>
+                    <td>
+                      <strong>{doc.title}</strong>
+                      {doc.subtitle && <div className="admin-api-muted" style={{ fontSize: '0.78rem' }}>{doc.subtitle}</div>}
+                    </td>
+                    <td><span className="admin-category-tag">{administrativeDocAudience(doc)}</span></td>
+                    <td>
+                      <a
+                        href={doc.fileUrl}
+                        download={doc.downloadName}
+                        className="admin-link-more"
+                        aria-label={`Tải ${doc.title} (.docx)`}
+                      >
+                        <Download size={14} aria-hidden="true" /> Tải .docx
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {showAdminActions && (
+          <section className="admin-card" aria-labelledby="legal-actions-heading">
+            <h2 id="legal-actions-heading" style={{ margin: '0 0 4px', fontSize: '1.05rem' }}>
+              Kênh xử lý hồ sơ tuân thủ &amp; hỗ trợ pháp lý
+            </h2>
+            <p className="admin-api-muted" style={{ margin: '0 0 16px' }}>
+              Các thao tác tiếp nhận, xem xét và ra quyết định quản trị được thực hiện trực tiếp tại màn hình chuyên trách.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+              <article
+                className="admin-api-detail-card"
+                style={{ padding: 16, gap: 12, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+              >
+                <div style={{ display: 'grid', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Scale size={18} aria-hidden="true" />
+                    <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Kháng cáo &amp; Hỗ trợ pháp lý</h3>
+                  </div>
+                  <p className="admin-api-muted" style={{ margin: 0 }}>
+                    Xem xét kháng cáo, kiểm toán chấm dứt lớp, ghi nhận quyết định pháp lý và xử lý hồ sơ hỗ trợ sau quyết toán.
+                  </p>
+                </div>
+                <div>
+                  <Link to="/admin/appeals" className="admin-link-more">
+                    Mở màn hình Kháng cáo &amp; Hỗ trợ pháp lý
+                  </Link>
+                </div>
+              </article>
+
+              <article
+                className="admin-api-detail-card"
+                style={{ padding: 16, gap: 12, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+              >
+                <div style={{ display: 'grid', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <FileWarning size={18} aria-hidden="true" />
+                    <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Báo cáo &amp; Sự cố</h3>
+                  </div>
+                  <p className="admin-api-muted" style={{ margin: 0 }}>
+                    Tiếp nhận, theo dõi, giải quyết hoặc đóng các báo cáo vi phạm, an toàn học tập và sự cố phát sinh trên nền tảng.
+                  </p>
+                </div>
+                <div>
+                  <Link to="/admin/issues" className="admin-link-more">
+                    Mở màn hình Báo cáo &amp; sự cố
+                  </Link>
+                </div>
+              </article>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AdminPoliciesDemoView() {
   let authUser = null;
   try {
     authUser = useDemoAuth()?.user || null;
@@ -278,11 +493,9 @@ export function AdminPoliciesView() {
   }
   const { issues = [], appeals = [], updateIssueStatus, logAudit } = domain || {};
 
-  const [apiState, setApiState] = useState({ loading: false, notice: '', data: null, version: 0 });
   const [demoPolicies, setDemoPolicies] = useState(() => loadDemoPoliciesState());
   const [actionFeedback, setActionFeedback] = useState(null);
   const [actionError, setActionError] = useState('');
-  const [busyId, setBusyId] = useState('');
   const [draftOpen, setDraftOpen] = useState(false);
   const [draftForm, setDraftForm] = useState({
     title: '',
@@ -290,35 +503,6 @@ export function AdminPoliciesView() {
     version: '',
     contentHash: '',
   });
-
-  useEffect(() => {
-    if (!apiMode) return;
-    let active = true;
-    setApiState((prev) => ({ ...prev, loading: true, notice: '' }));
-    apiClient('/api/admin/policies').then((res) => {
-      if (!active) return;
-      if (res.ok) {
-        setApiState((prev) => ({ ...prev, loading: false, data: res.data, notice: '' }));
-      } else if ([404, 501, 503].includes(res.status)) {
-        setApiState((prev) => ({
-          ...prev,
-          loading: false,
-          data: null,
-          notice: 'Endpoint đồng bộ chính sách quản trị trên máy chủ chưa kích hoạt; đang hiển thị danh mục phiên bản chuẩn đã phát hành.',
-        }));
-      } else {
-        setApiState((prev) => ({
-          ...prev,
-          loading: false,
-          data: null,
-          notice: res.error || 'Chưa tải được hàng đợi hỗ trợ pháp lý từ máy chủ.',
-        }));
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [apiMode, apiState.version]);
 
   const updateDemoState = (updater) => {
     setDemoPolicies((prev) => {
@@ -328,17 +512,9 @@ export function AdminPoliciesView() {
     });
   };
 
-  const policyRegistry = useMemo(() => {
-    if (apiMode && Array.isArray(apiState.data?.policies) && apiState.data.policies.length > 0) {
-      return apiState.data.policies;
-    }
-    return demoPolicies.versions;
-  }, [apiMode, apiState.data, demoPolicies.versions]);
+  const policyRegistry = demoPolicies.versions;
 
   const legalSupportQueue = useMemo(() => {
-    if (apiMode && Array.isArray(apiState.data?.supportQueue)) {
-      return apiState.data.supportQueue;
-    }
     const overrides = demoPolicies.supportStatuses || {};
     const legalIssues = issues
       .filter((i) => !['dismissed', 'rejected'].includes(i.status) && (i.status !== 'resolved' || overrides[i.id]))
@@ -363,11 +539,11 @@ export function AdminPoliciesView() {
         to: '/admin/appeals',
       }));
     return [...legalIssues, ...openAppeals];
-  }, [apiMode, apiState.data, issues, appeals, demoPolicies.supportStatuses]);
+  }, [issues, appeals, demoPolicies.supportStatuses]);
 
-  const handleCreateDraftPolicy = async (e) => {
+  const handleCreateDraftPolicy = (e) => {
     e.preventDefault();
-    if (!canManageVersions || busyId) return;
+    if (!canManageVersions) return;
     setActionError('');
     setActionFeedback(null);
     const title = draftForm.title.trim();
@@ -388,31 +564,6 @@ export function AdminPoliciesView() {
       effectiveStatus: 'draft',
     };
 
-    if (apiMode) {
-      setBusyId('create-policy');
-      const res = await apiClient('/api/admin/policies', {
-        method: 'POST',
-        body: { title, type, version, contentHash, effectiveStatus: 'draft' },
-      });
-      setBusyId('');
-      if (res.ok) {
-        const created = res.data?.policy || res.data || newItem;
-        setApiState((prev) => ({
-          ...prev,
-          data: {
-            ...(prev.data || {}),
-            policies: [created, ...(prev.data?.policies || policyRegistry)],
-          },
-        }));
-        setDraftOpen(false);
-        setDraftForm({ title: '', type: 'terms_of_service', version: '', contentHash: '' });
-        setActionFeedback({ type: 'success', message: `Đã tạo bản nháp chính sách "${title}" (${version}).` });
-      } else {
-        setActionError(res.error || 'Không thể tạo phiên bản chính sách trên máy chủ.');
-      }
-      return;
-    }
-
     updateDemoState((prev) => ({
       ...prev,
       versions: [newItem, ...prev.versions],
@@ -431,43 +582,11 @@ export function AdminPoliciesView() {
     setActionFeedback({ type: 'success', message: `Đã tạo bản nháp chính sách "${title}" (${version}).` });
   };
 
-  const handleUpdatePolicyStatus = async (item, nextStatus) => {
-    if (!canManageVersions || busyId) return;
+  const handleUpdatePolicyStatus = (item, nextStatus) => {
+    if (!canManageVersions) return;
     setActionError('');
     setActionFeedback(null);
     const targetKey = item.id || item.type;
-
-    if (apiMode) {
-      setBusyId(targetKey);
-      const res = await apiClient(`/api/admin/policies/${encodeURIComponent(targetKey)}`, {
-        method: 'PATCH',
-        body: { effectiveStatus: nextStatus },
-      });
-      setBusyId('');
-      if (res.ok) {
-        setApiState((prev) => {
-          const currentList = prev.data?.policies || policyRegistry;
-          return {
-            ...prev,
-            data: {
-              ...(prev.data || {}),
-              policies: currentList.map((p) =>
-                (p.id || p.type) === targetKey ? { ...p, effectiveStatus: nextStatus } : p
-              ),
-            },
-          };
-        });
-        setActionFeedback({
-          type: 'success',
-          message: nextStatus === 'published'
-            ? `Đã phát hành phiên bản "${item.version}" cho "${item.title}".`
-            : `Đã đánh dấu thay thế cho phiên bản "${item.version}".`,
-        });
-      } else {
-        setActionError(res.error || 'Không thể cập nhật trạng thái phiên bản chính sách.');
-      }
-      return;
-    }
 
     updateDemoState((prev) => ({
       ...prev,
@@ -492,39 +611,10 @@ export function AdminPoliciesView() {
     });
   };
 
-  const handleUpdateSupportStatus = async (item, nextStatus) => {
-    if (!canHandleSupport || busyId) return;
+  const handleUpdateSupportStatus = (item, nextStatus) => {
+    if (!canHandleSupport) return;
     setActionError('');
     setActionFeedback(null);
-
-    if (apiMode) {
-      setBusyId(`support-${item.id}`);
-      const res = await apiClient(`/api/admin/policies/support/${encodeURIComponent(item.id)}`, {
-        method: 'PATCH',
-        body: { status: nextStatus },
-      });
-      setBusyId('');
-      if (res.ok) {
-        setApiState((prev) => ({
-          ...prev,
-          data: {
-            ...(prev.data || {}),
-            supportQueue: (prev.data?.supportQueue || []).map((row) =>
-              row.id === item.id ? { ...row, status: nextStatus } : row
-            ),
-          },
-        }));
-        setActionFeedback({
-          type: 'success',
-          message: nextStatus === 'in_progress'
-            ? `Đã tiếp nhận xử lý hồ sơ ${item.id}.`
-            : `Đã hoàn tất xử lý hồ sơ ${item.id}.`,
-        });
-      } else {
-        setActionError(res.error || 'Không thể cập nhật hàng đợi hỗ trợ pháp lý trên máy chủ.');
-      }
-      return;
-    }
 
     if (item.source === 'issue' && typeof updateIssueStatus === 'function') {
       updateIssueStatus(
@@ -575,28 +665,8 @@ export function AdminPoliciesView() {
           <Link to="/policies" className="admin-link-more">
             <ExternalLink size={15} /> Mở Trung tâm Pháp lý công khai
           </Link>
-          {apiMode && (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={apiState.loading}
-              onClick={() => setApiState((prev) => ({ ...prev, version: prev.version + 1 }))}
-            >
-              <RefreshCw size={15} /> Tải lại
-            </Button>
-          )}
         </div>
       </div>
-
-      {apiState.notice && (
-        <div className="admin-info-callout" role="status" style={{ marginBottom: 16 }}>
-          <ScrollText size={20} aria-hidden="true" />
-          <div>
-            <strong>Trạng thái kết nối máy chủ</strong>
-            <p>{apiState.notice}</p>
-          </div>
-        </div>
-      )}
 
       {actionFeedback && (
         <div className="admin-feedback-banner admin-feedback-banner--success" role="status">
@@ -683,7 +753,7 @@ export function AdminPoliciesView() {
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                 <Button type="button" size="sm" variant="secondary" onClick={() => setDraftOpen(false)}>Hủy</Button>
-                <Button type="submit" size="sm" variant="primary" disabled={busyId === 'create-policy'}>Lưu bản nháp</Button>
+                <Button type="submit" size="sm" variant="primary">Lưu bản nháp</Button>
               </div>
             </form>
           )}
@@ -722,7 +792,6 @@ export function AdminPoliciesView() {
                                 type="button"
                                 size="sm"
                                 variant="primary"
-                                disabled={busyId === rowKey}
                                 onClick={() => handleUpdatePolicyStatus(item, 'published')}
                               >
                                 Phát hành
@@ -733,7 +802,6 @@ export function AdminPoliciesView() {
                                 type="button"
                                 size="sm"
                                 variant="secondary"
-                                disabled={busyId === rowKey}
                                 onClick={() => handleUpdatePolicyStatus(item, 'superseded')}
                               >
                                 Đánh dấu thay thế
@@ -818,9 +886,7 @@ export function AdminPoliciesView() {
           <h2 id="legal-queue-heading" style={{ marginTop: 0, fontSize: '1.05rem' }}>
             Hàng đợi Hỗ trợ Pháp lý &amp; Quyền lợi ({legalSupportQueue.length})
           </h2>
-          {apiMode && apiState.loading ? (
-            <p role="status">Đang tải hàng đợi hỗ trợ pháp lý…</p>
-          ) : legalSupportQueue.length === 0 ? (
+          {legalSupportQueue.length === 0 ? (
             <p className="admin-empty-text">Hiện không có hồ sơ hỗ trợ pháp lý đang mở.</p>
           ) : (
             <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng hàng đợi hỗ trợ pháp lý">
@@ -852,7 +918,6 @@ export function AdminPoliciesView() {
                               type="button"
                               size="sm"
                               variant="secondary"
-                              disabled={busyId === `support-${item.id}`}
                               onClick={() => handleUpdateSupportStatus(item, 'in_progress')}
                             >
                               Tiếp nhận
@@ -863,7 +928,6 @@ export function AdminPoliciesView() {
                               type="button"
                               size="sm"
                               variant="primary"
-                              disabled={busyId === `support-${item.id}`}
                               onClick={() => handleUpdateSupportStatus(item, 'resolved')}
                             >
                               Hoàn tất xử lý
@@ -884,6 +948,10 @@ export function AdminPoliciesView() {
       </div>
     </div>
   );
+}
+
+export function AdminPoliciesView() {
+  return isApiMode() ? <AdminPoliciesApiView /> : <AdminPoliciesDemoView />;
 }
 
 export function AdminPoliciesPage() {

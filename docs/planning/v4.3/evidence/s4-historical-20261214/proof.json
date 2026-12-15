@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s4:035e2768f2bfcead071594782440bb468ff40253da4af20725d8e0ba34049c25",
+  "criteria": "docs/planning/v4.3/evidence/s4-historical-20261214/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s4-historical-20261214/b6-history.json"
+  ]
+}

@@ -19,3 +19,7 @@ export class AcceptRenewalProposalDto {
   @IsUUID('4') operationId!: string;
   @IsOptional() @IsBoolean() addressConfirmed?: boolean;
 }
+
+export class RejectRenewalProposalDto {
+  @IsUUID('4') operationId!: string;
+}

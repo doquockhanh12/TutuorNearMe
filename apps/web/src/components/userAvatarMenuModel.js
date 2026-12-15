@@ -37,9 +37,7 @@ export function buildAvatarMenuItems({ role = 'learner', apiMode = false } = {})
   if (role === 'admin') {
     return [
       { id: 'dashboard', label: 'Tổng quan hệ thống', to: '/admin/dashboard', icon: 'dashboard', dividerBefore: false },
-      { id: 'settings', label: 'Cài đặt hệ thống', to: '/admin/settings', icon: 'settings', dividerBefore: false },
       { id: 'theme', label: 'Cài đặt giao diện', to: '/admin/settings#theme-settings', icon: 'theme', dividerBefore: false },
-      { id: 'logs', label: 'Nhật ký hoạt động', to: '/admin/logs', icon: 'logs', dividerBefore: false },
       ...(apiMode
         ? [{ id: 'security', label: 'Bảo mật tài khoản', to: '/account/security', icon: 'security', dividerBefore: false }]
         : []),

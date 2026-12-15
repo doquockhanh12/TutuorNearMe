@@ -1,0 +1,516 @@
+ok 1 - Admin opens appeal metadata from the list without requesting protected appeal content
+ok 2 - Admin Finance Disputes displays the server appeal response as literal text when opened
+ok 3 - Admin blind credential PNG preview disappears and decisions become unavailable at server lease expiry
+ok 4 - blind video review access enforces Range/no-store headers, stops on server lease expiry, and blocks stale sessions
+ok 5 - blind credential claim-next/evidence/decide use exact Drive 4.16 routes and fail closed on stale context
+ok 6 - S6 tutor publication and learner published document/video routes match Drive 4.16 contract
+ok 7 - AdminBlindMediaPanel stops previews/decisions on lease expiry, isolates sessions, and enforces blind queue only
+ok 8 - Admin logout waits for backend confirmation before navigating
+ok 9 - Admin logout failure stays on the page and displays only safe text/request ID
+ok 10 - an expired session can leave the protected Admin page
+ok 11 - a transport exception cannot produce successful Admin logout navigation
+ok 12 - Admin user and tutor lists show filtered server totals and reset filtered pages
+ok 13 - F9-T1-01: Active learner minhanh logs in successfully with valid password
+ok 14 - F9-T1-02: Active tutor giabao logs in successfully with valid password
+ok 15 - F9-T1-03: Active admin logs in successfully with valid password
+ok 16 - F9-T1-04: Suspended learner login attempt is rejected with verbatim Vietnamese error
+ok 17 - F9-T1-05: Suspended tutor login attempt is rejected with verbatim Vietnamese error
+ok 18 - F9-T1-06: Suspended account login rejection prevents session persistence in storage
+ok 19 - F9-T1-07: Provider login for active user succeeds and returns user
+ok 20 - F9-T1-08: Provider login (Google) for suspended user is rejected with verbatim error
+ok 21 - F9-T1-09: Provider login (Facebook) for suspended user is rejected with verbatim error
+ok 22 - F9-T1-10: Provider login (Zalo) for suspended user is rejected with verbatim error
+ok 23 - F9-T1-11: Phone provider login for suspended user is rejected with verbatim error
+ok 24 - F9-T1-12: Unsuspension login recovery: Unlocked account logs in normally
+ok 25 - F9-T1-13: Re-suspension: Admin suspending an active user blocks subsequent login
+ok 26 - F9-T1-14: Consecutive login attempts on suspended account consistently return verbatim error
+ok 27 - F9-T2-01: Non-existent account with wrong credentials returns standard invalid message, NOT suspension error
+ok 28 - F9-T2-02: Identity matching for suspended check is case-insensitive
+ok 29 - F9-T2-03: Identity matching for suspended check ignores leading and trailing spaces
+ok 30 - F9-T2-04: Phone number normalization applies to suspension check with +84 international format
+ok 31 - F9-T2-05: Verbatim error message character-level verification: diacritics, punctuation, spacing
+ok 32 - F9-T2-06: Repeated suspend -> unsuspend -> suspend cycle maintains auth integrity
+ok 33 - F9-T2-07: Email identity matching for suspended user rejects login attempt
+ok 34 - F9-T2-08: Suspended user with linked Google provider cannot login via phone or password either
+ok 35 - F2-T1-01: Admin user identity displays avatar initials AD and label Quản trị viên
+ok 36 - F2-T1-02: Logout action clears session from storage
+ok 37 - F7-T1-01: Learner discovery filters out non-approved tutors
+ok 38 - F7-T1-02: Deterministic pending tutor is absent from learner discovery initially
+ok 39 - F7-T1-03: Approving pending tutor immediately surfaces them in learner discovery
+ok 40 - F7-T1-04: Rejecting pending tutor keeps them excluded from learner discovery
+ok 41 - F7-T1-05: Suspending an approved tutor immediately removes them from learner discovery
+ok 42 - F7-T1-06: Unsuspending a suspended tutor immediately restores them to learner discovery
+ok 43 - F7-T2-01: Approving tutor preserves strictly 9 requests in canonical domain
+ok 44 - F7-T2-02: Approving tutor does not overwrite or mutate bookings of other tutors
+ok 45 - F7-T2-03: Repeatedly approving an already approved tutor is idempotent
+ok 46 - F8-T1-01: Public profile reviews selector returns only approved and public reviews
+ok 47 - F8-T1-02: Pending review is initially absent from public tutor profile
+ok 48 - F8-T1-03: Approving pending review immediately surfaces it on tutor public profile
+ok 49 - F8-T1-04: Hiding public review immediately removes it from tutor public profile
+ok 50 - F8-T1-05: Re-approving hidden review restores it to public tutor profile
+ok 51 - F8-T2-01: Hiding a review does NOT delete it from canonical domain state
+ok 52 - F8-T2-02: Public profile average rating calculation updates dynamically with moderation decisions
+ok 53 - F8-T2-03: Zero-review state displays formatted fallback without division by zero
+ok 54 - F8-T2-04: Review moderation preserves associated lesson metadata snapshot
+ok 55 - T3-01: Pairwise: Tutor Status × Subject Matching Filter in Learner Search
+ok 56 - T3-02: Pairwise: Review Status × Star Rating × Public Profile Display
+ok 57 - T3-03: Pairwise: User Role × Account Status × Operational Action Eligibility
+ok 58 - T3-04: Pairwise: Issue Category × Issue Status × Administrative Handling
+ok 59 - F4-T1-01: Canonical storage key is strictly tnm.demo.domain.v1
+ok 60 - F4-T1-02: State produced by createDemoState has version 1 and core collections
+ok 61 - F4-T1-03: State requests contains strictly 9 items preserving BUG-010 invariant
+ok 62 - F4-T1-04: Serialization and restore roundtrip preserves state integrity
+ok 63 - F4-T1-05: restoreDemoState does not read or create secondary tnm.admin keys
+ok 64 - F4-T2-01: restoreDemoState with corrupted JSON or null gracefully falls back to deterministic state
+ok 65 - F4-T2-02: Idempotent restore yields stable identical state across repeated invocations
+ok 66 - F4-T2-03: Unknown state version in storage triggers safe recovery
+ok 67 - F4-T2-04: Domain state objects are deeply cloned and isolated from fixture mutations
+ok 68 - F4-T2-05: Restoring state preserves custom runtime request notes and statuses
+ok 69 - F6-T1-01: Deterministic seed contains pending tutors with required drawer verification data
+ok 70 - F6-T1-02: Deterministic seed contains canonical approved tutors
+ok 71 - F6-T1-03: Deterministic seed contains rejected tutor with rejection reason
+ok 72 - F6-T1-04: Deterministic seed contains suspended tutor
+ok 73 - F6-T1-05: Deterministic seed contains users across learner, tutor, admin, and suspended accounts
+ok 74 - F6-T1-06: Deterministic seed contains reviews with approved, pending, and hidden moderation states
+ok 75 - F6-T1-07: Deterministic seed contains issues across all 5 required operational categories
+ok 76 - F6-T2-01: Seed entity IDs are deterministic, unique, and non-random
+ok 77 - F6-T2-02: Review ratings are integer numbers bounded between 1 and 5
+ok 78 - F6-T2-03: Tutor hourly fees in seed are positive integers
+ok 79 - F4-T1-06: approveTutor updates tutor moderationStatus to approved
+ok 80 - F4-T1-07: rejectTutor updates tutor moderationStatus to rejected and saves reason
+ok 81 - F4-T1-08: setTutorSuspension toggles tutor moderationStatus between suspended and approved
+ok 82 - F4-T1-09: setUserSuspension toggles account status between suspended and active
+ok 83 - F4-T1-10: moderateReview toggles review between approved/public and hidden/hidden
+ok 84 - F4-T1-11: updateIssueStatus updates issue status and records admin resolution note
+ok 85 - F4-T1-12: warnUserIssue increments target user warningCount, appends warning history, and resolves issue
+ok 86 - F4-T1-13: warnUserIssue auto-suspends user and linked tutor profile when warnings exceed 3 (>3)
+ok 87 - F4-T1-14: dismissIssue marks issue dismissed with reporterNotice and does NOT alter target warnings
+ok 88 - F4-T2-06: approveTutor on non-existent ID returns safe state without throwing
+ok 89 - F4-T2-07: Reducer operations are pure and do not mutate original state parameter
+ok 90 - F5-T1-01: useAdminDomain module exports required hooks
+ok 91 - F5-T2-01: Admin overview metrics correctly calculate from domain collections
+ok 92 - ADM-HOOK-001 selectAdminStats accurately counts live domain projections
+ok 93 - ADM-HOOK-002 selectAdminOverview projects pending tutors with drawer inspection fields
+ok 94 - ADM-HOOK-003 selectAdminOverview projects recent reviews and open issues cleanly
+ok 95 - ADM-HOOK-004 selectAdminOverview handles empty collections gracefully without exceptions
+ok 96 - ADM-HOOK-005 selectAdminTutors computes lesson counts, earnings, and display labels
+ok 97 - ADM-HOOK-006 approveTutor transitions tutor to approved and reflects in selectAdminTutors
+ok 98 - ADM-HOOK-007 rejectTutor transitions tutor to rejected with specified reason
+ok 99 - ADM-HOOK-008 setTutorSuspension toggles suspension and synchronizes linked user status
+ok 100 - ADM-HOOK-009 selectAdminUsers computes role translations and canonical activity
+ok 101 - ADM-HOOK-010 setUserSuspension toggles user status and syncs tutor profile if applicable
+ok 102 - ADM-HOOK-011 selectAdminReviews enriches items with entity names and moderation flags
+ok 103 - ADM-HOOK-012 moderateReview toggles review visibility and moderationStatus atomically
+ok 104 - ADM-HOOK-013 selectAdminIssues computes workflow flags and Vietnamese categories
+ok 105 - ADM-HOOK-014 updateIssueStatus updates status, resolution notes, and timestamps
+ok 106 - ADM-HOOK-015 all admin operations strictly preserve the 9 requests invariant (BUG-010)
+ok 107 - ADM-HOOK-016 helper functions format minutes and derive initials deterministically
+ok 108 - ADM-HOOK-017 pure reducers and selectors guarantee immutability
+ok 109 - ADM-HOOK-018 selectAdminIssues projects reporter reportsCount and target warning metrics
+ok 110 - ADM-HOOK-019 selectAdminOverview and selectAdminStats exclude dismissed issues from openIssuesCount
+ok 111 - ADM-HOOK-020 selectAdminUsers and selectAdminOverview restrict Admin visibility to learner/parent/tutor only
+ok 112 - ADM-SETTINGS-001 AdminSettingsPage hides SuperAdmin platform config while SuperAdminDashboard keeps it
+ok 113 - SCENARIO-1: Onboarding New Tutor Workflow
+ok 114 - SCENARIO-2: Dispute & Suspension Workflow
+ok 115 - SCENARIO-3: Inappropriate Review Moderation
+ok 116 - SCENARIO-4: Dashboard Reactive Metric Integrity
+ok 117 - SCENARIO-5: Full Recovery & Unsuspend
+ok 118 - ADM-OMNI-001: addDomainSubject creates subject with unique id and active status
+ok 119 - ADM-OMNI-002: updateDomainSubject modifies subject attributes purely
+ok 120 - ADM-OMNI-003: toggleDomainSubjectStatus flips isActive flag
+ok 121 - ADM-OMNI-004: addDomainLocation creates location with unique id and active status
+ok 122 - ADM-OMNI-005: updateDomainLocation modifies location attributes purely
+ok 123 - ADM-OMNI-006: toggleDomainLocationStatus flips isActive flag
+ok 124 - ADM-OMNI-007: updateDomainSystemSettings applies configuration patches immutably
+ok 125 - ADM-OMNI-008: recordAuditLog captures administrative actions and timestamps
+ok 126 - ADM-OMNI-009: moderateClassPost approves class post and updates moderationStatus
+ok 127 - ADM-OMNI-010: moderateClassPost rejects class post and reflects in state
+ok 128 - ADM-OMNI-011: ordinary withdrawals complete without an Admin approval queue
+ok 129 - ADM-OMNI-012: Admin financial queue counts only open disputes
+ok 130 - ADM-OMNI-013: selectAdminStats and selectAdminOverview calculate escrow balance and active class posts accurately
+ok 131 - ADM-OMNI-014: Emergency SOS event in safetyLogs triggers activeSosAlert and hasSosAlert flag
+ok 132 - ADM-OMNI-015: Emergency SOS event in notifications triggers activeSosAlert detection
+ok 133 - ADM-OMNI-016: Multiple SOS events are sorted chronologically with newest prioritized
+ok 134 - ADM-OMNI-017: Empty state handles omnichannel stats and SOS events without throwing exceptions
+ok 135 - ADM-OMNI-018: Omnichannel admin operations strictly preserve the 9 requests invariant (BUG-010)
+ok 136 - F10-T1-01: Record counter strictly formats as "Hiển thị X / Y bản ghi"
+ok 137 - F10-T1-02: Record counter matches required regex strictly
+ok 138 - F10-T2-01: Record counter formats properly when zero records are visible
+ok 139 - F10-T2-02: Record counter formats properly when total dataset is empty
+ok 140 - F10-T2-03: Record counter formats properly when all records are visible
+ok 141 - F10-T2-04: Table sticky header configuration requires position sticky and top 0
+ok 142 - F13-T1-01: Tutor table filters by status tabs correctly
+ok 143 - F13-T1-02: Tutor table case-insensitive Vietnamese search matches name and university
+ok 144 - F13-T2-01: Tutor table combines active tab AND search query with boolean AND
+ok 145 - F14-T1-01: User table filters by role and status tabs correctly
+ok 146 - F14-T1-02: User table search matches username, email, and phone
+ok 147 - F15-T1-01: Review table filters by moderation tabs correctly
+ok 148 - F15-T1-02: Review table search matches review content and author
+ok 149 - F16-T1-01: Issue table filters by status tabs correctly
+ok 150 - F16-T1-02: Issue table search matches ticket code and category
+ok 151 - F11-T1-01: Drawer state preserves background table active tab and search query
+ok 152 - F11-T1-02: Drawer for pending tutor requires verification documents card references
+ok 153 - F11-T2-01: Rejecting tutor in drawer requires non-empty reason string
+ok 154 - F11-T2-02: Resolving issue in drawer requires and persists resolution note
+ok 155 - F12-T1-01: Breakpoints are defined for desktop (1440px), tablet (1024px), mobile (390px)
+ok 156 - F12-T2-01: Drawer width adapts according to viewport configuration
+ok 157 - F3-T1-01: Admin sidebar route items conform to specifications
+ok 158 - F3-T2-01: Sidebar reactive badge counts decrement upon administrative action
+ok 159 - ADM-REG-004 dashboard totals match the shared review and issue collections
+ok 160 - transport preserves support request ID from headers even on invalid JSON
+ok 161 - transport rejects external and normalized non-API paths before network access
+ok 162 - login obtains anonymous CSRF and sends credentials only to same-origin API
+ok 163 - an invalid public recovery credential never clears an existing session CSRF or replays the reset
+ok 164 - concurrent expired reads refresh once using anonymous CSRF and then retry reads
+ok 165 - failed mutations preserve HTTP error contracts and are never replayed or refreshed
+ok 166 - network, invalid JSON and server failures fail closed without demo data
+ok 167 - expired authenticated CSRF and failed refresh notify auth without sending a mutation
+ok 168 - loads participant appeals and eligible issues from the API with no demo fallback
+ok 169 - reports API failures rather than substituting local appeals
+ok 170 - submits only link metadata and uses the authenticated API mutation path
+ok 171 - Appeals history resolves account/profile IDs and lists both sent reports and warnings without inventing data
+ok 172 - Appeals require target ownership, substantive content, evidence and truth declaration at the domain boundary
+ok 173 - Appeals share one persisted entity across user/admin, preserve state, reject duplicate pending submissions and require review reasons
+ok 174 - Appeals also accept a real local image evidence payload, reject oversized/unsupported data and retain warning history
+ok 175 - UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections
+ok 176 - attendance sends private PNG and coordinates only through CSRF-authenticated lesson API
+ok 177 - lost attendance response retries the same operation without creating or uploading new evidence
+ok 178 - invalid photo or coordinates are rejected before an upload intent or mutation
+ok 179 - 4-step attendance capture sends intent -> X-Capture-Nonce PNG -> gps-attempts -> capture finalize
+ok 180 - 3-GPS-attempt workflow supports permission_denied without consumption, timeout/unavailable without coords, and review_required finalization
+ok 181 - capture recovery GET uses X-Capture-Nonce and idempotent retry preserves operationId on lost Step C/D response
+ok 182 - strict V2 rejects upload-intent responses lacking captureId or captureNonce without legacy fallback
+ok 183 - evidence variant selectors, attendance appeals, error mapping, and PayOS helpers match rebuildallsrouce contracts
+ok 184 - WCAG 2.2 AA contrast ratios (>= 4.5:1) hold for all 14 fixed UI/CSS pairs
+ok 185 - PUB-01..04 & AUTH-01..02 fixes remove unverified claims, external images, API charity fallback, and Facebook signup
+ok 186 - LRN-01..13 & TUT-01..12 structural and data invariants hold across DEMO & API modes
+ok 187 - LRN-03, LRN-12, TUT-02 & ADM-07 clock-safe 4-week courses & Gate 10 migration
+ok 188 - ADM-01..16 RBAC separation, Admin API actions, catalog tree, policies & formatted enums/dates
+ok 189 - ADM-04 & ADM-05: AdminApiWorkspace text buttons use wide wrapping action styles without 34px/44px collision
+ok 190 - LRN-01 & FE-01: LearnerSchedule forwards exact lessonId & replaces fixed 100% refund promise
+ok 191 - FE-02 & LRN-06 & FE-03: RequestDetail preserves offering context and WCAG contrast tokens pass >= 4.5:1
+ok 192 - TUT-02: resolveEffectiveLessonStatus reconciles post-104 IELTS lessons at 2026-12-04 without keeping past ongoing/upcoming
+ok 193 - TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors
+ok 194 - AUTH-02 & ADM-01/02/06/07/14/15: Onboarding persistence, bps conversion, catalog CRUD, blind queue & mobile finance
+ok 195 - auth errors never render internal exception text and include a valid support request ID
+ok 196 - login infrastructure failures identify the failing stage without leaking backend details
+ok 197 - password outcomes distinguish no update, confirmed change and uncertainty without unsafe success
+ok 198 - recovery send timeout asks the user to check mail without asserting delivery failed
+ok 199 - OTP-026: sanitizeOtpDigits strips non-digits and clamps to 6 characters
+ok 200 - PWD-036: evaluatePasswordStrength scores rules for 8-char and 12-char minimums
+ok 201 - AUTH-UX-HYGIENE: \#026 and \#036 keep MIT license headers, dark-mode, reduced-motion, and scoped CSS
+ok 202 - AUTH-UNIFIED-COVERAGE: all OTP, registration, forgot/reset, and password-change screens reuse \#026, \#036, and PasswordEyeToggle
+ok 203 - AUTH-NEW-LUCIAN: \#015 and \#444 ports keep MIT license headers, scoped CSS, dark theme, and reduced-motion
+ok 204 - AUTH-NEW-HYGIENE: 3 new auth pages avoid spec leaks, avoid Demo/Sandbox wallpaper, and wire routes safely
+ok 205 - OAuth redirects reject insecure or credential-bearing provider URLs
+ok 206 - independent tabs share an exclusive browser lock until each cookie-changing response is processed
+ok 207 - shared cookie revision fences another tab before its BroadcastChannel event is delivered
+ok 208 - V5 transport pins both context headers and callers cannot replace them
+ok 209 - V5 transport merges custom headers such as X-Capture-Nonce for multipart POST and GET retries
+ok 210 - a late old-account response is discarded without clearing the new account
+ok 211 - a context switch during CSRF preparation prevents the mutation from being sent
+ok 212 - queued account switches never execute under the preceding switch result
+ok 213 - refresh cannot adopt another account or context
+ok 214 - a refresh with no account binding is never accepted as a session
+ok 215 - refresh timeout retains operation ID and account context for an explicit retry
+ok 216 - a transient refresh failure does not turn into a false logout or replay a mutation
+ok 217 - a stale tab cannot silently bootstrap or send business mutations
+ok 218 - identifier normalization distinguishes primary email/password and phone/password without OTP login
+ok 219 - callback parser never treats an ordinary access token as recovery proof
+ok 220 - callback parser rejects duplicated or ambiguous proof parameters before consuming a flow
+ok 221 - primary verification uses anonymous flow CSRF, not the old role session binding
+ok 222 - new account and method-link session results adopt the exact confirmed server context
+ok 223 - unlinking the active method ends the local account context without selecting a sibling method
+ok 224 - Web login resolves username, primary email and primary phone distinctly
+ok 225 - finance tabs load their actual view on either existing route
+ok 226 - page readers never follow hasMore or silently drop page metadata
+ok 227 - wallet route does not preload discovery, classes, requests, lessons or transcripts
+ok 228 - timeline holds antique cover, flips 3 pages, expands magic circle, reveals quote, and finishes at 8.3s
+ok 229 - reduced motion timeline degrades gracefully without 3D spin/tilt and completes quickly
+ok 230 - query parameter helpers parse skipIntro, autostart, introAt, and quoteId cleanly
+ok 231 - expanded famous quote library has >= 60 unique quotes spanning all 7 domains and preserves original quotes
+ok 232 - pickRandomKnowledgeQuote and pickNextLandingQuote avoid repeats across consecutive landings
+ok 233 - all 3 landing pages integrate LandingPortalGate cleanly without importing temporary inner pages
+ok 234 - portalQualityProfile resolves hardware tiers, overrides, and adaptive watchdog accurately
+ok 235 - cinema video portal assets and media helpers enforce zero-Three.js runtime and bounded quote placement
+ok 236 - CANCEL-COMP-01 Tutor cancellation at least 24 hours ahead adds no warning or suspension
+ok 237 - CANCEL-COMP-02 late Tutor cancellation applies the configured warning threshold
+ok 238 - MASTER-NOSHOW confirmed owned attendance resolution pays only the linked allocation exactly once
+ok 239 - MASTER-NOSHOW rejects early, unconfirmed, unrelated, learner and ineligible Lesson actions without mutation
+ok 240 - MASTER-NOSHOW no linked escrow preserves unknown compensation and leaves wallets untouched
+ok 241 - CHAT-001: Sending text message updates conversation history and thread lastMessage preview
+ok 242 - CHAT-002: Sending custom offer calculates total escrow amount correctly and initializes pending offer
+ok 243 - CHAT-003: Accepting custom offer triggers escrow deposit hold and deducts available balance
+ok 244 - CHAT-004: Declining custom offer marks status declined without escrow deduction
+ok 245 - CHAT-005: accepted offer preserves nine seed Requests and adds the shared paid Request
+ok 246 - CHAT-006: Seed fixture contains initial chat threads and messages with custom offer
+ok 247 - CHAT-007: Edge cases: invalid message inputs and non-existent IDs fail safely
+ok 248 - MASTER-L06 atomic offer holds funds, creates shared request/lessons and rejects replay or stranger
+ok 249 - MASTER-T08 bundled escrow settles only completed allocation and never duplicates credits
+ok 250 - MASTER cancellation preserves money for 26/5/1 hour windows and rejects wrong owner/replay
+ok 251 - MASTER no escrow means no invented compensation or profile-price fallback
+ok 252 - MASTER learning records, real file payload, review and two-sided ownership share one Lesson
+ok 253 - MASTER reschedule preserves lesson, request, fee and escrow IDs and protects time/ownership
+ok 254 - MASTER Tutor tier never invents missing punctuality and back-maps current account/profile IDs
+ok 255 - UI-COMP-D01 secondary Tutor offer preserves canonical wallet account mapping
+ok 256 - UI-COMP-D02 missing reschedule selection returns validation without throwing
+ok 257 - UI-COMP-L17 negotiable budget and absent geography remain unknown, not fabricated
+ok 258 - MASTER-L05 insufficient wallet leaves offer pending and all domain collections unchanged
+ok 259 - MASTER-A05 invalid settings cannot persist at domain boundary
+ok 260 - MASTER-A09 warning suspension uses configured threshold
+ok 261 - MASTER-L03 completed lesson cannot be cancelled or mint compensation
+ok 262 - MASTER-T08 completing linked paid lesson disburses once into tutor account wallet
+ok 263 - MASTER-L09 learner class post publishes directly without Admin approval
+ok 264 - MASTER-L10 choosing candidate awaits deposit and opens the same participants thread
+ok 265 - approval gives uploaded two-sided student card the verified badge
+ok 266 - approval without uploaded cards cannot invent a verified badge
+ok 267 - approved 17 choices survive catalog merge and Admin deactivation/rename wins
+ok 268 - No admin-wide operating hours or default duration constrain valid tutor availability
+ok 269 - partial, unsupported, or empty uploaded cards do not issue a new badge
+ok 270 - PDF.js renders one page on demand in an opaque, network-blocked sandbox without PDF scripting
+ok 271 - SCHED-005 approved demo cleanup removes only Thursday Math and Friday evening free ranges once
+ok 272 - SCHED-003 historical reconciliation removes occupied time from legacy availability without losing runtime lessons
+ok 273 - BUG-001 canonical seed clones immutable data and fixes proposals at seed time
+ok 274 - BUG-002 learner updates cannot complete requests or edit another owner
+ok 275 - BUG-001 legacy stores migrate once without deleting or becoming the active source
+ok 276 - BUG-003 persisted requests use codes and completed lessons do not change accepted code
+ok 277 - BUG-013 directory is a canonical fixture projection rather than another identity seed
+ok 278 - BUG-013 public filter options represent the canonical directory without another catalog seed
+ok 279 - BUG-014 only confirmed/upcoming lessons belonging to the tutor can complete
+ok 280 - INCOME seed reconciliation adds missing historical lessons once and preserves runtime records
+ok 281 - INCOME fresh state contains absolute historical lessons and hydrates only missing legacy seed fees
+ok 282 - INCOME-001 accepted request snapshots its fee into each Lesson without profile fallback
+ok 283 - BUG-010 submit rechecks the clock and rejects stale selections without changing state
+ok 284 - DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses
+ok 285 - DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity
+ok 286 - DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles
+ok 287 - DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync
+ok 288 - DF-05 shared statusMetadata helpers return consistent labels and clean titles
+ok 289 - Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent
+ok 290 - Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105
+ok 291 - LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp
+ok 292 - DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed
+ok 293 - LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions
+ok 294 - Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly
+ok 295 - PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs
+ok 296 - OMNI-001: Initial state contains all omnichannel collections with non-empty defaults
+ok 297 - OMNI-002: Catalog subjects - add, update, toggleStatus pure actions
+ok 298 - OMNI-003: Catalog locations - add, update, toggleStatus pure actions
+ok 299 - OMNI-004: System settings and audit logs reducers
+ok 300 - OMNI-005: Notification dispatch and read markers
+ok 301 - OMNI-006: Digital wallet deposit and ledger tracking
+ok 302 - OMNI-007: Escrow hold, disburse, and refund lifecycle
+ok 303 - OMNI-008: Learner and tutor withdraw available funds directly without Admin approval
+ok 304 - OMNI-009: Marketplace class posting, bidding, and proposal selection
+ok 305 - OMNI-010: Direct chat message, custom offer, and in-chat acceptance
+ok 306 - OMNI-011: Tutor safety check-in, check-out, and SOS alert
+ok 307 - OMNI-012: Progressive lesson cancellation rules
+ok 308 - OMNI-013: Two-way review submission
+ok 309 - OMNI-014: Omnichannel actions strictly preserve the 9 requests invariant (BUG-010)
+ok 310 - E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual Bidding, Chat Negotiation, and In-Chat Escrow Hold
+ok 311 - E2E-J2: Multi-Account Journey 2 – Tutor Safety Shield Tracking, Lesson Completion, Escrow Disbursement, and Bank Payout
+ok 312 - E2E-J3: Multi-Account Journey 3 – Emergency SOS Alert, Progressive Late Cancellation Penalties, and One-Click 100% Refund
+ok 313 - E2E-J4: Multi-Account Journey 4 – End-to-End Mathematical Consistency & BUG-010 Zero Regression Audit
+ok 314 - HERE filters are submitted as server query parameters and survive pagination
+ok 315 - distance labels distinguish online, precise HERE estimates and unknown routes
+ok 316 - search adapters retain server estimates without calculating locations or collapsing offerings
+ok 317 - HW Web Chromium contract fixture · both roles, refreshed tab and score zero
+ok 318 - claim and decisions use only assignment routes, cookie auth, CSRF, no-store and bounded decision fields
+ok 319 - reads assigned evidence as private bytes and preserves the exact expected assignment
+ok 320 - binary evidence retains JSON authorization errors and rejects unrenderable content
+ok 321 - expired evidence sessions use the existing refresh flow before retrying the same assignment
+ok 322 - requires trimmed reason and confirmation for approval while allowing an evidence-deficient rejection
+ok 323 - a lost response retries exactly the retained operation ID and never picks a target user
+ok 324 - API income projects exact backend summary without aggregating a limited page
+ok 325 - display adapter never computes a fallback total from client rows
+ok 326 - chart conversion is finite and bounded without rounding money
+ok 327 - Tutor income includes only completed finite-fee lessons owned by the current tutor
+ok 328 - Tutor income returns six calendar months and groups completed lessons by lesson date
+ok 329 - Approved fixture produces October summary, subject groups and six-month Income without profile price fallback
+ok 330 - Income zero states and calendar year rollover are derived from reference date
+ok 331 - class invitation omits caller price, schedule and availability IDs
+ok 332 - class invitation never falls back to generic slot booking
+ok 333 - generic invitation keeps complete original slot IDs and no price
+ok 334 - invitation offering selector reads the requested server page and exactly one owned detail
+ok 335 - failed or stale-page invitation selection provides no sendable offering data
+    ok 1 - uses offering-owned fees, duration, discipline and levels rather than tutor profile price
+    ok 2 - keeps the full shared availability slot id and boundaries
+    ok 3 - preserves elapsed duration for a slot crossing midnight
+    ok 4 - keeps immutable lesson fee and exposes no private tutor notes
+    ok 5 - preserves decimal strings that cannot be safely represented as JS numbers
+    ok 6 - class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals
+    ok 7 - initial learner load does not fan out per-class applications or duplicate shared wallet reads
+    ok 8 - loads search catalogs without requesting tutors until a submitted query is provided
+    ok 9 - surfaces tutor search API errors without a success state or demo profiles
+    ok 10 - lazy application mutations refuse a class outside the current account state
+    ok 11 - does not invent a slot id or send a request without a real offering
+ok 336 - Learner API adapters
+ok 337 - class fee accepts only bounded whole positive per-session amounts
+ok 338 - creation operation stays stable for retries and changes with edited payload
+ok 339 - known direct request loads its request and lessons without probing classes
+ok 340 - legacy ambiguous links retain class-first lookup and request fallback
+ok 341 - a stale request hint falls back to the class and its linked request
+ok 342 - forbidden source is propagated and cannot fall back to another entity
+ok 343 - missing hinted request and class leave no fabricated data
+ok 344 - wallet metrics use historical amounts and local calendar month boundaries
+ok 345 - empty and malformed records stay zero without invented dates or amounts
+ok 346 - LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+ok 347 - LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+ok 348 - LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+ok 349 - LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+ok 350 - LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+ok 351 - LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+ok 352 - Marketplace: Posting a class with each of the 4 budget modes
+ok 353 - Marketplace: Proposal submission uses configured platform fee without an implicit ranking discount
+ok 354 - Marketplace: Proposal selection waits for deposit and connects the same candidate conversation without premature booking
+ok 355 - canAccessNotifications allows business learner/tutor/admin and blocks onboarding/limited/appealOnly/super_admin
+ok 356 - filterRecipientNotifications enforces strict recipient isolation in API mode
+ok 357 - resolveNotificationItemClick marks unread notification as read, closes panel, and navigates to safe internal link
+ok 358 - resolveNotificationItemClick skips redundant PATCH for already-read notifications and blocks unsafe links
+ok 359 - a pending read cannot navigate, close, or show an error after the account or role changes
+ok 360 - a stale scope prevents even an already-read notification from navigating
+ok 361 - a pending mark-all result cannot report an error into the new scope
+ok 362 - resolveNotificationItemClick keeps panel open and surfaces inline error when PATCH fails
+ok 363 - a failed notification read can be retried and clears its request-specific error
+ok 364 - resolveMarkAllNotifications guards empty/busy state and surfaces errors
+ok 365 - formatNotificationTimestamp handles valid and invalid dates cleanly
+ok 366 - API read bridge calls GET /api/notifications and PATCH /api/notifications/:id/read with pinned context
+ok 367 - NotificationBell.jsx wires model helpers and keeps errors gated behind panel state
+ok 368 - notification read actions return failures to the bell without also setting the global error
+ok 369 - canonicalPublicContent.publicRequests supplies complete metadata for TutorLanding filters and detail modal
+ok 370 - Nouva V4.1 components and styles are present and ThemeContext uses DayNightSwitch globally
+ok 371 - PublicChrome footer uses full SPA routes without bare fragment dead ends and LearnerLanding avoids simulated map
+ok 372 - rich detail maps one API response to the existing profile and preserves exact offering price and rating
+ok 373 - new profile detail loads a single bound offering endpoint without catalog or availability fan-out
+ok 374 - weekly proposal preview keeps its server ID, individual duration and explicit timezone across weeks
+ok 375 - overlapping weekly proposals remain independent choices and are not merged into occupancy
+ok 376 - Wallet money formatting preserves integers beyond JavaScript safe range
+ok 377 - Wallet error text maps trusted codes and never exposes backend exceptions
+ok 378 - Teaching earnings and evidence errors explain restrictions without disclosing internals
+ok 379 - funding and lesson financial errors remain actionable and retain request IDs
+ok 380 - whole request funding uses exact decimal money and authoritative statuses
+ok 381 - funding requires ownership and explicit consent without making a request
+ok 382 - creating a direct request never invokes a funding or wallet endpoint
+ok 383 - failed funding preserves operation id, reports insufficient balance, and refreshes only after success
+ok 384 - application acceptance sends explicit consent and one operation id across retries
+ok 385 - session choices preserve saved start, use tutor duration and omit incomplete remainder
+ok 386 - session choices never bridge unavailable gaps; starts after 22:00 are allowed when they fit
+ok 387 - Learner request selection accepts the selected 45 or 90 minute duration inside bookable ranges
+ok 388 - Learner request selection rejects gaps and overlaps with already selected proposals
+ok 389 - Learner removes a proposal by exact local date, start and end identity
+ok 390 - proposal label alias formats a concrete date and local minute interval
+ok 391 - BUG-010 concrete sessions reject past dates and elapsed starts with a fixed local clock
+ok 392 - public learner school search sends exact query and resets server page
+ok 393 - public tutor school search sends exact query and resets server page
+ok 394 - REMEDIATION-01 legacy storage symmetric migration upgrades T6-T11 wallet ledger, 4-week courses & offerings idempotently
+ok 395 - REMEDIATION-02 selectFourWeekCourses enforces strict tutorId & learnerId ownership without bypasses
+ok 396 - REMEDIATION-03 createDomainOffering & deleteDomainOffering unify TutorPostClass -> TutorClasses -> LearnerSearch
+ok 397 - REMEDIATION-04 two-way homework & submission sync shares SSOT state.lessons and rejects stranger learner
+ok 398 - REMEDIATION-05 real pre-patch tx-t-001/tx-t-002 legacy migration enforces SSOT 90% monthly parity, sum(ledger) === availableBalance & chronological order
+ok 399 - REMEDIATION-06 selectTutorIncome with feePercent=10 produces exact 90% net values matching Wallet T6-T11 with 0 VND difference
+ok 400 - REMEDIATION-07 pre-patch demo-learner legacy wallet upgrades symmetrically, keeps ledger===availableBalance & no spurious bankAccount
+ok 401 - REMEDIATION-08 user-learner-active-2 ledger strictly matches availableBalance in clean & migrated storage
+ok 402 - REMEDIATION-09 all 8 lessons of course-4w-toan-upcoming exist in createDemoState without collision with course-4w-ielts-active
+ok 403 - rejectClassRenewal posts { operationId } to /api/renewal-proposals/:proposalId/reject and returns rejected proposal
+ok 404 - confirmed address is sent only for accept and stripped from reject payloads
+ok 405 - rejectClassRenewal preserves retry failure semantics without faking success
+ok 406 - stale/expired and malformed decision guards prevent fake success and signal refresh
+ok 407 - preserves existing learnerRenewalClassHref behavior
+ok 408 - ClassRenewalPanel wires bidirectional reject with double-action guard, stable retry, and stale refresh
+ok 409 - a direct lesson links to its request and loads the same class lessons
+ok 410 - a lesson tied to a class post links to the post and its original request
+ok 411 - the bridge requires a request and encodes its route identifier
+ok 412 - schedule scopes completed counts to the viewed API week and labels demo history accurately
+ok 413 - API lesson rating uses the server-aware panel; demo rating remains mode-gated
+ok 414 - Tutor rewards bridge keeps qualified weeks separate from posted money and exposes read-only cycle status
+ok 415 - MASTER safety report links actual class and both accounts, deduplicates and never declares guilt
+ok 416 - Tutor search forwards server filters as catalog UUID CSV without client-page data
+ok 417 - Tutor default query omits unsupported rating, availability, location and all sentinels
+ok 418 - Class search forwards exact fees, IDs, sort and canonical format to server
+ok 419 - Filter query replacement defaults back to page one and preserves decimal strings
+ok 420 - Query mapping does not mutate catalog or selections used by explicit DEMO filtering
+ok 421 - SA Web uses confirmed fee state, revision conflicts and server-side audit filters under the Super Admin guard
+ok 422 - theme storage key and change event constants remain stable
+ok 423 - normalizeMode accepts valid modes and defaults invalid input to light
+ok 424 - resolveTheme maps light, dark, and system modes deterministically
+ok 425 - readStoredThemeMode reads persisted mode safely from window.localStorage
+ok 426 - applyThemeToDocument synchronizes root and body data-theme attributes and colorScheme
+ok 427 - offering money preserves decimal strings beyond Number precision
+ok 428 - ledger labels never misidentify test funding as a payout
+ok 429 - TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings
+ok 430 - calendar mapper preserves original slot interval without splitting
+ok 431 - uncertain mutation retries preserve operation id; successful operation releases it
+ok 432 - calendar mapper keeps end-of-day and cross-midnight durations positive
+ok 433 - verified deletion confirms, retries the same operation and shows pending after refresh
+ok 434 - accepts only HTTPS private bucket URLs and matching upload token
+ok 435 - upload sends raw bytes without credentials and reports progress
+ok 436 - video upload supports MOV (video/quicktime) with distinct playback vs upload MIME allowlists
+ok 437 - retry confirms uncertain upload before deciding whether to resend
+ok 438 - video and avatar confirm helpers respect bucket-specific missing codes and transcoding states
+ok 439 - preview accepts only the authenticated route for the selected document, video, and avatar
+ok 440 - content fetch uses session cookies and bounds bytes even without Content-Length
+ok 441 - publication toggles and video intent/confirm helpers hit exact REST endpoints
+ok 442 - canceling an upload aborts the transport and prevents confirm after upload
+ok 443 - evaluation reads use scoped server routes and retain private evidence URLs only in returned API data
+ok 444 - evaluation reads preserve the server reward and unresolved-policy contract
+ok 445 - decision and appeal payloads preserve operation and revision but never caller-supplied owners or GPS
+ok 446 - no-show uploads use a distinct private evidence purpose and retry the original intent after lost content response
+ok 447 - invalid evidence is rejected before intent creation and failed APIs remain failures without a demo result
+ok 448 - TGC-01: defines exactly 6 top-level categories in the exact required order
+ok 449 - TGC-02: clicking a category for the first time expands it and pre-checks all its grades
+ok 450 - TGC-03: clicking a pre-checked grade unchecks only that grade; clicking again re-checks it
+ok 451 - TGC-04: switching to Cap 2 collapses Cap 1, pre-checks Cap 2, and preserves Cap 1 picks
+ok 452 - TGC-05: toggleCategoryAllGrades clears/restores a single category and API bucketing keeps server names
+ok 453 - TutorTimetable wires API lesson modal to /tutor/classes/:lessonId and TutorClassDetail supports it
+ok 454 - LessonDetailModal keeps single class-detail navigation CTA and avoids duplicate links
+ok 455 - LessonLearningRecord removes API jargon and disabled fake CTA while preserving demo branch
+ok 456 - TRW-01: verbatim copy strings & V2.0 constants match requirements exactly
+ok 457 - TRW-02: locked state blocks non tutor_of_the_year tutors (inspiring/elite/standard)
+ok 458 - TRW-03: V2.0 snapshot uses settled platform fee F (NOT tutor income) and NEVER shows fake pre-draw R/T
+ok 459 - TRW-04: V2.0 two-tier draw (95%/5%), 40M cap, D before cap, and exact T + D + P === F
+ok 460 - TRW-05: valve release credits Tutor wallet (T), appends Charity Fund tank (D), preserves 8w & is idempotent
+ok 461 - TRW-06: Điều 12 zero-reconciliation (F = 0) closes cleanly without fake payout receipt or wallet credit
+ok 462 - TRW-07: LC-AUD-07 demotion revokes open snapshot (preserving periods & total history), while streak_reset does NOT revoke
+ok 463 - TRW-08: review date helper, ROUND_HALF_UP, and Gate 10 legacy V1.0 -> V2.0 storage migration
+ok 464 - TRW-09: Charity Fund is separated into public/learner/tutor screens with giant toy gift box & full policy
+ok 465 - timetable without profile data remains usable and retains next week when paginating
+ok 466 - tutor marketplace loads catalogs without classes until an explicit query is submitted
+ok 467 - tutor create route loads actual catalogs and the signed-in Tutor profile
+ok 468 - tutor acceptance retries preserve operation ID and return queued receipt without claiming a match
+ok 469 - TUTOR-01 audited Tutor screens strip demo/prototype wallpaper and unlocalized labels
+ok 470 - TUTOR-02 safety warning is subtle hint without pre-rendered role=alert and session locks use status
+ok 471 - TUTOR-03 TutorClasses filters unassigned pending lessons, keeps archive courses, and separates appeals
+ok 472 - TUTOR-04 TutorClassDetail supports archive read-only fallback, two-way completion, reviews, and absence sync
+ok 473 - TUTOR-05 TutorTimetable, modals, and Dashboard sync lifecycle counts and direct class links
+ok 474 - TUTOR-06 CSS covers Gate 7 balanced milestone grid, dark mode surfaces, and new review/absence panels
+ok 475 - TUTOR-07 Canonical domain includes completed/upcoming 4-week tutor courses and SSOT status labels
+ok 476 - TUTOR-08 Regression guards for review comment SSOT, sidebar offset class, and tab searchParams sync
+ok 477 - reconsideration sends only eligible evidence in a revisioned response on the existing case
+ok 478 - new appeal evidence carries the same case through reservation and private upload
+ok 479 - formatAvatarIdentity resolves learner, parent, tutor, fallback names and initials
+ok 480 - buildAvatarMenuItems returns role-specific items, theme anchor, optional apiMode security, and logout footer
+ok 481 - resolveAvatarMenuKeyIndex wraps ArrowDown/ArrowUp, handles Home/End, and rejects unsupported or empty inputs
+ok 482 - readSidebarCollapsed and writeSidebarCollapsed safely persist and survive throwing storage
+ok 483 - resolveSidebarKeyIndex clamps ArrowDown/ArrowUp bounds, handles Home/End, and ignores unsupported keys
+ok 484 - computePillGeometry measures offsetTop/offsetHeight and handles null elements cleanly
+ok 485 - WSS-001: Deposit to wallet via VietQR Napas 247 simulation
+ok 486 - WSS-002: self-service DEMO withdrawal validates amount and deducts available balance
+ok 487 - WSS-003: Cancellation progressive penalty calculation across 26h, 5h, 1h
+ok 488 - WSS-004: Safety event logs (moving, checkin, checkout) and SOS alert trigger
+ok 489 - WSS-005: BUG-010 9 requests invariant is strictly preserved across all operations
+ok 490 - weekly schedule validates timezone, boundaries and overlapping sessions
+ok 491 - TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones
+ok 492 - two offerings of the same tutor keep separate card IDs and shared profile navigation
+ok 493 - queued or failed receipts never claim a confirmed match
+ok 494 - request creation sends offering schedule IDs without shared availability or dated slots
+ok 495 - bookmarks mutate the offering endpoint and preserve a sibling offering
+ok 496 - publishing a tutor class sends an active offering with weekly schedule and real catalog IDs
+ok 497 - attendance guards show actionable text without reporting completion
+# tests 507
+# suites 1
+# pass 507
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71873.6325

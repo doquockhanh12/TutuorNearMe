@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, NotFoundException, ServiceUnava
 import { ConfigService } from '@nestjs/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
-import type { PaymentsService } from '../payments/payments.service.js';
+import { PaymentsService } from '../payments/payments.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { AttendanceCaptureService } from './attendance-capture.service.js';
 import { CompletionService } from './completion.service.js';
@@ -10,14 +10,15 @@ import { CompletionService } from './completion.service.js';
 const { parseImage } = vi.hoisted(() => ({ parseImage: vi.fn() }));
 vi.mock('./evidence-image.js', () => ({ evidenceImage: parseImage }));
 
-const actor = { userId: '00000000-0000-4000-8000-000000000001', role: 'tutor' } as AuthPrincipal;
+const actor = { userId: '00000000-0000-4000-8000-000000000001', role: 'tutor', sessionId: '00000000-0000-4000-8000-000000000005' } as AuthPrincipal;
 const lessonId = '00000000-0000-4000-8000-000000000002';
-const evidenceId = '00000000-0000-4000-8000-000000000003';
+const evidenceId = '00000000-0000-4000-8000-abcdef000003';
 const operationId = '00000000-0000-4000-8000-000000000004';
+const caseId = '00000000-0000-4000-8000-000000000008';
 const sha256 = 'a'.repeat(64);
 const file = { buffer: Buffer.from('validated PNG fixture'), mimetype: 'image/png' };
 
-function harness() {
+function harness({ wrapPaymentErrors = false } = {}) {
   const state = {
     evidence: { id: evidenceId, lesson_id: lessonId, owner_user_id: actor.userId, object_path: `${lessonId}/${evidenceId}.png`, purpose: 'completion', status: 'pending', sha256: null as string | null },
     lesson: { ended: true, status: 'scheduled', format: 'in_person', completion_status: null as string | null },
@@ -32,6 +33,8 @@ function harness() {
     actorRole: 'tutor',
     completionWindow: null as { revision: number } | null,
     canonicalAppeal: null as null | { id: string; lessonId: string; revision: number },
+    appealIntakeError: null as null | { action: string; code: string },
+    appealIntakeReady: false,
   };
   const response = { lessonId, evidenceId, evidenceStatus: 'pending' };
   const query = vi.fn(async (parts: TemplateStringsArray, ...values: unknown[]) => {
@@ -50,6 +53,14 @@ function harness() {
     if (sql.includes('submit_early_teaching_appeal')) return [{ data: { lessonId, canonicalCaseId: evidenceId, revision: 1 } }];
     if (sql.includes('canonical_teaching_appeal_read')) return [{ data: state.canonicalAppeal }];
     if (sql.includes('canonical_teaching_appeal_mutate')) return [{ data: { lessonId, canonicalCaseId: evidenceId, revision: 2 } }];
+    if (sql.includes('tnm_private.appeal_evidence_intake(')) {
+      const action = values[4];
+      if (action === state.appealIntakeError?.action) {
+        throw { meta: { driverAdapterError: { cause: { originalCode: state.appealIntakeError.code } } } };
+      }
+      if (action === 'record') state.appealIntakeReady = true;
+      return [{ data: { ...response, evidenceStatus: state.appealIntakeReady ? 'ready' : 'pending' } }];
+    }
     if (sql.includes('lesson_workflow_access') && !sql.includes('SELECT l.ends_at')) return [{ allowed: state.allowed }];
     if (sql.includes('lesson_workflow_funded')) {
       if (state.fundingError) throw state.fundingError;
@@ -76,7 +87,7 @@ function harness() {
   });
   const tx = { $queryRaw: query, $executeRaw: execute };
   const prisma = { $transaction: vi.fn(async (work: (value: typeof tx) => Promise<unknown>) => work(tx)) };
-  const payments = { assertEnabled: vi.fn(), run: vi.fn((work: () => Promise<unknown>) => work()) };
+  const payments = { assertEnabled: vi.fn(), run: wrapPaymentErrors ? PaymentsService.prototype.run : vi.fn((work: () => Promise<unknown>) => work()) };
   const config = { get: vi.fn((name: string) => name === 'SUPABASE_SERVICE_ROLE_KEY' ? state.key : state.url),
     getOrThrow: vi.fn(() => state.url) };
   const captures={upload:vi.fn().mockResolvedValue(response)};
@@ -109,6 +120,113 @@ describe('Completion review authority', () => {
       ...approval, operationId: learner.sessionId, expectedRevision: 1,
     })).rejects.toMatchObject({ status: 409, response: { code: 'COMPLETION_WINDOW_UNAVAILABLE' } });
     expect(h.query.mock.calls.filter(([parts]) => parts.join('?').includes('lesson_workflow('))).toHaveLength(1);
+  });
+});
+
+describe('case-bound appeal evidence intake', () => {
+  const confirmedEtag = '"immutable-version"';
+  const commands = (h: ReturnType<typeof harness>) => h.query.mock.calls.filter(([parts]) => parts.join('').includes('tnm_private.appeal_evidence_intake('));
+  const privateStorage = (bytes = file.buffer) => vi.fn(async (input: string, options: RequestInit) => {
+    if (input.endsWith('/bucket/lesson-evidence-private')) return Response.json({ id: 'lesson-evidence-private', public: false });
+    if (options.method === 'POST') return new Response(null, { status: 200 });
+    if (options.method === 'HEAD') return new Response(null, { headers: { etag: confirmedEtag, 'content-length': String(file.buffer.length) } });
+    return new Response(new Uint8Array(bytes), { headers: { etag: confirmedEtag } });
+  });
+
+  beforeEach(() => {
+    parseImage.mockReturnValue({ buffer: file.buffer, sha256, size: file.buffer.length });
+    vi.stubGlobal('fetch', privateStorage());
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+  it.each(['learner', 'tutor'] as const)('binds reservation and publication to the case for %s', async (role) => {
+    const h = harness();
+    const participant = { ...actor, role };
+    await expect(h.service.reserveAppealEvidence(participant, lessonId, caseId, operationId)).resolves.toEqual(h.response);
+    expect(fetch).not.toHaveBeenCalled();
+    await expect(h.service.upload(participant, lessonId, evidenceId.toUpperCase(), file, undefined, caseId)).resolves.toEqual({ ...h.response, evidenceStatus: 'ready' });
+    expect(commands(h).map(([, ...args]) => args)).toEqual([
+      [actor.userId, actor.sessionId, lessonId, caseId, 'reserve', operationId, null, null, null],
+      [actor.userId, actor.sessionId, lessonId, caseId, 'prepare', evidenceId.toUpperCase(), sha256, file.buffer.length, null],
+      [actor.userId, actor.sessionId, lessonId, caseId, 'record', evidenceId.toUpperCase(), sha256, file.buffer.length, confirmedEtag],
+    ]);
+    const [[, bucket], [path, upload], [, head], [, read]] = vi.mocked(fetch).mock.calls;
+    expect(bucket?.method).toBe('GET');
+    expect(String(path)).toContain(`/appeals/${evidenceId}.png`);
+    expect(new Headers(upload?.headers).get('x-upsert')).toBe('false');
+    expect(head?.method).toBe('HEAD');
+    expect(new Headers(read?.headers).get('if-match')).toBe(confirmedEtag);
+  });
+
+  it.each([
+    ['TF001', 400, { code: 'INVALID_APPEAL_EVIDENCE' }],
+    ['TF003', 404, { message: 'Appeal evidence not found' }],
+    ['TF004', 409, { code: 'APPEAL_EVIDENCE_STATE_CHANGED' }],
+  ] as const)('preserves appeal errors through the finance wrapper before private Storage (%s)', async (code, status, response) => {
+    const h = harness({ wrapPaymentErrors: true });
+    h.state.appealIntakeError = { action: 'prepare', code };
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, undefined, caseId))
+      .rejects.toMatchObject({ status, response });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('preserves a reservation conflict through the finance wrapper', async () => {
+    const h = harness({ wrapPaymentErrors: true });
+    h.state.appealIntakeError = { action: 'reserve', code: 'TF004' };
+    await expect(h.service.reserveAppealEvidence(actor, lessonId, caseId, operationId))
+      .rejects.toMatchObject({ status: 409, response: { code: 'APPEAL_EVIDENCE_STATE_CHANGED' } });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('returns an immutable recorded replay without another Storage write', async () => {
+    const h = harness();
+    h.state.appealIntakeReady = true;
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, undefined, caseId)).resolves.toMatchObject({ evidenceStatus: 'ready' });
+    expect(commands(h).map(([, ...args]) => args[4])).toEqual(['prepare']);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps a mismatched stored object out of the visible evidence list', async () => {
+    const h = harness();
+    vi.stubGlobal('fetch', privateStorage(Buffer.alloc(file.buffer.length, 1)));
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, undefined, caseId)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(commands(h).map(([, ...args]) => args[4])).toEqual(['prepare']);
+    expect(h.state.appealIntakeReady).toBe(false);
+  });
+
+  it('leaves an upload private if publication loses the deadline race', async () => {
+    const h = harness({ wrapPaymentErrors: true });
+    h.state.appealIntakeError = { action: 'record', code: 'TF004' };
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, undefined, caseId))
+      .rejects.toMatchObject({ status: 409, response: { code: 'APPEAL_EVIDENCE_STATE_CHANGED' } });
+    expect(h.state.appealIntakeReady).toBe(false);
+    expect(commands(h).map(([, ...args]) => args[4])).toEqual(['prepare', 'record']);
+  });
+
+  it('rejects generic content uploads for case-bound proof', async () => {
+    const h = harness();
+    h.state.evidence.purpose = 'appeal';
+    await expect(h.service.upload(actor, lessonId, evidenceId, file)).rejects.toBeInstanceOf(NotFoundException);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects a completion evidence query for a case outside its lesson before reading evidence', async () => {
+    const h = harness();
+    await expect(h.service.completion(actor, lessonId, caseId)).rejects.toBeInstanceOf(NotFoundException);
+    expect(h.query.mock.calls.some(([parts]) => parts.join('').includes('FROM tnm_private.lesson_evidence'))).toBe(false);
+  });
+
+  it('only acknowledges cleanup after the private key is confirmed missing', async () => {
+    const h = harness();
+    const db = vi.fn(async (parts: TemplateStringsArray) => parts.join('').includes('claim_expired') ? [{ id: evidenceId }] : []);
+    Object.assign(h.prisma, { $queryRaw: db });
+    const remove = vi.fn(async (_input: string, options: RequestInit) => new Response(null, { status: options.method === 'DELETE' ? 200 : 404 }));
+    vi.stubGlobal('fetch', remove);
+    await h.service['cleanExpiredAppealEvidence']();
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(remove.mock.calls[0][1].body).toBe(JSON.stringify({ prefixes: [`appeals/${evidenceId}.png`] }));
+    expect(remove.mock.calls[1][1].method).toBe('HEAD');
+    expect(db.mock.calls[1][0].join('')).toContain('complete_expired_appeal_evidence');
   });
 });
 

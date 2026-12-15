@@ -13,13 +13,16 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import CredentialPreview from '../../components/CredentialPreview.jsx';
 import { apiClient } from '../../api/client.js';
-import { reviewVideoContent } from '../../api/tutor-credentials.js';
+import { contextSnapshot } from '../../api/session-context.js';
+import { CREDENTIAL_MAX_BYTES, reviewVideoContent } from '../../api/tutor-credentials.js';
 import useAuth from '../auth/DemoAuthContext.jsx';
 
 const REASON_MAX = {
   credentials: 500,
   videos: 1000,
 };
+
+const ALLOWED_CREDENTIAL_MIME_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg']);
 
 const CONTENT_STATUS_LABELS = {
   pending_review: 'Chờ duyệt nội dung',
@@ -37,41 +40,81 @@ function formatBytes(bytes) {
   return `${(n / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function formatCountdown(expiresAt, nowMs) {
-  if (!expiresAt) return { label: '15:00', expired: false, warning: false };
+export function isLeaseExpired(expiresAt, nowMs = Date.now()) {
+  if (!expiresAt) return true;
   const target = Date.parse(expiresAt);
-  if (Number.isNaN(target)) return { label: '—', expired: false, warning: false };
-  const remainingSec = Math.max(0, Math.floor((target - nowMs) / 1000));
+  return !Number.isFinite(target) || target <= nowMs;
+}
+
+export function formatCountdown(expiresAt, nowMs = Date.now()) {
+  if (!expiresAt) return { label: '00:00', expired: true, warning: false };
+  const target = Date.parse(expiresAt);
+  if (!Number.isFinite(target)) return { label: '00:00', expired: true, warning: false };
+  const remainingMs = target - nowMs;
+  if (remainingMs <= 0) return { label: '00:00', expired: true, warning: false };
+  const remainingSec = Math.ceil(remainingMs / 1000);
   const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
   const secs = String(remainingSec % 60).padStart(2, '0');
   return {
     label: `${mins}:${secs}`,
-    expired: remainingSec === 0,
-    warning: remainingSec > 0 && remainingSec <= 120,
+    expired: false,
+    warning: remainingSec <= 120,
+  };
+}
+
+function isLeaseInvalidationResponse(res) {
+  return Boolean(
+    res
+    && (
+      res.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED'
+      || res.status === 401
+      || res.status === 403
+      || res.status === 404
+      || res.status === 409
+      || res.status === 410
+    )
+  );
+}
+
+function readContextState() {
+  const snap = contextSnapshot();
+  return {
+    generation: snap?.generation ?? 0,
+    accountId: snap?.context?.accountId || '',
+    context: snap?.context?.context || '',
+    stale: Boolean(snap?.stale),
   };
 }
 
 function formatBlindError(res, fallback) {
-  if (res?.status === 409) {
-    return 'Xung đột trạng thái hoặc lease 15 phút: bạn có thể đang giữ một tác vụ ẩn danh khác (chứng chỉ hoặc video) hoặc hồ sơ đã được cập nhật. Hãy tải lại trạng thái hiện tại.';
+  if (res?.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED') {
+    return 'Tài khoản hoặc phiên đăng nhập đã thay đổi. Đã dừng hiển thị bằng chứng; hãy tải lại trang hoặc đăng nhập lại.';
   }
-  if (res?.status === 403) return 'Tài khoản không có quyền duyệt hàng chờ ẩn danh.';
-  if (res?.status === 404) return 'Không tìm thấy tác vụ duyệt hoặc bằng chứng không còn khả dụng.';
+  if (res?.status === 401) return 'Phiên đăng nhập không còn hiệu lực. Đã dừng hiển thị bằng chứng.';
+  if (res?.status === 409 || res?.status === 410) {
+    return 'Phiên giữ hồ sơ 15 phút đã hết hạn hoặc có xung đột trạng thái: bạn có thể đang giữ một tác vụ ẩn danh khác (chứng chỉ hoặc video) hoặc hồ sơ đã được cập nhật. Hãy tải lại trạng thái hiện tại.';
+  }
+  if (res?.status === 403) return 'Tài khoản không có quyền duyệt hàng chờ ẩn danh hoặc phiên giữ hồ sơ không còn hợp lệ.';
+  if (res?.status === 404) return 'Không tìm thấy tác vụ duyệt hoặc phiên giữ hồ sơ đã hết hạn.';
   if (res?.status === 400 || res?.status === 422) {
-    return res?.error || 'Dữ liệu quyết định chưa hợp lệ (kiểm tra lý do, leaseToken hoặc xác nhận đã xem).';
+    return res?.error || 'Dữ liệu quyết định chưa hợp lệ (kiểm tra lý do, mã phiên giữ hồ sơ hoặc xác nhận đã xem).';
   }
   return `${fallback}${res?.requestId ? ` Mã yêu cầu ${res.requestId}.` : ''}`;
 }
 
 export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
   const { user } = useAuth();
-  const accountId = user?.id;
+  const accountId = user?.id || '';
+  const userRole = user?.role || '';
+  const userContext = user?.context || '';
   const isCredential = kind === 'credentials';
   const basePath = isCredential
     ? '/api/admin/tutor-credentials/reviews'
     : '/api/admin/tutor-videos/reviews';
   const maxReasonLength = REASON_MAX[kind] || 500;
 
+  const [contextState, setContextState] = useState(readContextState);
+  const [sessionBlocked, setSessionBlocked] = useState(false);
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -85,16 +128,40 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
   const [mediaLoading, setMediaLoading] = useState(false);
   const [mediaLoaded, setMediaLoaded] = useState(false);
   const [mediaError, setMediaError] = useState('');
-  const [previewUrl, setPreviewUrl] = useState('');
-  const [previewBlob, setPreviewBlob] = useState(null);
-  const [previewMime, setPreviewMime] = useState('');
+  const [credentialPreview, setCredentialPreview] = useState(null);
   const [videoPreview, setVideoPreview] = useState(null);
   const [pdfViewerOpen, setPdfViewerOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
+  const contextMismatch = Boolean(contextState.accountId && accountId && contextState.accountId !== accountId);
+  const isSessionReady = Boolean(
+    accountId
+    && userRole === 'admin'
+    && !contextState.stale
+    && !contextMismatch
+    && !sessionBlocked
+  );
+  const sessionKey = `${accountId}:${userRole}:${userContext}:${contextState.generation}:${contextState.accountId}:${contextState.context}:${contextState.stale ? 'stale' : 'ok'}:${sessionBlocked ? 'blocked' : 'open'}`;
+
+  const mountedRef = useRef(true);
+  const sessionKeyRef = useRef(sessionKey);
+  const kindRef = useRef(kind);
+  const taskRef = useRef(task);
   const claimOpRef = useRef({ id: '' });
   const decideOpRef = useRef({ key: '', id: '' });
   const previewUrlRef = useRef('');
+  const loadAbortRef = useRef(null);
+  const evidenceAbortRef = useRef(null);
+  const claimAbortRef = useRef(null);
+  const loadSeqRef = useRef(0);
+  const evidenceSeqRef = useRef(0);
+  const claimSeqRef = useRef(0);
+  const decideSeqRef = useRef(0);
+
+  sessionKeyRef.current = sessionKey;
+  kindRef.current = kind;
+  taskRef.current = task;
+
   const closePdfViewer = useCallback(() => setPdfViewerOpen(false), []);
 
   const revokePreview = useCallback(() => {
@@ -102,9 +169,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
       URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = '';
     }
-    setPreviewUrl('');
-    setPreviewBlob(null);
-    setPreviewMime('');
+    setCredentialPreview(null);
     setPdfViewerOpen(false);
   }, []);
 
@@ -115,49 +180,256 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
     decideOpRef.current = { key: '', id: '' };
   }, []);
 
+  const abortAllRequests = useCallback(() => {
+    loadAbortRef.current?.abort();
+    loadAbortRef.current = null;
+    evidenceAbortRef.current?.abort();
+    evidenceAbortRef.current = null;
+    claimAbortRef.current?.abort();
+    claimAbortRef.current = null;
+    loadSeqRef.current += 1;
+    evidenceSeqRef.current += 1;
+    claimSeqRef.current += 1;
+    decideSeqRef.current += 1;
+  }, []);
+
+  const invalidateActiveTask = useCallback((message = '') => {
+    evidenceAbortRef.current?.abort();
+    evidenceAbortRef.current = null;
+    evidenceSeqRef.current += 1;
+    revokePreview();
+    setVideoPreview(null);
+    setMediaLoading(false);
+    setMediaLoaded(false);
+    setMediaError('');
+    setTask(null);
+    resetDecisionDraft();
+    if (message) setError(message);
+  }, [resetDecisionDraft, revokePreview]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortAllRequests();
+      revokePreview();
+    };
+  }, [abortAllRequests, revokePreview]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handleSessionEvent = (forcedMessage = '', forceBlock = false) => {
+      const next = readContextState();
+      abortAllRequests();
+      revokePreview();
+      setVideoPreview(null);
+      setMediaLoading(false);
+      setMediaLoaded(false);
+      setMediaError('');
+      setTask(null);
+      setFeedback('');
+      setLoading(false);
+      setClaiming(false);
+      setSubmitting(false);
+      claimOpRef.current = { id: '' };
+      resetDecisionDraft();
+      setContextState(next);
+      if (forceBlock || next.stale) {
+        setSessionBlocked(true);
+        setError(forcedMessage || 'Tài khoản hoặc phiên đăng nhập đã thay đổi. Đã dừng hiển thị bằng chứng; vui lòng tải lại trang hoặc đăng nhập lại.');
+      } else {
+        setSessionBlocked(false);
+        setError('');
+      }
+    };
+    const onAccountContext = () => {
+      const snap = readContextState();
+      if (snap.stale) {
+        handleSessionEvent('Tài khoản hoặc phiên đăng nhập đã thay đổi. Đã dừng hiển thị bằng chứng; vui lòng tải lại trang hoặc đăng nhập lại.', true);
+      } else if (!snap.accountId) {
+        handleSessionEvent('Phiên đăng nhập không còn hiệu lực. Đã dừng hiển thị bằng chứng.', true);
+      } else {
+        handleSessionEvent('', false);
+      }
+    };
+    const onStale = () => handleSessionEvent('Tài khoản hoặc phiên đăng nhập đã thay đổi. Đã dừng hiển thị bằng chứng; vui lòng tải lại trang hoặc đăng nhập lại.', true);
+    const onUnauthorized = () => handleSessionEvent('Phiên đăng nhập không còn hiệu lực. Đã dừng hiển thị bằng chứng.', true);
+
+    window.addEventListener('tnm:account-context', onAccountContext);
+    window.addEventListener('tnm:context-stale', onStale);
+    window.addEventListener('tnm:unauthorized', onUnauthorized);
+    return () => {
+      window.removeEventListener('tnm:account-context', onAccountContext);
+      window.removeEventListener('tnm:context-stale', onStale);
+      window.removeEventListener('tnm:unauthorized', onUnauthorized);
+    };
+  }, [abortAllRequests, resetDecisionDraft, revokePreview]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        setPdfViewerOpen(false);
+      } else {
+        setNowMs(Date.now());
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
   const loadCurrent = useCallback(async () => {
+    if (!isSessionReady) return;
+    loadAbortRef.current?.abort();
+    const controller = new AbortController();
+    loadAbortRef.current = controller;
+    const seq = ++loadSeqRef.current;
+    const activeSessionKey = sessionKeyRef.current;
+    const activeKind = kindRef.current;
+
     setLoading(true);
     setError('');
     try {
-      const res = await apiClient(`${basePath}/current`);
-      if (!res.ok) {
-        setError(formatBlindError(res, 'Không kiểm tra được tác vụ duyệt hiện tại.'));
+      const res = await apiClient(`${basePath}/current`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (
+        controller.signal.aborted
+        || !mountedRef.current
+        || seq !== loadSeqRef.current
+        || sessionKeyRef.current !== activeSessionKey
+        || kindRef.current !== activeKind
+      ) {
         return;
       }
-      const currentTask = res.data && res.data.taskId ? res.data : null;
-      setTask(currentTask);
+      if (!res.ok) {
+        if (isLeaseInvalidationResponse(res)) {
+          invalidateActiveTask(formatBlindError(res, 'Không kiểm tra được tác vụ duyệt hiện tại.'));
+          if (res.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED' || res.status === 401) {
+            setSessionBlocked(true);
+          }
+        } else {
+          setError(formatBlindError(res, 'Không kiểm tra được tác vụ duyệt hiện tại.'));
+        }
+        return;
+      }
+      const currentTask = res.data && res.data.taskId && res.data.leaseToken ? res.data : null;
+      const previousTask = taskRef.current;
       if (!currentTask) {
+        invalidateActiveTask('');
+        if (previousTask?.taskId) {
+          setFeedback('Phiên giữ hồ sơ trước đó đã hết hạn hoặc không còn hiệu lực trên máy chủ. Bạn có thể nhận hồ sơ tiếp theo.');
+        }
+        return;
+      }
+      setNowMs(Date.now());
+      const sameLease = previousTask?.taskId === currentTask.taskId && previousTask?.leaseToken === currentTask.leaseToken;
+      if (!sameLease) {
         revokePreview();
+        setVideoPreview(null);
+        setMediaLoaded(false);
+        setMediaError('');
         resetDecisionDraft();
       }
+      setTask(currentTask);
     } finally {
-      setLoading(false);
+      if (
+        mountedRef.current
+        && seq === loadSeqRef.current
+        && sessionKeyRef.current === activeSessionKey
+        && kindRef.current === activeKind
+      ) {
+        setLoading(false);
+      }
     }
-  }, [basePath, resetDecisionDraft, revokePreview]);
+  }, [basePath, invalidateActiveTask, isSessionReady, resetDecisionDraft, revokePreview]);
 
   useEffect(() => {
+    abortAllRequests();
     setTask(null);
-    setError('');
     setFeedback('');
+    setLoading(false);
+    setClaiming(false);
+    setSubmitting(false);
+    setMediaLoading(false);
     setMediaLoaded(false);
     setMediaError('');
+    setVideoPreview(null);
     claimOpRef.current = { id: '' };
     revokePreview();
     resetDecisionDraft();
-    loadCurrent();
-  }, [accountId, kind, loadCurrent, resetDecisionDraft, revokePreview]);
-
-  useEffect(() => () => revokePreview(), [revokePreview]);
+    if (isSessionReady) {
+      setError('');
+      loadCurrent();
+    } else if (contextState.stale || contextMismatch || sessionBlocked) {
+      setError('Tài khoản hoặc phiên đăng nhập đã thay đổi. Đã dừng hiển thị bằng chứng; vui lòng tải lại trang hoặc đăng nhập lại.');
+    } else {
+      setError('');
+    }
+  }, [
+    abortAllRequests,
+    contextMismatch,
+    contextState.stale,
+    isSessionReady,
+    kind,
+    loadCurrent,
+    resetDecisionDraft,
+    revokePreview,
+    sessionBlocked,
+    sessionKey,
+  ]);
 
   useEffect(() => {
     if (!task?.expiresAt) return undefined;
-    setNowMs(Date.now());
-    const timer = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(timer);
+    const now = Date.now();
+    setNowMs(now);
+    const target = Date.parse(task.expiresAt);
+    if (!Number.isFinite(target) || target <= now) return undefined;
+    const interval = setInterval(() => setNowMs(Date.now()), 1000);
+    const expiryTimer = setTimeout(() => setNowMs(Date.now()), Math.max(0, target - now) + 25);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(expiryTimer);
+    };
   }, [task?.expiresAt]);
 
+  const countdown = task
+    ? formatCountdown(task.expiresAt, nowMs)
+    : { label: '00:00', expired: false, warning: false };
+
+  useEffect(() => {
+    if (!task || !countdown.expired) return;
+    evidenceAbortRef.current?.abort();
+    evidenceAbortRef.current = null;
+    evidenceSeqRef.current += 1;
+    revokePreview();
+    setVideoPreview(null);
+    setMediaLoading(false);
+    setMediaLoaded(false);
+    setEvidenceConfirmed(false);
+    decideOpRef.current = { key: '', id: '' };
+  }, [countdown.expired, revokePreview, task]);
+
   const loadCredentialEvidence = useCallback(async (activeTask) => {
-    if (!isCredential || !activeTask?.taskId || !activeTask?.leaseToken) return;
+    if (
+      !isCredential
+      || !isSessionReady
+      || !activeTask?.taskId
+      || !activeTask?.leaseToken
+      || isLeaseExpired(activeTask.expiresAt, Date.now())
+    ) {
+      revokePreview();
+      setMediaLoading(false);
+      return;
+    }
+    evidenceAbortRef.current?.abort();
+    const controller = new AbortController();
+    evidenceAbortRef.current = controller;
+    const seq = ++evidenceSeqRef.current;
+    const activeSessionKey = sessionKeyRef.current;
+    const activeKind = kindRef.current;
+
     revokePreview();
     setMediaLoading(true);
     setMediaLoaded(false);
@@ -166,43 +438,112 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
       const endpoint = `${basePath}/${encodeURIComponent(activeTask.taskId)}/evidence?leaseToken=${encodeURIComponent(activeTask.leaseToken)}`;
       const res = await apiClient(endpoint, {
         responseType: 'blob',
-        maxResponseBytes: 12 * 1024 * 1024,
+        cache: 'no-store',
+        maxResponseBytes: CREDENTIAL_MAX_BYTES,
+        signal: controller.signal,
       });
+      if (
+        controller.signal.aborted
+        || !mountedRef.current
+        || seq !== evidenceSeqRef.current
+        || sessionKeyRef.current !== activeSessionKey
+        || kindRef.current !== activeKind
+      ) {
+        return;
+      }
       if (!res.ok) {
+        if (isLeaseInvalidationResponse(res)) {
+          invalidateActiveTask(formatBlindError(res, 'Phiên giữ hồ sơ đã hết hạn hoặc không còn quyền xem bằng chứng.'));
+          if (res.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED' || res.status === 401) {
+            setSessionBlocked(true);
+          }
+          return;
+        }
         setMediaError(formatBlindError(res, 'Không tải được bằng chứng từ kho lưu trữ riêng tư.'));
         return;
       }
-      const mime = res.data.type || activeTask.document?.mimeType || '';
+      if (isLeaseExpired(activeTask.expiresAt, Date.now())) {
+        setNowMs(Date.now());
+        revokePreview();
+        return;
+      }
+      const mime = res.data?.type || activeTask.document?.mimeType || '';
+      if (!res.data?.size || !ALLOWED_CREDENTIAL_MIME_TYPES.has(mime)) {
+        setMediaError('Nội dung bằng chứng không hợp lệ hoặc định dạng không được hỗ trợ.');
+        return;
+      }
       const typedBlob = res.data.type ? res.data : new Blob([res.data], { type: mime });
-      setPreviewBlob(typedBlob);
-      setPreviewMime(mime);
+      let nextUrl = '';
       if (mime !== 'application/pdf') {
-        const nextUrl = URL.createObjectURL(typedBlob);
+        if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        nextUrl = URL.createObjectURL(typedBlob);
         previewUrlRef.current = nextUrl;
-        setPreviewUrl(nextUrl);
       } else {
         setPdfViewerOpen(false);
       }
+      setCredentialPreview({
+        url: nextUrl,
+        blob: typedBlob,
+        mime,
+        taskId: activeTask.taskId,
+        leaseToken: activeTask.leaseToken,
+        sessionKey: activeSessionKey,
+      });
       setMediaLoaded(true);
     } catch {
-      setMediaError('Không đọc được nội dung bằng chứng.');
+      if (
+        !controller.signal.aborted
+        && mountedRef.current
+        && seq === evidenceSeqRef.current
+      ) {
+        setMediaError('Không đọc được nội dung bằng chứng.');
+      }
     } finally {
-      setMediaLoading(false);
+      if (
+        !controller.signal.aborted
+        && mountedRef.current
+        && seq === evidenceSeqRef.current
+      ) {
+        setMediaLoading(false);
+      }
     }
-  }, [basePath, isCredential, revokePreview]);
+  }, [basePath, invalidateActiveTask, isCredential, isSessionReady, revokePreview]);
 
   useEffect(() => {
     setMediaLoaded(false);
     setMediaError('');
-    if (isCredential && task?.taskId && task?.leaseToken) {
+    if (isCredential && isSessionReady && task?.taskId && task?.leaseToken && !countdown.expired) {
       loadCredentialEvidence(task);
     } else {
+      evidenceAbortRef.current?.abort();
+      evidenceAbortRef.current = null;
       revokePreview();
     }
-  }, [isCredential, loadCredentialEvidence, revokePreview, task?.taskId, task?.leaseToken]);
+    return () => {
+      evidenceAbortRef.current?.abort();
+    };
+  }, [
+    countdown.expired,
+    isCredential,
+    isSessionReady,
+    loadCredentialEvidence,
+    revokePreview,
+    sessionKey,
+    task?.document?.mimeType,
+    task?.expiresAt,
+    task?.leaseToken,
+    task?.taskId,
+  ]);
 
   const handleClaimNext = async () => {
-    if (claiming) return;
+    if (claiming || !isSessionReady) return;
+    claimAbortRef.current?.abort();
+    const controller = new AbortController();
+    claimAbortRef.current = controller;
+    const seq = ++claimSeqRef.current;
+    const activeSessionKey = sessionKeyRef.current;
+    const activeKind = kindRef.current;
+
     setClaiming(true);
     setError('');
     setFeedback('');
@@ -212,18 +553,37 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
     try {
       const res = await apiClient(`${basePath}/claim-next`, {
         method: 'POST',
+        cache: 'no-store',
+        signal: controller.signal,
         body: { operationId: claimOpRef.current.id },
       });
-      if (res.ok || (res.status >= 400 && res.status < 500)) {
+      if (
+        controller.signal.aborted
+        || !mountedRef.current
+        || seq !== claimSeqRef.current
+        || sessionKeyRef.current !== activeSessionKey
+        || kindRef.current !== activeKind
+      ) {
+        return;
+      }
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
         claimOpRef.current = { id: '' };
       }
       if (!res.ok) {
+        if (res.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED' || res.status === 401) {
+          setSessionBlocked(true);
+        }
         setError(formatBlindError(res, 'Không nhận được hồ sơ tiếp theo.'));
         return;
       }
-      const nextTask = res.data && res.data.taskId ? res.data : null;
-      setTask(nextTask);
+      const nextTask = res.data && res.data.taskId && res.data.leaseToken ? res.data : null;
+      setNowMs(Date.now());
+      revokePreview();
+      setVideoPreview(null);
+      setMediaLoaded(false);
+      setMediaError('');
       resetDecisionDraft();
+      setTask(nextTask);
       if (!nextTask) {
         setFeedback(
           isCredential
@@ -232,13 +592,27 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
         );
       }
     } finally {
-      setClaiming(false);
+      if (
+        mountedRef.current
+        && seq === claimSeqRef.current
+        && sessionKeyRef.current === activeSessionKey
+        && kindRef.current === activeKind
+      ) {
+        setClaiming(false);
+      }
     }
   };
 
+  const mediaViewedReady = Boolean(!countdown.expired && (mediaLoaded || task?.evidenceViewed));
+
   const handleDecide = async (event) => {
     event.preventDefault();
-    if (!task?.taskId || !task?.leaseToken || submitting) return;
+    if (!isSessionReady || !task?.taskId || !task?.leaseToken || submitting) return;
+    if (countdown.expired || isLeaseExpired(task.expiresAt, Date.now())) {
+      setNowMs(Date.now());
+      invalidateActiveTask('Phiên giữ hồ sơ (lease) đã hết hạn. Đã dừng hiển thị bằng chứng; hãy kiểm tra tác vụ hiện tại trước khi tiếp tục.');
+      return;
+    }
     const trimmedReason = reason.trim();
     if (trimmedReason.length < 10 || trimmedReason.length > maxReasonLength) {
       setError(`Lý do quyết định phải từ 10 đến ${maxReasonLength} ký tự.`);
@@ -267,17 +641,38 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
           reason: trimmedReason,
         };
 
+    const seq = ++decideSeqRef.current;
+    const activeSessionKey = sessionKeyRef.current;
+    const activeKind = kindRef.current;
+    const decidedTaskId = task.taskId;
+
     setSubmitting(true);
     setError('');
     try {
-      const res = await apiClient(`${basePath}/${encodeURIComponent(task.taskId)}/decide`, {
+      const res = await apiClient(`${basePath}/${encodeURIComponent(decidedTaskId)}/decide`, {
         method: 'POST',
+        cache: 'no-store',
         body: payload,
       });
-      if (res.ok || (res.status >= 400 && res.status < 500)) {
+      if (
+        !mountedRef.current
+        || seq !== decideSeqRef.current
+        || sessionKeyRef.current !== activeSessionKey
+        || kindRef.current !== activeKind
+      ) {
+        return;
+      }
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
         decideOpRef.current = { key: '', id: '' };
       }
       if (!res.ok) {
+        if (isLeaseInvalidationResponse(res)) {
+          invalidateActiveTask(formatBlindError(res, 'Phiên giữ hồ sơ đã hết hạn hoặc không còn hiệu lực.'));
+          if (res.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED' || res.status === 401) {
+            setSessionBlocked(true);
+          }
+          return;
+        }
         setError(formatBlindError(res, 'Không gửi được quyết định kiểm duyệt.'));
         return;
       }
@@ -286,46 +681,130 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
       const authNote = isCredential && decision === 'approved'
         ? ' Chứng chỉ vẫn chưa được xác thực thật giả. Gia sư có thể tự bật công bố khi sẵn sàng.'
         : '';
-      setFeedback(`${CONTENT_STATUS_LABELS[resultStatus] || 'Đã ghi nhận quyết định'} cho tác vụ ${task.taskId}.${cleanupNote}${authNote}`);
-      setTask(null);
-      revokePreview();
-      resetDecisionDraft();
+      invalidateActiveTask('');
+      setFeedback(`${CONTENT_STATUS_LABELS[resultStatus] || 'Đã ghi nhận quyết định'} cho tác vụ ${decidedTaskId}.${cleanupNote}${authNote}`);
     } finally {
-      setSubmitting(false);
+      if (
+        mountedRef.current
+        && seq === decideSeqRef.current
+        && sessionKeyRef.current === activeSessionKey
+        && kindRef.current === activeKind
+      ) {
+        setSubmitting(false);
+      }
     }
   };
 
-  const countdown = formatCountdown(task?.expiresAt, nowMs);
-  const mediaViewedReady = Boolean(mediaLoaded || task?.evidenceViewed);
   useEffect(() => {
-    if (isCredential || !task?.taskId || !task.leaseToken || countdown.expired) return;
+    if (
+      isCredential
+      || !isSessionReady
+      || !task?.taskId
+      || !task.leaseToken
+      || countdown.expired
+      || isLeaseExpired(task.expiresAt, Date.now())
+    ) {
+      setVideoPreview(null);
+      return undefined;
+    }
     const controller = new AbortController();
+    const activeSessionKey = sessionKeyRef.current;
+    const activeKind = kindRef.current;
+    const activeTask = task;
     let url;
     setMediaLoading(true);
     setMediaError('');
     void (async () => {
       try {
-        const result = await reviewVideoContent(task, controller.signal);
-        if (controller.signal.aborted) return;
+        const result = await reviewVideoContent(activeTask, controller.signal);
+        if (
+          controller.signal.aborted
+          || !mountedRef.current
+          || sessionKeyRef.current !== activeSessionKey
+          || kindRef.current !== activeKind
+        ) {
+          return;
+        }
         if (result.ok) {
+          if (isLeaseExpired(activeTask.expiresAt, Date.now())) {
+            setNowMs(Date.now());
+            return;
+          }
           url = URL.createObjectURL(result.data);
-          setVideoPreview({ url, task, accountId });
+          setVideoPreview({
+            url,
+            taskId: activeTask.taskId,
+            leaseToken: activeTask.leaseToken,
+            sessionKey: activeSessionKey,
+          });
+        } else if (isLeaseInvalidationResponse(result)) {
+          invalidateActiveTask(formatBlindError(result, 'Phiên giữ video đã hết hạn hoặc không còn quyền phát.'));
+          if (result.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED' || result.status === 401) {
+            setSessionBlocked(true);
+          }
         } else {
           setMediaError(formatBlindError(result, 'Không tải được video. Hãy kiểm tra lại tác vụ.'));
         }
       } catch {
-        if (!controller.signal.aborted) setMediaError('Không đọc được video. Hãy kiểm tra lại tác vụ.');
+        if (!controller.signal.aborted && mountedRef.current) {
+          setMediaError('Không đọc được video. Hãy kiểm tra lại tác vụ.');
+        }
       } finally {
-        if (!controller.signal.aborted) setMediaLoading(false);
+        if (
+          !controller.signal.aborted
+          && mountedRef.current
+          && sessionKeyRef.current === activeSessionKey
+          && kindRef.current === activeKind
+        ) {
+          setMediaLoading(false);
+        }
       }
     })();
     return () => {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [accountId, countdown.expired, isCredential, task]);
-  const videoUrl = !countdown.expired && videoPreview?.task === task && videoPreview?.accountId === accountId
-    ? videoPreview.url : '';
+  }, [
+    countdown.expired,
+    invalidateActiveTask,
+    isCredential,
+    isSessionReady,
+    sessionKey,
+    task?.expiresAt,
+    task?.leaseToken,
+    task?.taskId,
+    task?.video?.mimeType,
+    task?.video?.sizeBytes,
+  ]);
+
+  const activeCredentialPreview = (
+    isCredential
+    && isSessionReady
+    && !countdown.expired
+    && task?.taskId
+    && task?.leaseToken
+    && credentialPreview?.taskId === task.taskId
+    && credentialPreview?.leaseToken === task.leaseToken
+    && credentialPreview?.sessionKey === sessionKey
+  )
+    ? credentialPreview
+    : null;
+  const previewUrl = activeCredentialPreview?.url || '';
+  const previewBlob = activeCredentialPreview?.blob || null;
+  const previewMime = activeCredentialPreview?.mime || '';
+
+  const videoUrl = (
+    !isCredential
+    && isSessionReady
+    && !countdown.expired
+    && task?.taskId
+    && task?.leaseToken
+    && videoPreview?.taskId === task.taskId
+    && videoPreview?.leaseToken === task.leaseToken
+    && videoPreview?.sessionKey === sessionKey
+  )
+    ? videoPreview.url
+    : '';
 
   const checkEntries = useMemo(() => {
     if (!task?.checks || typeof task.checks !== 'object') return [];
@@ -346,7 +825,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
             type="button"
             size="sm"
             variant="secondary"
-            disabled={loading || claiming || submitting}
+            disabled={!isSessionReady || loading || claiming || submitting}
             onClick={loadCurrent}
           >
             <RefreshCw size={15} /> Kiểm tra tác vụ hiện tại
@@ -356,7 +835,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
               type="button"
               size="sm"
               variant="primary"
-              disabled={loading || claiming}
+              disabled={!isSessionReady || loading || claiming}
               onClick={handleClaimNext}
             >
               {claiming ? 'Đang nhận hồ sơ…' : 'Nhận hồ sơ tiếp theo'}
@@ -386,19 +865,19 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
 
       {loading && !task && <p role="status">Đang kiểm tra hàng chờ ẩn danh…</p>}
 
-      {!loading && !task && (
+      {!loading && !task && isSessionReady && (
         <div className="admin-blind-empty">
           <div className="admin-blind-empty__icon">
             {isCredential ? <FileCheck2 size={28} /> : <Video size={28} />}
           </div>
           <h3>Chưa có tác vụ đang giữ</h3>
           <p>
-            Nhấn <strong>Nhận hồ sơ tiếp theo</strong> để hệ thống cấp một lease 15 phút duy nhất cho chứng chỉ hoặc video cần kiểm duyệt.
+            Nhấn <strong>Nhận hồ sơ tiếp theo</strong> để hệ thống cấp một phiên giữ 15 phút duy nhất cho chứng chỉ hoặc video cần kiểm duyệt.
           </p>
         </div>
       )}
 
-      {task && (
+      {task && isSessionReady && (
         <div className="admin-blind-task-grid">
           <div className="admin-blind-preview-card">
             <div className="admin-blind-task-meta">
@@ -475,7 +954,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                     type="button"
                     size="sm"
                     variant="secondary"
-                    disabled={mediaLoading}
+                    disabled={mediaLoading || countdown.expired || submitting}
                     onClick={() => loadCredentialEvidence(task)}
                   >
                     {mediaLoading ? 'Đang tải…' : 'Tải lại bằng chứng'}
@@ -489,7 +968,11 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                 </p>
               )}
 
-              {isCredential ? (
+              {countdown.expired ? (
+                <p className="admin-blind-viewer__placeholder" role="status">
+                  Phiên giữ hồ sơ (00:00) đã hết hạn. Đã dừng hiển thị bằng chứng để bảo vệ dữ liệu riêng tư; hãy nhấn “Kiểm tra tác vụ hiện tại” để làm mới.
+                </p>
+              ) : isCredential ? (
                 mediaLoading ? (
                   <p className="admin-blind-viewer__placeholder" role="status">Đang giải mã và tải bằng chứng an toàn…</p>
                 ) : previewMime === 'application/pdf' && previewBlob ? (
@@ -507,6 +990,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                   <img
                     src={previewUrl}
                     alt="Tài liệu chứng chỉ ẩn danh"
+                    referrerPolicy="no-referrer"
                     className="admin-blind-preview__img"
                   />
                 ) : (
@@ -525,7 +1009,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                     onError={() => setMediaError('Không phát được video. Hãy kiểm tra lại tác vụ.')}
                   />
                 </div>
-              ) : !countdown.expired && mediaLoading ? <p role="status">Đang tải video…</p> : null}
+              ) : mediaLoading ? <p className="admin-blind-viewer__placeholder" role="status">Đang tải video…</p> : null}
             </div>
           </div>
 
@@ -533,8 +1017,8 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
             <h3>Quyết định kiểm duyệt nội dung</h3>
             <p className="admin-blind-decision-card__hint">
               {countdown.expired
-                ? 'Lease đã hết hạn (00:00). Nhấn "Kiểm tra tác vụ hiện tại" trước khi gửi quyết định.'
-                : 'Xem kỹ bằng chứng trước khi chọn chấp nhận hoặc từ chối. Quyết định ghi nhận theo operationId chống gửi trùng.'}
+                ? 'Phiên giữ hồ sơ đã hết hạn (00:00). Nhấn "Kiểm tra tác vụ hiện tại" trước khi tiếp tục.'
+                : 'Xem kỹ bằng chứng trước khi chọn chấp nhận hoặc từ chối. Hệ thống tự động chống gửi trùng lặp quyết định.'}
             </p>
 
             <div className="admin-blind-decision-options" role="radiogroup" aria-label="Kết quả kiểm duyệt">
@@ -544,6 +1028,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                   name={`blind-decision-${kind}`}
                   value="approved"
                   checked={decision === 'approved'}
+                  disabled={submitting || countdown.expired}
                   onChange={() => setDecision('approved')}
                 />
                 <span>
@@ -562,6 +1047,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                   name={`blind-decision-${kind}`}
                   value="rejected"
                   checked={decision === 'rejected'}
+                  disabled={submitting || countdown.expired}
                   onChange={() => setDecision('rejected')}
                 />
                 <span>
@@ -578,6 +1064,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                 rows={4}
                 value={reason}
                 maxLength={maxReasonLength}
+                disabled={submitting || countdown.expired}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Ghi rõ lý do đạt chuẩn hiển thị hoặc lý do từ chối (mờ, cắt góc, chứa nội dung không phù hợp)..."
               />
@@ -589,7 +1076,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                 type="checkbox"
                 checked={evidenceConfirmed}
                 onChange={(e) => setEvidenceConfirmed(e.target.checked)}
-                disabled={!mediaViewedReady}
+                disabled={!mediaViewedReady || countdown.expired || submitting}
               />
               <span>
                 Tôi xác nhận đã xem toàn bộ {isCredential ? 'tài liệu chứng chỉ' : 'video giới thiệu'} để đánh giá nội dung
@@ -603,6 +1090,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
                 variant={decision === 'rejected' ? 'secondary' : 'primary'}
                 disabled={
                   submitting
+                  || !isSessionReady
                   || countdown.expired
                   || !mediaViewedReady
                   || !evidenceConfirmed
@@ -621,7 +1109,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
         </div>
       )}
 
-      {pdfViewerOpen && previewBlob && (
+      {!countdown.expired && isSessionReady && pdfViewerOpen && previewBlob && (
         <CredentialPreview
           blob={previewBlob}
           fileName={`chung-chi-${task?.taskId || 'an-danh'}.pdf`}

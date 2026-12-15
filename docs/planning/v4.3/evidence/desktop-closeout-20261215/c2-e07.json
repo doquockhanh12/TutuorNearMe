@@ -1,0 +1,11 @@
+{
+  "runId": "desktop-closeout-20261215-c2-e07",
+  "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+  "status": "PASS",
+  "tests": {
+    "TE-E07-01": "PASS",
+    "TE-E07-02": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.tap",
+  "sha256": "4bb1fb590979154091a2cde1b5350abcc683835eb686af481dcdd1ca38e5cae8"
+}

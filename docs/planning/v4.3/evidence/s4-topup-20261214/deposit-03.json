@@ -1,0 +1,10 @@
+{
+  "runId": "s4-topup-20261214-deposit-03",
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "status": "PASS",
+  "tests": {
+    "FIN-04": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-topup-20261214/deposit-03.tap",
+  "sha256": "50fd45bedbeb81f571e5a8ffc1021c60edac9272bb598294f5364a7dc2070c09"
+}

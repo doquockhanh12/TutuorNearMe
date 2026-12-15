@@ -1,0 +1,18 @@
+TAP version 13
+# (node:48492) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: Admin /admin/users filters learner, inspects detail/history, suspends and reactivates target across reloads
+ok 1 - Admin /admin/users filters learner, inspects detail/history, suspends and reactivates target across reloads
+  ---
+  duration_ms: 17140.2884
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19763.4791

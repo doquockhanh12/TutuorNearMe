@@ -1,0 +1,48 @@
+{
+  "build": "s4:035e2768f2bfcead071594782440bb468ff40253da4af20725d8e0ba34049c25",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "27bba3de8e7096831698ce904c743a9920b93a5ae3b2410b330f0a3b5ee06430"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 630,
+      "sha256": "1d04b638589ac084618544731fcf20a12cf4c1816bb3c69cceceee7434c6fdf2"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-e07-fixture.mjs",
+      "sha256": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-historical-finance.live.test.mjs",
+      "sha256": "1b7530f25033d7fd066288ef1cdff05c83994697091afd46f42ea233f5cd4153"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-income-period.live.test.mjs",
+      "sha256": "ea49704c0250c26c978f9ec1316b24ef8500f26ac2d7baa215fc8bcfbc9b937e"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b6-history.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "f49bf86f728045005f8a5378f73998f640f2f350024087c10f73fe05ae334c19",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-income-period.live.test.mjs apps/web/tests/v4/s4-historical-finance.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

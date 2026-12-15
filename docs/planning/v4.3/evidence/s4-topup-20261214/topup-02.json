@@ -1,0 +1,11 @@
+{
+  "runId": "s4-topup-20261214-topup-02",
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "status": "PASS",
+  "tests": {
+    "FIN-04": "PASS",
+    "FIN-07": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-topup-20261214/topup-02.tap",
+  "sha256": "3d37613d53ade37e974c63c59ece0c20fa0a9fe9289d01a43a5710f5935ea3f6"
+}

@@ -1,0 +1,171 @@
+TAP version 13
+# (node:49728) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: T-API-020-WEB-LIVE: admin HTTP 500 shows requestId without demo
+ok 1 - T-API-020-WEB-LIVE: admin HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 15175.4868
+  type: 'test'
+  ...
+# Subtest: T-API-025-WEB-LIVE: admin HTTP 500 shows requestId without demo
+ok 2 - T-API-025-WEB-LIVE: admin HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1954.6183
+  type: 'test'
+  ...
+# Subtest: T-API-026-WEB-LIVE: admin HTTP 500 shows requestId without demo
+ok 3 - T-API-026-WEB-LIVE: admin HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1976.4133
+  type: 'test'
+  ...
+# Subtest: T-API-027-WEB-LIVE: admin HTTP 500 shows requestId without demo
+ok 4 - T-API-027-WEB-LIVE: admin HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1949.8683
+  type: 'test'
+  ...
+# Subtest: T-API-028-WEB-LIVE: admin HTTP 500 shows requestId without demo
+ok 5 - T-API-028-WEB-LIVE: admin HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 2107.6818
+  type: 'test'
+  ...
+# Subtest: T-API-029-WEB-LIVE: admin HTTP 500 shows requestId without demo
+ok 6 - T-API-029-WEB-LIVE: admin HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1194.9503
+  type: 'test'
+  ...
+# Subtest: T-API-146-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 7 - T-API-146-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1243.5363
+  type: 'test'
+  ...
+# Subtest: T-API-149-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 8 - T-API-149-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1207.3519
+  type: 'test'
+  ...
+# Subtest: T-API-150-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 9 - T-API-150-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1043.9749
+  type: 'test'
+  ...
+# Subtest: T-API-148-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 10 - T-API-148-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 2063.1536
+  type: 'test'
+  ...
+# Subtest: T-API-147-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 11 - T-API-147-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 2012.1767
+  type: 'test'
+  ...
+# Subtest: T-API-102-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 12 - T-API-102-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1045.9538
+  type: 'test'
+  ...
+# Subtest: T-API-103-WEB-LIVE: HTTP 500 shows requestId without demo
+ok 13 - T-API-103-WEB-LIVE: HTTP 500 shows requestId without demo
+  ---
+  duration_ms: 1032.4432
+  type: 'test'
+  ...
+# (node:27256) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# {"startupScriptBytes":1746408,"adminApiWorkspaceBytes":171887,"lazyPanelJsBytes":25033,"startupLoadMs":488,"clickToHeadingMs":629,"lcpMs":500,"cls":0.0076}
+# Subtest: A) admin/finance 1440 overview performance & lazy tutor-rewards JS
+ok 14 - A) admin/finance 1440 overview performance & lazy tutor-rewards JS
+  ---
+  duration_ms: 16804.3579
+  type: 'test'
+  ...
+# Subtest: B) API-050 and API-117 GET 500 errors render requestId without demo data
+ok 15 - B) API-050 and API-117 GET 500 errors render requestId without demo data
+  ---
+  duration_ms: 2806.4109
+  type: 'test'
+  ...
+# (node:41784) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: API-117 Tutor reward status: auth, role, query and private read
+ok 16 - API-117 Tutor reward status: auth, role, query and private read
+  ---
+  duration_ms: 14614.0807
+  type: 'test'
+  ...
+# Subtest: API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+ok 17 - API-118 Tutor reward cycle: auth, role, UUID, ownership missing
+  ---
+  duration_ms: 108.1517
+  type: 'test'
+  ...
+# Subtest: API-050 Admin review queue: auth, role, query and private read
+ok 18 - API-050 Admin review queue: auth, role, query and private read
+  ---
+  duration_ms: 159.503
+  type: 'test'
+  ...
+# Subtest: API-051 Admin tutor detail: auth, role, UUID and private read
+ok 19 - API-051 Admin tutor detail: auth, role, UUID and private read
+  ---
+  duration_ms: 135.5836
+  type: 'test'
+  ...
+# Subtest: API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+ok 20 - API-188 decision guard: auth, role, CSRF, DTO and immutable amounts
+  ---
+  duration_ms: 316.9129
+  type: 'test'
+  ...
+# Subtest: TE-E07-04 Tutor desktop requests the Tutor Rewards API
+ok 21 - TE-E07-04 Tutor desktop requests the Tutor Rewards API
+  ---
+  duration_ms: 649.2932
+  type: 'test'
+  ...
+# Subtest: TE-E11-04 Admin rewards tab requests the Admin Rewards API
+ok 22 - TE-E11-04 Admin rewards tab requests the Admin Rewards API
+  ---
+  duration_ms: 729.4736
+  type: 'test'
+  ...
+# (node:624) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+ok 23 - FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+  ---
+  duration_ms: 17000.1106
+  type: 'test'
+  ...
+# Subtest: FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+ok 24 - FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+  ---
+  duration_ms: 2657.4252
+  type: 'test'
+  ...
+# (node:25540) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: [API-101, API-102, API-264, API-266][FIN-05, FIN-24] Wallet deposit /process lost-response recovery on desktop
+ok 25 - [API-101, API-102, API-264, API-266][FIN-05, FIN-24] Wallet deposit /process lost-response recovery on desktop
+  ---
+  duration_ms: 15127.8169
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123061.8377

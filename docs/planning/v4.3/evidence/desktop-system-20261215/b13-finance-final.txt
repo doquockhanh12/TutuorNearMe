@@ -1,0 +1,25 @@
+ok 1 - FIN-09 short balance leaves no phantom class/hold; concurrent accept binds one winner, one hold, four unique sessions and safe replays
+ok 2 - TE-E07-01 + TF-WALLET-01: desktop sandbox deposit, class HOLD, clean settlement, fee snapshot, payout cancel and valid payout (FIN-08/12/16)
+ok 3 - TE-E07-02: signed simulator replay and disabled PayOS preserve one credit
+ok 4 - S4 DV-25 FIN-12 platform fee change isolates class fee snapshots across settlement
+ok 5 - FIN-10: funding expiry releases unscheduled reservation once after retry
+ok 6 - DV-24: concurrent fund race allows single reserve and idempotent retry
+ok 7 - S4 FIN-15 API: posted income types, period boundaries, and pending/held/refund exclusion
+ok 8 - S4 FIN-15 Desktop UI: Income tab, period & machine timezone switch (VN vs UTC), ledger & detail parity
+ok 9 - S4 FIN-15 labels: real tutorTransactionLabel source maps posted contract types clearly (no false-green)
+ok 10 - FIN-17: invalid amounts blocked, 0.50 prompts 409, edit invalidates prompt
+ok 11 - FIN-17: decline remainder sends false -> 200 no_payout, no ledger writes
+ok 12 - FIN-17: accept remainder sends true -> 503 FRACTIONAL_PAYOUT_UNAVAILABLE, no ledger writes
+ok 13 - [API-269, API-270][T-API-269-AUTH-CSRF, T-API-269-SCOPE-OWN, T-API-270-AUTH-CSRF, T-API-270-SCOPE-OWN][simulated] CSRF, Origin, forged account context, and role boundaries leave ledger untouched
+ok 14 - [API-269, API-270][T-API-269-DTO-400, T-API-270-DTO-400][simulated] bad DTO, malformed IDs, unexpected query params, and unknown cancel ID
+ok 15 - [API-269][T-API-269-MUTATION, FIN-16][simulated] held/disputed escrows and test credits are non-withdrawable; no self-settlement; fractional-declined reserves whole VND only
+ok 16 - [API-269, API-270][T-API-269-RACE-STATE, T-API-270-RACE-STATE, T-API-270-SCOPE-OWN, FIN-16][simulated] atomic reserve race, payload conflict, UNKNOWN webhook remains held, cross-owner cancel 404, and concurrent cancel releases once
+ok 17 - [API-269, API-270][T-API-269-WEB-SYNC, T-API-270-WEB-SYNC, FIN-16][simulated] desktop /tutor/wallet: fractional keep-remainder, unconfirmed /process stays held without blind retry, server status governs buttons, paid cancel 409, reload and drift=0
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196083.0356

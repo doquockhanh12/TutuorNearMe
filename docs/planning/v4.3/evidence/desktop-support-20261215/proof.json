@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d",
+  "criteria": "docs/planning/v4.3/evidence/desktop-support-20261215/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/desktop-support-20261215/c4-verified.json",
+    "docs/planning/v4.3/evidence/desktop-support-20261215/c4-support.json"
+  ]
+}

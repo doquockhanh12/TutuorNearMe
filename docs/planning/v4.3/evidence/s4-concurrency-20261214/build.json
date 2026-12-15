@@ -1,0 +1,108 @@
+{
+  "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "c29b82c0e50e4052d9f6961028c7ce93d33ef034fa65a7205acb38853ff636c2"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 408,
+      "sha256": "d4f28921ccc382e7ca21bd3d41ca8f9e1fcaaadab835122871477f3b0ee47732"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 414,
+      "sha256": "5c4e4bf3a11f1e5075db4d063bb9f889738206d77a4f154454aff66542a04642"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-accept-balance.live.test.mjs",
+      "sha256": "b4fb7e6756c0c88f0dcdf5e667395374cd5eab43ae61a87c755a19af7420d9fc"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-account-routes.live.test.mjs",
+      "sha256": "4336cfbb8f8fdb93ecf09f06954d8582c95e9cc30f7ba16575c584e9d7b1a022"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-deposit-limits.live.test.mjs",
+      "sha256": "701a6a11a96af40be64734360b6c5c8c6589a92c190e94932f3b903e616ba0bf"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-01.live.test.mjs",
+      "sha256": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-02.live.test.mjs",
+      "sha256": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-fee-change.live.test.mjs",
+      "sha256": "d318f4d5724457f3a1241c62afe90047d313f959f4a290aaba37444be0a85281"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "sha256": "f5d26e6949b7c3c4896e890336e9e26fda49251509267920cb9db5dc08cbad11"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-race.live.test.mjs",
+      "sha256": "01099bf6c8bb06bfa326395c1a5e75a4f5957790073cb1ab4b80e6f5bb806e96"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payments.live.test.mjs",
+      "sha256": "fe89f04adfd477003a12908f3dc3db9dcde68b6c90aff59bba60f60434573458"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-choice.live.test.mjs",
+      "sha256": "1ee77759f50a1d27c93f3ee1a18ab3e971348c75ec74abd1e660f18311780ace"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-requests.live.test.mjs",
+      "sha256": "bfd5c5d60823cd37b93d71477d322c63aa46a56406a1f00afe7eb171779fe1d2"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-guards.live.test.mjs",
+      "sha256": "68187d2ff7f68bc7eeada392603817e41987c7b01dce94ce47596826d560f2c8"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-history.live.test.mjs",
+      "sha256": "c749b82a4c29e3e29d0c41248c17d9efb8c54bd7afa8738ca89d15bc77b4992a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-network.live.test.mjs",
+      "sha256": "980b22f1c12eb0d8349b3aa388612ce8b02bec640cc9efa09432388faa47c615"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs",
+      "sha256": "0e39533e9363f17f54c9ccfeb53e45b591f1bd333c9ecd597a0dafdd6ab682bf"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-wallet-reads.live.test.mjs",
+      "sha256": "efbfe3a60a97652cc8df297c97d587074c0f0841f167e22904666a6e743cac73"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b2-payout.tap",
+      "pass": 14,
+      "tests": 14,
+      "sha256": "4555de038b0b76e016854f361f787f5709150231eb08a6d52719821f37417fe6",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-payout-requests.live.test.mjs apps/web/tests/v4/s4-accept-balance.live.test.mjs apps/web/tests/v4/s4-e07-01.live.test.mjs apps/web/tests/v4/s4-e07-02.live.test.mjs apps/web/tests/v4/s4-fee-change.live.test.mjs apps/web/tests/v4/s4-payout-choice.live.test.mjs apps/web/tests/v4/s4-funding-race.live.test.mjs apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b2-wallet.tap",
+      "pass": 24,
+      "tests": 24,
+      "sha256": "205420875ad92b713feba45ab6ab3bc1e592c4a46b2c9416fdb583216f826f31",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-wallet-guards.live.test.mjs apps/web/tests/v4/s4-payments.live.test.mjs apps/web/tests/v4/s4-deposit-limits.live.test.mjs apps/web/tests/v4/s4-wallet-history.live.test.mjs apps/web/tests/v4/s4-wallet-network.live.test.mjs apps/web/tests/v4/s4-wallet-payment-detail.live.test.mjs apps/web/tests/v4/s4-wallet-reads.live.test.mjs apps/web/tests/v4/s4-account-routes.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

@@ -130,7 +130,9 @@ test('LRN-01..13 & TUT-01..12 structural and data invariants hold across DEMO & 
   assert.ok(searchSrc.includes('appliedDemoFilters'));
 
   const dashboardSrc = readWeb('features/learner/LearnerDashboard.jsx');
-  assert.ok(dashboardSrc.includes('Buổi hoàn tất (6 tháng)'));
+  assert.match(dashboardSrc, /const visibleCompleted = activeClasses\.reduce\(\(total, item\) => total \+ item\.completed, 0\)/);
+  assert.match(dashboardSrc, /<strong>\{visibleCompleted\}<\/strong>\s*<span>Buổi hoàn tất trong lớp đang hiển thị<\/span>/);
+  assert.match(dashboardSrc, /return \(ongoing\.length > 0 \? ongoing : allItems\)\.slice\(0, 4\)/);
 
   const postClassSrc = readWeb('features/learner/LearnerPostClass.jsx');
   assert.ok(postClassSrc.includes('learner-registrant-strip'));
@@ -218,7 +220,13 @@ test('ADM-01..16 RBAC separation, Admin API actions, catalog tree, policies & fo
   assert.ok(adminApiSrc.includes("open: 'Đang mở'"));
   assert.ok(adminApiSrc.includes('formatDateTime'));
   assert.ok(adminApiSrc.includes("'moderation'"));
-  assert.ok(adminApiSrc.includes("'decision'"));
+  assert.match(adminApiSrc, /finance && tab === 'summary' && <FinanceDisputesPanel/);
+  const financeDisputesSrc = readWeb('features/admin/FinanceDisputesPanel.jsx');
+  assert.match(financeDisputesSrc, /isCanonicalCase \? \(\s*<AdminAppealDecision/);
+  const appealDecisionSrc = readWeb('features/admin/AdminAppealDecision.jsx');
+  assert.ok(appealDecisionSrc.includes('/api/admin/finance/disputes/${encodeURIComponent(disputeId)}/resolve'));
+  assert.match(appealDecisionSrc, /method: 'POST'/);
+  assert.doesNotMatch(appealDecisionSrc, /\/api\/admin\/appeals\/\$\{/);
   assert.ok(adminApiSrc.includes("'rewards'"));
   assert.equal(adminApiSrc.includes("color: '#64748B'"), false);
 

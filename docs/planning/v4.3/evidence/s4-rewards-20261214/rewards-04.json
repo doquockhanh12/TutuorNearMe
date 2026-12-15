@@ -1,0 +1,27 @@
+{
+  "runId": "s4-rewards-20261214-rewards-04",
+  "build": "s4:59295c695648b2ebbf5ecf0156c7b9fed41ecf1941cf59038e6fbb2171d28633",
+  "status": "PASS",
+  "tests": {
+    "T-API-050-CONTRACT": "PASS",
+    "T-API-050-AUTH-RBAC": "PASS",
+    "T-API-050-QUERY-EDGE": "PASS",
+    "T-API-050-WEB-LIVE": "PASS",
+    "T-API-051-CONTRACT": "PASS",
+    "T-API-051-AUTH-RBAC": "PASS",
+    "T-API-051-SCOPE-ID": "PASS",
+    "T-API-051-WEB-LIVE": "PASS",
+    "T-API-118-CONTRACT": "PASS",
+    "T-API-118-AUTH-RBAC": "PASS",
+    "T-API-118-SCOPE-ID": "PASS",
+    "T-API-118-WEB-LIVE": "PASS",
+    "T-API-188-MUTATION": "PASS",
+    "T-API-188-AUTH-CSRF": "PASS",
+    "T-API-188-DTO-400": "PASS",
+    "T-API-188-SCOPE-OWN": "PASS",
+    "T-API-188-RACE-STATE": "PASS",
+    "T-API-188-WEB-SYNC": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-rewards-20261214/rewards-04.tap",
+  "sha256": "6fc0c447bb6f81011d1e7679f3b526541f6e7f6bfc377bcc1b5a67289490b31f"
+}

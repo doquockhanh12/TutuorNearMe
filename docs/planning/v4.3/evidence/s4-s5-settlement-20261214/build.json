@@ -1,0 +1,84 @@
+{
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "6604a25880cf076dc80256b4261531b662b9ee055fc43b630f2cc74c6da8aa00"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 710,
+      "sha256": "01101beb6af66eb627b0e5cb247b50bc7d12dd40cd7fd72c446ec345f7c3f91d"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/appeal-closeout.live.test.mjs",
+      "sha256": "582f3ded2a83d57ca16ecd660d67b3db1ebabd1454da60940b7c627f3a94d08a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-accept-balance.live.test.mjs",
+      "sha256": "b4fb7e6756c0c88f0dcdf5e667395374cd5eab43ae61a87c755a19af7420d9fc"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-01.live.test.mjs",
+      "sha256": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-02.live.test.mjs",
+      "sha256": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-fixture.mjs",
+      "sha256": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-fee-change.live.test.mjs",
+      "sha256": "d318f4d5724457f3a1241c62afe90047d313f959f4a290aaba37444be0a85281"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "sha256": "f5d26e6949b7c3c4896e890336e9e26fda49251509267920cb9db5dc08cbad11"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-funding-race.live.test.mjs",
+      "sha256": "01099bf6c8bb06bfa326395c1a5e75a4f5957790073cb1ab4b80e6f5bb806e96"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-choice.live.test.mjs",
+      "sha256": "1ee77759f50a1d27c93f3ee1a18ab3e971348c75ec74abd1e660f18311780ace"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-payout-requests.live.test.mjs",
+      "sha256": "bfd5c5d60823cd37b93d71477d322c63aa46a56406a1f00afe7eb171779fe1d2"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b8-payout.tap",
+      "pass": 14,
+      "tests": 14,
+      "sha256": "6bd338b205235de0414468c761e5267cf55b98a0dda47d61f9d9b0f187264471",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-payout-requests.live.test.mjs apps/web/tests/v4/s4-accept-balance.live.test.mjs apps/web/tests/v4/s4-e07-01.live.test.mjs apps/web/tests/v4/s4-e07-02.live.test.mjs apps/web/tests/v4/s4-fee-change.live.test.mjs apps/web/tests/v4/s4-payout-choice.live.test.mjs apps/web/tests/v4/s4-funding-race.live.test.mjs apps/web/tests/v4/s4-funding-expiry.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "w15-e07second.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "04dd9f13d60dd4bdb9d0d68cebc169e05d388db11e9690199d83c9c306360ca4",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/appeal-closeout.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "runId": "desktop-admin-20261215-c3-super",
+  "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+  "status": "PASS",
+  "tests": {
+    "DV-28": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.tap",
+  "sha256": "60ae17e56c72962514c5b17a81179fd3079a95c3c7ba68430cf767fd9db2c03a"
+}

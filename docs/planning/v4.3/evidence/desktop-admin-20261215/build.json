@@ -1,0 +1,204 @@
+{
+  "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "2a444043fe24f7623637af984e61d8f74cffc2d98988318b0d172c83ddee91f9"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "785d50087723da286653c56651d38f13505a9daebe95845a0e4b96865a69a003"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 984,
+      "sha256": "331a45522dbf264ec7131c49dd2a9d0c104f5add9d3a604e4e358742041f1768"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/src/components/userAvatarMenuModel.js",
+      "sha256": "9b24aa6ee4aab34e417a8985c96cd034020c518cbfee1fc6e994b962a4b06a58"
+    },
+    {
+      "path": "apps/web/tests/absence-boundary.live.test.mjs",
+      "sha256": "cb71482d8abfc9f94476804a13612c86a007e3d54a0ead4e0174c96852ff0180"
+    },
+    {
+      "path": "apps/web/tests/admin-avatar-access.test.js",
+      "sha256": "15069c7d7d117b1c79eb71a9a7f08c8d64e066af70c5987f9f7366a86a5f9c17"
+    },
+    {
+      "path": "apps/web/tests/admin-directory.live.test.mjs",
+      "sha256": "4ee762129eb3576363b931f765d950dad5321d744eae2ff7c37c046c58818a26"
+    },
+    {
+      "path": "apps/web/tests/admin-moderation-actions.live.test.mjs",
+      "sha256": "07ce0ae6acf50ec347a0a18266f901ea932953229b426b5064aba3fd34c317da"
+    },
+    {
+      "path": "apps/web/tests/admin-system-boundaries.live.test.mjs",
+      "sha256": "70d5f49aad247e0d866ed5fd21f915a106b30c703cae29adb1b07d5b0073c4b6"
+    },
+    {
+      "path": "apps/web/tests/appeal-closeout.live.test.mjs",
+      "sha256": "562a6a1bf1856ea44269f832ef7c04b041e7d8d263c1bffe29cf8e824f46f977"
+    },
+    {
+      "path": "apps/web/tests/appeal-evidence.live.test.mjs",
+      "sha256": "8d44ac34b1285b9cba3e4bf9b9848ecb83cd80fec72bd8391f4c0bf797d8d93e"
+    },
+    {
+      "path": "apps/web/tests/appeal-expiry.live.test.mjs",
+      "sha256": "84d3f5f9fe0025d6217bd0dfa0a5e83ae75842e7a3b6ccb475b1be9a214bb3d4"
+    },
+    {
+      "path": "apps/web/tests/appeal-queue.live.test.mjs",
+      "sha256": "043f7e0dcac82ee7a2d9dd973502d14791722c1e448dc191a1afc81fa0617fe7"
+    },
+    {
+      "path": "apps/web/tests/renewal-reject.live.test.mjs",
+      "sha256": "a42124aa355de036558a7666e85475717c929fcec60e8c62a01384e20fe20ec2"
+    },
+    {
+      "path": "apps/web/tests/super-admin-system.live.test.mjs",
+      "sha256": "7a5af81a3776cc90e894680e63bf6188cdac949f9d0d4dab1e8dfa02b1c6b90e"
+    },
+    {
+      "path": "apps/web/tests/ux-motion-components.test.js",
+      "sha256": "17d536fdaab3c5f563ead806ce2192be7f6bc41aefb031cb951a967fec14ca1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-output-encoding.api.test.js",
+      "sha256": "c50eabbe793e3d0337f9d958017c49e543c0db6b6bc2c270a1d372bcf5b3f640"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-renewal.live.test.mjs",
+      "sha256": "5bd4e212bb8f6b306bdc1f1fc04b21626d822612c5b6ed78254fb633daaa01e8"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-attendance-adjudication-decline.live.test.mjs",
+      "sha256": "01d7cc76f35270680b0c8b69655e9316a6596134f5d9cb0c0d2210570a5fd882"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-attendance-appeal.live.test.mjs",
+      "sha256": "b83947bb3759fc7a5c758d46035efb30e4d6c4cf6a9b0b79d11338f4a4b886b4"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-attendance-review.live.test.mjs",
+      "sha256": "53b316004dee9ff67a8c4d06209214e35f6ebe39de1cdb50e7832c2754935835"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-charity.live.test.mjs",
+      "sha256": "efabaa6e762518bff6228da1f04f66bb4c83c985adcf2db98297202198876fe9"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-01.live.test.mjs",
+      "sha256": "e4a8f617fbb504e0ed556a316233e8dfbbd60b74d8cdfb524bfdcfa113dd8a40"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-02.live.test.mjs",
+      "sha256": "f18de6d39b083c8253845c451062327fc424db70059cf49f875fdcb797afa80a"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "sha256": "d979e776b174ed0ff919c45427aa38dbab5927bdd3310ae75fd9628b6832b502"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-termination-bridge.live.test.mjs",
+      "sha256": "4c9dfc2691ec79aa6df402e3a69883099e623e8d380b2b508861c3a801c982a5"
+    }
+  ],
+  "runs": [
+    {
+      "file": "c3-s6.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "77926f24cd7258fbd9a09b828bb77b0ebf6bc9389de9319722ed82af3438b672",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/admin-directory.live.test.mjs apps/web/tests/admin-moderation-actions.live.test.mjs apps/web/tests/admin-system-boundaries.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c3-super.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "60ae17e56c72962514c5b17a81179fd3079a95c3c7ba68430cf767fd9db2c03a",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/super-admin-system.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c3-adminCheck.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "30305ad524bdb363dbc39b218c71fd8c21fbdfc211ebd351197bb6b7cdc5fcc6",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap docs/planning/v4.3/evidence/desktop-admin-20261215/adminReads.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c3-s5.tap",
+      "pass": 7,
+      "tests": 7,
+      "sha256": "2bc16974ac884abf44e300b6792d56d9b7edb0d6d3009424aeb899a436cf9e6d",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s5-termination-bridge.live.test.mjs apps/web/tests/v4/s5-support-bridge.live.test.mjs apps/web/tests/appeal-closeout.live.test.mjs apps/web/tests/appeal-evidence.live.test.mjs apps/web/tests/absence-boundary.live.test.mjs apps/web/tests/appeal-expiry.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c3-queue.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "3cc02e557ec4f6352123485e1cc725a6c4c250bfaa71968450ce4434e25e24e6",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/appeal-queue.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c3-e07.tap",
+      "pass": 8,
+      "tests": 8,
+      "sha256": "a9e95d0d5d7a71f30343b5757fc4af88a09ba1e5d68a90b399417361cd35c8c9",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s4-e07-01.live.test.mjs apps/web/tests/v4/s4-e07-02.live.test.mjs apps/web/tests/v4/s4-charity.live.test.mjs apps/web/tests/v4/s4-tutor-fund.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c3-renew.tap",
+      "pass": 10,
+      "tests": 10,
+      "sha256": "0913917cdbd6fb0eb6ad6d7fee3913f477319fc83716d090203b4a6abbf29fd3",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-renewal.live.test.mjs apps/web/tests/renewal-reject.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "c3-encoding.tap",
+      "pass": 5,
+      "tests": 5,
+      "sha256": "5d892c8e9044fcdc8752febe495b09cbcc48571124df0cafb0ee99df5e56b4dc",
+      "cmd": "node --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s2-output-encoding.api.test.js",
+      "simulated": false
+    },
+    {
+      "file": "c3-attend.tap",
+      "pass": 3,
+      "tests": 3,
+      "sha256": "074ed7c3dba8d9602be87210d03805955b4b9f4056ceb49397354c8c194bcc57",
+      "cmd": "node --test --test-reporter=tap --test-concurrency=1 apps/web/tests/v4/s3-attendance-appeal.live.test.mjs apps/web/tests/v4/s3-attendance-review.live.test.mjs apps/web/tests/v4/s3-attendance-adjudication-decline.live.test.mjs",
+      "simulated": false
+    },
+    {
+      "file": "c3-user-menu.tap",
+      "pass": 15,
+      "tests": 15,
+      "sha256": "e16386a9346632346c77352f454fe972d1328b8ac683d7e9970ede21e25700c9",
+      "cmd": "Set-Location -LiteralPath apps/web\nnode --test --test-reporter=tap --test-concurrency=1 tests/admin-avatar-access.test.js tests/admin-header.test.js tests/super-admin-system-ui.test.js tests/legal-compliance-ui.test.js",
+      "simulated": false
+    }
+  ]
+}

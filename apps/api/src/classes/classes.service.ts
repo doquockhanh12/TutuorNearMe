@@ -613,6 +613,17 @@ export class ClassesService implements OnModuleInit {
     });
   }
 
+  async rejectRenewalProposal(actor: AuthPrincipal, proposalId: string, operationId: string) {
+    if (!isUUID(operationId, '4')) throw new BadRequestException({ code:'INVALID_RENEWAL_PROPOSAL', message:'Rejection requires a UUIDv4 operationId' });
+    return this.transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+      const [row]=await tx.$queryRaw<Array<{data:unknown}>>`
+        SELECT tnm_private.reject_renewal_proposal(${actor.userId}::uuid,${actor.sessionId}::uuid,${proposalId}::uuid,${operationId}::uuid) AS data`;
+      if (!row?.data) throw new ServiceUnavailableException('Renewal rejection unavailable');
+      return row.data;
+    });
+  }
+
   async createRequest(userId: string, input: CreateClassRequestDto) {
     return this.transaction(async (tx) => {
       const found = await this.offering(tx, input.offeringId);

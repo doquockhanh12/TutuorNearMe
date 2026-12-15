@@ -1,0 +1,41 @@
+ok 1 - CC-429-05: throttled structured browser mutation displays localized feedback and never retries
+ok 2 - TF-OPS-02 Web: server unavailable is localized and no demo session appears
+ok 3 - TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals
+ok 4 - CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage
+ok 5 - T-API-201-WEB-SYNC signs out the selected role with its session nonce
+ok 6 - T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contact across reloads
+ok 7 - T-API-203-WEB-SYNC and T-API-003-WEB-SYNC reflect the selected role’s login grants after linking and removal
+ok 8 - T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject an expired proof cleanly
+ok 9 - T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection
+ok 10 - T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection
+ok 11 - AUTH-08 AUTH-15 keeps a cancelled Google sign-in out of the account chooser
+ok 12 - T-API-216-WEB-SYNC TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation
+ok 13 - T-API-070-WEB-LIVE displays the policy source failure and leaves activation disabled
+ok 14 - T-API-208/209/210-WEB-SYNC TF-METHOD-04 shows the verified primary phone in security and profile
+ok 15 - AV-22/26/40 retains the primary settings form when either contact belongs to a different UID
+ok 16 - CORE-01 distinguishes missing money, a recorded zero and an exact VND string
+ok 17 - CORE-01 preserves known ledger labels and gives a new type a neutral label
+ok 18 - CORE-01 CORE-05 distinguish a valid empty API page from an incomplete response
+ok 19 - CORE-05 preserves HTTP error status and presents a safe Auth action
+ok 20 - CORE-05 passes AbortSignal to a pending read and consumes no successful result after cancellation
+ok 21 - CORE-02 waits for a confirmed response after the first write reached the server but lost its reply
+ok 22 - FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark
+ok 23 - TF-PUBLIC-04 the API homepage directs consultation to the existing Help Center without claiming simulated results
+ok 24 - PUB-02 guest opens Help and official policy groups, with one policy link in the charity content
+ok 25 - PUB-02 learner opens Help and official policy groups, with one policy link in the charity content
+ok 26 - PUB-02 tutor opens Help and official policy groups, with one policy link in the charity content
+ok 27 - TF-PUBLIC-04 API landings label the real catalog and start onboarding without claiming to save a sample profile
+ok 28 - PUB-03 charity introduction keeps the balance private in scope guest
+ok 29 - PUB-03 charity introduction keeps the balance private in scope onboarding
+ok 30 - PUB-03 charity introduction keeps the balance private in scope limited
+ok 31 - PUB-03 learner reads the posted VND value and handles unavailable balance separately
+ok 32 - PUB-03 tutor reads the posted VND value and handles unavailable balance separately
+ok 33 - TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64440.8573

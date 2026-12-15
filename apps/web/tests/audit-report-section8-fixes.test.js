@@ -128,7 +128,21 @@ test('TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rew
   assert.ok(appealsSrc.includes('initialTargetId'));
 
   const tutorApiSrc = readWeb('features/tutor/TutorApiWorkspace.jsx');
-  assert.match(tutorApiSrc, /awaitingFunding:\s*true/);
+  const tutorRequestPageSrc = readWeb('features/tutor/TutorPages.jsx');
+  const requestApiSrc = readWeb('api/requests.js');
+  assert.ok(tutorApiSrc.includes('consentRequest: id => operation('));
+  assert.ok(tutorApiSrc.includes('acceptTutorRequest(id, operationId)'));
+  assert.ok(requestApiSrc.includes("apiClient(`/api/requests/${encodeURIComponent(id)}/accept`, { method: 'POST', body: { operationId } })"));
+  assert.ok(tutorRequestPageSrc.includes("const isFunded = ['reserved', 'bound'].includes(request.funding?.fundingStatus);"));
+  assert.ok(tutorRequestPageSrc.includes("request.funding?.consentStatus === 'approved'"));
+  assert.ok(tutorRequestPageSrc.includes("request.status === 'pending' ? ("));
+  assert.ok(tutorRequestPageSrc.includes('apiMode && !isFunded ? ('));
+  assert.ok(tutorRequestPageSrc.includes('Đã chấp thuận điều kiện · Chờ giữ học phí'));
+  const fundedBranchStart = tutorRequestPageSrc.indexOf(') : apiMode ? (', tutorRequestPageSrc.indexOf('apiMode && !isFunded ? ('));
+  assert.ok(fundedBranchStart >= 0, 'funded requests must take the non-consent branch');
+  const fundedBranchSrc = tutorRequestPageSrc.slice(fundedBranchStart, fundedBranchStart + 350);
+  assert.ok(fundedBranchSrc.includes('Học viên đã giữ học phí. Hệ thống đang xếp lịch.'));
+  assert.equal(fundedBranchSrc.includes('Chấp thuận điều kiện'), false, 'a funded request must not offer consent again');
 });
 
 test('AUTH-02 & ADM-01/02/06/07/14/15: Onboarding persistence, bps conversion, catalog CRUD, blind queue & mobile finance', () => {
@@ -148,7 +162,27 @@ test('AUTH-02 & ADM-01/02/06/07/14/15: Onboarding persistence, bps conversion, c
 
   const subjectsSrc = readWeb('features/admin/AdminSubjectsPage.jsx');
   assert.ok(subjectsSrc.includes('Thêm cơ sở giáo dục'));
-  assert.ok(subjectsSrc.includes('/api/admin/schools'));
+  assert.ok(subjectsSrc.includes('listAdminSchools'));
+  assert.ok(subjectsSrc.includes('createAdminSchool'));
+  assert.ok(subjectsSrc.includes('updateAdminSchool'));
+  assert.ok(subjectsSrc.includes('archiveAdminSchool'));
+  const adminCatalogSrc = readWeb('api/adminCatalog.js');
+  assert.ok(adminCatalogSrc.includes("const SCHOOLS_BASE = '/api/admin/catalog/schools';"));
+  const adminSchoolFunction = (name) => {
+    const start = adminCatalogSrc.indexOf(`export function ${name}(`);
+    const end = adminCatalogSrc.indexOf('\nexport function ', start + 1);
+    assert.ok(start >= 0 && end > start, `${name} adapter should exist`);
+    return adminCatalogSrc.slice(start, end);
+  };
+  const listSchoolsSrc = adminSchoolFunction('listAdminSchools');
+  const createSchoolSrc = adminSchoolFunction('createAdminSchool');
+  const updateSchoolSrc = adminSchoolFunction('updateAdminSchool');
+  const archiveSchoolSrc = adminSchoolFunction('archiveAdminSchool');
+  assert.ok(listSchoolsSrc.includes('apiClient(`${SCHOOLS_BASE}?${params.toString()}`'));
+  assert.ok(readWeb('api/client.js').includes("options.method || 'GET'"));
+  assert.ok(createSchoolSrc.includes('apiClient(SCHOOLS_BASE,') && createSchoolSrc.includes("method: 'POST'"));
+  assert.ok(updateSchoolSrc.includes('apiClient(`${SCHOOLS_BASE}/${encodeURIComponent(schoolId.trim())}`') && updateSchoolSrc.includes("method: 'PATCH'"));
+  assert.ok(archiveSchoolSrc.includes('apiClient(`${SCHOOLS_BASE}/${encodeURIComponent(schoolId.trim())}`') && archiveSchoolSrc.includes("method: 'DELETE'"));
   assert.equal(subjectsSrc.includes('Chế độ chỉ đọc từ cấu hình chuẩn'), false);
 
   const tutorsSrc = readWeb('features/admin/AdminTutorsPage.jsx');
@@ -156,7 +190,19 @@ test('AUTH-02 & ADM-01/02/06/07/14/15: Onboarding persistence, bps conversion, c
   assert.ok(tutorsSrc.includes('Nhận hồ sơ tiếp theo'));
 
   const settingsSrc = readWeb('features/admin/AdminSettingsPage.jsx');
-  assert.ok(settingsSrc.includes('/api/admin/policies'));
+  const apiPoliciesViewStart = settingsSrc.indexOf('function AdminPoliciesApiView()');
+  const apiPoliciesViewEnd = settingsSrc.indexOf('function AdminPoliciesDemoView()', apiPoliciesViewStart);
+  assert.ok(apiPoliciesViewStart >= 0 && apiPoliciesViewEnd > apiPoliciesViewStart);
+  const apiPoliciesViewSrc = settingsSrc.slice(apiPoliciesViewStart, apiPoliciesViewEnd);
+  assert.ok(settingsSrc.includes('export function AdminPoliciesPage()'));
+  assert.ok(settingsSrc.includes('<AdminPoliciesView />'));
+  assert.ok(apiPoliciesViewSrc.includes('Chế độ tra cứu chỉ đọc'));
+  assert.ok(apiPoliciesViewSrc.includes('to="/policies"'));
+  assert.equal(apiPoliciesViewSrc.includes('/api/admin/policies'), false);
+  for (const method of ["method: 'POST'", "method: 'PATCH'", "method: 'DELETE'"]) {
+    assert.equal(apiPoliciesViewSrc.includes(method), false, `Admin policy view must not send ${method.slice(8, -1)} mutations`);
+  }
+  assert.ok(readWeb('App.jsx').includes('<Route path="/admin/policies" element={<Protected role="admin"><AdminPoliciesPage /></Protected>} />'));
   assert.ok(settingsSrc.includes('Hoàn tất xử lý'));
 
   const financeSrc = readWeb('features/admin/AdminFinancePage.jsx');

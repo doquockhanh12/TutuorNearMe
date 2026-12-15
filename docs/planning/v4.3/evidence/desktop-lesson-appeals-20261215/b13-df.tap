@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts
+ok 1 - LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts
+  ---
+  duration_ms: 439.025
+  type: 'test'
+  ...
+# (node:18920) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: LRN-27 native owner reads a closed class and its bound Lesson history
+ok 2 - LRN-27 native owner reads a closed class and its bound Lesson history
+  ---
+  duration_ms: 21052.9471
+  type: 'test'
+  ...
+# Subtest: LRN-27 DF-01 DF-06 desktop API contract matches open, matched and closed class cards to their detail
+ok 3 - LRN-27 DF-01 DF-06 desktop API contract matches open, matched and closed class cards to their detail
+  ---
+  duration_ms: 4145.0604
+  type: 'test'
+  ...
+# Subtest: LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson IDs, dates and totals in class and calendar
+ok 4 - LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson IDs, dates and totals in class and calendar
+  ---
+  duration_ms: 3968.4251
+  type: 'test'
+  ...
+# Subtest: LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap
+ok 5 - LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap
+  ---
+  duration_ms: 1186.7846
+  type: 'test'
+  ...
+# Subtest: LRN-38 DF-03 DF-04 DF-06 desktop API contract checks completion assessment and independent appeals
+ok 6 - LRN-38 DF-03 DF-04 DF-06 desktop API contract checks completion assessment and independent appeals
+  ---
+  duration_ms: 3763.2596
+  type: 'test'
+  ...
+# Subtest: LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence
+ok 7 - LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence
+  ---
+  duration_ms: 3478.1822
+  type: 'test'
+  ...
+# (node:49908) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards
+ok 8 - WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards
+  ---
+  duration_ms: 31922.875
+  type: 'test'
+  ...
+# (node:35672) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: TF-CAL-02 a separate Tutor account on the same identity cannot read or edit the Learner class
+ok 9 - TF-CAL-02 a separate Tutor account on the same identity cannot read or edit the Learner class
+  ---
+  duration_ms: 16066.7852
+  type: 'test'
+  ...
+# (node:37464) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# LES25_TEXT {"label":"1440 light lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":179.328125,"scrollWidth":140,"clientWidth":140}
+# LES25_REFLOW {"width":1440,"theme":"light","zoom":1.25,"scroll":1440,"focus":179.328125}
+# LES25_TEXT {"label":"1024 dark lesson button","ratio":4.5388381465299625,"textWidth":78.5,"boxWidth":162.328125,"scrollWidth":127,"clientWidth":127}
+# LES25_REFLOW {"width":1024,"theme":"dark","zoom":1.25,"scroll":1024,"focus":162.328125}
+# Subtest: LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus
+ok 10 - LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus
+  ---
+  duration_ms: 31488.338
+  type: 'test'
+  ...
+# (node:38984) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries
+ok 11 - LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries
+  ---
+  duration_ms: 21857.715
+  type: 'test'
+  ...
+# Subtest: LES-22 Tutor DEMO timetable opens each booked lesson and excludes pending
+ok 12 - LES-22 Tutor DEMO timetable opens each booked lesson and excludes pending
+  ---
+  duration_ms: 5086.0919
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157332.7179

@@ -1,0 +1,48 @@
+{
+  "build": "s4:59295c695648b2ebbf5ecf0156c7b9fed41ecf1941cf59038e6fbb2171d28633",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "14ad391c0dbe2d2cc39d23acc23b7a2bcbe69d25c7625186d486377590027e23"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 484,
+      "sha256": "df88d65149b44b13fbd834bb27cf94695ba1d2524e89e97015118e700dd829f9"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards-clock-hook.mjs",
+      "sha256": "a7045598ec15f22d6d1e2eca7e220de6879e50061a6704c6c9bf4ebb7cf5af38"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-rewards.live.test.mjs",
+      "sha256": "b7e6765ebfea7d79080f8ddfacaf6c45f69d053ddb25202dd20a23746689e1dc"
+    },
+    {
+      "path": "tools/handoff/start-desktop.ps1",
+      "sha256": "65f44a40d0c5d91186cc9a1f9c8cb84b608844ae7267c95b88b07650c7d6a7a4"
+    }
+  ],
+  "runs": [
+    {
+      "file": "rewards-04.tap",
+      "pass": 18,
+      "tests": 18,
+      "sha256": "6fc0c447bb6f81011d1e7679f3b526541f6e7f6bfc377bcc1b5a67289490b31f",
+      "cmd": "pwsh -NoProfile -File tmp/run-local-s4.ps1 -Rewards",
+      "simulated": true
+    }
+  ]
+}

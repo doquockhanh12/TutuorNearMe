@@ -1,0 +1,58 @@
+TAP version 13
+# (node:45556) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: T-API-284-AUTH-CSRF T-API-284-DTO-400 T-API-284-SCOPE-OWN requires a current authorized public Offering
+ok 1 - T-API-284-AUTH-CSRF T-API-284-DTO-400 T-API-284-SCOPE-OWN requires a current authorized public Offering
+  ---
+  duration_ms: 14892.5067
+  type: 'test'
+  ...
+# Subtest: T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and removes the hidden revision from discovery
+ok 2 - T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and removes the hidden revision from discovery
+  ---
+  duration_ms: 404.6435
+  type: 'test'
+  ...
+# Subtest: T-API-284-WEB-SYNC reports exactly the revision displayed, recovers after a source error and reacts to hiding
+ok 3 - T-API-284-WEB-SYNC reports exactly the revision displayed, recovers after a source error and reacts to hiding
+  ---
+  duration_ms: 1351.165
+  type: 'test'
+  ...
+# (node:37108) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: TUT-19 TF-MEDIA-01 TF-MEDIA-03 Desktop MOV upload, real transcode, blind review, Owner and Learner seek and withdrawal
+ok 4 - TUT-19 TF-MEDIA-01 TF-MEDIA-03 Desktop MOV upload, real transcode, blind review, Owner and Learner seek and withdrawal
+  ---
+  duration_ms: 24760.6463
+  type: 'test'
+  ...
+# Subtest: TUT-19 TF-MEDIA-02 TF-MEDIA-03 Desktop rejects oversized and invalid video and enforces the ten-video cap
+ok 5 - TUT-19 TF-MEDIA-02 TF-MEDIA-03 Desktop rejects oversized and invalid video and enforces the ten-video cap
+  ---
+  duration_ms: 3431.362
+  type: 'test'
+  ...
+# Subtest: TF-MEDIA-04 Tutor, blind Admin and Learner view valid PNG/JPEG/PDF with distinct authenticity and content labels
+ok 6 - TF-MEDIA-04 Tutor, blind Admin and Learner view valid PNG/JPEG/PDF with distinct authenticity and content labels
+  ---
+  duration_ms: 16235.3007
+  type: 'test'
+  ...
+# (node:48184) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S3 signed Admin/SuperAdmin cannot read Learner/Tutor lessons or Admin-only attendance across roles
+ok 7 - S3 signed Admin/SuperAdmin cannot read Learner/Tutor lessons or Admin-only attendance across roles
+  ---
+  duration_ms: 17522.8345
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86579.7257

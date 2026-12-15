@@ -77,17 +77,27 @@ describe('Learner API adapters', () => {
       assert.equal(submitted.profiles[0].id, 'tutor-1');
     } finally { globalThis.fetch = originalFetch; }
   });
-  it('propagates tutor search API errors instead of falling back to demo profiles', async () => {
-    const originalFetch = globalThis.fetch;
-    globalThis.fetch = async path => new Response(JSON.stringify({ message: 'Search unavailable' }), {
-      status: new URL(path, 'http://localhost').pathname === '/api/tutors' ? 503 : 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  it('surfaces tutor search API errors without a success state or demo profiles', async () => {
+    const originalFetch = globalThis.fetch, calls = [];
+    globalThis.fetch = async (path, options = {}) => {
+      const url = new URL(path, 'http://localhost');
+      calls.push({ url, method: options.method || 'GET' });
+      const isTutorSearch = url.pathname === '/api/tutors';
+      const body = isTutorSearch ? { message: 'Search unavailable' } : [];
+      return new Response(JSON.stringify(body), {
+        status: isTutorSearch ? 503 : 200,
+        headers: { 'Content-Type': 'application/json', ...(isTutorSearch ? { 'X-Request-Id': 'search-503' } : {}) },
+      });
+    };
     try {
-      await assert.rejects(
-        loadLearnerDomain({ id: 'learner-1', role: 'learner' }, { path: '/learner/search', queries: { tutors: { q: 'Toán', limit: 20, page: 1 } } }),
-        error => error.status === 503 && /Search unavailable/.test(error.message),
-      );
+      const state = await loadLearnerDomain({ id: 'learner-1', role: 'learner' }, { path: '/learner/search', queries: { tutors: { q: 'Toán', limit: 20, page: 1 } } });
+      const searches = calls.filter(({ url }) => url.pathname === '/api/tutors');
+      assert.equal(searches.length, 1);
+      assert.equal(searches[0].method, 'GET');
+      assert.equal(searches[0].url.searchParams.get('q'), 'Toán');
+      assert.deepEqual(state.profiles, [], 'a failed server search must not show demo or stale tutor profiles');
+      assert.equal(state.listMeta.profiles, undefined, 'a failed request must not look like a successful result page');
+      assert.deepEqual(state.tutorSearchError, { requestId: 'search-503' });
     } finally { globalThis.fetch = originalFetch; }
   });
   it('lazy application mutations refuse a class outside the current account state', async () => {

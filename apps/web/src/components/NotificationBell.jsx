@@ -5,17 +5,57 @@ import { Bell, CheckCheck, ShieldAlert, Sparkles, Info, BookOpen } from 'lucide-
 import useDemoDomain from '../features/domain/DemoDomainContext.jsx';
 import useDemoAuth from '../features/auth/DemoAuthContext.jsx';
 import { isApiMode } from '../api/mode.js';
+import { contextSnapshot, snapshotCurrent } from '../api/session-context.js';
 import ApiPagination from './ApiPagination.jsx';
+import {
+  canAccessNotifications,
+  filterRecipientNotifications,
+  formatNotificationTimestamp,
+  resolveMarkAllNotifications,
+  resolveNotificationItemClick,
+} from './notificationBellModel.js';
 
 export default function NotificationBell() {
   const { notifications = [], notificationError, notificationRequestId, notificationStreamError,
     markNotificationAsRead, markAllNotificationsAsRead, loadNotifications } = useDemoDomain();
   const { user } = useDemoAuth();
   const navigate = useNavigate();
+  const apiMode = isApiMode();
+  const canUseNotifications = canAccessNotifications(user);
 
   const panelId = useId();
   const [open, setOpen] = useState(false);
-  useEffect(() => { if (isApiMode() && open) loadNotifications?.(); }, [open, loadNotifications]);
+  const [busyIds, setBusyIds] = useState(() => new Set());
+  const [markingAll, setMarkingAll] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const busyIdsRef = useRef(busyIds);
+  busyIdsRef.current = busyIds;
+  const markingAllRef = useRef(false);
+  const scope = JSON.stringify([user?.id, user?.role, user?.context, user?.accessScope, user?.appealOnly]);
+  const scopeRef = useRef({ scope, generation: 0 });
+  if (scopeRef.current.scope !== scope) scopeRef.current = { scope, generation: scopeRef.current.generation + 1 };
+  const mountedRef = useRef(false);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
+
+  const currentOperation = () => {
+    const generation = scopeRef.current.generation;
+    const snapshot = apiMode ? contextSnapshot() : null;
+    return () => mountedRef.current && scopeRef.current.generation === generation && canUseNotifications &&
+      (!apiMode || (snapshot.context?.accountId === user?.id && snapshot.context?.context === user?.context && snapshotCurrent(snapshot)));
+  };
+
+  useEffect(() => {
+    busyIdsRef.current = new Set();
+    markingAllRef.current = false;
+    setBusyIds(new Set());
+    setMarkingAll(false);
+    setActionError('');
+    setOpen(false);
+  }, [scope]);
+  useEffect(() => { setActionError(''); }, [open]);
+  useEffect(() => {
+    if (apiMode && open && canUseNotifications) loadNotifications?.();
+  }, [apiMode, open, canUseNotifications, loadNotifications]);
 
   const [position, setPosition] = useState({
     left: 16,
@@ -47,12 +87,7 @@ export default function NotificationBell() {
   }, []);
 
   // Filter notifications relevant to current user
-  const userNotifications = notifications.filter((n) => {
-    if (!user) return false;
-    if (n.recipientId === user.id) return true;
-    if (user.role === 'admin' && (n.recipientId === 'demo-admin' || n.type === 'sos_alert')) return true;
-    return false;
-  });
+  const userNotifications = filterRecipientNotifications(notifications, user, { apiMode });
 
   const unreadCount = userNotifications.filter((n) => !n.isRead).length;
 
@@ -84,11 +119,65 @@ export default function NotificationBell() {
   }, [open, placePanel]);
 
   const handleItemClick = async (n) => {
-    const result = await markNotificationAsRead(n.id);
-    if (result?.ok === false) return;
-    setOpen(false);
-    if (n.link) {
-      navigate(n.link);
+    if (!n?.id || busyIdsRef.current.has(n.id) || markingAllRef.current) return;
+    const isCurrent = currentOperation();
+    if (!isCurrent()) return;
+    if (n.isRead) {
+      await resolveNotificationItemClick({
+        notification: n,
+        isBusy: false,
+        markAsRead: markNotificationAsRead,
+        navigate,
+        onClose: () => setOpen(false),
+        onError: setActionError,
+        isCurrent,
+      });
+      return;
+    }
+    const nextBusy = new Set(busyIdsRef.current);
+    nextBusy.add(n.id);
+    busyIdsRef.current = nextBusy;
+    setBusyIds(nextBusy);
+    try {
+      await resolveNotificationItemClick({
+        notification: n,
+        isBusy: false,
+        markAsRead: markNotificationAsRead,
+        navigate,
+        onClose: () => setOpen(false),
+        onError: setActionError,
+        isCurrent,
+      });
+    } finally {
+      if (isCurrent()) {
+        const remaining = new Set(busyIdsRef.current);
+        remaining.delete(n.id);
+        busyIdsRef.current = remaining;
+        setBusyIds(remaining);
+      }
+    }
+  };
+
+  const handleMarkAll = async () => {
+    if (markingAllRef.current || unreadCount <= 0) return;
+    const isCurrent = currentOperation();
+    if (!isCurrent()) return;
+    markingAllRef.current = true;
+    setMarkingAll(true);
+    try {
+      await resolveMarkAllNotifications({
+        unreadCount,
+        isBusy: false,
+        userId: user?.id,
+        markAllAsRead: markAllNotificationsAsRead,
+        onError: setActionError,
+        isCurrent,
+      });
+    } finally {
+      if (isCurrent()) {
+        markingAllRef.current = false;
+        setMarkingAll(false);
+      }
     }
   };
 
@@ -129,10 +218,12 @@ export default function NotificationBell() {
               type="button"
               className="u408-notif-markall"
               tabIndex={open ? 0 : -1}
-              onClick={() => markAllNotificationsAsRead(user?.id)}
+              disabled={markingAll}
+              aria-busy={markingAll || undefined}
+              onClick={handleMarkAll}
             >
               <CheckCheck size={14} aria-hidden="true" />
-              {isApiMode() ? 'Đọc trang này' : 'Đã đọc tất cả'}
+              {markingAll ? 'Đang cập nhật…' : apiMode ? 'Đọc trang này' : 'Đã đọc tất cả'}
             </button>
           )}
         </div>
@@ -144,8 +235,14 @@ export default function NotificationBell() {
               {notificationStreamError.requestId && <> Mã yêu cầu {notificationStreamError.requestId}.</>}
             </p>
           )}
+          {actionError && !notificationError && (
+            <p className="u408-notif-empty" role={open ? 'alert' : undefined}>
+              {actionError}
+            </p>
+          )}
           {notificationError ? (
             <p className="u408-notif-empty" role={open ? 'alert' : undefined}>
+              {actionError && <>{actionError} </>}
               {notificationError}
               {notificationRequestId && <> · Mã yêu cầu {notificationRequestId}</>}
             </p>
@@ -155,34 +252,37 @@ export default function NotificationBell() {
               <p>Bạn chưa có thông báo mới.</p>
             </div>
           ) : (
-            userNotifications.map((n, idx) => (
-              <div
-                key={n.id}
-                role="button"
-                tabIndex={open ? 0 : -1}
-                className={`u408-notif-item${n.isRead ? '' : ' is-unread'}`}
-                style={{ '--i': Math.min(idx, 10) }}
-                onClick={() => handleItemClick(n)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleItemClick(n);
-                  }
-                }}
-              >
-                <div className={`u408-notif-item__icon${n.type === 'sos_alert' ? ' is-sos' : ''}`}>
-                  {getNotifIcon(n.type)}
-                </div>
-                <div className="u408-notif-item__body">
-                  <div className="u408-notif-item__title">{n.title}</div>
-                  <div className="u408-notif-item__msg">{n.message}</div>
-                  <div className="u408-notif-item__time">
-                    {new Date(n.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · {new Date(n.createdAt).toLocaleDateString('vi-VN')}
+            userNotifications.map((n, idx) => {
+              const isBusy = busyIds.has(n.id) || markingAll;
+              const timeText = formatNotificationTimestamp(n.createdAt);
+              return (
+                <div
+                  key={n.id}
+                  role="button"
+                  tabIndex={open ? 0 : -1}
+                  aria-disabled={isBusy || undefined}
+                  className={`u408-notif-item${n.isRead ? '' : ' is-unread'}`}
+                  style={{ '--i': Math.min(idx, 10) }}
+                  onClick={() => handleItemClick(n)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleItemClick(n);
+                    }
+                  }}
+                >
+                  <div className={`u408-notif-item__icon${n.type === 'sos_alert' ? ' is-sos' : ''}`}>
+                    {getNotifIcon(n.type)}
                   </div>
+                  <div className="u408-notif-item__body">
+                    <div className="u408-notif-item__title">{n.title}</div>
+                    <div className="u408-notif-item__msg">{n.message}</div>
+                    {timeText && <div className="u408-notif-item__time">{timeText}</div>}
+                  </div>
+                  {!n.isRead && <div className="u408-notif-item__dot" aria-hidden="true" />}
                 </div>
-                {!n.isRead && <div className="u408-notif-item__dot" aria-hidden="true" />}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
         <ApiPagination resource="notifications" label="Phân trang thông báo" />

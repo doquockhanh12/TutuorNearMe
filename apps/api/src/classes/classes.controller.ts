@@ -9,7 +9,7 @@ import { AcceptClassDto, ApplyToClassDto, CreateClassDto, CreateClassOfferDto, C
 import { ClassesService } from './classes.service.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
 import { LearnerFundingConsentDto } from './class-management.dto.js';
-import { AcceptRenewalProposalDto, CreateRenewalProposalDto } from './renewal-proposal.dto.js';
+import { AcceptRenewalProposalDto, CreateRenewalProposalDto, RejectRenewalProposalDto } from './renewal-proposal.dto.js';
 import { ChatV2Guard } from '../messaging/chat-v2.guard.js';
 
 export class FundPendingRequestDto {
@@ -78,6 +78,14 @@ export class ClassesController {
   acceptRenewal(@CurrentUser() user: AuthPrincipal, @Param('proposalId', new ParseUUIDPipe({ version:'all' })) id: string,
     @Body(new ValidationPipe({ whitelist:true, forbidNonWhitelisted:true, transform:true })) body: AcceptRenewalProposalDto) {
     return this.classes.acceptRenewalProposal(user,id,body.operationId,body.addressConfirmed);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('renewal-proposals/:proposalId/reject') @Roles('learner','tutor') @HttpCode(200)
+  @UseGuards(IdentityVerificationGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  rejectRenewal(@CurrentUser() user: AuthPrincipal, @Param('proposalId', new ParseUUIDPipe({ version:'all' })) id: string,
+    @Body(new ValidationPipe({ whitelist:true, forbidNonWhitelisted:true, transform:true })) body: RejectRenewalProposalDto) {
+    return this.classes.rejectRenewalProposal(user,id,body.operationId);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/fund') @Roles('learner') @HttpCode(200)

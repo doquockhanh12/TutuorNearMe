@@ -1,0 +1,10 @@
+{
+  "runId": "s4-rewards-finance-20261214-b8-payout",
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "status": "PASS",
+  "tests": {
+    "TE-E07-04": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-payout.tap",
+  "sha256": "6bd338b205235de0414468c761e5267cf55b98a0dda47d61f9d9b0f187264471"
+}

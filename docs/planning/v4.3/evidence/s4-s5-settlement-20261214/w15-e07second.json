@@ -1,0 +1,10 @@
+{
+  "runId": "s4-s5-settlement-20261214-w15-e07second",
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "status": "PASS",
+  "tests": {
+    "FIN-12": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-s5-settlement-20261214/w15-e07second.tap",
+  "sha256": "04dd9f13d60dd4bdb9d0d68cebc169e05d388db11e9690199d83c9c306360ca4"
+}

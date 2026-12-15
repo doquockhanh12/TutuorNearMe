@@ -1,0 +1,56 @@
+{
+  "build": "s4:7096f9121ffa8d19fe391453e7e98b55c666e037f59b6c8528d5303ea7507faa",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "57f566245dd35e68805aff3734466f40f978c557b34e7fe4d1026276182de2b5"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "b12b503bdc32dfd2bf01b03ef5bec089f1f3b449a4099723b991039962a289e9"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 826,
+      "sha256": "9f67ba4ca063edf7e540649d230f5a27d763bab298bdb282583739540b97c8c0"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/appeal-closeout.live.test.mjs",
+      "sha256": "7216e3b2e1bc167ba341a6cf02bb0c1d91aef36ee9e62fda06b3e10fe17f58da"
+    },
+    {
+      "path": "apps/web/tests/rewards-status-bridge.test.js",
+      "sha256": "9010c68b404ff78d7aad3e8c4bfa758ceb3475f87699855ac58d16bcc9afb588"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-e07-fixture.mjs",
+      "sha256": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b11-fin21.tap",
+      "pass": 2,
+      "tests": 2,
+      "sha256": "f04eb720fd23a8ce052b3b955c43dc38b701cb9645b3af7880020dbd39403e70",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/appeal-closeout.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b11-reward-presentation.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "391a1c1db81a612bf91d281ea13ffd0cf27fc8d6df597ca01762577bbfcebc50",
+      "cmd": "Set-Location -LiteralPath apps/web\nnode --test --test-reporter=tap tests/rewards-status-bridge.test.js",
+      "simulated": false
+    }
+  ]
+}

@@ -1,12 +1,25 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../api/client.js';
-import { acceptClassRenewal, createClassRenewal, listClassRenewals, readClassRenewal } from '../../api/renewal-proposals.js';
+import {
+  acceptClassRenewal,
+  createClassRenewal,
+  isExpectedRenewalDecision,
+  isStaleRenewalError,
+  listClassRenewals,
+  readClassRenewal,
+  rejectClassRenewal,
+} from '../../api/renewal-proposals.js';
 import './class-renewal-panel.css';
 
 const week = 7 * 24 * 60 * 60 * 1000;
 const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
-const statusLabels = { pending: 'Chờ phản hồi', counterparty_consented: 'Đã chấp thuận', expired: 'Đã hết hạn' };
+const statusLabels = {
+  pending: 'Chờ phản hồi',
+  counterparty_consented: 'Đã chấp thuận',
+  rejected: 'Đã từ chối',
+  expired: 'Đã hết hạn',
+};
 const roleLabel = role => role === 'tutor' ? 'Gia sư' : 'Học viên';
 const formatLabel = format => format === 'in_person' ? 'Tại nhà' : 'Trực tuyến';
 const asVnd = value => `${BigInt(value).toLocaleString('vi-VN')} đ`;
@@ -17,13 +30,19 @@ const errors = {
   RENEWAL_EXPIRED: 'Đề xuất gia hạn đã hết hạn phản hồi.',
   RENEWAL_OPERATION_CONFLICT: 'Yêu cầu đã thay đổi. Vui lòng tải lại đề xuất.',
   AUTH_ACCOUNT_CONTEXT_CHANGED: 'Phiên làm việc đã thay đổi. Vui lòng mở lại lớp học.',
+  RATE_LIMITED: 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi rồi thử lại.',
+  NETWORK_ERROR: 'Không kết nối được máy chủ. Vui lòng thử lại.',
+  INVALID_RESPONSE: 'Phản hồi máy chủ chưa hợp lệ. Vui lòng tải lại đề xuất.',
 };
 
 function RenewalMessage({ result, fallback, retry }) {
+  const staleFallback = (result.status === 409 || result.status === 410)
+    ? 'Trạng thái đề xuất đã thay đổi trên máy chủ. Đã tải lại đề xuất.'
+    : fallback;
   return (
     <div>
       <p role="status">
-        {errors[result.code] || fallback}{result.requestId && ` Mã yêu cầu: ${result.requestId}`}
+        {errors[result.code] || staleFallback}{result.requestId && ` Mã yêu cầu: ${result.requestId}`}
       </p>
       {retry && <button type="button" className="button button--secondary button--sm" onClick={retry}>Thử lại</button>}
     </div>
@@ -72,8 +91,17 @@ function RenewalForm({ requestId, role, previousHome, onCreated, onClose }) {
         operation.current = { fingerprint, body: { ...terms, ...(addressId ? { addressId } : {}), operationId: crypto.randomUUID() } };
       }
       const result = await createClassRenewal(requestId, operation.current.body);
-      if (result.ok) onCreated(result.data);
-      else setError(result);
+      if (result.ok && result.data?.proposalId) {
+        operation.current = null;
+        onCreated(result.data);
+      } else if (result.ok) {
+        setError({ ok: false, status: 502, code: 'INVALID_RESPONSE', requestId: result.requestId });
+      } else {
+        if (result.status >= 400 && result.status < 500 && result.status !== 429) {
+          operation.current = null;
+        }
+        setError(result);
+      }
     } finally {
       pending.current = false;
       setBusy(false);
@@ -117,15 +145,19 @@ function RenewalForm({ requestId, role, previousHome, onCreated, onClose }) {
   );
 }
 
-function RenewalDetail({ proposal, role, onAccepted }) {
+function RenewalDetail({ proposal, role, onUpdated, onStale }) {
   const [error, setError] = useState(null);
   const [address, setAddress] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const operation = useRef(null);
+  const [busyAction, setBusyAction] = useState(null);
+  const acceptOperation = useRef(null);
+  const rejectOperation = useRef(null);
   const pending = useRef(false);
-  const canAccept = proposal.status === 'pending' && proposal.responderRole === role;
-  const needsAddress = canAccept && role === 'learner' && proposal.proposerRole === 'tutor' && proposal.terms.format === 'in_person';
+  const decided = useRef(false);
+  const refreshedDeadline = useRef(null);
+  const busy = Boolean(busyAction);
+  const canRespond = proposal.status === 'pending' && proposal.responderRole === role;
+  const needsAddress = canRespond && role === 'learner' && proposal.proposerRole === 'tutor' && proposal.terms.format === 'in_person';
 
   useEffect(() => {
     if (!needsAddress) return;
@@ -137,19 +169,60 @@ function RenewalDetail({ proposal, role, onAccepted }) {
     return () => controller.abort();
   }, [needsAddress, proposal.originalRequestId]);
 
-  const accept = async () => {
-    if (!canAccept || (needsAddress && (!confirmed || !address?.value)) || pending.current) return;
+  useEffect(() => {
+    if (proposal.status !== 'pending' || !proposal.consentDeadline) return undefined;
+    const deadlineMs = Date.parse(proposal.consentDeadline);
+    if (!Number.isFinite(deadlineMs)) return undefined;
+    const remaining = deadlineMs - Date.now();
+    if (remaining <= 0) return undefined;
+    const timer = setTimeout(() => {
+      const marker = `${proposal.proposalId}:${proposal.consentDeadline}`;
+      if (refreshedDeadline.current === marker) return;
+      refreshedDeadline.current = marker;
+      onStale?.(proposal.proposalId);
+    }, Math.min(2147483647, remaining));
+    timer?.unref?.();
+    return () => clearTimeout(timer);
+  }, [proposal.proposalId, proposal.status, proposal.consentDeadline, onStale]);
+
+  const submitDecision = async kind => {
+    const isAccept = kind === 'accept';
+    if (!canRespond || pending.current || decided.current) return;
+    if (isAccept && needsAddress && (!confirmed || !address?.value)) return;
     pending.current = true;
-    setBusy(true);
+    setBusyAction(kind);
     setError(null);
-    operation.current ||= crypto.randomUUID();
+    const opRef = isAccept ? acceptOperation : rejectOperation;
+    opRef.current ||= crypto.randomUUID();
     try {
-      const result = await acceptClassRenewal(proposal.proposalId, { operationId: operation.current, ...(needsAddress ? { addressConfirmed: true } : {}) });
-      if (result.ok) onAccepted(result.data);
-      else setError(result);
+      const result = isAccept
+        ? await acceptClassRenewal(proposal.proposalId, {
+            operationId: opRef.current,
+            ...(needsAddress ? { addressConfirmed: true } : {}),
+          })
+        : await rejectClassRenewal(proposal.proposalId, { operationId: opRef.current });
+      const expectedStatus = isAccept ? 'counterparty_consented' : 'rejected';
+      if (isExpectedRenewalDecision(result, proposal.proposalId, expectedStatus)) {
+        opRef.current = null;
+        decided.current = true;
+        onUpdated(result.data);
+        return;
+      }
+      if (result.ok) {
+        setError({ ok: false, status: 502, code: 'INVALID_RESPONSE', requestId: result.requestId, action: kind });
+        onStale?.(proposal.proposalId);
+        return;
+      }
+      if (result.status >= 400 && result.status < 500 && result.status !== 429) {
+        opRef.current = null;
+      }
+      setError({ ...result, action: kind });
+      if (isStaleRenewalError(result)) {
+        onStale?.(proposal.proposalId);
+      }
     } finally {
       pending.current = false;
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
@@ -157,7 +230,7 @@ function RenewalDetail({ proposal, role, onAccepted }) {
   return (
     <article className="class-renewal-panel__detail">
       <h3>Điều kiện gia hạn</h3>
-      <p role="status">{statusLabels[proposal.status]}</p>
+      <p role="status">{statusLabels[proposal.status] || 'Đang cập nhật'}</p>
       <dl>
         <dt>Hình thức học</dt><dd>{formatLabel(terms.format)}</dd>
         <dt>Học phí mỗi buổi lớp cũ</dt><dd data-testid="renewal-original-fee">{asVnd(originalTerms.feePerSessionMinor)}</dd>
@@ -169,14 +242,39 @@ function RenewalDetail({ proposal, role, onAccepted }) {
         <ol>{terms.sessions.map(slot => <li key={slot.startsAt}>{dateTime.format(new Date(slot.startsAt))} – {dateTime.format(new Date(slot.endsAt))}</li>)}</ol>
       </details>
       {needsAddress && (!address ? <p role="status">Đang tải địa chỉ của lớp cũ…</p> : address.value ? (
-        <label className="class-renewal-panel__check"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
+        <label className="class-renewal-panel__check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />
           Tôi xác nhận học tại địa chỉ của lớp cũ: {address.value}
         </label>
       ) : <RenewalMessage result={address} fallback="Không xác nhận được địa chỉ lớp cũ. Vui lòng mở lại đề xuất." />)}
-      {error && <RenewalMessage result={error} fallback="Chưa chấp thuận được đề xuất. Vui lòng thử lại." />}
-      {canAccept && <button type="button" className="button button--primary button--sm" disabled={busy || (needsAddress && !confirmed)} onClick={accept}>
-        {busy ? 'Đang chấp thuận…' : 'Chấp thuận đề xuất'}
-      </button>}
+      {error && (
+        <RenewalMessage
+          result={error}
+          fallback={error.action === 'reject' ? 'Chưa từ chối được đề xuất. Vui lòng thử lại.' : 'Chưa chấp thuận được đề xuất. Vui lòng thử lại.'}
+        />
+      )}
+      {canRespond && (
+        <div className="class-renewal-panel__actions">
+          <button
+            type="button"
+            className="button button--primary button--sm"
+            disabled={busy || (needsAddress && (!confirmed || !address?.value))}
+            onClick={() => submitDecision('accept')}
+          >
+            {busyAction === 'accept' ? 'Đang chấp thuận…' : 'Chấp thuận đề xuất'}
+          </button>
+          <button
+            type="button"
+            className="button button--secondary button--sm"
+            disabled={busy}
+            onClick={() => submitDecision('reject')}
+          >
+            {busyAction === 'reject' ? 'Đang từ chối…' : 'Từ chối đề xuất'}
+          </button>
+        </div>
+      )}
+      {proposal.status === 'rejected' && (
+        <p>Đề xuất này đã bị từ chối. Nếu muốn đổi học phí, lịch học hoặc điều kiện khác, bạn có thể gửi đề xuất mới.</p>
+      )}
       {proposal.requestId && proposal.fundingStatus === 'unfunded' && (
         <div>
           <p role="status">Hai bên đã chấp thuận. Học phí chưa được giữ và lịch học chưa được chốt.</p>
@@ -224,6 +322,10 @@ export default function ClassRenewalPanel({ requestId, role, previousHome }) {
     setDetail({ ok: true, data: proposal });
     setListRevision(revision => revision + 1);
   };
+  const refreshProposal = useCallback(() => {
+    setListRevision(revision => revision + 1);
+    setDetailRevision(revision => revision + 1);
+  }, []);
   const proposals = list?.ok ? list.data.filter(row => row.originalRequestId === requestId) : [];
 
   return (
@@ -238,13 +340,13 @@ export default function ClassRenewalPanel({ requestId, role, previousHome }) {
         {proposals.map(proposal => <li key={proposal.proposalId}>
           <button type="button" className="button button--secondary button--sm" data-testid={`renewal-open-${proposal.proposalId}`} onClick={() => open(proposal.proposalId)}>
             {roleLabel(proposal.proposerRole)} · {dateTime.format(new Date(proposal.terms.sessions[0].startsAt))} ·{' '}
-            {asVnd(proposal.terms.feePerSessionMinor)} / buổi · {statusLabels[proposal.status]}
+            {asVnd(proposal.terms.feePerSessionMinor)} / buổi · {statusLabels[proposal.status] || 'Đang cập nhật'}
           </button>
         </li>)}
       </ul>}
       {selectedId && !detail && <p role="status">Đang tải điều kiện gia hạn…</p>}
       {detail && !detail.ok && <RenewalMessage result={detail} fallback="Không tải được chi tiết đề xuất." retry={() => open(selectedId)} />}
-      {detail?.ok && <RenewalDetail key={detail.data.proposalId} proposal={detail.data} role={role} onAccepted={updated} />}
+      {detail?.ok && <RenewalDetail key={detail.data.proposalId} proposal={detail.data} role={role} onUpdated={updated} onStale={refreshProposal} />}
     </section>
   );
 }

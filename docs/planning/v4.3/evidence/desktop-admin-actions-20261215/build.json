@@ -1,0 +1,64 @@
+{
+  "build": "s4:9a81bb45041fc5343a24c8f63d0042b1ad1644e8ed94c48e5b70c8334a9ae23b",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "8bd69c9bbf513fdab84cd9e682188b6cab9937afbef1f0aaca4973c33922dc47"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "1968a7c35955256673b40ef433eb52dda26575ef04a145178a60cd4a718bf4d4"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 910,
+      "sha256": "48a180690c0609a0e93ff4495421d10e4adcf67be15bea11f0830d683ad34de3"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/admin-directory.live.test.mjs",
+      "sha256": "4ee762129eb3576363b931f765d950dad5321d744eae2ff7c37c046c58818a26"
+    },
+    {
+      "path": "apps/web/tests/admin-moderation-actions.live.test.mjs",
+      "sha256": "07ce0ae6acf50ec347a0a18266f901ea932953229b426b5064aba3fd34c317da"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "supabase/migrations/20261214172000_admin_mutation_receipts.sql",
+      "sha256": "8b5c022b0280210d28003debcc270037c2795d51ad6b996c057da012c58841c6"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b13-directory2.tap",
+      "pass": 0,
+      "tests": 1,
+      "sha256": "3e37544f41d24e7f3ae0dc25d88b2a7b11735501a416f03b9fec464537756f0d",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/admin-directory.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b13-directory3.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "457616bb65af3f907f40ffc3fcae6426122731e6eaf221c6bfa192a30f327424",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/admin-directory.live.test.mjs",
+      "simulated": true
+    },
+    {
+      "file": "b13-admin-actions.tap",
+      "pass": 3,
+      "tests": 3,
+      "sha256": "de50b1f6357b0087a0d15e472fc5f56d8115f8343aca89afdaaa715e84e64c7c",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/admin-moderation-actions.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

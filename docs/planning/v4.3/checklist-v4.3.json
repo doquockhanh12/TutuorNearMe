@@ -13955,8 +13955,18 @@
             "TE-E07-04",
             "TE-E11-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         },
         {
           "id": "C-11",
@@ -14175,8 +14185,15 @@
             "T-API-050-QUERY-EDGE",
             "T-API-050-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:59295c695648b2ebbf5ecf0156c7b9fed41ecf1941cf59038e6fbb2171d28633",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-20261214/rewards-04.json"
+            ]
+          }
         },
         {
           "id": "API-051",
@@ -14189,8 +14206,15 @@
             "T-API-051-SCOPE-ID",
             "T-API-051-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:59295c695648b2ebbf5ecf0156c7b9fed41ecf1941cf59038e6fbb2171d28633",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-20261214/rewards-04.json"
+            ]
+          }
         },
         {
           "id": "API-101",
@@ -14298,8 +14322,15 @@
             "T-API-118-SCOPE-ID",
             "T-API-118-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:59295c695648b2ebbf5ecf0156c7b9fed41ecf1941cf59038e6fbb2171d28633",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-20261214/rewards-04.json"
+            ]
+          }
         },
         {
           "id": "API-146",
@@ -14433,8 +14464,15 @@
             "T-API-188-RACE-STATE",
             "T-API-188-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:59295c695648b2ebbf5ecf0156c7b9fed41ecf1941cf59038e6fbb2171d28633",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-20261214/rewards-04.json"
+            ]
+          }
         },
         {
           "id": "API-264",
@@ -14564,8 +14602,17 @@
             "T-API-269-RACE-STATE",
             "T-API-269-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+            ]
+          }
         },
         {
           "id": "API-270",
@@ -14580,8 +14627,17 @@
             "T-API-270-RACE-STATE",
             "T-API-270-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+            ]
+          }
         },
         {
           "id": "API-297",
@@ -14736,8 +14792,17 @@
           "tests": [
             "TE-E07-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-rewards.json",
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-payout.json",
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-fund.json"
+            ]
+          }
         },
         {
           "id": "TE-E11-04",
@@ -14747,8 +14812,17 @@
           "tests": [
             "TE-E11-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-rewards.json",
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-payout.json",
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-fund.json"
+            ]
+          }
         },
         {
           "id": "CC-429-02",
@@ -15033,8 +15107,17 @@
           "tests": [
             "FIN-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+            ]
+          }
         },
         {
           "id": "FIN-03",
@@ -15044,8 +15127,17 @@
           "tests": [
             "FIN-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+            ]
+          }
         },
         {
           "id": "FIN-04",
@@ -15055,8 +15147,19 @@
           "tests": [
             "FIN-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+            "criteria": "docs/planning/v4.3/evidence/s4-topup-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-topup-20261214/topup-02.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/b2-wallet.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/b2-disabled.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/deposit-03.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/b2-payout.json"
+            ]
+          }
         },
         {
           "id": "FIN-05",
@@ -15105,8 +15208,19 @@
           "tests": [
             "FIN-07"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+            "criteria": "docs/planning/v4.3/evidence/s4-topup-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-topup-20261214/topup-02.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/b2-wallet.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/b2-disabled.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/deposit-03.json",
+              "docs/planning/v4.3/evidence/s4-topup-20261214/b2-payout.json"
+            ]
+          }
         },
         {
           "id": "FIN-08",
@@ -15135,8 +15249,17 @@
           "tests": [
             "FIN-09"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+            ]
+          }
         },
         {
           "id": "FIN-10",
@@ -15165,8 +15288,15 @@
           "tests": [
             "FIN-12"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+            "criteria": "docs/planning/v4.3/evidence/s4-s5-settlement-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-s5-settlement-20261214/w15-e07second.json"
+            ]
+          }
         },
         {
           "id": "FIN-14",
@@ -15176,8 +15306,16 @@
           "tests": [
             "FIN-14"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:7626b7b21739b08d4a58052b01289ea90d7a38a017333454e2a927fa01804131",
+            "criteria": "docs/planning/v4.3/evidence/s4-concurrency-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-concurrency-20261214/b2-payout.json",
+              "docs/planning/v4.3/evidence/s4-concurrency-20261214/b2-wallet.json"
+            ]
+          }
         },
         {
           "id": "FIN-15",
@@ -15187,8 +15325,15 @@
           "tests": [
             "FIN-15"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:035e2768f2bfcead071594782440bb468ff40253da4af20725d8e0ba34049c25",
+            "criteria": "docs/planning/v4.3/evidence/s4-historical-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-historical-20261214/b6-history.json"
+            ]
+          }
         },
         {
           "id": "FIN-16",
@@ -15198,8 +15343,17 @@
           "tests": [
             "FIN-16"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+            "criteria": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/wallet-green-02.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-green-01.json",
+              "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.json"
+            ]
+          }
         },
         {
           "id": "FIN-17",
@@ -15227,8 +15381,15 @@
           "tests": [
             "FIN-18"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:035e2768f2bfcead071594782440bb468ff40253da4af20725d8e0ba34049c25",
+            "criteria": "docs/planning/v4.3/evidence/s4-historical-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-historical-20261214/b6-history.json"
+            ]
+          }
         },
         {
           "id": "FIN-19",
@@ -15238,8 +15399,16 @@
           "tests": [
             "FIN-19"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:7096f9121ffa8d19fe391453e7e98b55c666e037f59b6c8528d5303ea7507faa",
+            "criteria": "docs/planning/v4.3/evidence/rewards-review-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/rewards-review-20261215/b11-fin21.json",
+              "docs/planning/v4.3/evidence/rewards-review-20261215/b11-reward-presentation.json"
+            ]
+          }
         },
         {
           "id": "FIN-20",
@@ -15249,8 +15418,17 @@
           "tests": [
             "FIN-20"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+            "criteria": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-rewards.json",
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-payout.json",
+              "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-fund.json"
+            ]
+          }
         },
         {
           "id": "FIN-21",
@@ -15260,8 +15438,16 @@
           "tests": [
             "FIN-21"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:7096f9121ffa8d19fe391453e7e98b55c666e037f59b6c8528d5303ea7507faa",
+            "criteria": "docs/planning/v4.3/evidence/rewards-review-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/rewards-review-20261215/b11-fin21.json",
+              "docs/planning/v4.3/evidence/rewards-review-20261215/b11-reward-presentation.json"
+            ]
+          }
         },
         {
           "id": "FIN-22",
@@ -15291,8 +15477,15 @@
           "tests": [
             "FIN-23"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:035e2768f2bfcead071594782440bb468ff40253da4af20725d8e0ba34049c25",
+            "criteria": "docs/planning/v4.3/evidence/s4-historical-20261214/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s4-historical-20261214/b6-history.json"
+            ]
+          }
         },
         {
           "id": "FIN-24",
@@ -16313,8 +16506,16 @@
             "T-API-041-QUERY-EDGE",
             "T-API-041-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-support-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-support-20261215/c4-verified.json",
+              "docs/planning/v4.3/evidence/desktop-support-20261215/c4-support.json"
+            ]
+          }
         },
         {
           "id": "API-042",
@@ -16439,8 +16640,16 @@
             "T-API-104-QUERY-EDGE",
             "T-API-104-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-support-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-support-20261215/c4-verified.json",
+              "docs/planning/v4.3/evidence/desktop-support-20261215/c4-support.json"
+            ]
+          }
         },
         {
           "id": "API-105",
@@ -16889,8 +17098,18 @@
           "tests": [
             "TE-E06-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         },
         {
           "id": "TE-E06-02",
@@ -16933,8 +17152,18 @@
           "tests": [
             "TE-E07-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         },
         {
           "id": "WEB-004",
@@ -16966,8 +17195,18 @@
           "tests": [
             "DV-19"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         },
         {
           "id": "DV-20",
@@ -16977,8 +17216,18 @@
           "tests": [
             "DV-20"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         },
         {
           "id": "LES-18",
@@ -16988,8 +17237,18 @@
           "tests": [
             "LES-18"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         },
         {
           "id": "LES-19",
@@ -17079,8 +17338,18 @@
             "TE-E07-03",
             "TE-E07-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+            "criteria": "docs/planning/v4.3/evidence/desktop-closeout-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-expiry2.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-e07.json",
+              "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-rewards.json"
+            ]
+          }
         }
       ],
       "done": false,
@@ -18647,8 +18916,17 @@
             "T-API-019-AUTH-RBAC",
             "T-API-019-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "API-030",
@@ -18922,8 +19200,17 @@
             "T-API-057-QUERY-EDGE",
             "T-API-057-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "API-058",
@@ -18936,8 +19223,17 @@
             "T-API-058-SCOPE-ID",
             "T-API-058-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "API-059",
@@ -19331,8 +19627,17 @@
           "tests": [
             "T-API-302-UNMOUNTED"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "FLOW-ADM",
@@ -19904,8 +20209,17 @@
           "tests": [
             "ADM-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "ADM-03",
@@ -19915,8 +20229,17 @@
           "tests": [
             "ADM-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "ADM-04",
@@ -20190,8 +20513,17 @@
           "tests": [
             "DV-26"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "DV-27",
@@ -20212,8 +20544,17 @@
           "tests": [
             "DV-28"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "DV-29",
@@ -20223,8 +20564,17 @@
           "tests": [
             "DV-29"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+            "criteria": "docs/planning/v4.3/evidence/desktop-admin-20261215/verification.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-super.json",
+              "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.json"
+            ]
+          }
         },
         {
           "id": "DV-32",

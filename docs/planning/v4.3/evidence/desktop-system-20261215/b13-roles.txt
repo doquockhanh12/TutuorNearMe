@@ -1,0 +1,44 @@
+ok 1 - WEB-038 and BASE-04 browser: five roles, cold link and reload at 1440/390, light/dark
+ok 2 - TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network
+ok 3 - DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action
+ok 4 - TF-DEFER-03 browser: two tabs reopen legacy path after three account switches
+ok 5 - TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload
+ok 6 - TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes
+ok 7 - TF-NOTICE-04 browser fixture: initial badge is consistent across mobile routes
+ok 8 - TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls
+ok 9 - TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired
+ok 10 - TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list
+ok 11 - DV-30 discards a learner response released after the tutor notification list is visible
+ok 12 - T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications
+ok 13 - T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list
+ok 14 - T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role
+ok 15 - T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role
+ok 16 - TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context
+ok 17 - WEB-003 API Website loads and reloads at widths 1440, 390
+ok 18 - WEB-019 API Website loads and reloads at widths 1440, 390
+ok 19 - WEB-020 API Website loads and reloads at widths 1440, 390
+ok 20 - WEB-037 API Website loads and reloads at widths 1440, 390
+ok 21 - WEB-039 API Website loads and reloads at widths 1440, 390
+ok 22 - WEB-040 API Website loads and reloads at widths 1440, 390
+ok 23 - WEB-044 API Website loads and reloads at widths 1440, 390
+ok 24 - WEB-069 API Website loads and reloads at widths 1440, 390
+ok 25 - WEB-070 API Website loads and reloads at widths 1440, 390
+ok 26 - WEB-071 API Website loads and reloads at widths 1440, 390
+ok 27 - WEB-003 redirects guests before loading protected methods or accounts
+ok 28 - WEB-070 requires a role choice and orders, locks and offers roles using the current flow
+ok 29 - TF-SESSION-04 keeps Super Admin out of Learner and Tutor navigation and data
+ok 30 - T-API-064-WEB-LIVE stops login on nonce outage, shows request ID and retries through the role selector
+ok 31 - T-API-063/067/068-WEB-LIVE display server-backed account data or the correlated source error
+ok 32 - T-API-066-WEB-LIVE restores the role chooser and displays a correlated service error on reload
+ok 33 - T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context
+ok 34 - T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals
+ok 35 - T-API-204-WEB-SYNC browser fixture submits activation after provisioning and requires new login
+ok 36 - S1 SIGNUP browser fixture reads eKYC status and presents no Web start action
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91184.6137

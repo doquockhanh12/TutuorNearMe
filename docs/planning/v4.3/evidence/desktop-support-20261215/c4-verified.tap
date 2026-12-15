@@ -1,0 +1,54 @@
+TAP version 13
+# (node:47788) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: isolated profile setup on loopback
+ok 1 - isolated profile setup on loopback
+  ---
+  duration_ms: 12782.1155
+  type: 'test'
+  ...
+# Subtest: API-019 dashboard SQL counts and months, RBAC, UI 500, request identifier
+ok 2 - API-019 dashboard SQL counts and months, RBAC, UI 500, request identifier
+  ---
+  duration_ms: 1393.9082
+  type: 'test'
+  ...
+# Subtest: API-057 GET contract, auth, filter boundaries and 500 UI recovery
+ok 3 - API-057 GET contract, auth, filter boundaries and 500 UI recovery
+  ---
+  duration_ms: 1375.1011
+  type: 'test'
+  ...
+# Subtest: API-041 GET contract, auth, filter boundaries and 500 UI recovery
+ok 4 - API-041 GET contract, auth, filter boundaries and 500 UI recovery
+  ---
+  duration_ms: 1270.8606
+  type: 'test'
+  ...
+# Subtest: API-104 GET contract, auth, filter boundaries and 500 UI recovery
+ok 5 - API-104 GET contract, auth, filter boundaries and 500 UI recovery
+  ---
+  duration_ms: 727.5776
+  type: 'test'
+  ...
+# Subtest: API-058 detail returns correct account, missing ID 404, role denial, UI 500
+ok 6 - API-058 detail returns correct account, missing ID 404, role denial, UI 500
+  ---
+  duration_ms: 1057.7587
+  type: 'test'
+  ...
+# Subtest: API-042 and API-105 absent IDs are private, missing session 401
+ok 7 - API-042 and API-105 absent IDs are private, missing session 401
+  ---
+  duration_ms: 122.7579
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22733.0191

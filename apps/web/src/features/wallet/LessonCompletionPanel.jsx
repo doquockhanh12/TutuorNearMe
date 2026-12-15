@@ -1,7 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
-import { apiClient } from '../../api/client.js';
-import { fetchAdminDispute, fetchAdminDisputeEvidence, fetchLessonCompletion, fetchLessonDetail, fetchLessonEvidence } from '../../api/lessons.js';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  attachLessonDisputeEvidence,
+  completeLessonApi,
+  createLessonDispute,
+  createLessonEvidenceUploadIntent,
+  fetchAdminDispute,
+  fetchAdminDisputeEvidence,
+  fetchLessonCompletion,
+  fetchLessonDetail,
+  fetchLessonDisputes,
+  fetchLessonEvidence,
+  reviewLessonCompletion,
+  uploadLessonEvidenceContent,
+} from '../../api/lessons.js';
 import { financialError, financialMoney } from '../../api/payments.js';
+import { contextSnapshot, snapshotCurrent } from '../../api/session-context.js';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
@@ -25,11 +38,154 @@ const attendanceStatusLabel = {
   rejected: 'Không hợp lệ',
 };
 
+const escrowStatusLabel = {
+  held: 'Đang giữ',
+  disputed: 'Bị khóa do tranh chấp',
+  settled: 'Đã quyết toán',
+  refunded: 'Đã hoàn tiền',
+};
+
+const appealStatusLabels = {
+  queued: 'Đang chờ xem xét',
+  under_review: 'Đang xem xét',
+  in_review: 'Đang xem xét',
+  pending: 'Đang chờ xem xét',
+  reopened: 'Đang xem xét lại',
+  reconsideration_requested: 'Chờ xem xét lại',
+  decided: 'Đã có phán quyết',
+  awaiting_acceptance: 'Chờ hai bên xác nhận',
+  published: 'Đã công bố phán quyết',
+  overturned: 'Chấp nhận khiếu nại',
+  accepted: 'Chấp nhận khiếu nại',
+  upheld: 'Giữ nguyên quyết định',
+  rejected: 'Không chấp nhận khiếu nại',
+  closed: 'Đã đóng hồ sơ',
+  finalized: 'Đã chốt quyết định cuối',
+};
+
+const legacyDisputeStatusLabels = {
+  open: 'Đang chờ Admin xem xét',
+  release: 'Đã giải ngân cho gia sư',
+  refund: 'Đã hoàn học phí cho học viên',
+  resolved: 'Đã giải quyết',
+};
+
+const decisionOutcomeLabels = {
+  release: 'Giải ngân Tutor',
+  completed: 'Xác nhận hoàn thành · Giải ngân Tutor',
+  refund: 'Hoàn Learner',
+  not_completed: 'Chưa hoàn thành · Hoàn Learner',
+  verified: 'Đã xác minh hợp lệ',
+  attendance_verified: 'Xác nhận điểm danh hợp lệ',
+  rejected: 'Không chấp nhận',
+  attendance_rejected: 'Không xác nhận điểm danh',
+  upheld: 'Giữ nguyên quyết định',
+  overturned: 'Chấp nhận khiếu nại',
+  accepted: 'Chấp nhận khiếu nại',
+};
+
+const CLOSED_APPEAL_STATUSES = ['accepted', 'rejected', 'upheld', 'overturned', 'closed', 'finalized'];
+
 const answered = value => value === 'yes' || value === 'no';
+
+const formatViDateTime = value => {
+  if (!value) return '';
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? new Date(parsed).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '';
+};
+
+const evidencePurposeLabel = purpose => ({
+  completion: 'Ảnh minh chứng buổi học',
+  attendance: 'Ảnh điểm danh',
+  no_show: 'Ảnh phản ánh vắng mặt',
+})[purpose] || 'Ảnh minh chứng';
+
+function panelError(result) {
+  if (!result) return 'Chưa xác nhận được kết quả từ máy chủ. Vui lòng thử lại.';
+  const overrides = {
+    COMPLETION_WINDOW_UNAVAILABLE: 'Buổi học chưa có cửa sổ xác nhận hợp lệ để thực hiện thao tác này.',
+    EVIDENCE_FROZEN: 'Trạng thái buổi học hiện tại không còn cho phép tải thêm ảnh minh chứng mới.',
+    CLASS_APPEAL_STATE_CHANGED: 'Trạng thái tranh chấp hoặc xác nhận đã thay đổi trên máy chủ. Đã tải lại dữ liệu mới nhất.',
+    APPEAL_CONFLICT: 'Tranh chấp đã tồn tại hoặc phiên bản hồ sơ đã thay đổi. Đã tải lại dữ liệu mới nhất.',
+    AUTH_ACCOUNT_CONTEXT_CHANGED: 'Tài khoản đang mở đã thay đổi. Vui lòng tải lại trang trước khi tiếp tục.',
+  };
+  if (result.code && Object.hasOwn(overrides, result.code)) {
+    return `${overrides[result.code]}${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`;
+  }
+  if (result.status === 409 && !['DISPUTE_NOT_ALLOWED', 'DISPUTE_WINDOW_CLOSED', 'EVIDENCE_IMMUTABLE', 'LESSON_FUNDING_REQUIRED', 'ATTENDANCE_REVIEW_REQUIRED', 'ATTENDANCE_REQUIRED'].includes(result.code)) {
+    return `Trạng thái xác nhận hoặc tranh chấp đã thay đổi trên máy chủ. Vui lòng kiểm tra lại dữ liệu mới nhất.${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`;
+  }
+  return financialError(result);
+}
+
+function extractCanonicalAppeal(appeal) {
+  if (!appeal || typeof appeal !== 'object') return null;
+  const id = appeal.canonicalCaseId || appeal.id || null;
+  const revision = Number.isSafeInteger(appeal.revision)
+    ? appeal.revision
+    : (Number.isSafeInteger(appeal.expectedRevision) ? appeal.expectedRevision : null);
+  const status = appeal.status || null;
+  const rawDecision = appeal.currentDecision && typeof appeal.currentDecision === 'object'
+    ? appeal.currentDecision
+    : (appeal.decision && typeof appeal.decision === 'object' ? appeal.decision : null);
+  const listedDecision = !rawDecision && Array.isArray(appeal.decisions) && appeal.decisions.length > 0
+    ? (appeal.decisions.find(item => item?.isCurrent || item?.current) || appeal.decisions.at(-1))
+    : null;
+  const decisionObj = rawDecision || listedDecision;
+  const decisionOutcome = decisionObj?.outcome || appeal.outcome || appeal.decisionOutcome || null;
+  const decisionReason = decisionObj?.reason || decisionObj?.note || decisionObj?.reviewNote || appeal.reviewNote || appeal.decisionNote || null;
+  const decisionPublishedAt = decisionObj?.publishedAt || decisionObj?.createdAt || appeal.decisionPublishedAt || appeal.reviewedAt || null;
+  const hasPublishedDecision = Boolean(
+    decisionObj?.decisionId || decisionObj?.id || appeal.currentDecisionId || appeal.decisionId
+    || decisionOutcome || decisionPublishedAt || ['decided', 'awaiting_acceptance', 'published'].includes(status)
+  );
+  const isClosed = Boolean(appeal.closedAt || CLOSED_APPEAL_STATUSES.includes(status));
+  const responses = Array.isArray(appeal.responses)
+    ? appeal.responses
+    : (Array.isArray(appeal.submissions) ? appeal.submissions : []);
+  return {
+    id,
+    revision,
+    status,
+    initialReason: appeal.initialReason ?? appeal.content ?? appeal.reason ?? null,
+    queuedAt: appeal.queuedAt ?? appeal.createdAt ?? null,
+    reviewDeadlineAt: appeal.reviewDeadlineAt ?? null,
+    reopenedAt: appeal.reopenedAt ?? null,
+    closedAt: appeal.closedAt ?? null,
+    isClosed,
+    decisionOutcome,
+    decisionReason,
+    decisionPublishedAt,
+    hasPublishedDecision,
+    responses,
+    canRespond: !isClosed && appeal.canRespond !== false,
+    canReconsider: !isClosed && hasPublishedDecision && appeal.canReconsider !== false && !appeal.reopenedAt,
+  };
+}
+
+async function normalizeEvidenceBlob(file) {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5242880) {
+    throw new Error('Chọn ảnh PNG/JPEG/WebP tối đa 5 MiB.');
+  }
+  // Decode/re-encode strips EXIF and normalizes photos to the backend's bounded PNG format.
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob || blob.size > 5242880) throw new Error('Ảnh sau xử lý vượt 5 MiB. Hãy chọn ảnh nhỏ hơn.');
+    return blob;
+  } finally {
+    bitmap.close();
+  }
+}
 
 async function readAttendanceGroup(lessonId, completion, signal) {
   const detail = await fetchLessonDetail(lessonId, signal);
-  if (!detail.ok) return { error: financialError(detail) };
+  if (!detail.ok) return { error: panelError(detail) };
   const group = detail.data?.attendanceGroup;
   if (!group) return { group: null, attendance: completion.attendance };
   if (!Array.isArray(group.groupLessonIds) || !group.groupLessonIds.includes(lessonId) || !group.groupRevision) {
@@ -39,7 +195,7 @@ async function readAttendanceGroup(lessonId, completion, signal) {
   const last = group.groupLessonIds.at(-1);
   const boundary = async (id, eventType) => {
     const result = id === lessonId ? { ok: true, data: completion } : await fetchLessonCompletion(id, signal);
-    if (!result.ok) return { error: financialError(result) };
+    if (!result.ok) return { error: panelError(result) };
     return { events: (result.data?.attendance?.events ?? [])
       .filter(event => event.eventType === eventType).map(event => ({ ...event, lessonId: id })) };
   };
@@ -49,12 +205,75 @@ async function readAttendanceGroup(lessonId, completion, signal) {
   return { group, attendance: { ...completion.attendance, events: [...checkIn.events, ...checkOut.events] } };
 }
 
+const disputeCardStyle = {
+  marginTop: 12,
+  padding: '12px 16px',
+  borderRadius: '12px',
+  border: '1px solid var(--border-default-color, #e8e4dc)',
+  background: 'var(--surface-warm, #fff9f5)',
+  display: 'grid',
+  gap: 12,
+};
+
+const fieldStyle = {
+  display: 'grid',
+  gap: 8,
+};
+
+const controlStyle = {
+  width: '100%',
+  maxWidth: '100%',
+  boxSizing: 'border-box',
+};
+
+function DisputePhotoUpload({ busy, label, onSelect }) {
+  return (
+    <label style={fieldStyle}>
+      {label}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        disabled={busy}
+        onChange={e => {
+          const nextFile = e.target.files?.[0];
+          e.target.value = '';
+          onSelect(nextFile);
+        }}
+      />
+    </label>
+  );
+}
+
+function DisputeEvidenceCheckboxes({ items, selectedIds, busy, onToggle, legend }) {
+  if (!items.length) return null;
+  return (
+    <fieldset style={{ display: 'grid', gap: 8, margin: 0 }}>
+      <legend>{legend}</legend>
+      {items.map((item, idx) => (
+        <label key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input
+            type="checkbox"
+            disabled={busy || (selectedIds.length >= 10 && !selectedIds.includes(item.id))}
+            checked={selectedIds.includes(item.id)}
+            onChange={() => onToggle(item.id)}
+          />
+          <span>{evidencePurposeLabel(item.purpose)} #{idx + 1}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export default function LessonCompletionPanel({ lessonId, role = 'learner', adminDisputeId, enableRating = false }) {
+  const disputeDetailId = useId();
   const { refresh } = useDemoDomain();
   const [data, setData] = useState(null);
   const [attendanceState, setAttendanceState] = useState(null);
   const [error, setError] = useState('');
+  const [disputeNotice, setDisputeNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [disputeLoading, setDisputeLoading] = useState(false);
+  const [disputeDetailOpen, setDisputeDetailOpen] = useState(false);
   const [version, setVersion] = useState(0);
   const [report, setReport] = useState('');
   const [assessment, setAssessment] = useState('');
@@ -63,11 +282,63 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   const [punctual, setPunctual] = useState('');
   const [fullDuration, setFullDuration] = useState('');
   const [disputeReason, setDisputeReason] = useState('');
+  const [disputeResponseAction, setDisputeResponseAction] = useState('respond');
+  const [disputeResponseReason, setDisputeResponseReason] = useState('');
+  const [selectedEvidenceIds, setSelectedEvidenceIds] = useState([]);
   const [images, setImages] = useState({});
+
   const operation = useRef(null);
   const inFlight = useRef(false);
   const uploadState = useRef(null);
-  const base = `/api/lessons/${encodeURIComponent(lessonId)}`;
+  const fetchControllerRef = useRef(null);
+  const seqRef = useRef(0);
+
+  const isParticipant = role === 'learner' || role === 'tutor';
+
+  const resetScope = useCallback(() => {
+    fetchControllerRef.current?.abort();
+    fetchControllerRef.current = null;
+    seqRef.current += 1;
+    inFlight.current = false;
+    operation.current = null;
+    uploadState.current = null;
+    setData(null);
+    setAttendanceState(null);
+    setError('');
+    setDisputeNotice('');
+    setBusy(false);
+    setDisputeLoading(false);
+    setDisputeDetailOpen(false);
+    setReport('');
+    setAssessment('');
+    setRating('');
+    setConfirmed(false);
+    setPunctual('');
+    setFullDuration('');
+    setDisputeReason('');
+    setDisputeResponseAction('respond');
+    setDisputeResponseReason('');
+    setSelectedEvidenceIds([]);
+    setImages({});
+  }, []);
+
+  useEffect(() => {
+    resetScope();
+  }, [lessonId, adminDisputeId, role, resetScope]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handleSessionChange = () => resetScope();
+    window.addEventListener('tnm:account-context', handleSessionChange);
+    window.addEventListener('tnm:context-stale', handleSessionChange);
+    window.addEventListener('tnm:unauthorized', handleSessionChange);
+    return () => {
+      window.removeEventListener('tnm:account-context', handleSessionChange);
+      window.removeEventListener('tnm:context-stale', handleSessionChange);
+      window.removeEventListener('tnm:unauthorized', handleSessionChange);
+    };
+  }, [resetScope]);
+
   const [now, setNow] = useState(() => Date.now());
   const completionWindow = data?.completionWindow;
   const opensAt = Date.parse(completionWindow?.opensAt);
@@ -83,25 +354,25 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   }, [opensAt, completionDeadline, classCloseout, disputeDeadline, now]);
 
   useEffect(() => {
-    setAssessment('');
-    setRating('');
-    setConfirmed(false);
-    setPunctual('');
-    setFullDuration('');
-    setDisputeReason('');
-    operation.current = null;
-  }, [lessonId]);
-
-  useEffect(() => {
+    if (!lessonId && !adminDisputeId) {
+      setError('Chưa có mã buổi học hợp lệ.');
+      return undefined;
+    }
+    fetchControllerRef.current?.abort();
     const controller = new AbortController();
+    fetchControllerRef.current = controller;
+    const seq = ++seqRef.current;
+    const snapshot = contextSnapshot();
     setData(null);
     setAttendanceState(null);
     setError('');
     async function load() {
-      const result = await (adminDisputeId ? fetchAdminDispute(adminDisputeId) : fetchLessonCompletion(lessonId, controller.signal));
-      if (controller.signal.aborted) return;
+      const result = await (adminDisputeId
+        ? fetchAdminDispute(adminDisputeId, controller.signal)
+        : fetchLessonCompletion(lessonId, controller.signal));
+      if (controller.signal.aborted || seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
       if (!result.ok) {
-        setError(financialError(result));
+        setError(panelError(result));
         return;
       }
       if (!Array.isArray(result.data?.evidence)) {
@@ -109,79 +380,173 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
         return;
       }
       setData(result.data);
+      setNow(Date.now());
       if (!result.data.attendance) return;
       if (adminDisputeId) {
         setAttendanceState({ group: null, attendance: result.data.attendance });
         return;
       }
       const group = await readAttendanceGroup(lessonId, result.data, controller.signal);
-      if (!controller.signal.aborted) setAttendanceState(group);
+      if (!controller.signal.aborted && seq === seqRef.current && snapshotCurrent(snapshot)) {
+        setAttendanceState(group);
+      }
     }
     load();
     return () => controller.abort();
   }, [lessonId, adminDisputeId, version]);
 
-  const mutate = async (action, payload) => {
-    if (inFlight.current) return;
+  const readDisputeState = useCallback(async ({ openPanel = false, keepNotice = false, keepError = false } = {}) => {
+    if (!isParticipant || adminDisputeId || !lessonId) return null;
+    fetchControllerRef.current?.abort();
+    const controller = new AbortController();
+    fetchControllerRef.current = controller;
+    const seq = ++seqRef.current;
+    const snapshot = contextSnapshot();
+
+    setDisputeLoading(true);
+    if (!keepError) setError('');
+    if (!keepNotice) setDisputeNotice('');
+    if (openPanel) setDisputeDetailOpen(true);
+
+    const result = await fetchLessonDisputes(lessonId, controller.signal);
+    if (controller.signal.aborted || seq !== seqRef.current || !snapshotCurrent(snapshot)) return null;
+
+    setDisputeLoading(false);
+    if (!result.ok) {
+      setError(panelError(result));
+      return null;
+    }
+    if (!Array.isArray(result.data?.evidence)) {
+      setError('Máy chủ trả về dữ liệu tranh chấp buổi học không hợp lệ.');
+      return null;
+    }
+    setData(result.data);
+    setNow(Date.now());
+    const validIds = new Set(result.data.evidence.filter(item => item.status === 'ready').map(item => item.id));
+    setSelectedEvidenceIds(prev => prev.filter(id => validIds.has(id)));
+    if (result.data.attendance) {
+      const group = await readAttendanceGroup(lessonId, result.data, controller.signal);
+      if (!controller.signal.aborted && seq === seqRef.current && snapshotCurrent(snapshot)) {
+        setAttendanceState(group);
+      }
+    }
+    return result.data;
+  }, [isParticipant, adminDisputeId, lessonId]);
+
+  const mutate = async (action, payload, options = {}) => {
+    if (inFlight.current || !lessonId) return false;
+    const seq = seqRef.current;
+    const snapshot = contextSnapshot();
+    const key = JSON.stringify([lessonId, action, payload]);
+    if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
     inFlight.current = true;
     setBusy(true);
     setError('');
-    const key = JSON.stringify([action, payload]);
-    if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
+    setDisputeNotice('');
     try {
-      const r = await apiClient(`${base}/${action}`, { method: 'POST', body: { ...payload, operationId: operation.current.id } });
-      if (!r.ok) setError(financialError(r));
-      else {
-        operation.current = null;
-        setVersion(v => v + 1);
-        if (role !== 'admin') await refresh?.();
+      const body = { ...payload, operationId: operation.current.id };
+      const r = action === 'completion-submit'
+        ? await completeLessonApi(lessonId, body)
+        : action === 'completion-review'
+          ? await reviewLessonCompletion(lessonId, body)
+          : action === 'disputes'
+            ? await createLessonDispute(lessonId, body)
+            : await attachLessonDisputeEvidence(lessonId, body);
+      if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return false;
+      if (!r.ok) {
+        setError(panelError(r));
+        if (r.status > 0 && r.status < 500 && r.status !== 429) {
+          operation.current = null;
+        }
+        if (r.status === 409 && options.disputeReadback) {
+          await readDisputeState({ openPanel: true, keepNotice: false, keepError: true });
+        }
+        return false;
       }
+      operation.current = null;
+      options.onSuccess?.();
+      if (options.disputeReadback) {
+        if (options.successNotice) setDisputeNotice(options.successNotice);
+        await readDisputeState({ openPanel: true, keepNotice: true });
+      } else {
+        setVersion(v => v + 1);
+      }
+      if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return true;
+      if (role !== 'admin') await refresh?.();
+      return true;
     } finally {
-      setBusy(false);
       inFlight.current = false;
+      if (seq === seqRef.current) setBusy(false);
     }
   };
 
-  const upload = async file => {
-    if (!file || inFlight.current) return;
+  const upload = async (file, { forDispute = false } = {}) => {
+    if (!file || inFlight.current || !lessonId) return;
+    const seq = seqRef.current;
+    const snapshot = contextSnapshot();
     inFlight.current = true;
     setBusy(true);
     setError('');
+    setDisputeNotice('');
     try {
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5242880) {
-        throw new Error('Chọn ảnh PNG/JPEG/WebP tối đa 5 MiB.');
-      }
-      // Decode/re-encode strips EXIF and normalizes photos to the backend's bounded PNG format.
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      if (!blob || blob.size > 5242880) throw new Error('Ảnh sau xử lý vượt 5 MiB. Hãy chọn ảnh nhỏ hơn.');
-      const key = `${file.name}:${file.size}:${file.lastModified}`;
+      const blob = await normalizeEvidenceBlob(file);
+      if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
+      const scopeKey = `${lessonId}:${role}:${forDispute ? 'dispute' : 'completion'}`;
+      const key = `${scopeKey}:${file.name}:${file.size}:${file.lastModified}`;
       if (uploadState.current?.key !== key) {
         uploadState.current = { key, operationId: crypto.randomUUID(), attachOperationId: crypto.randomUUID(), id: null };
       }
       if (!uploadState.current.id) {
-        const r = await apiClient(`${base}/evidence/upload-intent`, { method: 'POST', body: { operationId: uploadState.current.operationId } });
-        if (!r.ok) { setError(financialError(r)); return; }
-        uploadState.current.id = r.data.evidenceId;
+        const r = await createLessonEvidenceUploadIntent(lessonId, { operationId: uploadState.current.operationId });
+        if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
+        if (!r.ok) {
+          setError(panelError(r));
+          if (r.status > 0 && r.status < 500 && r.status !== 429) uploadState.current = null;
+          return;
+        }
+        uploadState.current.id = r.data?.evidenceId;
       }
       const id = uploadState.current.id;
       const form = new FormData();
       form.append('file', blob, 'evidence.png');
-      const r = await apiClient(`${base}/evidence/${id}/content`, { method: 'POST', body: form });
-      if (!r.ok) { setError(financialError(r)); return; }
-      if (role === 'learner') {
-        const linked = await apiClient(`${base}/disputes/evidence`, { method: 'POST', body: { operationId: uploadState.current.attachOperationId, evidenceId: id } });
-        if (!linked.ok) { setError(financialError(linked)); return; }
+      const r = await uploadLessonEvidenceContent(lessonId, id, form);
+      if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
+      if (!r.ok) {
+        setError(panelError(r));
+        if (r.status > 0 && r.status < 500 && r.status !== 429) uploadState.current = null;
+        return;
+      }
+      const attachLegacyDispute = forDispute && !completionWindow && role === 'learner' && data?.status === 'disputed';
+      if (attachLegacyDispute) {
+        const linked = await attachLessonDisputeEvidence(lessonId, {
+          operationId: uploadState.current.attachOperationId,
+          evidenceId: id,
+        });
+        if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
+        if (!linked.ok) {
+          setError(panelError(linked));
+          if (linked.status > 0 && linked.status < 500 && linked.status !== 429) {
+            uploadState.current = null;
+            await readDisputeState({ openPanel: true, keepNotice: false, keepError: true });
+          }
+          return;
+        }
+        uploadState.current = null;
+        setDisputeNotice('Đã tải và đính kèm ảnh phản hồi vào hồ sơ tranh chấp.');
+        await readDisputeState({ openPanel: true, keepNotice: true });
+        await refresh?.();
+        return;
       }
       uploadState.current = null;
-      setVersion(v => v + 1);
+      if (forDispute) {
+        setSelectedEvidenceIds(prev => (prev.includes(id) || prev.length >= 10 ? prev : [...prev, id]));
+        setDisputeNotice('Đã tải ảnh minh chứng lên máy chủ. Ảnh đã được chọn để gửi kèm nội dung tranh chấp.');
+        await readDisputeState({ openPanel: Boolean(data?.canonicalAppeal || disputeDetailOpen), keepNotice: true });
+      } else {
+        setVersion(v => v + 1);
+      }
     } catch (e) {
+      if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
       setError(
         e instanceof DOMException
           ? 'Không thể đọc ảnh. Hãy chọn ảnh PNG/JPEG/WebP hợp lệ, tối đa 5 MiB và thử lại.'
@@ -189,17 +554,20 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
       );
     } finally {
       inFlight.current = false;
-      setBusy(false);
+      if (seq === seqRef.current) setBusy(false);
     }
   };
 
   const showImage = async (id, variant, evidenceLessonId = lessonId) => {
+    const seq = seqRef.current;
+    const snapshot = contextSnapshot();
     setError('');
     const r = adminDisputeId
       ? await fetchAdminDisputeEvidence(adminDisputeId, id)
       : await fetchLessonEvidence(evidenceLessonId, id, variant);
+    if (seq !== seqRef.current || !snapshotCurrent(snapshot)) return;
     const cacheKey = variant ? `${id}:${variant}` : id;
-    if (!r.ok) setError(financialError(r));
+    if (!r.ok) setError(panelError(r));
     else setImages(prev => ({ ...prev, [cacheKey]: r.data.url }));
   };
 
@@ -213,21 +581,48 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
       }
     }
   }
+  const selectableDisputeEvidence = (data?.evidence ?? []).filter(item => item.status === 'ready');
+
   const disputeWindowClosed = Number.isFinite(disputeDeadline) && now >= disputeDeadline;
   const teachingOpen = Boolean(completionWindow) && now >= opensAt && now < completionDeadline;
   const outcome = data?.teachingOutcome?.outcome;
+  const canonical = extractCanonicalAppeal(data?.canonicalAppeal);
+  const hasExistingDispute = Boolean(canonical || data?.dispute);
+
   const canConfirm = role === 'learner' && (completionWindow
     ? teachingOpen && data?.escrow?.status === 'held' && !outcome && ['scheduled', 'awaiting_learner_confirmation'].includes(data.status)
     : data?.status === 'awaiting_learner_confirmation');
-  const canDispute = role === 'learner' && data?.escrow?.status === 'held' && !data?.canonicalAppeal && !disputeWindowClosed && (completionWindow
+
+  const canDispute = isParticipant && !adminDisputeId && data?.escrow?.status === 'held' && !hasExistingDispute && !disputeWindowClosed && (completionWindow
     ? teachingOpen || (Number.isFinite(classCloseout) && now >= classCloseout && Number.isFinite(disputeDeadline))
-    : data.status === 'completion_confirmed');
+    : data?.status === 'completion_confirmed');
+
+  const disputeResolved = Boolean(canonical?.isClosed || data?.dispute?.decision || ['resolved_release', 'resolved_refund'].includes(data?.status));
+  const canUploadDisputePhoto = isParticipant && !adminDisputeId && !disputeResolved && !disputeWindowClosed
+    && ['held', 'disputed'].includes(data?.escrow?.status)
+    && (role === 'learner'
+      ? ['awaiting_learner_confirmation', 'disputed'].includes(data?.status)
+      : data?.status === 'scheduled');
+
+  const canCanonicalRespond = Boolean(canonical?.canRespond);
+  const canCanonicalReconsider = Boolean(canonical?.canReconsider);
+  const canCanonicalMutate = Boolean(isParticipant && !adminDisputeId && completionWindow && canonical && !canonical.isClosed && (canCanonicalRespond || canCanonicalReconsider));
+  const effectiveResponseAction = canCanonicalRespond && canCanonicalReconsider
+    ? disputeResponseAction
+    : (canCanonicalReconsider ? 'reconsider' : 'respond');
+
   const attendanceRequired = Boolean(completionWindow && data?.teachingOutcome?.attendanceQuestionsRequired);
   const attendanceAnswered = !attendanceRequired || (answered(punctual) && answered(fullDuration));
   const displayedAssessment = (outcome ? data.teachingOutcome : data?.assessment);
   const ratingVisible = enableRating && role === 'learner' && (data?.lessonRating === undefined
     ? outcome === 'completed' || data?.status === 'completion_confirmed'
     : Boolean(data.lessonRating?.canWrite || data.lessonRating?.review));
+
+  const toggleEvidenceId = id => {
+    setSelectedEvidenceIds(prev => (
+      prev.includes(id) ? prev.filter(item => item !== id) : (prev.length < 10 ? [...prev, id] : prev)
+    ));
+  };
 
   const submitTeachingReview = decision => {
     const fields = { decision, assessment: assessment.trim(), ...(rating && decision !== 'decline' ? { rating: Number(rating) } : {}) };
@@ -236,23 +631,83 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
       fields.tutorOnTime = punctual === 'yes';
       fields.tutorTaughtFullDuration = fullDuration === 'yes';
     }
-    return mutate('completion-review', fields);
+    return mutate('completion-review', fields, decision === 'dispute' ? {
+      disputeReadback: true,
+      successNotice: 'Đã ghi nhận phản đối và khóa học phí chờ Admin xem xét.',
+    } : undefined);
   };
+
+  const submitOpenDispute = event => {
+    event.preventDefault();
+    const trimmed = disputeReason.trim();
+    if (trimmed.length < 10 || trimmed.length > 2000) return;
+    if (completionWindow && !Number.isSafeInteger(completionWindow.revision)) {
+      setError('Chưa có phiên bản xác nhận hợp lệ từ máy chủ. Hãy tải lại trạng thái trước khi gửi.');
+      return;
+    }
+    const payload = {
+      reason: trimmed,
+      ...(completionWindow ? { expectedRevision: completionWindow.revision } : {}),
+      ...(selectedEvidenceIds.length > 0 ? { evidenceIds: selectedEvidenceIds.slice(0, 10) } : {}),
+    };
+    void mutate('disputes', payload, {
+      disputeReadback: true,
+      successNotice: 'Đã gửi tranh chấp lên máy chủ và đồng bộ trạng thái hồ sơ.',
+      onSuccess: () => {
+        setDisputeReason('');
+        setSelectedEvidenceIds([]);
+      },
+    });
+  };
+
+  const submitCanonicalResponse = event => {
+    event.preventDefault();
+    const trimmed = disputeResponseReason.trim();
+    if (trimmed.length < 10 || trimmed.length > 2000) return;
+    if (!Number.isSafeInteger(canonical?.revision) || canonical.revision < 1) {
+      setError('Chưa có phiên bản hồ sơ tranh chấp hợp lệ. Hãy bấm tải lại chi tiết tranh chấp.');
+      return;
+    }
+    const payload = {
+      action: effectiveResponseAction,
+      expectedRevision: canonical.revision,
+      reason: trimmed,
+      ...(selectedEvidenceIds.length > 0 ? { evidenceIds: selectedEvidenceIds.slice(0, 10) } : {}),
+    };
+    void mutate('disputes/evidence', payload, {
+      disputeReadback: true,
+      successNotice: effectiveResponseAction === 'reconsider'
+        ? 'Đã gửi yêu cầu xem xét lại phán quyết.'
+        : 'Đã bổ sung giải trình và minh chứng cho hồ sơ tranh chấp.',
+      onSuccess: () => {
+        setDisputeResponseReason('');
+        setSelectedEvidenceIds([]);
+      },
+    });
+  };
+
+  const canonicalStatusCopy = canonical
+    ? (appealStatusLabels[canonical.status] || 'Đang xử lý tranh chấp')
+    : null;
+  const legacyDisputeStatusCopy = data?.dispute
+    ? (legacyDisputeStatusLabels[data.dispute.status] || 'Đang chờ Admin xem xét')
+    : null;
 
   return (
     <>
       <section className="lesson-section-box" aria-label="Xác nhận hoàn thành và minh chứng">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '0 0 10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '0 0 12px' }}>
           <TNMIcon name="completion_review" size={32} confirmed={true} />
-          <h3 style={{ margin: 0 }}>Xác nhận hoàn thành & minh chứng</h3>
+          <h3 style={{ margin: 0 }}>Xác nhận hoàn thành &amp; minh chứng</h3>
         </div>
         {error && <p role="alert">{error}</p>}
+        {disputeNotice && <p role="status">{disputeNotice}</p>}
         {!data ? (
           <p role="status">{error ? 'Chưa tải được trạng thái. Bạn có thể bấm tải lại bên dưới.' : 'Đang tải trạng thái xác nhận…'}</p>
         ) : (
           <>
             <p role="status">{outcome === 'completed' ? 'Đã xác nhận hoàn thành' : outcome === 'not_completed'
-              ? 'Đã ghi nhận chưa hoàn thành' : labels[data.status] || data.status}</p>
+              ? 'Đã ghi nhận chưa hoàn thành' : labels[data.status] || 'Đang cập nhật trạng thái'}</p>
 
             {attendanceState?.error && <p role="status">{attendanceState.error}</p>}
             {['in_person', 'online'].includes(attendanceState?.attendance?.format) && (
@@ -287,9 +742,9 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
 
             {data.escrow && (
-              <p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <p style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <TNMIcon name="escrow_held" size={20} />
-                <span>Escrow: {financialMoney(data.escrow.amount_minor)}</span> · {({ held: 'Đang giữ', disputed: 'Bị khóa do tranh chấp', settled: 'Đã quyết toán', refunded: 'Đã hoàn tiền' })[data.escrow.status] || data.escrow.status}
+                <span>Escrow: {financialMoney(data.escrow.amount_minor)}</span> · {escrowStatusLabel[data.escrow.status] || 'Đang cập nhật'}
               </p>
             )}
 
@@ -352,13 +807,17 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                   evidenceIds: readyCompletionEvidence.slice(0, 5).map(item => item.id),
                 });
               }}>
-                <label>
+                <label style={fieldStyle}>
                   Báo cáo kết quả buổi học
-                  <textarea required minLength={20} maxLength={5000} value={report} onChange={e => setReport(e.target.value)} />
+                  <textarea style={controlStyle} required minLength={20} maxLength={5000} disabled={busy} value={report} onChange={e => setReport(e.target.value)} />
                 </label>
-                <label>
+                <label style={fieldStyle}>
                   Ảnh minh chứng cuối buổi
-                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => upload(e.target.files?.[0])} />
+                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => {
+                    const nextFile = e.target.files?.[0];
+                    e.target.value = '';
+                    void upload(nextFile);
+                  }} />
                 </label>
                 <p>Ít nhất 1, tối đa 5 ảnh. Không yêu cầu ảnh khuôn mặt hoặc giấy tờ cá nhân. Thời gian nhận ảnh do máy chủ ghi nhận; không xác nhận giờ chụp bằng EXIF.</p>
                 <Button type="submit" disabled={busy || !readyCompletionEvidence.length}>
@@ -372,21 +831,21 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                 e.preventDefault();
                 if (confirmed && attendanceAnswered && assessment.trim().length >= 10) submitTeachingReview('approve');
               }}>
-                <label>
+                <label style={fieldStyle}>
                   Đánh giá việc hoàn thành
-                  <textarea required minLength={10} maxLength={2000} value={assessment} onChange={e => setAssessment(e.target.value)} />
+                  <textarea style={controlStyle} required minLength={10} maxLength={2000} disabled={busy} value={assessment} onChange={e => setAssessment(e.target.value)} />
                 </label>
                 <label style={{ display: 'grid', gap: '4px' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <TNMIcon name="lesson_rating" size={18} /> Điểm chất lượng (không bắt buộc)
                   </span>
-                  <select value={rating} onChange={e => setRating(e.target.value)}>
+                  <select style={controlStyle} disabled={busy} value={rating} onChange={e => setRating(e.target.value)}>
                     <option value="">Chưa chấm điểm</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => <option key={n} value={n}>{n} / 10</option>)}
                   </select>
                 </label>
                 <label>
-                  <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
+                  <input type="checkbox" disabled={busy} checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
                   {completionWindow ? 'Tôi xác nhận buổi học đã hoàn thành.' : 'Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.'}
                 </label>
                 {attendanceRequired && [
@@ -397,7 +856,7 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                     <legend>{question}</legend>
                     {[['yes', 'Có'], ['no', 'Không']].map(([answer, label]) => (
                       <label key={answer}>
-                        <input type="radio" name={`${lessonId}-${name}`} value={answer} checked={value === answer} onChange={() => setValue(answer)} />
+                        <input type="radio" disabled={busy} name={`${lessonId}-${name}`} value={answer} checked={value === answer} onChange={() => setValue(answer)} />
                         {label}
                       </label>
                     ))}
@@ -414,7 +873,9 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
 
             {displayedAssessment?.assessment && (
-              <p>Đánh giá hoàn thành: {displayedAssessment.assessment}{displayedAssessment.rating ? ` · ${displayedAssessment.rating} / 10` : ''}</p>
+              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                Đánh giá hoàn thành: {displayedAssessment.assessment}{displayedAssessment.rating ? ` · ${displayedAssessment.rating} / 10` : ''}
+              </p>
             )}
 
             {ratingVisible && (
@@ -430,34 +891,216 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
               </p>
             )}
 
-            {role === 'learner' && data.status === 'disputed' && (
-              <label>
-                Thêm ảnh phản hồi
-                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => upload(e.target.files?.[0])} />
-              </label>
-            )}
+            {(hasExistingDispute || canDispute) && (
+              <div style={disputeCardStyle} aria-label="Tranh chấp và khiếu nại buổi học">
+                {hasExistingDispute && (
+                  <>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <div>
+                        <strong>Trạng thái tranh chấp: {canonicalStatusCopy || legacyDisputeStatusCopy}</strong>
+                        {canonical?.queuedAt && (
+                          <span style={{ display: 'block', fontSize: '0.85rem' }}>
+                            Tiếp nhận lúc: {formatViDateTime(canonical.queuedAt)}
+                          </span>
+                        )}
+                      </div>
+                      {isParticipant && !adminDisputeId && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            aria-expanded={disputeDetailOpen}
+                            aria-controls={disputeDetailId}
+                            disabled={busy || disputeLoading}
+                            onClick={() => {
+                              if (disputeDetailOpen) {
+                                setDisputeDetailOpen(false);
+                              } else {
+                                void readDisputeState({ openPanel: true });
+                              }
+                            }}
+                          >
+                            {disputeDetailOpen ? 'Thu gọn chi tiết' : 'Xem chi tiết tranh chấp'}
+                          </Button>
+                          {disputeDetailOpen && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="quiet"
+                              disabled={busy || disputeLoading}
+                              onClick={() => void readDisputeState({ openPanel: true })}
+                            >
+                              {disputeLoading ? 'Đang tải…' : 'Tải lại chi tiết tranh chấp'}
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
-            {canDispute && (
-              <form onSubmit={e => {
-                e.preventDefault();
-                if (disputeReason.trim().length < 10) return;
-                mutate('disputes', { reason: disputeReason.trim(), ...(completionWindow ? { expectedRevision: completionWindow.revision } : {}) });
-              }}>
-                <label>
-                  Lý do tranh chấp trong thời hạn 24 giờ
-                  <textarea required minLength={10} maxLength={2000} value={disputeReason} onChange={e => setDisputeReason(e.target.value)} />
-                </label>
-                <Button type="submit" disabled={busy || disputeReason.trim().length < 10}>
-                  Mở tranh chấp · Khóa escrow
-                </Button>
-              </form>
-            )}
+                    {disputeLoading && <p role="status" style={{ margin: 0 }}>Đang tải chi tiết hồ sơ tranh chấp…</p>}
 
-            {data.canonicalAppeal?.status === 'queued' && <p role="status">Đã gửi kháng cáo, đang chờ xem xét.</p>}
+                    {(disputeDetailOpen || adminDisputeId) && (
+                      <div id={disputeDetailId} style={{ display: 'grid', gap: 8 }}>
+                        {(canonical?.initialReason || data.dispute?.reason) && (
+                          <p style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                            <strong>Nội dung khiếu nại ban đầu:</strong> {canonical?.initialReason || data.dispute?.reason}
+                          </p>
+                        )}
+                        {canonical?.reviewDeadlineAt && (
+                          <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                            <strong>Hạn xem xét dự kiến:</strong> {formatViDateTime(canonical.reviewDeadlineAt)}
+                          </p>
+                        )}
+                        {canonical?.reopenedAt && (
+                          <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                            <strong>Đã mở xem xét lại lúc:</strong> {formatViDateTime(canonical.reopenedAt)}
+                          </p>
+                        )}
+                        {canonical?.closedAt && (
+                          <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                            <strong>Đã đóng hồ sơ lúc:</strong> {formatViDateTime(canonical.closedAt)}
+                          </p>
+                        )}
+                        {canonical?.responses?.length > 0 && (
+                          <div style={{ display: 'grid', gap: 8 }}>
+                            <strong>Giải trình đã ghi nhận ({canonical.responses.length})</strong>
+                            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
+                              {canonical.responses.map((item, index) => (
+                                <li key={item.id || index} style={{ overflowWrap: 'anywhere' }}>
+                                  <span>{item.reason || item.content || 'Đã ghi nhận giải trình'}</span>
+                                  {(item.createdAt || item.submittedAt) && (
+                                    <small style={{ display: 'block' }}>
+                                      {formatViDateTime(item.createdAt || item.submittedAt)}
+                                    </small>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {canonical?.hasPublishedDecision && (
+                          <p style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                            <strong>Phán quyết hiện hành:</strong>{' '}
+                            {decisionOutcomeLabels[canonical.decisionOutcome] || 'Đã công bố kết quả'}
+                            {canonical.decisionReason ? ` — ${canonical.decisionReason}` : ''}
+                            {canonical.decisionPublishedAt ? ` (${formatViDateTime(canonical.decisionPublishedAt)})` : ''}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {!completionWindow && role === 'learner' && data.status === 'disputed' && canUploadDisputePhoto && (
+                  <DisputePhotoUpload
+                    busy={busy}
+                    label="Thêm ảnh phản hồi"
+                    onSelect={nextFile => void upload(nextFile, { forDispute: true })}
+                  />
+                )}
+
+                {!completionWindow && role === 'tutor' && data.status === 'disputed' && (
+                  <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                    Hồ sơ đang được Admin đối soát từ báo cáo và minh chứng đã nộp.
+                  </p>
+                )}
+
+                {canDispute && (
+                  <form onSubmit={submitOpenDispute} style={{ display: 'grid', gap: 12 }}>
+                    {canUploadDisputePhoto && (
+                      <DisputePhotoUpload
+                        busy={busy}
+                        label="Tải ảnh minh chứng đính kèm (tùy chọn)"
+                        onSelect={nextFile => void upload(nextFile, { forDispute: true })}
+                      />
+                    )}
+                    {completionWindow && (
+                      <DisputeEvidenceCheckboxes
+                        items={selectableDisputeEvidence}
+                        selectedIds={selectedEvidenceIds}
+                        busy={busy}
+                        onToggle={toggleEvidenceId}
+                        legend="Minh chứng buổi học đính kèm (tối đa 10 ảnh)"
+                      />
+                    )}
+                    <label style={fieldStyle}>
+                      {completionWindow ? 'Lý do tranh chấp / khiếu nại buổi học' : 'Lý do tranh chấp trong thời hạn 24 giờ'}
+                      <textarea
+                        style={controlStyle}
+                        required
+                        minLength={10}
+                        maxLength={2000}
+                        disabled={busy}
+                        value={disputeReason}
+                        onChange={e => setDisputeReason(e.target.value)}
+                      />
+                    </label>
+                    <Button type="submit" disabled={busy || disputeReason.trim().length < 10}>
+                      Mở tranh chấp · Khóa escrow
+                    </Button>
+                  </form>
+                )}
+
+                {canCanonicalMutate && (
+                  canonical.revision === null ? (
+                    <p role="status" style={{ margin: 0 }}>
+                      Chưa có phiên bản hồ sơ tranh chấp hiện tại. Hãy bấm tải lại chi tiết tranh chấp trước khi gửi phản hồi.
+                    </p>
+                  ) : (
+                    <form onSubmit={submitCanonicalResponse} style={{ display: 'grid', gap: 12 }}>
+                      {canCanonicalRespond && canCanonicalReconsider && (
+                        <label style={fieldStyle}>
+                          Hình thức gửi
+                          <select
+                            style={controlStyle}
+                            disabled={busy}
+                            value={disputeResponseAction}
+                            onChange={e => setDisputeResponseAction(e.target.value)}
+                          >
+                            <option value="respond">Bổ sung giải trình &amp; minh chứng</option>
+                            <option value="reconsider">Yêu cầu xem xét lại phán quyết</option>
+                          </select>
+                        </label>
+                      )}
+                      {canUploadDisputePhoto && (
+                        <DisputePhotoUpload
+                          busy={busy}
+                          label="Tải thêm ảnh minh chứng (PNG/JPEG/WebP, tối đa 5 MiB)"
+                          onSelect={nextFile => void upload(nextFile, { forDispute: true })}
+                        />
+                      )}
+                      <DisputeEvidenceCheckboxes
+                        items={selectableDisputeEvidence}
+                        selectedIds={selectedEvidenceIds}
+                        busy={busy}
+                        onToggle={toggleEvidenceId}
+                        legend="Chọn minh chứng đính kèm (tối đa 10 ảnh)"
+                      />
+                      <label style={fieldStyle}>
+                        {effectiveResponseAction === 'reconsider' ? 'Lý do yêu cầu xem xét lại' : 'Nội dung giải trình bổ sung'}
+                        <textarea
+                          style={controlStyle}
+                          required
+                          minLength={10}
+                          maxLength={2000}
+                          disabled={busy}
+                          value={disputeResponseReason}
+                          onChange={e => setDisputeResponseReason(e.target.value)}
+                        />
+                      </label>
+                      <Button type="submit" disabled={busy || disputeResponseReason.trim().length < 10}>
+                        {effectiveResponseAction === 'reconsider' ? 'Gửi yêu cầu xem xét lại' : 'Gửi giải trình bổ sung'}
+                      </Button>
+                    </form>
+                  )
+                )}
+              </div>
+            )}
 
             {data.dispute?.decision && (
-              <p>
-                Quyết định Admin: {data.dispute.decision.outcome === 'release' ? 'Giải ngân Tutor' : 'Hoàn Learner'} — {data.dispute.decision.reason}
+              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                Quyết định Admin: {decisionOutcomeLabels[data.dispute.decision.outcome] || 'Đã có kết quả'} — {data.dispute.decision.reason}
               </p>
             )}
 

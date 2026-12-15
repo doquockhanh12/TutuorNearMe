@@ -1144,3 +1144,42 @@
     padding: 1px 2px;
   }
 }
+
+/* Learner API mode secondary link inside Available Balance card: own full-width row, natural wrap */
+.wallet-page .wallet-card--available .wallet-card-actions a.wallet-btn-deposit {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  font-size: var(--text-compact, 0.875rem);
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-soft, #f8fafc);
+  color: var(--text-coral, #b82f22);
+  border: 1.5px solid var(--border-coral-subtle, #f2dcd6);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.wallet-page .wallet-card--available .wallet-card-actions a.wallet-btn-deposit:hover {
+  background: var(--brand-primary-light, #fff0ed);
+  border-color: var(--brand-primary, #d83d2e);
+  color: var(--text-coral, #b82f22);
+  box-shadow: 0 4px 12px rgba(24, 33, 59, 0.08);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .wallet-page .wallet-card--available .wallet-card-actions a.wallet-btn-deposit:hover {
+  color: #ffb4a8;
+  border-color: #f26457;
+  box-shadow: none;
+}

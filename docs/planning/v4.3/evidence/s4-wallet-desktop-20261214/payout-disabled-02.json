@@ -1,0 +1,11 @@
+{
+  "runId": "s4-wallet-desktop-20261214-payout-disabled-02",
+  "build": "s4:c40a0ee3061b9f721dcd1792d2c6a1639a41859a1647ac682600b00cb6ae30d9",
+  "status": "PASS",
+  "tests": {
+    "T-API-269-AUTH-CSRF": "PASS",
+    "T-API-270-AUTH-CSRF": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/s4-wallet-desktop-20261214/payout-disabled-02.tap",
+  "sha256": "8a6a613fc1cfa79248642e8994e5870061d79be7e949d7b2c1babd72418ad922"
+}

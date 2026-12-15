@@ -1,0 +1,10 @@
+{
+  "accepted": true,
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "criteria": "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/verification.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-rewards.json",
+    "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-payout.json",
+    "docs/planning/v4.3/evidence/s4-rewards-finance-20261214/b8-fund.json"
+  ]
+}

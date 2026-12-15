@@ -26,7 +26,8 @@ import './wallet.css';
 import './learner-stitch-workspace.css';
 import WalletSandboxPanel from '../wallet/WalletSandboxPanel.jsx';
 
-const exactMoney = value => (value === null || value === undefined ? 'Chưa được API hỗ trợ' : BigInt(String(value)).toLocaleString('vi-VN'));
+const exactMoney = value => (value === null || value === undefined || value === '' ? 'Chưa có dữ liệu' : BigInt(String(value)).toLocaleString('vi-VN'));
+const exactVnd = value => (value === null || value === undefined || value === '' ? 'Chưa có dữ liệu' : `${exactMoney(value)} đ`);
 
 function isPositiveAmount(value) {
   if (typeof value === 'bigint') return value > 0n;
@@ -184,7 +185,7 @@ export default function LearnerWallet() {
                 </div>
               </div>
               <div className="wallet-card-amount">
-                {isApiMode() ? exactMoney(wallet.availableBalance) : (wallet.availableBalance || 0).toLocaleString('vi-VN')} đ
+                {isApiMode() ? exactVnd(wallet.availableBalance) : `${(wallet.availableBalance || 0).toLocaleString('vi-VN')} đ`}
               </div>
               <p className="wallet-card-desc">
                 {isApiMode()
@@ -231,7 +232,7 @@ export default function LearnerWallet() {
                 </div>
               </div>
               <div className="wallet-card-amount">
-                {isApiMode() ? `${exactMoney(wallet.escrowBalance)} đ` : `${(wallet.escrowBalance || 0).toLocaleString('vi-VN')} đ`}
+                {isApiMode() ? exactVnd(wallet.escrowBalance) : `${(wallet.escrowBalance || 0).toLocaleString('vi-VN')} đ`}
               </div>
               <div className="escrow-shield-badge">
                 <Lock size={14} /> {isApiMode() ? 'Khoản giữ học phí theo yêu cầu & buổi học' : 'Khoản ký quỹ local theo buổi học'}
@@ -246,14 +247,22 @@ export default function LearnerWallet() {
 
           <div className="wallet-card wallet-card--month">
             <div className="wallet-card-head">
-              <span className="wallet-card-label">Ký quỹ tạo trong tháng</span>
+              <span className="wallet-card-label">
+                {isApiMode() ? 'Số dư đang xử lý' : 'Ký quỹ tạo trong tháng'}
+              </span>
               <div className="wallet-card-icon-wrap" style={{ background: 'var(--amber-100, #fef3c7)' }}>
                 <TNMIcon name="receipt_invoice" size={38} />
               </div>
             </div>
-            <div className="wallet-card-amount">{isApiMode() ? 'Chưa hỗ trợ thống kê tháng' : `${monthHeld.toLocaleString('vi-VN')} đ`}</div>
-            <p className="wallet-card-desc">Tổng khoản giữ chỗ phát sinh trong tháng này, bao gồm cả khoản đã hoàn hoặc giải ngân.</p>
-            <span className="stitch-status">Thống kê tháng</span>
+            <div className="wallet-card-amount">
+              {isApiMode() ? exactVnd(wallet.pendingBalance) : `${monthHeld.toLocaleString('vi-VN')} đ`}
+            </div>
+            <p className="wallet-card-desc">
+              {isApiMode()
+                ? 'Khoản tiền từ các giao dịch đang chờ xử lý, sẽ cập nhật vào ví khi hoàn tất.'
+                : 'Tổng khoản giữ chỗ phát sinh trong tháng này, bao gồm cả khoản đã hoàn hoặc giải ngân.'}
+            </p>
+            <span className="stitch-status">{isApiMode() ? 'Đang xử lý' : 'Thống kê tháng'}</span>
           </div>
         </div>
 
@@ -469,9 +478,11 @@ export default function LearnerWallet() {
                         <td>{isApiMode() && tx.description === tx.type ? apiTxLabel(tx.description) : tx.description}</td>
                         <td style={{ textAlign: 'right' }}>
                           <span className={`tx-amount ${positive ? 'tx-amount--positive' : 'tx-amount--negative'}`}>
-                            {positive
-                              ? `+${isApiMode() ? exactMoney(tx.amount) : tx.amount.toLocaleString('vi-VN')} đ`
-                              : `${isApiMode() ? exactMoney(tx.amount) : tx.amount.toLocaleString('vi-VN')} đ`}
+                            {isApiMode()
+                              ? (tx.amount === null || tx.amount === undefined || tx.amount === ''
+                                ? 'Chưa có dữ liệu'
+                                : `${positive ? '+' : ''}${exactMoney(tx.amount)} đ`)
+                              : `${positive ? '+' : ''}${tx.amount.toLocaleString('vi-VN')} đ`}
                           </span>
                         </td>
                         <td>

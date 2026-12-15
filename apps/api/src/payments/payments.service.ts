@@ -12,6 +12,42 @@ import type { PayoutQuote } from './payout-remainder.js';
 import { payloadHash,providerKey,providerSignature,sandboxEnvironment,verifyProviderSignature } from './sandbox-provider.js';
 
 export interface SandboxOperation {id:string;kind:string;status:string;amountMinor:string;currency:string;lessonId:string|null;sandbox:boolean;namespace:string;createdAt?:Date;}
+export interface LegacyEarningRow {
+  id: string;
+  lesson_id: string;
+  amount_minor: string;
+  created_at: Date;
+  lesson_starts_at: Date;
+  subject: string | null;
+  confirmation_status: string;
+}
+export interface ClassEarningRow {
+  id: string;
+  request_id: string | null;
+  transaction_type: 'class_settlement';
+  amount_minor: string;
+  amount_exact: string;
+  created_at: Date;
+  lesson_id: null;
+  subject: string | null;
+  lesson_starts_at: null;
+  confirmation_status: null;
+}
+export type EarningHistoryRow = LegacyEarningRow | ClassEarningRow;
+type EarningSortKey = { sortUs: bigint; id: string; source: 0 | 1 };
+
+function compareEarningKeys(a: EarningSortKey, b: EarningSortKey, order: 'asc' | 'desc'): number {
+  const dir = order === 'asc' ? 1 : -1;
+  if (a.sortUs !== b.sortUs) return (a.sortUs < b.sortUs ? -1 : 1) * dir;
+  if (a.id !== b.id) return (a.id < b.id ? -1 : 1) * dir;
+  return a.source - b.source;
+}
+
+function earningKeyComesBefore(a: EarningSortKey | null, b: EarningSortKey | null, order: 'asc' | 'desc'): boolean {
+  if (a === null) return false;
+  if (b === null) return true;
+  return compareEarningKeys(a, b, order) < 0;
+}
 @Injectable()
 export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   readonly enabled:boolean;
@@ -140,13 +176,185 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     // Reuse the wallet read snapshot; standalone summaries also keep earnings consistent.
     return this.run(()=>transaction?read(transaction):this.prisma.$transaction(read,{isolationLevel:'RepeatableRead'}));
   }
-  async earnings(userId:string,q:PageQueryDto){this.assertEnabled();const range=dateRange(q);return this.run(()=>this.prisma.$transaction(async tx=>{
-    await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
-    const [row]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.tutor_earnings(${userId}::uuid) AS data`;
-    const rows=await tx.$queryRaw<Array<{id:string;lesson_id:string;amount_minor:string;created_at:Date;lesson_starts_at:Date;subject:string|null;confirmation_status:string}>>`
-      SELECT * FROM tnm_private.tutor_earning_history(${userId}::uuid,${q.limit+1}::int,${(q.page-1)*q.limit}::int,${q.order},${range?.gte??null}::timestamptz,${range?.lte??null}::timestamptz)`;
-    return {...row.data,...pageResult(rows,q)};
-  }));}
+  async earnings(userId:string,q:PageQueryDto){
+    this.assertEnabled();
+    const range=dateRange(q);
+    const from=range?.gte??null;
+    const to=range?.lte??null;
+    const offset=(q.page-1)*q.limit;
+    const take=q.limit+1;
+    return this.run(()=>this.prisma.$transaction(async tx=>{
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
+      const [row]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.tutor_earnings(${userId}::uuid) AS data`;
+
+      const legacyProbe=async(probeOffset:number):Promise<EarningSortKey|null>=>{
+        const [item]=await tx.$queryRaw<Array<{id:string;sort_us:string}>>`
+          SELECT h.id,
+            (EXTRACT(EPOCH FROM date_trunc('second',h.created_at,'UTC'))::bigint*1000000
+              +EXTRACT(MICROSECONDS FROM (h.created_at-date_trunc('second',h.created_at,'UTC')))::bigint)::text AS sort_us
+          FROM tnm_private.tutor_earning_history(${userId}::uuid,1::int,${probeOffset}::int,${q.order},${from}::timestamptz,${to}::timestamptz) h`;
+        return item?{sortUs:BigInt(item.sort_us),id:item.id.toLowerCase(),source:0}:null;
+      };
+
+      const modernProbe=async(probeOffset:number):Promise<EarningSortKey|null>=>{
+        const [item]=await tx.$queryRaw<Array<{id:string;sort_us:string}>>`
+          SELECT t.id,
+            (EXTRACT(EPOCH FROM date_trunc('second',t.posted_at,'UTC'))::bigint*1000000
+              +EXTRACT(MICROSECONDS FROM (t.posted_at-date_trunc('second',t.posted_at,'UTC')))::bigint)::text AS sort_us
+          FROM public.ledger_transactions t
+          JOIN public.ledger_entries e ON e.transaction_id=t.id
+          JOIN public.financial_accounts a ON a.id=e.financial_account_id
+          WHERE a.owner_user_id=${userId}::uuid
+            AND a.account_type='user_available'
+            AND a.currency='VND'
+            AND t.currency='VND'
+            AND t.status='posted'
+            AND t.posted_at IS NOT NULL
+            AND t.transaction_type='class_settlement'
+            AND t.reference_type='class_financial_closeout'
+            AND (${from}::timestamptz IS NULL OR t.posted_at>=${from}::timestamptz)
+            AND (${to}::timestamptz IS NULL OR t.posted_at<=${to}::timestamptz)
+          GROUP BY t.id,t.posted_at
+          HAVING sum(e.amount_exact)>0
+          ORDER BY
+            CASE WHEN ${q.order}='asc' THEN t.posted_at END ASC,
+            CASE WHEN ${q.order}='desc' THEN t.posted_at END DESC,
+            CASE WHEN ${q.order}='asc' THEN t.id END ASC,
+            CASE WHEN ${q.order}='desc' THEN t.id END DESC
+          LIMIT 1 OFFSET ${probeOffset}::int`;
+        return item?{sortUs:BigInt(item.sort_us),id:item.id.toLowerCase(),source:1}:null;
+      };
+
+      const legacyPage=(skip:number)=>tx.$queryRaw<Array<LegacyEarningRow&{sort_us:string}>>`
+        SELECT h.*,
+          (EXTRACT(EPOCH FROM date_trunc('second',h.created_at,'UTC'))::bigint*1000000
+            +EXTRACT(MICROSECONDS FROM (h.created_at-date_trunc('second',h.created_at,'UTC')))::bigint)::text AS sort_us
+        FROM tnm_private.tutor_earning_history(${userId}::uuid,${take}::int,${skip}::int,${q.order},${from}::timestamptz,${to}::timestamptz) h`;
+
+      const modernPage=(skip:number)=>tx.$queryRaw<Array<ClassEarningRow&{sort_us:string}>>`
+        WITH page_tx AS (
+          SELECT t.id,
+            t.reference_id AS request_id,
+            sum(e.amount_minor)::text AS amount_minor,
+            (sum(e.amount_exact)+0.00)::text AS amount_exact,
+            t.posted_at AS created_at,
+            (EXTRACT(EPOCH FROM date_trunc('second',t.posted_at,'UTC'))::bigint*1000000
+              +EXTRACT(MICROSECONDS FROM (t.posted_at-date_trunc('second',t.posted_at,'UTC')))::bigint)::text AS sort_us
+          FROM public.ledger_transactions t
+          JOIN public.ledger_entries e ON e.transaction_id=t.id
+          JOIN public.financial_accounts a ON a.id=e.financial_account_id
+          WHERE a.owner_user_id=${userId}::uuid
+            AND a.account_type='user_available'
+            AND a.currency='VND'
+            AND t.currency='VND'
+            AND t.status='posted'
+            AND t.posted_at IS NOT NULL
+            AND t.transaction_type='class_settlement'
+            AND t.reference_type='class_financial_closeout'
+            AND (${from}::timestamptz IS NULL OR t.posted_at>=${from}::timestamptz)
+            AND (${to}::timestamptz IS NULL OR t.posted_at<=${to}::timestamptz)
+          GROUP BY t.id,t.reference_id,t.posted_at
+          HAVING sum(e.amount_exact)>0
+          ORDER BY
+            CASE WHEN ${q.order}='asc' THEN t.posted_at END ASC,
+            CASE WHEN ${q.order}='desc' THEN t.posted_at END DESC,
+            CASE WHEN ${q.order}='asc' THEN t.id END ASC,
+            CASE WHEN ${q.order}='desc' THEN t.id END DESC
+          LIMIT ${take}::int OFFSET ${skip}::int
+        )
+        SELECT p.id,
+          p.request_id,
+          'class_settlement'::text AS transaction_type,
+          p.amount_minor,
+          p.amount_exact,
+          p.created_at,
+          NULL::uuid AS lesson_id,
+          (
+            SELECT NULLIF(btrim(l.learning_title_snapshot),'')
+            FROM public.lessons l
+            JOIN public.tutor_profiles tp ON tp.id=l.tutor_id
+            WHERE l.request_id=p.request_id
+              AND tp.user_id=${userId}::uuid
+              AND l.learning_title_snapshot IS NOT NULL
+              AND btrim(l.learning_title_snapshot)<>''
+            ORDER BY l.starts_at ASC,l.id ASC
+            LIMIT 1
+          ) AS subject,
+          NULL::timestamptz AS lesson_starts_at,
+          NULL::text AS confirmation_status,
+          p.sort_us
+        FROM page_tx p
+        ORDER BY
+          CASE WHEN ${q.order}='asc' THEN p.created_at END ASC,
+          CASE WHEN ${q.order}='desc' THEN p.created_at END DESC,
+          CASE WHEN ${q.order}='asc' THEN p.id END ASC,
+          CASE WHEN ${q.order}='desc' THEN p.id END DESC`;
+
+      let legacyRows:Array<LegacyEarningRow&{sort_us:string}>=[];
+      let modernRows:Array<ClassEarningRow&{sort_us:string}>=[];
+
+      if(offset===0){
+        legacyRows=await legacyPage(0);
+        modernRows=await modernPage(0);
+      }else{
+        const modernFirst=await modernProbe(0);
+        if(!modernFirst){
+          legacyRows=await legacyPage(offset);
+        }else{
+          const legacyFirst=await legacyProbe(0);
+          if(!legacyFirst){
+            modernRows=await modernPage(offset);
+          }else{
+            let lo=0;
+            let hi=offset;
+            while(lo<hi){
+              const mid=(lo+hi)>>>1;
+              const lKey=mid===0?legacyFirst:await legacyProbe(mid);
+              if(lKey===null){
+                hi=mid;
+                continue;
+              }
+              const modernIdx=offset-mid-1;
+              const mKey=modernIdx===0?modernFirst:await modernProbe(modernIdx);
+              if(earningKeyComesBefore(lKey,mKey,q.order)){
+                lo=mid+1;
+              }else{
+                hi=mid;
+              }
+            }
+            legacyRows=await legacyPage(lo);
+            modernRows=await modernPage(offset-lo);
+          }
+        }
+      }
+
+      const legacyItems=legacyRows.map(({sort_us:sortUs,...rest})=>({
+        key:{sortUs:BigInt(sortUs),id:rest.id.toLowerCase(),source:0 as const},
+        row:rest as EarningHistoryRow,
+      }));
+      const modernItems=modernRows.map(({sort_us:sortUs,...rest})=>({
+        key:{sortUs:BigInt(sortUs),id:rest.id.toLowerCase(),source:1 as const},
+        row:rest as EarningHistoryRow,
+      }));
+
+      const merged:EarningHistoryRow[]=[];
+      let li=0;
+      let mi=0;
+      while(merged.length<take&&(li<legacyItems.length||mi<modernItems.length)){
+        if(mi>=modernItems.length){
+          merged.push(legacyItems[li++].row);
+        }else if(li>=legacyItems.length){
+          merged.push(modernItems[mi++].row);
+        }else if(compareEarningKeys(legacyItems[li].key,modernItems[mi].key,q.order)<=0){
+          merged.push(legacyItems[li++].row);
+        }else{
+          merged.push(modernItems[mi++].row);
+        }
+      }
+
+      return {...row.data,...pageResult(merged,q)};
+    },{isolationLevel:'RepeatableRead',maxWait:5000,timeout:15000}));
+  }
   async webhook(event:ProviderEventDto,rawBody:Buffer){
     this.assertEnabled();return this.run(async()=>{
       const [row]=await this.prisma.$queryRaw<Array<{data:object}>>`SELECT tnm_private.wallet_sandbox_event(

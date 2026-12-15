@@ -1,0 +1,13 @@
+{
+  "runId": "desktop-closeout-20261215-c2-absence3",
+  "build": "s4:f7fa7f20227596e4dfbb46eae94906d0328b08dc1e5ad840be4835fb2e00866d",
+  "status": "PASS",
+  "tests": {
+    "DV-19": "PASS",
+    "DV-20": "PASS",
+    "LES-18": "PASS",
+    "TE-E06-01": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-closeout-20261215/c2-absence3.tap",
+  "sha256": "7c8830a89ad4cf07406bb42075d76f124bcee07582ea674f3e9a3a25a8f822ea"
+}

@@ -1,0 +1,18 @@
+ok 1 - Learner proposal rejected by Tutor via mounted UI persists across reload with guards and zero funding or request changes
+ok 2 - Cross-role Tutor proposal rejected by Learner via mounted UI persists and allows a fresh proposal
+ok 3 - Reject idempotent replay and conflict on same or wrong operation across reject and accept
+ok 4 - Concurrent reject vs accept race resolves atomically with a single winner
+ok 5 - API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request
+ok 6 - API-107/108 desktop reads renewal terms with an explicit source error and retry
+ok 7 - API-279/273 Tutor proposes a four-week cycle and Learner consents without funding
+ok 8 - API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation
+ok 9 - supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure
+ok 10 - supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71118.4452

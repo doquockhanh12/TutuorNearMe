@@ -1,0 +1,42 @@
+ok 1 - WEB-036 WEB-067 WEB-064 desktop unauthorized routes redirect cleanly without wrong-role API calls
+ok 2 - FIN-06 FIN-01: sandbox deposit validation, limits 1..5000000, and single pending protection
+ok 3 - FIN-06 FIN-01: 429 RATE_LIMITED keeps input and retries with same operationId
+ok 4 - FIN-01: financialMoney and financialHundredths formatting
+    ok 1 - pending and failed signed webhook outcomes render in /learner/wallet filters/detail/reload with zero ledger credit, no DEMO writes, and no external URLs
+ok 5 - [FIN-04, FIN-07] S4 deposit negative outcomes, capability gating, and zero-credit UI parity
+    ok 1 - [API-101, API-102, API-265, API-266][FIN-01, FIN-04, FIN-07] UI /learner/wallet staging sandbox topup via /process, list/detail, history, amountExact, independent ledger, and reload consistency
+    ok 2 - [API-101, API-264, API-265, API-266][FIN-01, FIN-05, FIN-06] UI lost-response recovery via Xử lý sandbox and sandbox refund-request ledger reversal
+    ok 3 - [API-101, API-102, API-264, API-266][FIN-05, FIN-06, FIN-07] API idempotency, lost-response retry without double credit, and operationId payload conflict
+    ok 4 - [API-101, API-102, API-264, API-265, API-266][FIN-04, FIN-05] API input, state, and query rejections leave ledger unchanged
+    ok 5 - [API-101, API-264, API-266][FIN-04, FIN-05, FIN-06] Concurrency: parallel intent creation, parallel /process, and parallel /refund-request preserve single-post ledger parity
+    ok 6 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-24] Ownership, sandbox eligibility, and role boundaries across unauthenticated, ineligible learner, second learner, and tutor
+ok 6 - [API-101, API-102, API-264, API-265, API-266][FIN-01, FIN-04, FIN-05, FIN-06, FIN-07, FIN-24] S4 wallet deposits, status, and recovery
+    ok 1 - disabled capability flag disables deposit CTA, hides topup panels, preserves history/reload, and mutates nothing
+    ok 2 - sandbox capability flag enables sandbox deposit form read/close without mutations, hides payOS, and preserves reload
+    ok 3 - provider-test flags render PayOS topup view with simulated server pending, EXPIRED, and CANCELLED contract states without ledger movement
+ok 7 - [FIN-04, FIN-07] S4 wallet topup capability gating across disabled, sandbox, and simulated provider-test flags
+ok 8 - S4 wallet available actions stay inside controls and card without overlap
+ok 9 - FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+ok 10 - FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+ok 11 - S4 [simulated] API-297/298 WEB-0CALL browser funding skips legacy escrow POST endpoints
+ok 12 - S4 [simulated] API-264/265/266/269/270 POST guards return 401 guest, 403 missing CSRF, 400 ApiError
+ok 13 - WEB-036 FIN-02/03: learner wallet history pagination, detail, isolation and reload
+ok 14 - WEB-067 FIN-02/03: tutor wallet history pagination, detail, isolation and reload
+ok 15 - [API-101, API-102, API-264, API-266][FIN-05, FIN-24] Wallet deposit /process lost-response recovery on desktop
+ok 16 - T-API-101-WEB-LIVE: learner payment detail GET and 500 requestId
+ok 17 - T-API-101-WEB-LIVE: tutor payment detail GET and 500 requestId
+ok 18 - API-103,146-150: guest 401 and role restrictions
+ok 19 - API-146,149,150: posted balance, ownership, pagination and time boundaries
+ok 20 - API-103,147,148: list pagination and query validation
+ok 21 - API-297/298: direct legacy mutation guards
+ok 22 - WEB-036 FIN-02/03/15: learner wallet, detail, escrow tab and reload
+ok 23 - WEB-067 FIN-02/03/15: tutor wallet, detail, income and reload
+ok 24 - FIN-01/24: 503 wallet read shows error without fixture or demo balance
+# tests 31
+# suites 3
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215735.236

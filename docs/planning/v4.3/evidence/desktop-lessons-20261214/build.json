@@ -1,0 +1,68 @@
+{
+  "build": "s4:d2ea0b8f65b163f5aec34558fc6a567a3a799985a9b21b5e84d4f2b99be21ca1",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "6604a25880cf076dc80256b4261531b662b9ee055fc43b630f2cc74c6da8aa00"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 710,
+      "sha256": "01101beb6af66eb627b0e5cb247b50bc7d12dd40cd7fd72c446ec345f7c3f91d"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/flow-notice.test.js",
+      "sha256": "42f18176ae682ac9169075f185fa2a72c12e0282bf30ce8a6168b48e4df38250"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-learner-lesson-actions-native.live.test.mjs",
+      "sha256": "d3b6705174d21c5f20c006443e9bd7f467131c46eb589c548bece6cfc022ff41"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-output-encoding.api.test.js",
+      "sha256": "cecd28be5cc990fd15cac04cd3cf9421e45b23d164f75a0640ac06d9ef12c455"
+    },
+    {
+      "path": "apps/web/tests/v4/s2-tutor-class-scope.live.test.mjs",
+      "sha256": "38c96a01cc22825178ad59d0ecce05ffd05bbb21b4df4ff5d4009b4d8600701b"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-attendance-appeal.live.test.mjs",
+      "sha256": "b83947bb3759fc7a5c758d46035efb30e4d6c4cf6a9b0b79d11338f4a4b886b4"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-lesson-keyboard.live.test.mjs",
+      "sha256": "29f24e242f2400bccb45656ecb1802eda721f39dcf41ba24c839e7d955f82d1a"
+    },
+    {
+      "path": "apps/web/tests/v4/s3-lesson-read-native.live.test.mjs",
+      "sha256": "9a4e32b98e071a5278a9a38a3cbd3a6f18f065310762d8b45d330d2727012f34"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b8-clicks.tap",
+      "pass": 19,
+      "tests": 19,
+      "sha256": "7f4ec9163dea921f0a67548809e27446f617e66cb3bb5b40f6e08e188a088939",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s3-attendance-appeal.live.test.mjs apps/web/tests/v4/s3-lesson-read-native.live.test.mjs apps/web/tests/v4/s3-lesson-keyboard.live.test.mjs apps/web/tests/v4/s2-tutor-class-scope.live.test.mjs apps/web/tests/v4/s2-learner-lesson-actions-native.live.test.mjs apps/web/tests/v4/flow-notice.test.js",
+      "simulated": false
+    },
+    {
+      "file": "b8-encoding.tap",
+      "pass": 4,
+      "tests": 5,
+      "sha256": "4c356100b0923bab81b44a4bdff4a701d79a142af373c85058ddae409346078a",
+      "cmd": "node --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s2-output-encoding.api.test.js",
+      "simulated": false
+    }
+  ]
+}

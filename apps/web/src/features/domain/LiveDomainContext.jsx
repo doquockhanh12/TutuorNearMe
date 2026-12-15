@@ -176,7 +176,6 @@ export function LiveDomainProvider({ children }) {
       markNotificationAsRead: async id => {
         const result = await markRead(id);
         if (result.ok) await loadNotifications();
-        else setError(result.error);
         return result;
       },
       markAllNotificationsAsRead: async () => {
@@ -185,7 +184,6 @@ export function LiveDomainProvider({ children }) {
           if (!snapshotCurrent(snapshot)) return;
           const result = await markRead(row.id);
           if (!result.ok) {
-            setError(result.error);
             await loadNotifications();
             return result;
           }

@@ -1,0 +1,46 @@
+TAP version 13
+# (node:37524) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S4 API-020,021,025,026,027,028,029: admin finance read contracts, authz, validation, pagination, and DB reconciliation
+ok 1 - S4 API-020,021,025,026,027,028,029: admin finance read contracts, authz, validation, pagination, and DB reconciliation
+  ---
+  duration_ms: 14709.5504
+  type: 'test'
+  ...
+# Subtest: S4 WEB-007: /admin/finance desktop 1440px drives real API tabs, detail/entries reconciliation, reload, and role isolation without demo fallback
+ok 2 - S4 WEB-007: /admin/finance desktop 1440px drives real API tabs, detail/entries reconciliation, reload, and role isolation without demo fallback
+  ---
+  duration_ms: 2008.6642
+  type: 'test'
+  ...
+# Subtest: S4 WEB-007 (intended RED): /admin/finance exposes class-reconciliation tab and drives GET /api/admin/finance/class-reconciliation
+ok 3 - S4 WEB-007 (intended RED): /admin/finance exposes class-reconciliation tab and drives GET /api/admin/finance/class-reconciliation
+  ---
+  duration_ms: 1646.9997
+  type: 'test'
+  ...
+# (node:45636) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S5 support bridge: learner /appeals submit after settlement, owner read, forbidden unauthorized access, and /admin/appeals AdminSupportPanel
+ok 4 - S5 support bridge: learner /appeals submit after settlement, owner read, forbidden unauthorized access, and /admin/appeals AdminSupportPanel
+  ---
+  duration_ms: 22496.6325
+  type: 'test'
+  ...
+# (node:42424) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S5 accepted class termination interactive happy/negative lifecycle (API-112/280/281/282)
+ok 5 - S5 accepted class termination interactive happy/negative lifecycle (API-112/280/281/282)
+  ---
+  duration_ms: 25825.3867
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75341.1928

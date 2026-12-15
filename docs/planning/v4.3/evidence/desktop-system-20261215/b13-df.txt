@@ -1,0 +1,20 @@
+ok 1 - LRN-27 ClassesReadService projects only owned accepted relationships on matched and closed posts
+ok 2 - LRN-27 native owner reads a closed class and its bound Lesson history
+ok 3 - LRN-27 DF-01 DF-06 desktop API contract matches open, matched and closed class cards to their detail
+ok 4 - LRN-28 DF-02 DF-06 desktop API contract aligns unique mixed-status lesson IDs, dates and totals in class and calendar
+ok 5 - LRN-28 desktop API contract keeps a unique lesson when adjacent paginated responses overlap
+ok 6 - LRN-38 DF-03 DF-04 DF-06 desktop API contract checks completion assessment and independent appeals
+ok 7 - LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then checks completion, rating and separate absence
+ok 8 - WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards
+ok 9 - TF-CAL-02 a separate Tutor account on the same identity cannot read or edit the Learner class
+ok 10 - LES-25 desktop lesson keyboard, named controls, retry, theme and modal focus
+ok 11 - LES-22 Tutor desktop API and DEMO lesson navigation and supported boundaries
+ok 12 - LES-22 Tutor DEMO timetable opens each booked lesson and excludes pending
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157332.7179

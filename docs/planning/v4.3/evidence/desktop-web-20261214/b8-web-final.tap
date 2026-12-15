@@ -1,0 +1,1517 @@
+TAP version 13
+# Subtest: Admin opens appeal metadata from the list without requesting protected appeal content
+ok 1 - Admin opens appeal metadata from the list without requesting protected appeal content
+  ---
+  duration_ms: 1342.2322
+  type: 'test'
+  ...
+# Subtest: Admin Finance Disputes displays the server appeal response as literal text when opened
+ok 2 - Admin Finance Disputes displays the server appeal response as literal text when opened
+  ---
+  duration_ms: 1109.6062
+  type: 'test'
+  ...
+# Subtest: Admin logout waits for backend confirmation before navigating
+ok 3 - Admin logout waits for backend confirmation before navigating
+  ---
+  duration_ms: 0.9277
+  type: 'test'
+  ...
+# Subtest: Admin logout failure stays on the page and displays only safe text/request ID
+ok 4 - Admin logout failure stays on the page and displays only safe text/request ID
+  ---
+  duration_ms: 0.4245
+  type: 'test'
+  ...
+# Subtest: an expired session can leave the protected Admin page
+ok 5 - an expired session can leave the protected Admin page
+  ---
+  duration_ms: 0.3319
+  type: 'test'
+  ...
+# Subtest: a transport exception cannot produce successful Admin logout navigation
+ok 6 - a transport exception cannot produce successful Admin logout navigation
+  ---
+  duration_ms: 0.3265
+  type: 'test'
+  ...
+# Subtest: F9-T1-01: Active learner minhanh logs in successfully with valid password
+ok 7 - F9-T1-01: Active learner minhanh logs in successfully with valid password
+  ---
+  duration_ms: 0.6964
+  type: 'test'
+  ...
+# Subtest: F9-T1-02: Active tutor giabao logs in successfully with valid password
+ok 8 - F9-T1-02: Active tutor giabao logs in successfully with valid password
+  ---
+  duration_ms: 0.1098
+  type: 'test'
+  ...
+# Subtest: F9-T1-03: Active admin logs in successfully with valid password
+ok 9 - F9-T1-03: Active admin logs in successfully with valid password
+  ---
+  duration_ms: 0.0907
+  type: 'test'
+  ...
+# Subtest: F9-T1-04: Suspended learner login attempt is rejected with verbatim Vietnamese error
+ok 10 - F9-T1-04: Suspended learner login attempt is rejected with verbatim Vietnamese error
+  ---
+  duration_ms: 0.1027
+  type: 'test'
+  ...
+# Subtest: F9-T1-05: Suspended tutor login attempt is rejected with verbatim Vietnamese error
+ok 11 - F9-T1-05: Suspended tutor login attempt is rejected with verbatim Vietnamese error
+  ---
+  duration_ms: 0.1075
+  type: 'test'
+  ...
+# Subtest: F9-T1-06: Suspended account login rejection prevents session persistence in storage
+ok 12 - F9-T1-06: Suspended account login rejection prevents session persistence in storage
+  ---
+  duration_ms: 0.0573
+  type: 'test'
+  ...
+# Subtest: F9-T1-07: Provider login for active user succeeds and returns user
+ok 13 - F9-T1-07: Provider login for active user succeeds and returns user
+  ---
+  duration_ms: 0.0702
+  type: 'test'
+  ...
+# Subtest: F9-T1-08: Provider login (Google) for suspended user is rejected with verbatim error
+ok 14 - F9-T1-08: Provider login (Google) for suspended user is rejected with verbatim error
+  ---
+  duration_ms: 0.0465
+  type: 'test'
+  ...
+# Subtest: F9-T1-09: Provider login (Facebook) for suspended user is rejected with verbatim error
+ok 15 - F9-T1-09: Provider login (Facebook) for suspended user is rejected with verbatim error
+  ---
+  duration_ms: 0.0559
+  type: 'test'
+  ...
+# Subtest: F9-T1-10: Provider login (Zalo) for suspended user is rejected with verbatim error
+ok 16 - F9-T1-10: Provider login (Zalo) for suspended user is rejected with verbatim error
+  ---
+  duration_ms: 0.0864
+  type: 'test'
+  ...
+# Subtest: F9-T1-11: Phone provider login for suspended user is rejected with verbatim error
+ok 17 - F9-T1-11: Phone provider login for suspended user is rejected with verbatim error
+  ---
+  duration_ms: 0.101
+  type: 'test'
+  ...
+# Subtest: F9-T1-12: Unsuspension login recovery: Unlocked account logs in normally
+ok 18 - F9-T1-12: Unsuspension login recovery: Unlocked account logs in normally
+  ---
+  duration_ms: 0.0639
+  type: 'test'
+  ...
+# Subtest: F9-T1-13: Re-suspension: Admin suspending an active user blocks subsequent login
+ok 19 - F9-T1-13: Re-suspension: Admin suspending an active user blocks subsequent login
+  ---
+  duration_ms: 0.0371
+  type: 'test'
+  ...
+# Subtest: F9-T1-14: Consecutive login attempts on suspended account consistently return verbatim error
+ok 20 - F9-T1-14: Consecutive login attempts on suspended account consistently return verbatim error
+  ---
+  duration_ms: 0.031
+  type: 'test'
+  ...
+# Subtest: F9-T2-01: Non-existent account with wrong credentials returns standard invalid message, NOT suspension error
+ok 21 - F9-T2-01: Non-existent account with wrong credentials returns standard invalid message, NOT suspension error
+  ---
+  duration_ms: 0.0707
+  type: 'test'
+  ...
+# Subtest: F9-T2-02: Identity matching for suspended check is case-insensitive
+ok 22 - F9-T2-02: Identity matching for suspended check is case-insensitive
+  ---
+  duration_ms: 0.029
+  type: 'test'
+  ...
+# Subtest: F9-T2-03: Identity matching for suspended check ignores leading and trailing spaces
+ok 23 - F9-T2-03: Identity matching for suspended check ignores leading and trailing spaces
+  ---
+  duration_ms: 0.0206
+  type: 'test'
+  ...
+# Subtest: F9-T2-04: Phone number normalization applies to suspension check with +84 international format
+ok 24 - F9-T2-04: Phone number normalization applies to suspension check with +84 international format
+  ---
+  duration_ms: 0.029
+  type: 'test'
+  ...
+# Subtest: F9-T2-05: Verbatim error message character-level verification: diacritics, punctuation, spacing
+ok 25 - F9-T2-05: Verbatim error message character-level verification: diacritics, punctuation, spacing
+  ---
+  duration_ms: 0.0261
+  type: 'test'
+  ...
+# Subtest: F9-T2-06: Repeated suspend -> unsuspend -> suspend cycle maintains auth integrity
+ok 26 - F9-T2-06: Repeated suspend -> unsuspend -> suspend cycle maintains auth integrity
+  ---
+  duration_ms: 0.0371
+  type: 'test'
+  ...
+# Subtest: F9-T2-07: Email identity matching for suspended user rejects login attempt
+ok 27 - F9-T2-07: Email identity matching for suspended user rejects login attempt
+  ---
+  duration_ms: 0.0288
+  type: 'test'
+  ...
+# Subtest: F9-T2-08: Suspended user with linked Google provider cannot login via phone or password either
+ok 28 - F9-T2-08: Suspended user with linked Google provider cannot login via phone or password either
+  ---
+  duration_ms: 0.0426
+  type: 'test'
+  ...
+# Subtest: F2-T1-01: Admin user identity displays avatar initials AD and label Quản trị viên
+ok 29 - F2-T1-01: Admin user identity displays avatar initials AD and label Quản trị viên
+  ---
+  duration_ms: 0.0437
+  type: 'test'
+  ...
+# Subtest: F2-T1-02: Logout action clears session from storage
+ok 30 - F2-T1-02: Logout action clears session from storage
+  ---
+  duration_ms: 0.0287
+  type: 'test'
+  ...
+# Subtest: F7-T1-01: Learner discovery filters out non-approved tutors
+ok 31 - F7-T1-01: Learner discovery filters out non-approved tutors
+  ---
+  duration_ms: 5.9858
+  type: 'test'
+  ...
+# Subtest: F7-T1-02: Deterministic pending tutor is absent from learner discovery initially
+ok 32 - F7-T1-02: Deterministic pending tutor is absent from learner discovery initially
+  ---
+  duration_ms: 1.8505
+  type: 'test'
+  ...
+# Subtest: F7-T1-03: Approving pending tutor immediately surfaces them in learner discovery
+ok 33 - F7-T1-03: Approving pending tutor immediately surfaces them in learner discovery
+  ---
+  duration_ms: 2.1707
+  type: 'test'
+  ...
+# Subtest: F7-T1-04: Rejecting pending tutor keeps them excluded from learner discovery
+ok 34 - F7-T1-04: Rejecting pending tutor keeps them excluded from learner discovery
+  ---
+  duration_ms: 1.9529
+  type: 'test'
+  ...
+# Subtest: F7-T1-05: Suspending an approved tutor immediately removes them from learner discovery
+ok 35 - F7-T1-05: Suspending an approved tutor immediately removes them from learner discovery
+  ---
+  duration_ms: 2.5677
+  type: 'test'
+  ...
+# Subtest: F7-T1-06: Unsuspending a suspended tutor immediately restores them to learner discovery
+ok 36 - F7-T1-06: Unsuspending a suspended tutor immediately restores them to learner discovery
+  ---
+  duration_ms: 1.7649
+  type: 'test'
+  ...
+# Subtest: F7-T2-01: Approving tutor preserves strictly 9 requests in canonical domain
+ok 37 - F7-T2-01: Approving tutor preserves strictly 9 requests in canonical domain
+  ---
+  duration_ms: 1.6778
+  type: 'test'
+  ...
+# Subtest: F7-T2-02: Approving tutor does not overwrite or mutate bookings of other tutors
+ok 38 - F7-T2-02: Approving tutor does not overwrite or mutate bookings of other tutors
+  ---
+  duration_ms: 3.2244
+  type: 'test'
+  ...
+# Subtest: F7-T2-03: Repeatedly approving an already approved tutor is idempotent
+ok 39 - F7-T2-03: Repeatedly approving an already approved tutor is idempotent
+  ---
+  duration_ms: 1.7517
+  type: 'test'
+  ...
+# Subtest: F8-T1-01: Public profile reviews selector returns only approved and public reviews
+ok 40 - F8-T1-01: Public profile reviews selector returns only approved and public reviews
+  ---
+  duration_ms: 1.6606
+  type: 'test'
+  ...
+# Subtest: F8-T1-02: Pending review is initially absent from public tutor profile
+ok 41 - F8-T1-02: Pending review is initially absent from public tutor profile
+  ---
+  duration_ms: 1.8287
+  type: 'test'
+  ...
+# Subtest: F8-T1-03: Approving pending review immediately surfaces it on tutor public profile
+ok 42 - F8-T1-03: Approving pending review immediately surfaces it on tutor public profile
+  ---
+  duration_ms: 1.6182
+  type: 'test'
+  ...
+# Subtest: F8-T1-04: Hiding public review immediately removes it from tutor public profile
+ok 43 - F8-T1-04: Hiding public review immediately removes it from tutor public profile
+  ---
+  duration_ms: 1.7949
+  type: 'test'
+  ...
+# Subtest: F8-T1-05: Re-approving hidden review restores it to public tutor profile
+ok 44 - F8-T1-05: Re-approving hidden review restores it to public tutor profile
+  ---
+  duration_ms: 2.2433
+  type: 'test'
+  ...
+# Subtest: F8-T2-01: Hiding a review does NOT delete it from canonical domain state
+ok 45 - F8-T2-01: Hiding a review does NOT delete it from canonical domain state
+  ---
+  duration_ms: 1.6381
+  type: 'test'
+  ...
+# Subtest: F8-T2-02: Public profile average rating calculation updates dynamically with moderation decisions
+ok 46 - F8-T2-02: Public profile average rating calculation updates dynamically with moderation decisions
+  ---
+  duration_ms: 0.0846
+  type: 'test'
+  ...
+# Subtest: F8-T2-03: Zero-review state displays formatted fallback without division by zero
+ok 47 - F8-T2-03: Zero-review state displays formatted fallback without division by zero
+  ---
+  duration_ms: 0.027
+  type: 'test'
+  ...
+# Subtest: F8-T2-04: Review moderation preserves associated lesson metadata snapshot
+ok 48 - F8-T2-04: Review moderation preserves associated lesson metadata snapshot
+  ---
+  duration_ms: 0.0322
+  type: 'test'
+  ...
+# Subtest: T3-01: Pairwise: Tutor Status × Subject Matching Filter in Learner Search
+ok 49 - T3-01: Pairwise: Tutor Status × Subject Matching Filter in Learner Search
+  ---
+  duration_ms: 0.0871
+  type: 'test'
+  ...
+# Subtest: T3-02: Pairwise: Review Status × Star Rating × Public Profile Display
+ok 50 - T3-02: Pairwise: Review Status × Star Rating × Public Profile Display
+  ---
+  duration_ms: 0.0716
+  type: 'test'
+  ...
+# Subtest: T3-03: Pairwise: User Role × Account Status × Operational Action Eligibility
+ok 51 - T3-03: Pairwise: User Role × Account Status × Operational Action Eligibility
+  ---
+  duration_ms: 0.0631
+  type: 'test'
+  ...
+# Subtest: T3-04: Pairwise: Issue Category × Issue Status × Administrative Handling
+ok 52 - T3-04: Pairwise: Issue Category × Issue Status × Administrative Handling
+  ---
+  duration_ms: 0.0574
+  type: 'test'
+  ...
+# Subtest: F4-T1-01: Canonical storage key is strictly tnm.demo.domain.v1
+ok 53 - F4-T1-01: Canonical storage key is strictly tnm.demo.domain.v1
+  ---
+  duration_ms: 0.6722
+  type: 'test'
+  ...
+# Subtest: F4-T1-02: State produced by createDemoState has version 1 and core collections
+ok 54 - F4-T1-02: State produced by createDemoState has version 1 and core collections
+  ---
+  duration_ms: 4.8336
+  type: 'test'
+  ...
+# Subtest: F4-T1-03: State requests contains strictly 9 items preserving BUG-010 invariant
+ok 55 - F4-T1-03: State requests contains strictly 9 items preserving BUG-010 invariant
+  ---
+  duration_ms: 1.8288
+  type: 'test'
+  ...
+# Subtest: F4-T1-04: Serialization and restore roundtrip preserves state integrity
+ok 56 - F4-T1-04: Serialization and restore roundtrip preserves state integrity
+  ---
+  duration_ms: 8.4597
+  type: 'test'
+  ...
+# Subtest: F4-T1-05: restoreDemoState does not read or create secondary tnm.admin keys
+ok 57 - F4-T1-05: restoreDemoState does not read or create secondary tnm.admin keys
+  ---
+  duration_ms: 4.6379
+  type: 'test'
+  ...
+# Subtest: F4-T2-01: restoreDemoState with corrupted JSON or null gracefully falls back to deterministic state
+ok 58 - F4-T2-01: restoreDemoState with corrupted JSON or null gracefully falls back to deterministic state
+  ---
+  duration_ms: 2.8329
+  type: 'test'
+  ...
+# Subtest: F4-T2-02: Idempotent restore yields stable identical state across repeated invocations
+ok 59 - F4-T2-02: Idempotent restore yields stable identical state across repeated invocations
+  ---
+  duration_ms: 6.8416
+  type: 'test'
+  ...
+# Subtest: F4-T2-03: Unknown state version in storage triggers safe recovery
+ok 60 - F4-T2-03: Unknown state version in storage triggers safe recovery
+  ---
+  duration_ms: 2.8866
+  type: 'test'
+  ...
+# Subtest: F4-T2-04: Domain state objects are deeply cloned and isolated from fixture mutations
+ok 61 - F4-T2-04: Domain state objects are deeply cloned and isolated from fixture mutations
+  ---
+  duration_ms: 3.9357
+  type: 'test'
+  ...
+# Subtest: F4-T2-05: Restoring state preserves custom runtime request notes and statuses
+ok 62 - F4-T2-05: Restoring state preserves custom runtime request notes and statuses
+  ---
+  duration_ms: 4.5239
+  type: 'test'
+  ...
+# Subtest: F6-T1-01: Deterministic seed contains pending tutors with required drawer verification data
+ok 63 - F6-T1-01: Deterministic seed contains pending tutors with required drawer verification data
+  ---
+  duration_ms: 1.7056
+  type: 'test'
+  ...
+# Subtest: F6-T1-02: Deterministic seed contains canonical approved tutors
+ok 64 - F6-T1-02: Deterministic seed contains canonical approved tutors
+  ---
+  duration_ms: 1.8464
+  type: 'test'
+  ...
+# Subtest: F6-T1-03: Deterministic seed contains rejected tutor with rejection reason
+ok 65 - F6-T1-03: Deterministic seed contains rejected tutor with rejection reason
+  ---
+  duration_ms: 2.1187
+  type: 'test'
+  ...
+# Subtest: F6-T1-04: Deterministic seed contains suspended tutor
+ok 66 - F6-T1-04: Deterministic seed contains suspended tutor
+  ---
+  duration_ms: 1.5851
+  type: 'test'
+  ...
+# Subtest: F6-T1-05: Deterministic seed contains users across learner, tutor, admin, and suspended accounts
+ok 67 - F6-T1-05: Deterministic seed contains users across learner, tutor, admin, and suspended accounts
+  ---
+  duration_ms: 2.273
+  type: 'test'
+  ...
+# Subtest: F6-T1-06: Deterministic seed contains reviews with approved, pending, and hidden moderation states
+ok 68 - F6-T1-06: Deterministic seed contains reviews with approved, pending, and hidden moderation states
+  ---
+  duration_ms: 2.1849
+  type: 'test'
+  ...
+# Subtest: F6-T1-07: Deterministic seed contains issues across all 5 required operational categories
+ok 69 - F6-T1-07: Deterministic seed contains issues across all 5 required operational categories
+  ---
+  duration_ms: 1.5689
+  type: 'test'
+  ...
+# Subtest: F6-T2-01: Seed entity IDs are deterministic, unique, and non-random
+ok 70 - F6-T2-01: Seed entity IDs are deterministic, unique, and non-random
+  ---
+  duration_ms: 3.6634
+  type: 'test'
+  ...
+# Subtest: F6-T2-02: Review ratings are integer numbers bounded between 1 and 5
+ok 71 - F6-T2-02: Review ratings are integer numbers bounded between 1 and 5
+  ---
+  duration_ms: 1.6533
+  type: 'test'
+  ...
+# Subtest: F6-T2-03: Tutor hourly fees in seed are positive integers
+ok 72 - F6-T2-03: Tutor hourly fees in seed are positive integers
+  ---
+  duration_ms: 1.4574
+  type: 'test'
+  ...
+# Subtest: F4-T1-06: approveTutor updates tutor moderationStatus to approved
+ok 73 - F4-T1-06: approveTutor updates tutor moderationStatus to approved
+  ---
+  duration_ms: 1.7447
+  type: 'test'
+  ...
+# Subtest: F4-T1-07: rejectTutor updates tutor moderationStatus to rejected and saves reason
+ok 74 - F4-T1-07: rejectTutor updates tutor moderationStatus to rejected and saves reason
+  ---
+  duration_ms: 2.8336
+  type: 'test'
+  ...
+# Subtest: F4-T1-08: setTutorSuspension toggles tutor moderationStatus between suspended and approved
+ok 75 - F4-T1-08: setTutorSuspension toggles tutor moderationStatus between suspended and approved
+  ---
+  duration_ms: 1.5707
+  type: 'test'
+  ...
+# Subtest: F4-T1-09: setUserSuspension toggles account status between suspended and active
+ok 76 - F4-T1-09: setUserSuspension toggles account status between suspended and active
+  ---
+  duration_ms: 1.491
+  type: 'test'
+  ...
+# Subtest: F4-T1-10: moderateReview toggles review between approved/public and hidden/hidden
+ok 77 - F4-T1-10: moderateReview toggles review between approved/public and hidden/hidden
+  ---
+  duration_ms: 1.5671
+  type: 'test'
+  ...
+# Subtest: F4-T1-11: updateIssueStatus updates issue status and records admin resolution note
+ok 78 - F4-T1-11: updateIssueStatus updates issue status and records admin resolution note
+  ---
+  duration_ms: 1.6602
+  type: 'test'
+  ...
+# Subtest: F4-T1-12: warnUserIssue increments target user warningCount, appends warning history, and resolves issue
+ok 79 - F4-T1-12: warnUserIssue increments target user warningCount, appends warning history, and resolves issue
+  ---
+  duration_ms: 1.8662
+  type: 'test'
+  ...
+# Subtest: F4-T1-13: warnUserIssue auto-suspends user and linked tutor profile when warnings exceed 3 (>3)
+ok 80 - F4-T1-13: warnUserIssue auto-suspends user and linked tutor profile when warnings exceed 3 (>3)
+  ---
+  duration_ms: 1.8424
+  type: 'test'
+  ...
+# Subtest: F4-T1-14: dismissIssue marks issue dismissed with reporterNotice and does NOT alter target warnings
+ok 81 - F4-T1-14: dismissIssue marks issue dismissed with reporterNotice and does NOT alter target warnings
+  ---
+  duration_ms: 2.1497
+  type: 'test'
+  ...
+# Subtest: F4-T2-06: approveTutor on non-existent ID returns safe state without throwing
+ok 82 - F4-T2-06: approveTutor on non-existent ID returns safe state without throwing
+  ---
+  duration_ms: 1.5631
+  type: 'test'
+  ...
+# Subtest: F4-T2-07: Reducer operations are pure and do not mutate original state parameter
+ok 83 - F4-T2-07: Reducer operations are pure and do not mutate original state parameter
+  ---
+  duration_ms: 2.7739
+  type: 'test'
+  ...
+# Subtest: F5-T1-01: useAdminDomain module exports required hooks
+ok 84 - F5-T1-01: useAdminDomain module exports required hooks
+  ---
+  duration_ms: 0.0477
+  type: 'test'
+  ...
+# Subtest: F5-T2-01: Admin overview metrics correctly calculate from domain collections
+ok 85 - F5-T2-01: Admin overview metrics correctly calculate from domain collections
+  ---
+  duration_ms: 2.2731
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-001 selectAdminStats accurately counts live domain projections
+ok 86 - ADM-HOOK-001 selectAdminStats accurately counts live domain projections
+  ---
+  duration_ms: 1.9617
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-002 selectAdminOverview projects pending tutors with drawer inspection fields
+ok 87 - ADM-HOOK-002 selectAdminOverview projects pending tutors with drawer inspection fields
+  ---
+  duration_ms: 2.7289
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-003 selectAdminOverview projects recent reviews and open issues cleanly
+ok 88 - ADM-HOOK-003 selectAdminOverview projects recent reviews and open issues cleanly
+  ---
+  duration_ms: 1.8027
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-004 selectAdminOverview handles empty collections gracefully without exceptions
+ok 89 - ADM-HOOK-004 selectAdminOverview handles empty collections gracefully without exceptions
+  ---
+  duration_ms: 0.0665
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-005 selectAdminTutors computes lesson counts, earnings, and display labels
+ok 90 - ADM-HOOK-005 selectAdminTutors computes lesson counts, earnings, and display labels
+  ---
+  duration_ms: 1.9987
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-006 approveTutor transitions tutor to approved and reflects in selectAdminTutors
+ok 91 - ADM-HOOK-006 approveTutor transitions tutor to approved and reflects in selectAdminTutors
+  ---
+  duration_ms: 1.8579
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-007 rejectTutor transitions tutor to rejected with specified reason
+ok 92 - ADM-HOOK-007 rejectTutor transitions tutor to rejected with specified reason
+  ---
+  duration_ms: 1.6388
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-008 setTutorSuspension toggles suspension and synchronizes linked user status
+ok 93 - ADM-HOOK-008 setTutorSuspension toggles suspension and synchronizes linked user status
+  ---
+  duration_ms: 1.5655
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-009 selectAdminUsers computes role translations and canonical activity
+ok 94 - ADM-HOOK-009 selectAdminUsers computes role translations and canonical activity
+  ---
+  duration_ms: 1.7648
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-010 setUserSuspension toggles user status and syncs tutor profile if applicable
+ok 95 - ADM-HOOK-010 setUserSuspension toggles user status and syncs tutor profile if applicable
+  ---
+  duration_ms: 1.6975
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-011 selectAdminReviews enriches items with entity names and moderation flags
+ok 96 - ADM-HOOK-011 selectAdminReviews enriches items with entity names and moderation flags
+  ---
+  duration_ms: 2.0559
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-012 moderateReview toggles review visibility and moderationStatus atomically
+ok 97 - ADM-HOOK-012 moderateReview toggles review visibility and moderationStatus atomically
+  ---
+  duration_ms: 1.8948
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-013 selectAdminIssues computes workflow flags and Vietnamese categories
+ok 98 - ADM-HOOK-013 selectAdminIssues computes workflow flags and Vietnamese categories
+  ---
+  duration_ms: 2.1664
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-014 updateIssueStatus updates status, resolution notes, and timestamps
+ok 99 - ADM-HOOK-014 updateIssueStatus updates status, resolution notes, and timestamps
+  ---
+  duration_ms: 1.7985
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-015 all admin operations strictly preserve the 9 requests invariant (BUG-010)
+ok 100 - ADM-HOOK-015 all admin operations strictly preserve the 9 requests invariant (BUG-010)
+  ---
+  duration_ms: 2.9734
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-016 helper functions format minutes and derive initials deterministically
+ok 101 - ADM-HOOK-016 helper functions format minutes and derive initials deterministically
+  ---
+  duration_ms: 0.1165
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-017 pure reducers and selectors guarantee immutability
+ok 102 - ADM-HOOK-017 pure reducers and selectors guarantee immutability
+  ---
+  duration_ms: 1.9481
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-018 selectAdminIssues projects reporter reportsCount and target warning metrics
+ok 103 - ADM-HOOK-018 selectAdminIssues projects reporter reportsCount and target warning metrics
+  ---
+  duration_ms: 1.8557
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-019 selectAdminOverview and selectAdminStats exclude dismissed issues from openIssuesCount
+ok 104 - ADM-HOOK-019 selectAdminOverview and selectAdminStats exclude dismissed issues from openIssuesCount
+  ---
+  duration_ms: 1.8649
+  type: 'test'
+  ...
+# Subtest: ADM-HOOK-020 selectAdminUsers and selectAdminOverview restrict Admin visibility to learner/parent/tutor only
+ok 105 - ADM-HOOK-020 selectAdminUsers and selectAdminOverview restrict Admin visibility to learner/parent/tutor only
+  ---
+  duration_ms: 3.8679
+  type: 'test'
+  ...
+# Subtest: ADM-SETTINGS-001 AdminSettingsPage hides SuperAdmin platform config while SuperAdminDashboard keeps it
+ok 106 - ADM-SETTINGS-001 AdminSettingsPage hides SuperAdmin platform config while SuperAdminDashboard keeps it
+  ---
+  duration_ms: 0.5932
+  type: 'test'
+  ...
+# Subtest: SCENARIO-1: Onboarding New Tutor Workflow
+ok 107 - SCENARIO-1: Onboarding New Tutor Workflow
+  ---
+  duration_ms: 6.3314
+  type: 'test'
+  ...
+# Subtest: SCENARIO-2: Dispute & Suspension Workflow
+ok 108 - SCENARIO-2: Dispute & Suspension Workflow
+  ---
+  duration_ms: 2.8087
+  type: 'test'
+  ...
+# Subtest: SCENARIO-3: Inappropriate Review Moderation
+ok 109 - SCENARIO-3: Inappropriate Review Moderation
+  ---
+  duration_ms: 2.812
+  type: 'test'
+  ...
+# Subtest: SCENARIO-4: Dashboard Reactive Metric Integrity
+ok 110 - SCENARIO-4: Dashboard Reactive Metric Integrity
+  ---
+  duration_ms: 1.8508
+  type: 'test'
+  ...
+# Subtest: SCENARIO-5: Full Recovery & Unsuspend
+ok 111 - SCENARIO-5: Full Recovery & Unsuspend
+  ---
+  duration_ms: 4.4371
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-001: addDomainSubject creates subject with unique id and active status
+ok 112 - ADM-OMNI-001: addDomainSubject creates subject with unique id and active status
+  ---
+  duration_ms: 6.1367
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-002: updateDomainSubject modifies subject attributes purely
+ok 113 - ADM-OMNI-002: updateDomainSubject modifies subject attributes purely
+  ---
+  duration_ms: 1.9464
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-003: toggleDomainSubjectStatus flips isActive flag
+ok 114 - ADM-OMNI-003: toggleDomainSubjectStatus flips isActive flag
+  ---
+  duration_ms: 1.8435
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-004: addDomainLocation creates location with unique id and active status
+ok 115 - ADM-OMNI-004: addDomainLocation creates location with unique id and active status
+  ---
+  duration_ms: 1.8591
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-005: updateDomainLocation modifies location attributes purely
+ok 116 - ADM-OMNI-005: updateDomainLocation modifies location attributes purely
+  ---
+  duration_ms: 2.5496
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-006: toggleDomainLocationStatus flips isActive flag
+ok 117 - ADM-OMNI-006: toggleDomainLocationStatus flips isActive flag
+  ---
+  duration_ms: 1.9115
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-007: updateDomainSystemSettings applies configuration patches immutably
+ok 118 - ADM-OMNI-007: updateDomainSystemSettings applies configuration patches immutably
+  ---
+  duration_ms: 2.9467
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-008: recordAuditLog captures administrative actions and timestamps
+ok 119 - ADM-OMNI-008: recordAuditLog captures administrative actions and timestamps
+  ---
+  duration_ms: 3.8088
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-009: moderateClassPost approves class post and updates moderationStatus
+ok 120 - ADM-OMNI-009: moderateClassPost approves class post and updates moderationStatus
+  ---
+  duration_ms: 4.585
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-010: moderateClassPost rejects class post and reflects in state
+ok 121 - ADM-OMNI-010: moderateClassPost rejects class post and reflects in state
+  ---
+  duration_ms: 2.5528
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-011: ordinary withdrawals complete without an Admin approval queue
+ok 122 - ADM-OMNI-011: ordinary withdrawals complete without an Admin approval queue
+  ---
+  duration_ms: 7.4119
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-012: Admin financial queue counts only open disputes
+ok 123 - ADM-OMNI-012: Admin financial queue counts only open disputes
+  ---
+  duration_ms: 4.2376
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-013: selectAdminStats and selectAdminOverview calculate escrow balance and active class posts accurately
+ok 124 - ADM-OMNI-013: selectAdminStats and selectAdminOverview calculate escrow balance and active class posts accurately
+  ---
+  duration_ms: 2.2379
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-014: Emergency SOS event in safetyLogs triggers activeSosAlert and hasSosAlert flag
+ok 125 - ADM-OMNI-014: Emergency SOS event in safetyLogs triggers activeSosAlert and hasSosAlert flag
+  ---
+  duration_ms: 3.3133
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-015: Emergency SOS event in notifications triggers activeSosAlert detection
+ok 126 - ADM-OMNI-015: Emergency SOS event in notifications triggers activeSosAlert detection
+  ---
+  duration_ms: 2.8696
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-016: Multiple SOS events are sorted chronologically with newest prioritized
+ok 127 - ADM-OMNI-016: Multiple SOS events are sorted chronologically with newest prioritized
+  ---
+  duration_ms: 2.4371
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-017: Empty state handles omnichannel stats and SOS events without throwing exceptions
+ok 128 - ADM-OMNI-017: Empty state handles omnichannel stats and SOS events without throwing exceptions
+  ---
+  duration_ms: 0.5454
+  type: 'test'
+  ...
+# Subtest: ADM-OMNI-018: Omnichannel admin operations strictly preserve the 9 requests invariant (BUG-010)
+ok 129 - ADM-OMNI-018: Omnichannel admin operations strictly preserve the 9 requests invariant (BUG-010)
+  ---
+  duration_ms: 2.5759
+  type: 'test'
+  ...
+# Subtest: F10-T1-01: Record counter strictly formats as "Hiển thị X / Y bản ghi"
+ok 130 - F10-T1-01: Record counter strictly formats as "Hiển thị X / Y bản ghi"
+  ---
+  duration_ms: 0.6145
+  type: 'test'
+  ...
+# Subtest: F10-T1-02: Record counter matches required regex strictly
+ok 131 - F10-T1-02: Record counter matches required regex strictly
+  ---
+  duration_ms: 0.1932
+  type: 'test'
+  ...
+# Subtest: F10-T2-01: Record counter formats properly when zero records are visible
+ok 132 - F10-T2-01: Record counter formats properly when zero records are visible
+  ---
+  duration_ms: 0.0581
+  type: 'test'
+  ...
+# Subtest: F10-T2-02: Record counter formats properly when total dataset is empty
+ok 133 - F10-T2-02: Record counter formats properly when total dataset is empty
+  ---
+  duration_ms: 0.0426
+  type: 'test'
+  ...
+# Subtest: F10-T2-03: Record counter formats properly when all records are visible
+ok 134 - F10-T2-03: Record counter formats properly when all records are visible
+  ---
+  duration_ms: 0.0464
+  type: 'test'
+  ...
+# Subtest: F10-T2-04: Table sticky header configuration requires position sticky and top 0
+ok 135 - F10-T2-04: Table sticky header configuration requires position sticky and top 0
+  ---
+  duration_ms: 0.0479
+  type: 'test'
+  ...
+# Subtest: F13-T1-01: Tutor table filters by status tabs correctly
+ok 136 - F13-T1-01: Tutor table filters by status tabs correctly
+  ---
+  duration_ms: 0.1559
+  type: 'test'
+  ...
+# Subtest: F13-T1-02: Tutor table case-insensitive Vietnamese search matches name and university
+ok 137 - F13-T1-02: Tutor table case-insensitive Vietnamese search matches name and university
+  ---
+  duration_ms: 0.3016
+  type: 'test'
+  ...
+# Subtest: F13-T2-01: Tutor table combines active tab AND search query with boolean AND
+ok 138 - F13-T2-01: Tutor table combines active tab AND search query with boolean AND
+  ---
+  duration_ms: 0.13
+  type: 'test'
+  ...
+# Subtest: F14-T1-01: User table filters by role and status tabs correctly
+ok 139 - F14-T1-01: User table filters by role and status tabs correctly
+  ---
+  duration_ms: 0.2592
+  type: 'test'
+  ...
+# Subtest: F14-T1-02: User table search matches username, email, and phone
+ok 140 - F14-T1-02: User table search matches username, email, and phone
+  ---
+  duration_ms: 0.1306
+  type: 'test'
+  ...
+# Subtest: F15-T1-01: Review table filters by moderation tabs correctly
+ok 141 - F15-T1-01: Review table filters by moderation tabs correctly
+  ---
+  duration_ms: 0.0877
+  type: 'test'
+  ...
+# Subtest: F15-T1-02: Review table search matches review content and author
+ok 142 - F15-T1-02: Review table search matches review content and author
+  ---
+  duration_ms: 0.0846
+  type: 'test'
+  ...
+# Subtest: F16-T1-01: Issue table filters by status tabs correctly
+ok 143 - F16-T1-01: Issue table filters by status tabs correctly
+  ---
+  duration_ms: 0.0599
+  type: 'test'
+  ...
+# Subtest: F16-T1-02: Issue table search matches ticket code and category
+ok 144 - F16-T1-02: Issue table search matches ticket code and category
+  ---
+  duration_ms: 0.0578
+  type: 'test'
+  ...
+# Subtest: F11-T1-01: Drawer state preserves background table active tab and search query
+ok 145 - F11-T1-01: Drawer state preserves background table active tab and search query
+  ---
+  duration_ms: 0.0751
+  type: 'test'
+  ...
+# Subtest: F11-T1-02: Drawer for pending tutor requires verification documents card references
+ok 146 - F11-T1-02: Drawer for pending tutor requires verification documents card references
+  ---
+  duration_ms: 0.0898
+  type: 'test'
+  ...
+# Subtest: F11-T2-01: Rejecting tutor in drawer requires non-empty reason string
+ok 147 - F11-T2-01: Rejecting tutor in drawer requires non-empty reason string
+  ---
+  duration_ms: 0.063
+  type: 'test'
+  ...
+# Subtest: F11-T2-02: Resolving issue in drawer requires and persists resolution note
+ok 148 - F11-T2-02: Resolving issue in drawer requires and persists resolution note
+  ---
+  duration_ms: 0.2632
+  type: 'test'
+  ...
+# Subtest: F12-T1-01: Breakpoints are defined for desktop (1440px), tablet (1024px), mobile (390px)
+ok 149 - F12-T1-01: Breakpoints are defined for desktop (1440px), tablet (1024px), mobile (390px)
+  ---
+  duration_ms: 0.0616
+  type: 'test'
+  ...
+# Subtest: F12-T2-01: Drawer width adapts according to viewport configuration
+ok 150 - F12-T2-01: Drawer width adapts according to viewport configuration
+  ---
+  duration_ms: 0.0676
+  type: 'test'
+  ...
+# Subtest: F3-T1-01: Admin sidebar route items conform to specifications
+ok 151 - F3-T1-01: Admin sidebar route items conform to specifications
+  ---
+  duration_ms: 0.1104
+  type: 'test'
+  ...
+# Subtest: F3-T2-01: Sidebar reactive badge counts decrement upon administrative action
+ok 152 - F3-T2-01: Sidebar reactive badge counts decrement upon administrative action
+  ---
+  duration_ms: 0.041
+  type: 'test'
+  ...
+# Subtest: ADM-REG-004 dashboard totals match the shared review and issue collections
+ok 153 - ADM-REG-004 dashboard totals match the shared review and issue collections
+  ---
+  duration_ms: 5.8338
+  type: 'test'
+  ...
+# Subtest: transport preserves support request ID from headers even on invalid JSON
+ok 154 - transport preserves support request ID from headers even on invalid JSON
+  ---
+  duration_ms: 13.0598
+  type: 'test'
+  ...
+# Subtest: transport rejects external and normalized non-API paths before network access
+ok 155 - transport rejects external and normalized non-API paths before network access
+  ---
+  duration_ms: 0.1226
+  type: 'test'
+  ...
+# Subtest: login obtains anonymous CSRF and sends credentials only to same-origin API
+ok 156 - login obtains anonymous CSRF and sends credentials only to same-origin API
+  ---
+  duration_ms: 1.0951
+  type: 'test'
+  ...
+# Subtest: an invalid public recovery credential never clears an existing session CSRF or replays the reset
+ok 157 - an invalid public recovery credential never clears an existing session CSRF or replays the reset
+  ---
+  duration_ms: 0.5505
+  type: 'test'
+  ...
+# Subtest: concurrent expired reads refresh once using anonymous CSRF and then retry reads
+ok 158 - concurrent expired reads refresh once using anonymous CSRF and then retry reads
+  ---
+  duration_ms: 15.7485
+  type: 'test'
+  ...
+# Subtest: failed mutations preserve HTTP error contracts and are never replayed or refreshed
+ok 159 - failed mutations preserve HTTP error contracts and are never replayed or refreshed
+  ---
+  duration_ms: 0.4582
+  type: 'test'
+  ...
+# Subtest: network, invalid JSON and server failures fail closed without demo data
+ok 160 - network, invalid JSON and server failures fail closed without demo data
+  ---
+  duration_ms: 0.2529
+  type: 'test'
+  ...
+# Subtest: expired authenticated CSRF and failed refresh notify auth without sending a mutation
+ok 161 - expired authenticated CSRF and failed refresh notify auth without sending a mutation
+  ---
+  duration_ms: 0.284
+  type: 'test'
+  ...
+# Subtest: loads participant appeals and eligible issues from the API with no demo fallback
+ok 162 - loads participant appeals and eligible issues from the API with no demo fallback
+  ---
+  duration_ms: 14.9763
+  type: 'test'
+  ...
+# Subtest: reports API failures rather than substituting local appeals
+ok 163 - reports API failures rather than substituting local appeals
+  ---
+  duration_ms: 0.4215
+  type: 'test'
+  ...
+# Subtest: submits only link metadata and uses the authenticated API mutation path
+ok 164 - submits only link metadata and uses the authenticated API mutation path
+  ---
+  duration_ms: 0.7033
+  type: 'test'
+  ...
+# Subtest: Appeals history resolves account/profile IDs and lists both sent reports and warnings without inventing data
+ok 165 - Appeals history resolves account/profile IDs and lists both sent reports and warnings without inventing data
+  ---
+  duration_ms: 4.9555
+  type: 'test'
+  ...
+# Subtest: Appeals require target ownership, substantive content, evidence and truth declaration at the domain boundary
+ok 166 - Appeals require target ownership, substantive content, evidence and truth declaration at the domain boundary
+  ---
+  duration_ms: 2.2902
+  type: 'test'
+  ...
+# Subtest: Appeals share one persisted entity across user/admin, preserve state, reject duplicate pending submissions and require review reasons
+ok 167 - Appeals share one persisted entity across user/admin, preserve state, reject duplicate pending submissions and require review reasons
+  ---
+  duration_ms: 6.971
+  type: 'test'
+  ...
+# Subtest: Appeals also accept a real local image evidence payload, reject oversized/unsupported data and retain warning history
+ok 168 - Appeals also accept a real local image evidence payload, reject oversized/unsupported data and retain warning history
+  ---
+  duration_ms: 2.5865
+  type: 'test'
+  ...
+# Subtest: UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections
+ok 169 - UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections
+  ---
+  duration_ms: 2.2182
+  type: 'test'
+  ...
+# Subtest: attendance sends private PNG and coordinates only through CSRF-authenticated lesson API
+ok 170 - attendance sends private PNG and coordinates only through CSRF-authenticated lesson API
+  ---
+  duration_ms: 16.5105
+  type: 'test'
+  ...
+# Subtest: lost attendance response retries the same operation without creating or uploading new evidence
+ok 171 - lost attendance response retries the same operation without creating or uploading new evidence
+  ---
+  duration_ms: 0.5195
+  type: 'test'
+  ...
+# Subtest: invalid photo or coordinates are rejected before an upload intent or mutation
+ok 172 - invalid photo or coordinates are rejected before an upload intent or mutation
+  ---
+  duration_ms: 0.1771
+  type: 'test'
+  ...
+# Subtest: ADM-04 & ADM-05: AdminApiWorkspace text buttons use wide wrapping action styles without 34px/44px collision
+ok 173 - ADM-04 & ADM-05: AdminApiWorkspace text buttons use wide wrapping action styles without 34px/44px collision
+  ---
+  duration_ms: 1.5406
+  type: 'test'
+  ...
+# Subtest: LRN-01 & FE-01: LearnerSchedule forwards exact lessonId & replaces fixed 100% refund promise
+ok 174 - LRN-01 & FE-01: LearnerSchedule forwards exact lessonId & replaces fixed 100% refund promise
+  ---
+  duration_ms: 0.5702
+  type: 'test'
+  ...
+# Subtest: FE-02 & LRN-06 & FE-03: RequestDetail preserves offering context and WCAG contrast tokens pass >= 4.5:1
+ok 175 - FE-02 & LRN-06 & FE-03: RequestDetail preserves offering context and WCAG contrast tokens pass >= 4.5:1
+  ---
+  duration_ms: 0.8866
+  type: 'test'
+  ...
+# Subtest: TUT-02: resolveEffectiveLessonStatus reconciles post-104 IELTS lessons at 2026-12-04 without keeping past ongoing/upcoming
+ok 176 - TUT-02: resolveEffectiveLessonStatus reconciles post-104 IELTS lessons at 2026-12-04 without keeping past ongoing/upcoming
+  ---
+  duration_ms: 9.7055
+  type: 'test'
+  ...
+# Subtest: TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors
+ok 177 - TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rewards view, report forwarding & honest consent errors
+  ---
+  duration_ms: 2.103
+  type: 'test'
+  ...
+# Subtest: AUTH-02 & ADM-01/02/06/07/14/15: Onboarding persistence, bps conversion, catalog CRUD, blind queue & mobile finance
+ok 178 - AUTH-02 & ADM-01/02/06/07/14/15: Onboarding persistence, bps conversion, catalog CRUD, blind queue & mobile finance
+  ---
+  duration_ms: 3.7454
+  type: 'test'
+  ...
+# Subtest: claim and decisions use only assignment routes, cookie auth, CSRF, no-store and bounded decision fields
+ok 179 - claim and decisions use only assignment routes, cookie auth, CSRF, no-store and bounded decision fields
+  ---
+  duration_ms: 14.2674
+  type: 'test'
+  ...
+# Subtest: reads assigned evidence as private bytes and preserves the exact expected assignment
+ok 180 - reads assigned evidence as private bytes and preserves the exact expected assignment
+  ---
+  duration_ms: 0.778
+  type: 'test'
+  ...
+# Subtest: binary evidence retains JSON authorization errors and rejects unrenderable content
+ok 181 - binary evidence retains JSON authorization errors and rejects unrenderable content
+  ---
+  duration_ms: 0.3806
+  type: 'test'
+  ...
+# Subtest: expired evidence sessions use the existing refresh flow before retrying the same assignment
+ok 182 - expired evidence sessions use the existing refresh flow before retrying the same assignment
+  ---
+  duration_ms: 1.1514
+  type: 'test'
+  ...
+# Subtest: requires trimmed reason and confirmation for approval while allowing an evidence-deficient rejection
+ok 183 - requires trimmed reason and confirmation for approval while allowing an evidence-deficient rejection
+  ---
+  duration_ms: 0.2215
+  type: 'test'
+  ...
+# Subtest: a lost response retries exactly the retained operation ID and never picks a target user
+ok 184 - a lost response retries exactly the retained operation ID and never picks a target user
+  ---
+  duration_ms: 0.2303
+  type: 'test'
+  ...
+# Subtest: API income projects exact backend summary without aggregating a limited page
+ok 185 - API income projects exact backend summary without aggregating a limited page
+  ---
+  duration_ms: 0.7648
+  type: 'test'
+  ...
+# Subtest: display adapter never computes a fallback total from client rows
+ok 186 - display adapter never computes a fallback total from client rows
+  ---
+  duration_ms: 0.0576
+  type: 'test'
+  ...
+# Subtest: chart conversion is finite and bounded without rounding money
+ok 187 - chart conversion is finite and bounded without rounding money
+  ---
+  duration_ms: 0.0708
+  type: 'test'
+  ...
+# Subtest: Tutor income includes only completed finite-fee lessons owned by the current tutor
+ok 188 - Tutor income includes only completed finite-fee lessons owned by the current tutor
+  ---
+  duration_ms: 0.8525
+  type: 'test'
+  ...
+# Subtest: Tutor income returns six calendar months and groups completed lessons by lesson date
+ok 189 - Tutor income returns six calendar months and groups completed lessons by lesson date
+  ---
+  duration_ms: 0.1274
+  type: 'test'
+  ...
+# Subtest: Approved fixture produces October summary, subject groups and six-month Income without profile price fallback
+ok 190 - Approved fixture produces October summary, subject groups and six-month Income without profile price fallback
+  ---
+  duration_ms: 6.7466
+  type: 'test'
+  ...
+# Subtest: Income zero states and calendar year rollover are derived from reference date
+ok 191 - Income zero states and calendar year rollover are derived from reference date
+  ---
+  duration_ms: 0.0904
+  type: 'test'
+  ...
+# Subtest: Learner API adapters
+    # Subtest: uses offering-owned fees, duration, discipline and levels rather than tutor profile price
+    ok 1 - uses offering-owned fees, duration, discipline and levels rather than tutor profile price
+      ---
+      duration_ms: 0.7996
+      type: 'test'
+      ...
+    # Subtest: keeps the full shared availability slot id and boundaries
+    ok 2 - keeps the full shared availability slot id and boundaries
+      ---
+      duration_ms: 0.7464
+      type: 'test'
+      ...
+    # Subtest: preserves elapsed duration for a slot crossing midnight
+    ok 3 - preserves elapsed duration for a slot crossing midnight
+      ---
+      duration_ms: 0.0656
+      type: 'test'
+      ...
+    # Subtest: keeps immutable lesson fee and exposes no private tutor notes
+    ok 4 - keeps immutable lesson fee and exposes no private tutor notes
+      ---
+      duration_ms: 0.5153
+      type: 'test'
+      ...
+    # Subtest: preserves decimal strings that cannot be safely represented as JS numbers
+    ok 5 - preserves decimal strings that cannot be safely represented as JS numbers
+      ---
+      duration_ms: 0.1122
+      type: 'test'
+      ...
+    # Subtest: class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals
+    ok 6 - class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals
+      ---
+      duration_ms: 9.9991
+      type: 'test'
+      ...
+    # Subtest: initial learner load does not fan out per-class applications or duplicate shared wallet reads
+    ok 7 - initial learner load does not fan out per-class applications or duplicate shared wallet reads
+      ---
+      duration_ms: 14.3975
+      type: 'test'
+      ...
+    # Subtest: loads search catalogs without requesting tutors until a submitted query is provided
+    ok 8 - loads search catalogs without requesting tutors until a submitted query is provided
+      ---
+      duration_ms: 1.5995
+      type: 'test'
+      ...
+    # Subtest: surfaces tutor search API errors without a success state or demo profiles
+    ok 9 - surfaces tutor search API errors without a success state or demo profiles
+      ---
+      duration_ms: 0.5617
+      type: 'test'
+      ...
+    # Subtest: lazy application mutations refuse a class outside the current account state
+    ok 10 - lazy application mutations refuse a class outside the current account state
+      ---
+      duration_ms: 0.3953
+      type: 'test'
+      ...
+    # Subtest: does not invent a slot id or send a request without a real offering
+    ok 11 - does not invent a slot id or send a request without a real offering
+      ---
+      duration_ms: 0.1869
+      type: 'test'
+      ...
+    1..11
+ok 192 - Learner API adapters
+  ---
+  duration_ms: 30.1733
+  type: 'suite'
+  ...
+# Subtest: known direct request loads its request and lessons without probing classes
+ok 193 - known direct request loads its request and lessons without probing classes
+  ---
+  duration_ms: 14.7802
+  type: 'test'
+  ...
+# Subtest: legacy ambiguous links retain class-first lookup and request fallback
+ok 194 - legacy ambiguous links retain class-first lookup and request fallback
+  ---
+  duration_ms: 0.5953
+  type: 'test'
+  ...
+# Subtest: a stale request hint falls back to the class and its linked request
+ok 195 - a stale request hint falls back to the class and its linked request
+  ---
+  duration_ms: 0.558
+  type: 'test'
+  ...
+# Subtest: forbidden source is propagated and cannot fall back to another entity
+ok 196 - forbidden source is propagated and cannot fall back to another entity
+  ---
+  duration_ms: 0.4257
+  type: 'test'
+  ...
+# Subtest: missing hinted request and class leave no fabricated data
+ok 197 - missing hinted request and class leave no fabricated data
+  ---
+  duration_ms: 0.2455
+  type: 'test'
+  ...
+# Subtest: LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+ok 198 - LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+  ---
+  duration_ms: 1.7985
+  type: 'test'
+  ...
+# Subtest: LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+ok 199 - LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+  ---
+  duration_ms: 0.2532
+  type: 'test'
+  ...
+# Subtest: LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+ok 200 - LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+  ---
+  duration_ms: 0.096
+  type: 'test'
+  ...
+# Subtest: LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+ok 201 - LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+  ---
+  duration_ms: 0.1961
+  type: 'test'
+  ...
+# Subtest: LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+ok 202 - LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+  ---
+  duration_ms: 0.4082
+  type: 'test'
+  ...
+# Subtest: LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+ok 203 - LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+  ---
+  duration_ms: 8.3052
+  type: 'test'
+  ...
+# Subtest: Wallet money formatting preserves integers beyond JavaScript safe range
+ok 204 - Wallet money formatting preserves integers beyond JavaScript safe range
+  ---
+  duration_ms: 9.2729
+  type: 'test'
+  ...
+# Subtest: Wallet error text maps trusted codes and never exposes backend exceptions
+ok 205 - Wallet error text maps trusted codes and never exposes backend exceptions
+  ---
+  duration_ms: 0.1812
+  type: 'test'
+  ...
+# Subtest: Teaching earnings and evidence errors explain restrictions without disclosing internals
+ok 206 - Teaching earnings and evidence errors explain restrictions without disclosing internals
+  ---
+  duration_ms: 0.0889
+  type: 'test'
+  ...
+# Subtest: SA Web uses confirmed fee state, revision conflicts and server-side audit filters under the Super Admin guard
+ok 207 - SA Web uses confirmed fee state, revision conflicts and server-side audit filters under the Super Admin guard
+  ---
+  duration_ms: 9366.366
+  type: 'test'
+  ...
+# Subtest: offering money preserves decimal strings beyond Number precision
+ok 208 - offering money preserves decimal strings beyond Number precision
+  ---
+  duration_ms: 14.2729
+  type: 'test'
+  ...
+# Subtest: ledger labels never misidentify test funding as a payout
+ok 209 - ledger labels never misidentify test funding as a payout
+  ---
+  duration_ms: 0.1286
+  type: 'test'
+  ...
+# Subtest: TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings
+ok 210 - TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings
+  ---
+  duration_ms: 0.4965
+  type: 'test'
+  ...
+# Subtest: calendar mapper preserves original slot interval without splitting
+ok 211 - calendar mapper preserves original slot interval without splitting
+  ---
+  duration_ms: 0.8881
+  type: 'test'
+  ...
+# Subtest: uncertain mutation retries preserve operation id; successful operation releases it
+ok 212 - uncertain mutation retries preserve operation id; successful operation releases it
+  ---
+  duration_ms: 1.6789
+  type: 'test'
+  ...
+# Subtest: calendar mapper keeps end-of-day and cross-midnight durations positive
+ok 213 - calendar mapper keeps end-of-day and cross-midnight durations positive
+  ---
+  duration_ms: 0.1598
+  type: 'test'
+  ...
+# Subtest: evaluation reads use scoped server routes and retain private evidence URLs only in returned API data
+ok 214 - evaluation reads use scoped server routes and retain private evidence URLs only in returned API data
+  ---
+  duration_ms: 17.2094
+  type: 'test'
+  ...
+# Subtest: evaluation reads preserve the server reward and unresolved-policy contract
+ok 215 - evaluation reads preserve the server reward and unresolved-policy contract
+  ---
+  duration_ms: 0.2257
+  type: 'test'
+  ...
+# Subtest: decision and appeal payloads preserve operation and revision but never caller-supplied owners or GPS
+ok 216 - decision and appeal payloads preserve operation and revision but never caller-supplied owners or GPS
+  ---
+  duration_ms: 0.7968
+  type: 'test'
+  ...
+# Subtest: no-show uploads use a distinct private evidence purpose and retry the original intent after lost content response
+ok 217 - no-show uploads use a distinct private evidence purpose and retry the original intent after lost content response
+  ---
+  duration_ms: 0.6409
+  type: 'test'
+  ...
+# Subtest: invalid evidence is rejected before intent creation and failed APIs remain failures without a demo result
+ok 218 - invalid evidence is rejected before intent creation and failed APIs remain failures without a demo result
+  ---
+  duration_ms: 2.455
+  type: 'test'
+  ...
+# Subtest: TRW-01: verbatim copy strings & V2.0 constants match requirements exactly
+ok 219 - TRW-01: verbatim copy strings & V2.0 constants match requirements exactly
+  ---
+  duration_ms: 0.4603
+  type: 'test'
+  ...
+# Subtest: TRW-02: locked state blocks non tutor_of_the_year tutors (inspiring/elite/standard)
+ok 220 - TRW-02: locked state blocks non tutor_of_the_year tutors (inspiring/elite/standard)
+  ---
+  duration_ms: 5.5258
+  type: 'test'
+  ...
+# Subtest: TRW-03: V2.0 snapshot uses settled platform fee F (NOT tutor income) and NEVER shows fake pre-draw R/T
+ok 221 - TRW-03: V2.0 snapshot uses settled platform fee F (NOT tutor income) and NEVER shows fake pre-draw R/T
+  ---
+  duration_ms: 2.2352
+  type: 'test'
+  ...
+# Subtest: TRW-04: V2.0 two-tier draw (95%/5%), 40M cap, D before cap, and exact T + D + P === F
+ok 222 - TRW-04: V2.0 two-tier draw (95%/5%), 40M cap, D before cap, and exact T + D + P === F
+  ---
+  duration_ms: 0.2122
+  type: 'test'
+  ...
+# Subtest: TRW-05: valve release credits Tutor wallet (T), appends Charity Fund tank (D), preserves 8w & is idempotent
+ok 223 - TRW-05: valve release credits Tutor wallet (T), appends Charity Fund tank (D), preserves 8w & is idempotent
+  ---
+  duration_ms: 2.8329
+  type: 'test'
+  ...
+# Subtest: TRW-06: Điều 12 zero-reconciliation (F = 0) closes cleanly without fake payout receipt or wallet credit
+ok 224 - TRW-06: Điều 12 zero-reconciliation (F = 0) closes cleanly without fake payout receipt or wallet credit
+  ---
+  duration_ms: 1.8945
+  type: 'test'
+  ...
+# Subtest: TRW-07: LC-AUD-07 demotion revokes open snapshot (preserving periods & total history), while streak_reset does NOT revoke
+ok 225 - TRW-07: LC-AUD-07 demotion revokes open snapshot (preserving periods & total history), while streak_reset does NOT revoke
+  ---
+  duration_ms: 1.999
+  type: 'test'
+  ...
+# Subtest: TRW-08: review date helper, ROUND_HALF_UP, and Gate 10 legacy V1.0 -> V2.0 storage migration
+ok 226 - TRW-08: review date helper, ROUND_HALF_UP, and Gate 10 legacy V1.0 -> V2.0 storage migration
+  ---
+  duration_ms: 5.8209
+  type: 'test'
+  ...
+# Subtest: TRW-09: Charity Fund is separated into public/learner/tutor screens with giant toy gift box & full policy
+ok 227 - TRW-09: Charity Fund is separated into public/learner/tutor screens with giant toy gift box & full policy
+  ---
+  duration_ms: 2.7092
+  type: 'test'
+  ...
+# Subtest: TUTOR-01 audited Tutor screens strip demo/prototype wallpaper and unlocalized labels
+ok 228 - TUTOR-01 audited Tutor screens strip demo/prototype wallpaper and unlocalized labels
+  ---
+  duration_ms: 3.5283
+  type: 'test'
+  ...
+# Subtest: TUTOR-02 safety warning is subtle hint without pre-rendered role=alert and session locks use status
+ok 229 - TUTOR-02 safety warning is subtle hint without pre-rendered role=alert and session locks use status
+  ---
+  duration_ms: 0.4095
+  type: 'test'
+  ...
+# Subtest: TUTOR-03 TutorClasses filters unassigned pending lessons, keeps archive courses, and separates appeals
+ok 230 - TUTOR-03 TutorClasses filters unassigned pending lessons, keeps archive courses, and separates appeals
+  ---
+  duration_ms: 0.5616
+  type: 'test'
+  ...
+# Subtest: TUTOR-04 TutorClassDetail supports archive read-only fallback, two-way completion, reviews, and absence sync
+ok 231 - TUTOR-04 TutorClassDetail supports archive read-only fallback, two-way completion, reviews, and absence sync
+  ---
+  duration_ms: 0.4591
+  type: 'test'
+  ...
+# Subtest: TUTOR-05 TutorTimetable, modals, and Dashboard sync lifecycle counts and direct class links
+ok 232 - TUTOR-05 TutorTimetable, modals, and Dashboard sync lifecycle counts and direct class links
+  ---
+  duration_ms: 0.9495
+  type: 'test'
+  ...
+# Subtest: TUTOR-06 CSS covers Gate 7 balanced milestone grid, dark mode surfaces, and new review/absence panels
+ok 233 - TUTOR-06 CSS covers Gate 7 balanced milestone grid, dark mode surfaces, and new review/absence panels
+  ---
+  duration_ms: 0.4634
+  type: 'test'
+  ...
+# Subtest: TUTOR-07 Canonical domain includes completed/upcoming 4-week tutor courses and SSOT status labels
+ok 234 - TUTOR-07 Canonical domain includes completed/upcoming 4-week tutor courses and SSOT status labels
+  ---
+  duration_ms: 5.577
+  type: 'test'
+  ...
+# Subtest: TUTOR-08 Regression guards for review comment SSOT, sidebar offset class, and tab searchParams sync
+ok 235 - TUTOR-08 Regression guards for review comment SSOT, sidebar offset class, and tab searchParams sync
+  ---
+  duration_ms: 0.9826
+  type: 'test'
+  ...
+# Subtest: WSS-001: Deposit to wallet via VietQR Napas 247 simulation
+ok 236 - WSS-001: Deposit to wallet via VietQR Napas 247 simulation
+  ---
+  duration_ms: 5.454
+  type: 'test'
+  ...
+# Subtest: WSS-002: self-service DEMO withdrawal validates amount and deducts available balance
+ok 237 - WSS-002: self-service DEMO withdrawal validates amount and deducts available balance
+  ---
+  duration_ms: 2.4457
+  type: 'test'
+  ...
+# Subtest: WSS-003: Cancellation progressive penalty calculation across 26h, 5h, 1h
+ok 238 - WSS-003: Cancellation progressive penalty calculation across 26h, 5h, 1h
+  ---
+  duration_ms: 2.9122
+  type: 'test'
+  ...
+# Subtest: WSS-004: Safety event logs (moving, checkin, checkout) and SOS alert trigger
+ok 239 - WSS-004: Safety event logs (moving, checkin, checkout) and SOS alert trigger
+  ---
+  duration_ms: 1.9384
+  type: 'test'
+  ...
+# Subtest: WSS-005: BUG-010 9 requests invariant is strictly preserved across all operations
+ok 240 - WSS-005: BUG-010 9 requests invariant is strictly preserved across all operations
+  ---
+  duration_ms: 2.1207
+  type: 'test'
+  ...
+1..240
+# tests 250
+# suites 1
+# pass 250
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16869.1316

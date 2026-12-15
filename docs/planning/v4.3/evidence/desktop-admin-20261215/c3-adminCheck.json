@@ -1,0 +1,20 @@
+{
+  "runId": "desktop-admin-20261215-c3-adminCheck",
+  "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+  "status": "PASS",
+  "tests": {
+    "T-API-019-CONTRACT": "PASS",
+    "T-API-019-AUTH-RBAC": "PASS",
+    "T-API-019-WEB-LIVE": "PASS",
+    "T-API-057-CONTRACT": "PASS",
+    "T-API-057-AUTH-RBAC": "PASS",
+    "T-API-057-QUERY-EDGE": "PASS",
+    "T-API-057-WEB-LIVE": "PASS",
+    "T-API-058-CONTRACT": "PASS",
+    "T-API-058-AUTH-RBAC": "PASS",
+    "T-API-058-SCOPE-ID": "PASS",
+    "T-API-058-WEB-LIVE": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-adminCheck.tap",
+  "sha256": "30305ad524bdb363dbc39b218c71fd8c21fbdfc211ebd351197bb6b7cdc5fcc6"
+}

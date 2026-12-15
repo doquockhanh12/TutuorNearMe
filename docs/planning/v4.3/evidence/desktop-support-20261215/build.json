@@ -1,0 +1,56 @@
+{
+  "build": "s4:34859369db0c2c120449ca0019ce2150e9cce3ee17481ac81b2f3d0fbde9e19d",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "2a444043fe24f7623637af984e61d8f74cffc2d98988318b0d172c83ddee91f9"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "fc23648ad4b256a15d637b9dc0af9e1a68a2c66c0ca83e89e783abf105d01f18"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 1001,
+      "sha256": "cc72114064f0da75232775bead192e6ed835744d2f7f517766732a3279c6bf91"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/src/api/adminSupport.js",
+      "sha256": "77a697061449f9dfa31fd91dfe65f8d1922be9b9c4e6eb725f528f3f2c8b5f13"
+    },
+    {
+      "path": "apps/web/src/api/userSupport.js",
+      "sha256": "6b2753f7083119850dec153a6b4026de38695cd92f0184c56c3f8d0db8bf3d9c"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    }
+  ],
+  "runs": [
+    {
+      "file": "c4-verified.tap",
+      "pass": 7,
+      "tests": 7,
+      "sha256": "c19a10bee138816756e2883294300dca526b23d43e6955de85f5f948b947cb70",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap docs/planning/v4.3/evidence/desktop-support-20261215/checkedReads.mjs",
+      "simulated": true
+    },
+    {
+      "file": "c4-support.tap",
+      "pass": 1,
+      "tests": 1,
+      "sha256": "4071855926deb4408bd1e9a1de0e0c9295243b328919e0376d090da5d6030454",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

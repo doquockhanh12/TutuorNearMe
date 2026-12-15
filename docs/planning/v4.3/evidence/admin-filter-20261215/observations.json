@@ -1,0 +1,39 @@
+{
+  "build": "s4:7096f9121ffa8d19fe391453e7e98b55c666e037f59b6c8528d5303ea7507faa",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "57f566245dd35e68805aff3734466f40f978c557b34e7fe4d1026276182de2b5"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 413,
+      "sha256": "b12b503bdc32dfd2bf01b03ef5bec089f1f3b449a4099723b991039962a289e9"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 826,
+      "sha256": "9f67ba4ca063edf7e540649d230f5a27d763bab298bdb282583739540b97c8c0"
+    }
+  ],
+  "webFilesCompared": 413,
+  "cases": [
+    {
+      "key": "b11-admin-scope",
+      "logDigest": "c0f1bcc8d28085573b8a868035a5b4ea31be8ade14b6a80adfd116b176dccfdd",
+      "durationMs": 22899.4533,
+      "checks": [
+        "ADMIN_SCOPE both all 3 3",
+        "ADMIN_SCOPE learner all 1 1",
+        "ADMIN_SCOPE learner narrow 0 0",
+        "ADMIN_SCOPE_CONFIRMED"
+      ],
+      "observations": [
+        "admin 200 GET /api/admin/users",
+        "admin 200 GET /api/admin/users",
+        "admin 200 GET /api/admin/users"
+      ]
+    }
+  ]
+}

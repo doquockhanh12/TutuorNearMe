@@ -1,0 +1,48 @@
+{
+  "build": "s4:b35a26608adc957df11ab7924f3b1063d675dfbf5435c7488fca94b0bdbe73b2",
+  "artifacts": [
+    {
+      "dir": "apps/api/dist",
+      "n": 1170,
+      "sha256": "63bb87a0524828d8cda0f889c58888d44a01f080fdc2ce1c0cae53f72d0b46a8"
+    },
+    {
+      "dir": "apps/web/dist",
+      "n": 412,
+      "sha256": "40c5d24c922557c958a629942411c1fec98b697c7db260d21407eda9a095c05c"
+    },
+    {
+      "dir": "tmp/handoff-demo-dist",
+      "n": 549,
+      "sha256": "25ab95ca6d53f02a8945719bba2dd9b801d21755fc00a763e52eb920948b37ab"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/web/tests/v4/s4-e07-fixture.mjs",
+      "sha256": "e3dbbe790608db7e60ba1d0f268f2971ad113a977984148b20ff81ffe9637bb6"
+    },
+    {
+      "path": "apps/web/tests/v4/s4-profile-hook.mjs",
+      "sha256": "c41b59baa1d32a7e0f8dc844c4f5d8c5054c0c7b2b20dc51eb3c249502d0b5a1"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "sha256": "db9621341a7b29f48151fb85e4d6b5b07827a630deba83efe9d1aadcb35f4e74"
+    },
+    {
+      "path": "apps/web/tests/v4/s5-termination-bridge.live.test.mjs",
+      "sha256": "4c9dfc2691ec79aa6df402e3a69883099e623e8d380b2b508861c3a801c982a5"
+    }
+  ],
+  "runs": [
+    {
+      "file": "b4-s5.tap",
+      "pass": 2,
+      "tests": 2,
+      "sha256": "a2f7ce6a23c2099ef2aa3bc24d3c3cd091ce272af0d212bc5ed4ff54091e2bb2",
+      "cmd": "node --import ./apps/web/tests/v4/s4-profile-hook.mjs --test --test-concurrency=1 --test-reporter=tap apps/web/tests/v4/s5-termination-bridge.live.test.mjs apps/web/tests/v4/s5-support-bridge.live.test.mjs",
+      "simulated": true
+    }
+  ]
+}

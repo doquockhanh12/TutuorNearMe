@@ -1,0 +1,11 @@
+    ok 1 - issue status is submitted from the Admin UI and survives reload
+    ok 2 - separate Admin API tutor decision is reflected in the scoped directory
+ok 1 - Admin report UI and separate tutor profile API actions persist with scoped audit history
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21087.4626

@@ -1,0 +1,47 @@
+TAP version 13
+# (node:48744) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: Admin /admin/users filters learner, inspects detail/history, suspends and reactivates target across reloads
+ok 1 - Admin /admin/users filters learner, inspects detail/history, suspends and reactivates target across reloads
+  ---
+  duration_ms: 17709.0619
+  type: 'test'
+  ...
+# (node:49180) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: Admin report UI and separate tutor profile API actions persist with scoped audit history
+    # Subtest: issue status is submitted from the Admin UI and survives reload
+    ok 1 - issue status is submitted from the Admin UI and survives reload
+      ---
+      duration_ms: 2115.5436
+      type: 'test'
+      ...
+    # Subtest: separate Admin API tutor decision is reflected in the scoped directory
+    ok 2 - separate Admin API tutor decision is reflected in the scoped directory
+      ---
+      duration_ms: 2322.3847
+      type: 'test'
+      ...
+    1..2
+ok 2 - Admin report UI and separate tutor profile API actions persist with scoped audit history
+  ---
+  duration_ms: 20093.1059
+  type: 'test'
+  ...
+# (node:44288) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: Admin system boundaries: T-API-302-UNMOUNTED, DV-29, ADM-02, DV-26
+ok 3 - Admin system boundaries: T-API-302-UNMOUNTED, DV-29, ADM-02, DV-26
+  ---
+  duration_ms: 18682.8559
+  type: 'test'
+  ...
+1..3
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68626.4998

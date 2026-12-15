@@ -1,0 +1,32 @@
+TAP version 13
+# (node:22160) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S4 wallet available actions stay inside controls and card without overlap
+ok 1 - S4 wallet available actions stay inside controls and card without overlap
+  ---
+  duration_ms: 18088.8941
+  type: 'test'
+  ...
+# (node:39280) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+ok 2 - FIN-02 desktop 1440x900: learner wallet renders available, held, and pending in distinct cards across values, null, and explicit 0
+  ---
+  duration_ms: 24955.5787
+  type: 'test'
+  ...
+# Subtest: FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+ok 3 - FIN-03 desktop 1440x900: learner/tutor wallet transactions isolation, logout switch, contract and detail 404 parity
+  ---
+  duration_ms: 2676.4157
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51988.4892

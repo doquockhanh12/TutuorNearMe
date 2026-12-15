@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: regular admin avatar menu omits system settings and system activity logs (apiMode=false)
+ok 1 - regular admin avatar menu omits system settings and system activity logs (apiMode=false)
+  ---
+  duration_ms: 0.7858
+  type: 'test'
+  ...
+# Subtest: regular admin avatar menu omits system settings and system activity logs (apiMode=true)
+ok 2 - regular admin avatar menu omits system settings and system activity logs (apiMode=true)
+  ---
+  duration_ms: 0.532
+  type: 'test'
+  ...
+# Subtest: AdminShell preserves allowed operational history navigation and binds admin avatar menu
+ok 3 - AdminShell preserves allowed operational history navigation and binds admin avatar menu
+  ---
+  duration_ms: 0.5222
+  type: 'test'
+  ...
+# Subtest: tutor and learner avatar menus remain intact
+ok 4 - tutor and learner avatar menus remain intact
+  ---
+  duration_ms: 0.0964
+  type: 'test'
+  ...
+# Subtest: Admin logout waits for backend confirmation before navigating
+ok 5 - Admin logout waits for backend confirmation before navigating
+  ---
+  duration_ms: 0.9517
+  type: 'test'
+  ...
+# Subtest: Admin logout failure stays on the page and displays only safe text/request ID
+ok 6 - Admin logout failure stays on the page and displays only safe text/request ID
+  ---
+  duration_ms: 0.4074
+  type: 'test'
+  ...
+# Subtest: an expired session can leave the protected Admin page
+ok 7 - an expired session can leave the protected Admin page
+  ---
+  duration_ms: 0.3365
+  type: 'test'
+  ...
+# Subtest: a transport exception cannot produce successful Admin logout navigation
+ok 8 - a transport exception cannot produce successful Admin logout navigation
+  ---
+  duration_ms: 0.3401
+  type: 'test'
+  ...
+# Subtest: LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+ok 9 - LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+  ---
+  duration_ms: 2.7515
+  type: 'test'
+  ...
+# Subtest: LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+ok 10 - LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+  ---
+  duration_ms: 0.5074
+  type: 'test'
+  ...
+# Subtest: LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+ok 11 - LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+  ---
+  duration_ms: 0.1022
+  type: 'test'
+  ...
+# Subtest: LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+ok 12 - LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+  ---
+  duration_ms: 0.2326
+  type: 'test'
+  ...
+# Subtest: LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+ok 13 - LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+  ---
+  duration_ms: 0.3816
+  type: 'test'
+  ...
+# Subtest: LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+ok 14 - LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+  ---
+  duration_ms: 11.8333
+  type: 'test'
+  ...
+# Subtest: SA Web uses confirmed fee state, revision conflicts and server-side audit filters under the Super Admin guard
+ok 15 - SA Web uses confirmed fee state, revision conflicts and server-side audit filters under the Super Admin guard
+  ---
+  duration_ms: 12696.3005
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13720.2167

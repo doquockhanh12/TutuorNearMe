@@ -14,9 +14,16 @@ export function tutorMoney(value) {
 }
 
 export function tutorTransactionLabel(type) {
-  const labels = { deposit: 'Nguồn tiền thử nghiệm', lesson_disbursed: 'Giải ngân buổi dạy',
-    cancellation_compensation: 'Bồi thường', refund: 'Hoàn tiền', payout: 'Chi trả',
-    payout_hold: 'Tạm giữ cho chi trả' };
+  const labels = {
+    deposit: 'Nguồn tiền thử nghiệm',
+    lesson_disbursed: 'Giải ngân buổi dạy',
+    lesson_settlement: 'Quyết toán buổi dạy',
+    class_settlement: 'Quyết toán lớp học',
+    cancellation_compensation: 'Bồi thường',
+    refund: 'Hoàn tiền',
+    payout: 'Chi trả',
+    payout_hold: 'Tạm giữ cho chi trả',
+  };
   return Object.hasOwn(labels, type) ? labels[type] : 'Giao dịch sổ cái';
 }
 

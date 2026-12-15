@@ -1,0 +1,14 @@
+{
+  "runId": "desktop-admin-20261215-c3-s6",
+  "build": "s4:d4bdcc8ef3f0d15d2ce0d372c4eb256ef7441d5f3f03a1779ab9ac402e6488ec",
+  "status": "PASS",
+  "tests": {
+    "T-API-302-UNMOUNTED": "PASS",
+    "ADM-02": "PASS",
+    "ADM-03": "PASS",
+    "DV-26": "PASS",
+    "DV-29": "PASS"
+  },
+  "evidence": "docs/planning/v4.3/evidence/desktop-admin-20261215/c3-s6.tap",
+  "sha256": "77926f24cd7258fbd9a09b828bb77b0ebf6bc9389de9319722ed82af3438b672"
+}
