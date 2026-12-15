@@ -172,7 +172,9 @@ test('LRN-35 desktop carries the incident Lesson into a scoped canonical appeal 
   await withLesson(async ({ page, reads, posts }) => {
     await page.goto(`${classPath}&action=incident&reason=${encodeURIComponent(reason)}`);
     await page.getByRole('link', { name: 'Gửi phản ánh tại Hỗ trợ & Kháng cáo' }).click();
-    await expect(page.getByTestId('appeal-target-context')).toContainText(lessonId);
+    const target = page.getByTestId('appeal-target-context');
+    await expect(target).toContainText(subject.disciplines.name);
+    await expect(target).not.toContainText(lessonId);
     await expect.poll(() => reads.some(url => url.pathname === '/api/appeals/issues'
       && url.searchParams.get('lessonId') === lessonId), { timeout: 2500 }).toBe(true);
     expect(posts).toEqual([]);

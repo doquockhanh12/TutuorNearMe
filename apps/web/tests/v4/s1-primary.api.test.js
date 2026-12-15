@@ -68,10 +68,18 @@ test('T-API-208/209/210-WEB-SYNC TF-METHOD-04 shows the verified primary phone i
       await form.getByRole('button', { name: 'Bắt đầu xác minh thay đổi' }).click();
       await expect(page.getByText('Cần xác nhận tại Gia sư.')).toBeVisible();
       const pendingState = await page.getByText('waiting_role_consents', { exact: true }).count();
+      const flowRead = page.waitForResponse(response =>
+        response.request().method() === 'GET' && new URL(response.url()).pathname === '/api/auth/flows/' + flowId);
       await page.getByRole('link', { name: 'Phiên thay đổi đang chờ' }).click();
+      const response = await flowRead;
+      assert.equal(response.status(), 200);
+      assert.equal((await response.json()).flowId, flowId);
       await expect(page).toHaveURL(url => url.searchParams.get('consent') === flowId);
       await expect(page.getByText('Cần xác nhận tại Gia sư.')).toBeVisible();
-      await page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác').fill(currentPassword);
+      const password = page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác');
+      await password.click();
+      await password.fill(currentPassword);
+      await expect(password).toHaveValue(currentPassword);
       await page.getByRole('button', { name: 'Tôi xác nhận cho vai trò hiện tại' }).click();
       const digits = page.getByRole('textbox', { name: 'Mã xác minh SĐT chính mới' });
       await digits.fill('654321');

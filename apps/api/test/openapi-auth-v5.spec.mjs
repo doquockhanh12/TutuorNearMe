@@ -15,7 +15,13 @@ await test('V5 OpenAPI distinguishes native tokens, HttpOnly browser sessions, f
   assert.equal(document.paths['/api/auth/me'].get.parameters, undefined);
   assert.equal(document.paths['/api/wallet/me'].get.parameters.length, 2);
   assert.equal(document.paths['/api/auth/account/switch'].post.parameters.length, 2);
-  assert.equal(document.paths['/api/auth/login'].post.responses[200].content['application/json'].schema.anyOf.length, 3);
+  const login = document.paths['/api/auth/login'].post.responses[200].content['application/json'].schema;
+  assert.deepEqual(login.anyOf.map(option => option.$ref).sort(), [
+    '#/components/schemas/AuthV5AccountSelection',
+    '#/components/schemas/AuthV5BrowserSession',
+    '#/components/schemas/AuthV5NativeSession',
+    '#/components/schemas/AuthV5WebSelection',
+  ]);
   assert.equal(document.components.schemas.AuthV5BrowserSession.properties.tokens, undefined);
   assert.ok(document.components.schemas.AuthV5NativeSession.properties.tokens);
   assert.match(document.paths['/api/auth/providers/{provider}/start'].post.description, /intent=link/);

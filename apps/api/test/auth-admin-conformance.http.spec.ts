@@ -3,8 +3,15 @@ import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import { getStorageToken, ThrottlerStorageService } from '@nestjs/throttler';
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
+
+// Keep the spy's query history scoped to the HTTP request. A delayed periodic
+// cleanup on a busy runner must not look like a query from an anonymous caller.
+vi.mock(import('../src/prisma/background-worker.js'), async importOriginal => ({
+  ...await importOriginal(),
+  scheduleBackgroundWorker: () => () => {},
+}));
 import { IS_PUBLIC_KEY } from '../src/auth/public.decorator.js';
 import { IS_PROVISIONING_KEY } from '../src/auth/provisioning/provisioning.decorator.js';
 import { ROLES_KEY } from '../src/auth/roles.decorator.js';

@@ -47,10 +47,15 @@ for (const [role, path, detail] of [
       await filters.getByLabel('Cấp học', { exact: true }).selectOption(levelId);
       await expect(filters.getByRole('option', { name: 'Nhóm cấp học' })).toHaveCount(0);
       await expect(filters.getByRole('list', { name: 'Trình độ kỹ năng' })).toContainText(skill.name);
-      await filters.getByRole('searchbox', { name: 'Tên trường' }).fill('Trường tích hợp');
+      const schoolSearch = filters.getByRole('searchbox', { name: 'Tên trường' });
+      await schoolSearch.click();
+      await schoolSearch.fill('Trường tích hợp');
+      await expect(schoolSearch).toHaveValue('Trường tích hợp');
       await filters.getByRole('button', { name: 'Tìm trường' }).click();
       await expect(filters.getByRole('list', { name: 'Trường học' })).toContainText(school.schoolName);
-      assert.ok(catalogCalls.some(([catalog, q]) => catalog === 'schools' && q === 'Trường tích hợp'));
+      // The list can already show the same school from the initial, unfiltered request.
+      await expect.poll(() => catalogCalls.some(([catalog, q]) =>
+        catalog === 'schools' && q === 'Trường tích hợp')).toBe(true);
       assert.deepEqual(new Set(catalogCalls.map(([catalog]) => catalog)), new Set(['disciplines', 'education-levels', 'skill-levels', 'schools']));
 
       await filters.getByRole('link', { name: 'Xem kết quả' }).click();

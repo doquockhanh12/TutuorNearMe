@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { deploy } from './deploy-vercel.mjs';
+import { deploy, smokeApi } from './deploy-vercel.mjs';
 
 const env = {
   GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main', GITHUB_REPOSITORY_ID: '1406280434',
@@ -13,12 +13,33 @@ const result = {
 };
 const noDelay = async () => {};
 const json = body => Response.json(body);
+const publicPaths = ['/api/catalog/disciplines', '/api/catalog/education-levels', '/api/auth/csrf', '/api/auth/me'];
+function apiResponse(path) {
+  const headers = { 'Cache-Control': 'private, no-store' };
+  switch (path) {
+    case '/api/catalog/disciplines':
+    case '/api/catalog/education-levels':
+      return Response.json([{ id: 1 }], { headers });
+    case '/api/auth/csrf':
+      return Response.json({ csrfToken: 'test-only' }, {
+        headers: { ...headers, 'Set-Cookie': 'csrf=test-only; HttpOnly; Secure; SameSite=Lax' },
+      });
+    case '/api/auth/me':
+      return Response.json({ statusCode: 401 }, { status: 401, headers });
+    default: throw Error('Unexpected API request');
+  }
+}
 
-test('main uses the release job after both test jobs, with no parallel Vercel Git deploy', () => {
+test('main waits for API, web and browser tests with no parallel Vercel Git deploy', () => {
   const config = JSON.parse(readFileSync(new URL('../../apps/web/vercel.json', import.meta.url)));
   assert.equal(config.git.deploymentEnabled.main, false);
   const workflow = readFileSync(new URL('../workflows/release.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /production:\s+name:[^\n]+\s+needs: \[api, web\]/);
+  assert.match(workflow, /production:\s+name:[^\n]+\s+needs: \[api, web, browser\]/);
+  assert.match(workflow, /run: node \S*verify-sdd-lock\.mjs/);
+  assert.match(workflow, /run: node \S*verify-backend\.mjs /);
+  for (const group of ['contracts', 'web', 'browser']) {
+    assert.match(workflow, new RegExp('run: node \\S*test-web\\.mjs ' + group + '\\s'));
+  }
   assert.match(workflow, /if: steps\.head\.outputs\.current == 'true'/);
 });
 
@@ -51,10 +72,35 @@ test('one production POST pins the tested SHA and public checks never receive th
     }
     assert.equal(u.hostname, 'tutuor-near-me.vercel.app');
     assert.equal(init.headers.Authorization, undefined);
+    if (u.pathname.startsWith('/api/')) {
+      assert.equal(init.method, 'GET');
+      assert.equal(new Headers(init.headers).has('cookie'), false);
+      return apiResponse(u.pathname);
+    }
     return new Response(u.pathname === '/' ? '<div id="root"></div>' : env.GITHUB_SHA);
   }, noDelay);
-  assert.deepEqual(calls, ['/v13/deployments', '/v13/deployments/dpl_123', '/release.txt', '/']);
+  assert.deepEqual(calls, ['/v13/deployments', '/v13/deployments/dpl_123', '/release.txt', '/', ...publicPaths]);
 });
+
+const privateHeaders = { 'Cache-Control': 'private, no-store' };
+for (const [name, path, response] of [
+  ['SPA fallback', publicPaths[0], new Response('<div id="root"></div>')],
+  ['stopped backend', publicPaths[0], new Response('', { status: 502 })],
+  ['empty catalog', publicPaths[1], Response.json([], { headers: privateHeaders })],
+  ['missing cookie attributes', publicPaths[2], Response.json({ csrfToken:'secret-test-value' },
+    { headers: { ...privateHeaders, 'Set-Cookie': 'csrf=secret-test-value; HttpOnly' } })],
+  ['invalid token', publicPaths[2], Response.json({ csrfToken:'' },
+    { headers: { ...privateHeaders, 'Set-Cookie': 'csrf=test; Secure; HttpOnly' } })],
+  ['anonymous profile', publicPaths[3], Response.json({ id:'secret-test-value' }, { headers:privateHeaders })],
+  ['cacheable response', publicPaths[3], Response.json({ statusCode:401 }, { status:401 })],
+]) {
+  test('smoke rejects ' + name + ' without printing the response', async () => {
+    await assert.rejects(smokeApi(async url => {
+      const requested = new URL(url).pathname;
+      return requested === path ? response : apiResponse(requested);
+    }), error => error.message.includes('failed for ' + path) && !error.message.includes('secret-test-value'));
+  });
+}
 
 test('wrong commit, wrong target, failed builds, and HTTP errors fail the release', async () => {
   for (const override of [{ meta: { githubCommitSha: 'b'.repeat(40) } }, { target: 'preview' },

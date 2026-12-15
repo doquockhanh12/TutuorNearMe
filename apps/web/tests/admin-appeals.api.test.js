@@ -93,9 +93,10 @@ test('Admin Finance Disputes displays the server appeal response as literal text
     await page.goto('/admin/finance');
     const open = page.getByRole('button', { name: 'Xem bằng chứng và xử lý' });
     await expect(open).toBeVisible();
-    const renderedReason = page.getByText(reason, { exact: true });
-    await expect(renderedReason).toHaveCount(0);
+    await expect(page.getByText(reason, { exact: true })).toHaveCount(0);
     await open.click();
+    const renderedReason = page.getByRole('region', { name: 'Xử lý hồ sơ khiếu nại buổi học', exact: true })
+      .getByText(reason, { exact: true });
     await expect(renderedReason).toBeVisible();
     assert.equal(await renderedReason.textContent(), reason);
     await expect(page.locator('tnm-appeal-probe')).toHaveCount(0);

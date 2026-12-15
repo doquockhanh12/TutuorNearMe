@@ -63,7 +63,7 @@ async function withLesson(run, { clock = inWindow, stage = awaiting, owned = tru
           status: 'accepted', source_type: 'class_application', fee_per_session_minor: '180000' });
         if (path === '/api/lessons') return reply(list(owned ? [lesson()] : []));
         if (path === lessonApi) return reply(lesson());
-        if (path === `${lessonApi}/completion`) return reply(completion);
+        if (path === `${lessonApi}/completion` || path === `${lessonApi}/disputes`) return reply(completion);
         if (path === `${lessonApi}/no-show`) return reply({ lessonId, requestId, decisions: [], appeals: [] });
         if (path === '/api/appeals') return reply(list([]));
         return route.fallback();
@@ -156,15 +156,16 @@ test('LRN-32 desktop sends a distinct teaching decline without opening a dispute
 });
 
 test('LRN-33 desktop sends the eligible bound dispute revision one millisecond before cutoff', { timeout: 20_000 }, async () => {
-  await withLesson(async ({ page, posts }) => {
+  await withLesson(async ({ page, posts, reads }) => {
     await page.goto(classPath);
     const panel = completionRegion(page);
     await expect(panel).toContainText('Hạn tranh chấp');
-    await panel.getByLabel('Lý do tranh chấp trong thời hạn 24 giờ').fill(reason);
+    await panel.getByLabel(/^Lý do tranh chấp(?: \/ khiếu nại buổi học| trong thời hạn 24 giờ)$/).fill(reason);
     await disputeButton(page).click();
     await expect.poll(() => posts).toEqual([{ path: `${lessonApi}/disputes`, csrf: 'fixture',
       body: { reason, operationId, expectedRevision: revision } }]);
     await expect(panel).toContainText(/chờ.*xem xét/i);
+    expect(reads.some(url => url.pathname === `${lessonApi}/disputes`)).toBe(true);
     await expect(panel).not.toContainText('Đã giải ngân');
   }, { stage: confirmed });
 });
@@ -175,7 +176,7 @@ for (const clock of [deadline, '2026-12-10T03:45:00.001Z']) {
       await page.goto(classPath);
       await expect(completionRegion(page)).toContainText('Cửa sổ tranh chấp 24 giờ đã đóng');
       const action = disputeButton(page);
-      const disputeReason = completionRegion(page).getByLabel('Lý do tranh chấp trong thời hạn 24 giờ');
+      const disputeReason = completionRegion(page).getByLabel(/^Lý do tranh chấp(?: \/ khiếu nại buổi học| trong thời hạn 24 giờ)$/);
       if (await disputeReason.isEditable().catch(() => false)) await disputeReason.fill(reason);
       await expect.poll(async () => !(await action.count()) || await action.isDisabled(), { timeout: 2500 }).toBe(true);
       await expect(completionRegion(page)).toContainText('Đang giữ');

@@ -34,7 +34,7 @@ describe('Identity HTTP with real V5 app JWT / AuthGuard / CSRF / Roles and isol
     const values: Record<string, string> = { NODE_ENV: 'development', FRONTEND_URL: 'http://localhost:5173',
       CSRF_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url'), SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'fixture', AUTH_SESSION_REGISTRY_MODE:'enforced',AUTH_SESSION_ADMISSION_READY:'true' };
     const accessToken=await new AppSessionTokenCodec(values.CSRF_HMAC_KEY).issue({accountId:owner,authUserId:owner,sessionId:operationId,grantId,loginMethod:'email_password',context:contextId,credentialRevision:'1',grantRevision:'1'},300);
-    const db={$connect:vi.fn(),$disconnect:vi.fn(),$queryRaw:vi.fn(async()=>account.sessionActive&&account.status==='active'?[{account_id:owner,auth_user_id:owner,role:account.role,grant_id:grantId,method:'email_password',context_id:contextId,credential_revision:'1',grant_revision:'1',expires_at:new Date(Date.now()+300000)}]:[])};
+    const db={$connect:vi.fn(),$disconnect:vi.fn(),$queryRaw:vi.fn(async()=>account.sessionActive&&account.status==='active'?[{account_id:owner,auth_user_id:owner,role:account.role,grant_id:grantId,method:'email_password',context_id:contextId,credential_revision:'1',grant_revision:'1',access_scope:'business',expires_at:new Date(Date.now()+300000)}]:[])};
     const module = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), IdentityModule] })
       .overrideProvider(ConfigService).useValue({ get: (key: string) => values[key], getOrThrow: (key: string) => values[key] })
       .overrideProvider(PrismaService).useValue(db)

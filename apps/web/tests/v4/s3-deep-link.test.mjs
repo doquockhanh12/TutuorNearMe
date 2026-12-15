@@ -117,9 +117,13 @@ test('LES-03 Learner timetable opens lesson two and preserves homework/completio
     await event.focus(); await expect(event).toBeFocused(); await page.keyboard.press('Enter');
     const dialog=page.getByRole('dialog');
     const link=dialog.getByRole('link',{name:/Mở chi tiết lớp học/});
-    await expect(link).toHaveAttribute('href',new RegExp('\\?lesson='+lessonIds[1]+'$'));
+    const matchesRequest = url => url.origin === new URL(page.url()).origin &&
+      url.pathname === '/learner/classes/' + requestId &&
+      url.searchParams.getAll('lesson').join(',') === lessonIds[1] &&
+      url.searchParams.getAll('source').join(',') === 'request';
+    await expect.poll(async () => matchesRequest(new URL(await link.getAttribute('href'), page.url()))).toBe(true);
     await link.click();
-    await expect(page).toHaveURL(new RegExp('\\?lesson='+lessonIds[1]+'$'));
+    await expect(page).toHaveURL(matchesRequest);
     async function verify(index) {
       await expect(page.locator('.session-scrubber-current-label')).toContainText(`Buổi ${index+1} / 3`);
       await expect(page.locator('.session-block--homework').getByText(`Bài tập riêng ${index+1}.pdf`,{exact:true})).toBeVisible();

@@ -13,6 +13,22 @@ const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cook
 describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (resource) => {
   const model = () => resource === 'requests' ? h.db.tutoring_requests : h.db.lessons;
   const route = `/api/${resource}`;
+  // The lesson reader projects status, participant and attendance in one SQL statement.
+  const lessonReads = () => h.db.$queryRaw.mock.calls.filter(([sql]) =>
+    Array.isArray(sql) && sql.join('').includes('JOIN LATERAL tnm_private.lesson_participant_status'));
+  function expectLessonRead(position: number, role: 'tutor' | 'learner', id: string | null) {
+    const [parts, ...values] = lessonReads()[position];
+    const sql = parts.join('?').replace(/\s+/g, ' ');
+    expect(values.slice(0, 3)).toEqual([USER_ID, role, id]);
+    expect(sql).toContain('f.lesson_id IS NULL OR l.id=f.lesson_id');
+    expect(sql).toContain('JOIN public.tutor_profiles t ON t.id=l.tutor_id');
+    expect(sql).toContain("f.actor_role='learner' AND l.learner_id=f.actor_id");
+    expect(sql).toContain("f.actor_role='tutor' AND t.user_id=f.actor_id");
+    expect(sql).not.toMatch(/\b(?:metadata|tutor_notes|email|lesson_learning_records)\b|\w+\.\*/i);
+  }
+  beforeEach(() => {
+    if (resource === 'lessons') h.db.$queryRaw.mockResolvedValue([]);
+  });
   const row = () => ({ id: TUTOR_ID, learner_id: USER_ID, tutor_id: OTHER_ID,
     fee_per_session_minor: 9007199254740993n, currency: 'VND', status: resource === 'requests' ? 'pending' : 'scheduled',
     created_at: new Date('2026-10-10T10:00:00Z'), starts_at: new Date('2026-10-11T10:00:00Z'),
@@ -29,12 +45,22 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     h.identity.role = 'admin';
     expect((await get(route + suffix)).status).toBe(403);
     expect(model().findFirst).not.toHaveBeenCalled(); expect(model().findMany).not.toHaveBeenCalled();
+    expect(lessonReads()).toHaveLength(0);
   });
   it('reads participant snapshot, ISO times and exact money, without secret relations or writes', async () => {
     const original = row();
     const before = structuredClone(original);
-    model().findFirst.mockImplementation(async ({ where, select }) =>
-      where.id === original.id && where.learner_id === USER_ID ? project(original, select) : null);
+    if (resource === 'lessons') {
+      h.db.$queryRaw.mockResolvedValue([{
+        id: original.id, fee_per_session_minor: original.fee_per_session_minor,
+        created_at: original.created_at, starts_at: original.starts_at, ends_at: original.ends_at,
+        learner_name: original.users.display_name, tutor_name: 'Tutor', status: original.status,
+        meeting_url: 'https://private.invalid', join_allowed: false, group_lesson_ids: null,
+      }]);
+    } else {
+      model().findFirst.mockImplementation(async ({ where, select }) =>
+        where.id === original.id && where.learner_id === USER_ID ? project(original, select) : null);
+    }
     const r = await get(`${route}/${TUTOR_ID}`);
     expect(r.status).toBe(200); expect(r.body.fee_per_session_minor).toBe('9007199254740993');
     expect(r.body.metadata).toBeUndefined(); expect(r.body.users.email).toBeUndefined();
@@ -42,6 +68,13 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     expect(r.body.created_at).toBe('2026-10-10T10:00:00.000Z');
     expect(r.headers['cache-control']).toBe('private, no-store');
     expect(original).toEqual(before);
+    if (resource === 'lessons') {
+      expectLessonRead(0, 'learner', TUTOR_ID);
+      expect(r.body.users).toEqual({ display_name: 'Learner' });
+      expect(r.body.meeting_url).toBeNull();
+      expect(r.body.starts_at).toBe(original.starts_at.toISOString());
+      return;
+    }
     expect(model().findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: TUTOR_ID, learner_id: USER_ID } }));
   });
   if (resource === 'requests') it('returns independent request schedules without reading the retired shared availability pool', async () => {
@@ -68,10 +101,19 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
       where.id === foreign.id && where.learner_id === foreign.learner_id ? project(foreign, select) : null);
     expect((await get(`${route}/${TUTOR_ID}`)).status).toBe(404);
     expect((await get(`${route}/${OTHER_ID}`)).status).toBe(404);
+    if (resource === 'lessons') {
+      expectLessonRead(0, 'learner', TUTOR_ID);
+      expectLessonRead(1, 'learner', OTHER_ID);
+    }
   });
   it('scopes tutor detail/list using tutor_profiles.user_id, not tutor_id = userId', async () => {
     h.identity.role = 'tutor';
     await get(route); await get(`${route}/${TUTOR_ID}`);
+    if (resource === 'lessons') {
+      expectLessonRead(0, 'tutor', null);
+      expectLessonRead(1, 'tutor', TUTOR_ID);
+      return;
+    }
     expect(model().findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({
       tutor_profiles: { is: { user_id: USER_ID } },
     }) }));
@@ -84,6 +126,7 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     model().findFirst.mockImplementation(async ({ where, select }) =>
       where.tutor_profiles?.is?.user_id === OTHER_ID ? project(row(), select) : null);
     expect((await get(`${route}/${TUTOR_ID}`)).status).toBe(404);
+    if (resource === 'lessons') expectLessonRead(0, 'tutor', TUTOR_ID);
   });
   it('returns bounded empty pagination', async () => {
     const r = await get(route);
@@ -92,10 +135,10 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
   });
   it('applies status/date filters and stable sorting with a lookahead row', async () => {
     const ids = [TUTOR_ID, OTHER_ID, USER_ID];
-    const candidates = ids.map(id => ({ ...row(), id }));
-    model().findMany.mockResolvedValue(resource === 'requests' ? [row(), row(), row()] : candidates.toReversed());
+    if (resource === 'requests') model().findMany.mockResolvedValue([row(), row(), row()]);
     if (resource === 'lessons') {
       h.db.$queryRaw.mockResolvedValue(ids.map(id => ({ id, status: 'completed', outcome: 'completed',
+        fee_per_session_minor: row().fee_per_session_minor, starts_at: row().starts_at, ends_at: row().ends_at,
         outcome_at: row().ends_at, completed_at: row().ends_at, join_allowed: false })));
     }
     const sort = resource === 'requests' ? 'updated_at' : 'starts_at';
@@ -106,15 +149,16 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     if (resource === 'lessons') {
       expect(r.body.data.map(lesson => lesson.id)).toEqual(ids.slice(0, 2));
       expect(r.body.data.every(lesson => lesson.status === status)).toBe(true);
-      const [query, ...args] = h.db.$queryRaw.mock.calls.find(([sql]) =>
-        Array.isArray(sql) && sql.join('').includes('JOIN LATERAL tnm_private.lesson_participant_status'))!;
+      expectLessonRead(0, 'learner', null);
+      const [query, ...args] = lessonReads()[0];
       expect(query.join(' ')).toContain('effective.status=');
       expect(query.join(' ')).toMatch(/l\.id END ASC/);
       expect(args).toContain(status);
       expect(args).toContainEqual(new Date('2026-10-01T00:00:00Z'));
       expect(args).toContainEqual(new Date('2026-10-31T00:00:00Z'));
       expect(args.slice(-2)).toEqual([3, 2]);
-      expect(model().findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { learner_id: USER_ID, id: { in: ids } } }));
+      expect(lessonReads()).toHaveLength(1);
+      expect(model().findMany).not.toHaveBeenCalled();
       return;
     }
     expect(model().findMany).toHaveBeenCalledWith(expect.objectContaining({
@@ -132,11 +176,13 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     'from=2026-10-02T00:00:00Z&to=2026-10-01T00:00:00Z',
     'from=2020-01-01T00:00:00Z&to=2026-01-01T00:00:00Z', 'limit=2&limit=3'])('rejects invalid query %s', async (query) => {
     expect((await get(`${route}?${query}`)).status).toBe(400);
+    expect(lessonReads()).toHaveLength(0);
     expect(model().findMany).not.toHaveBeenCalled();
   });
   it('validates path and rejects detail query injection', async () => {
     expect((await get(`${route}/invalid-id`)).status).toBe(400);
     expect((await get(`${route}/${TUTOR_ID}?role=admin`)).status).toBe(400);
+    expect(lessonReads()).toHaveLength(0);
     expect(model().findFirst).not.toHaveBeenCalled();
   });
   it('never invokes a mutation delegate on GET', async () => {

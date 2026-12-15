@@ -16,7 +16,7 @@ concurrency:
 jobs:
   api:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/api
@@ -34,16 +34,38 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: ./node_modules/.bin/prisma generate --config prisma7.config.ts
       - run: npm run build
-      - name: Check class, wallet, worker and upload regressions
+      - name: Prepare disposable PostgreSQL 17 and synthetic certificate tests
+        run: |
+          set -euo pipefail
+          if [[ ! -x /usr/lib/postgresql/17/bin/initdb ]]; then
+            if ! apt-cache show postgresql-17 >/dev/null 2>&1; then
+              sudo install -d /usr/share/postgresql-common/pgdg
+              curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o "$RUNNER_TEMP/pgdg.asc"
+              test "$(gpg --show-keys --with-colons "$RUNNER_TEMP/pgdg.asc" | awk -F: '/^fpr:/ {print $10; exit}')" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+              sudo install -m 0644 "$RUNNER_TEMP/pgdg.asc" /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+              echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+            fi
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          openssl version
+      - name: Run all backend specs including HTTP, SQL and isolated PostgreSQL tests
+        env:
+          TNM_S0_PG_BIN: /usr/lib/postgresql/17/bin
+          EKYC_TEST_OPENSSL_PATH: /usr/bin/openssl
         run: >-
-          npm test -- --maxWorkers 2
-          src/prisma/background-worker.spec.ts src/classes/classes-read-transaction.spec.ts
-          src/lessons/lessons-read.spec.ts src/lessons/lesson-materials.spec.ts
-          src/lessons/completion-read.spec.ts src/lessons/lessons-cancelled-notes.spec.ts
-          src/lessons/lessons-status.migration.spec.ts src/lessons/tutor-closeout-scan.migration.spec.ts
-          src/payments/request-funding-expiry.spec.ts src/tutors/tutor-documents.spec.ts
-          src/tutors/tutor-videos.spec.ts src/tutors/video-processing.spec.ts
-          src/common/marketplace-distance.spec.ts
+          npm test -- --maxWorkers 2 --testTimeout 30000 --hookTimeout 60000
+          --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/backend.json"
+      - name: Check backend discovery and report skipped suites
+        if: always()
+        run: node ../../.github/scripts/verify-backend.mjs "$RUNNER_TEMP/backend.json"
+      - name: Check backend JavaScript contracts
+        run: node --test "test/**/*.spec.mjs"
+      - name: Exercise HTTP authentication with an isolated Nest application
+        run: npm run test:e2e -- --exclude test/read-api.db.e2e-spec.ts
+      - name: Check web contracts against the built backend
+        run: node ../../.github/scripts/test-web.mjs contracts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -70,17 +92,13 @@ jobs:
           node-version: '24.23.0'
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+      - name: Verify approved SDD tests and hashes
+        run: node ../../docs/planning/v4/sdd-gates/verify-sdd-lock.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check release safeguards
         run: node --test ../../.github/scripts/deploy-vercel.test.mjs
-      - name: Check class lists, schedules, privacy and analytics
-        run: >-
-          node --test tests/learner-direct-classes.test.js tests/learner-api.test.js
-          tests/learner-class-source.test.js tests/domainFlowParity.test.js
-          tests/v4/s2-class-lesson-pagination.test.mjs tests/tutor-waiting-applications.test.js
-          tests/tutor-api-adapters.test.js tests/tutor-grade-categories.test.js
-          tests/legal-compliance-ui.test.js tests/learner-class-form.test.js
-          tests/firebase-analytics.test.js
+      - name: Discover and run all web Node tests without browser or live services
+        run: node ../../.github/scripts/test-web.mjs web
       - run: npm run build
         env:
           VITE_DATA_MODE: API
@@ -96,9 +114,38 @@ jobs:
           if-no-files-found: error
           path: apps/web/dist/
 
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      VITE_DATA_MODE: API
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+      - name: Install API dependencies used by test fixtures
+        working-directory: apps/api
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build for browser tests without production credentials
+        working-directory: apps/web
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+      - name: Run browser tests using local fixtures
+        run: node .github/scripts/test-web.mjs browser
+
   production:
     name: Deploy tested commit to Vercel and verify production
-    needs: [api, web]
+    needs: [api, web, browser]
     if: >-
       success() && github.repository_id == '1406280434' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
