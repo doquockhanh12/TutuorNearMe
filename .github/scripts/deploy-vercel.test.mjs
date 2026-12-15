@@ -30,11 +30,14 @@ function apiResponse(path) {
   }
 }
 
-test('main waits for API, web and browser tests with no parallel Vercel Git deploy', () => {
+test('main requires verified staging results and live preflight before Vercel deploy', () => {
   const config = JSON.parse(readFileSync(new URL('../../apps/web/vercel.json', import.meta.url)));
   assert.equal(config.git.deploymentEnabled.main, false);
   const workflow = readFileSync(new URL('../workflows/release.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /production:\s+name:[^\n]+\s+needs: \[api, web, browser\]/);
+  assert.match(workflow, /production:\s+name:[^\n]+\s+needs: \[differences\]/);
+  assert.match(workflow, /full:\s+name: Full Staging\s+needs: \[api, web, browser, integration, cloud\]/);
+  assert.match(workflow, /run: node \.github\/scripts\/release-gate\.mjs/);
+  assert.match(workflow, /await smokeApi\(\)/);
   assert.match(workflow, /run: node \S*verify-sdd-lock\.mjs/);
   assert.match(workflow, /run: node \S*verify-backend\.mjs /);
   for (const group of ['contracts', 'web', 'browser']) {

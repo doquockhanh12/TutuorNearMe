@@ -1,10 +1,9 @@
 name: TutorNearMe release
 on:
   push:
-    branches: [main, rebuildallsrouce]
+    branches: [main, staging, rebuildallsrouce]
   pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches: [main, staging]
 
 permissions:
   contents: read
@@ -15,6 +14,7 @@ concurrency:
 
 jobs:
   api:
+    if: github.ref != 'refs/heads/main' && github.base_ref != 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
@@ -66,18 +66,9 @@ jobs:
         run: npm run test:e2e -- --exclude test/read-api.db.e2e-spec.ts
       - name: Check web contracts against the built backend
         run: node ../../.github/scripts/test-web.mjs contracts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          name: api-${{ github.sha }}
-          retention-days: 7
-          if-no-files-found: error
-          path: |
-            apps/api/dist/
-            apps/api/package.json
-            apps/api/package-lock.json
 
   web:
+    if: github.ref != 'refs/heads/main' && github.base_ref != 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
@@ -96,7 +87,7 @@ jobs:
         run: node ../../docs/planning/v4/sdd-gates/verify-sdd-lock.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check release safeguards
-        run: node --test ../../.github/scripts/deploy-vercel.test.mjs
+        run: node --test ../../.github/scripts/*.test.mjs
       - name: Discover and run all web Node tests without browser or live services
         env:
           # The fixed demo schedules use local calendar dates anchored at UTC+07.
@@ -109,15 +100,9 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          name: web-${{ github.sha }}
-          retention-days: 7
-          if-no-files-found: error
-          path: apps/web/dist/
 
   browser:
+    if: github.ref != 'refs/heads/main' && github.base_ref != 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -146,12 +131,149 @@ jobs:
       - name: Run browser tests using local fixtures
         run: node .github/scripts/test-web.mjs browser
 
+  feature:
+    name: Feature CI
+    needs: [api, web, browser]
+    if: always() && github.event_name == 'pull_request' && github.base_ref == 'staging'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "$API/$WEB/$BROWSER" = success/success/success
+        env:
+          API: ${{ needs.api.result }}
+          WEB: ${{ needs.web.result }}
+          BROWSER: ${{ needs.browser.result }}
+
+  integration:
+    name: Integration ${{ matrix.profile }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [auth, db, scan]
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - working-directory: apps/api
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/prisma generate --config prisma7.config.ts
+          npm run build
+      - name: Run mandatory integration cases by name
+        run: |
+          set -euo pipefail
+          unset DATABASE_URL
+          case "$PROFILE" in
+            auth) node .github/scripts/staging-auth.mjs "$RUNNER_TEMP/auth.json" ;;
+            db) node .github/scripts/staging-db.mjs "$RUNNER_TEMP/db.json"
+                node .github/scripts/staging-manifest.mjs db "$RUNNER_TEMP/db.json" ;;
+            scan) bash .github/scripts/staging-scan.sh
+                  node .github/scripts/staging-manifest.mjs scan "$RUNNER_TEMP/security-v1-real-scan.json" ;;
+            *) exit 1 ;;
+          esac
+
+  cloud:
+    name: Supabase Staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/prisma generate --config prisma7.config.ts
+      - name: Read-only schema, ownership and ledger checks
+        run: node .github/scripts/staging-cloud.mjs
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_DB_CA: ${{ secrets.STAGING_DB_CA }}
+
+  full:
+    name: Full Staging
+    needs: [api, web, browser, integration, cloud]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "$RESULTS" = success/success/success/success/success
+        env:
+          RESULTS: ${{ needs.api.result }}/${{ needs.web.result }}/${{ needs.browser.result }}/${{ needs.integration.result }}/${{ needs.cloud.result }}
+
+  promotion:
+    name: Staging Release Gate
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - run: node .github/scripts/release-gate.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  differences:
+    name: Verify main against Staging and live Production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - run: node .github/scripts/release-gate.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify release guards and build web for production
+        working-directory: apps/web
+        env:
+          VITE_DATA_MODE: API
+        run: |
+          node --test ../../.github/scripts/*.test.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          test "$(cat dist/release.txt)" = "$GITHUB_SHA"
+      - name: Verify live HTTPS, secure cookies, catalog and guest restrictions
+        run: node --input-type=module -e "import {smokeApi} from './.github/scripts/deploy-vercel.mjs'; await smokeApi()"
+
   production:
     name: Deploy tested commit to Vercel and verify production
-    needs: [api, web, browser]
+    needs: [differences]
     if: >-
       success() && github.repository_id == '1406280434' && github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:

@@ -5,7 +5,9 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C TZ=UTC
 fail() { printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_OS:-} == Linux && ${RUNNER_ARCH:-} == X64 ]] || fail 'requires an isolated GitHub Actions Linux x64 runner'
 [[ ${GITHUB_EVENT_NAME:-} == workflow_dispatch ||
-   ( ${GITHUB_EVENT_NAME:-} == push && ${GITHUB_REF:-} == refs/heads/codex/security-v1-ci ) ]] || fail 'manual dispatch or the isolated CI verification ref is required'
+   ( ${GITHUB_EVENT_NAME:-} == push && ${GITHUB_REF:-} == refs/heads/codex/security-v1-ci ) ||
+   ( ${GITHUB_EVENT_NAME:-} == push && ${GITHUB_REF:-} == refs/heads/staging &&
+     ${GITHUB_REPOSITORY_ID:-} == 1406280434 ) ]] || fail 'manual dispatch, isolated CI ref, or allowlisted Staging repository push is required'
 profile=${1:?profile is required}
 base=/var/lib/tnm-clamav-gate0
 engine=$base/engine/usr/local
