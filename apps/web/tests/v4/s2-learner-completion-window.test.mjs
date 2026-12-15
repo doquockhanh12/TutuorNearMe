@@ -27,21 +27,21 @@ const awaiting = 'awaiting_learner_confirmation';
 const confirmed = 'completion_confirmed';
 
 async function withLesson(run, { clock = inWindow, stage = awaiting, owned = true,
-  needsAnswers = false, reviewWithoutReport = false } = {}) {
+  needsAnswers = false, reviewWithoutReport = false, windowOverride, outcomeOverride = null } = {}) {
   const browser = await browserFixture();
   try {
     const { page, context, pageErrors } = await scenario(browser, { role: 'learner' });
     page.setDefaultTimeout(5500);
     const reads = [];
     const posts = [];
-    const teachingOutcome = { outcome: null, recordedAt: null, assessment: null, rating: null,
+    const teachingOutcome = { outcome: outcomeOverride, recordedAt: null, assessment: null, rating: null,
       tutorOnTime: null, tutorTaughtFullDuration: null, attendanceQuestionsRequired: needsAnswers };
     const hasReport = !reviewWithoutReport;
     const completion = { lessonId, status: stage, report: hasReport ? report : null,
       submittedAt: hasReport ? opens : null, evidence: [], assessment: null, dispute: null,
       escrow: { id: escrowId, amount_minor: '180000', status: 'held' },
       financialWindow: stage === confirmed ? { classTeachingEndedAt: opens, disputeDeadline: deadline } : null,
-      completionWindow: { opensAt: opens, deadlineAt: deadline, groupLessonIds: [lessonId], revision },
+      completionWindow: windowOverride === undefined ? { opensAt: opens, deadlineAt: deadline, groupLessonIds: [lessonId], revision } : windowOverride,
       canonicalAppeal: null, teachingOutcome, attendance: null };
     const lesson = () => ({ id: lessonId, request_id: requestId, ...subject, ...participants, ...tutor,
       starts_at: '2026-12-09T03:00:00.000Z', ends_at: end, fee_per_session_minor: '180000', format: 'online',
@@ -99,6 +99,29 @@ const completionRegion = page => page.getByRole('region', { name: 'Xác nhận h
 const submitCompletion = page => completionRegion(page).getByRole('button', { name: 'Xác nhận hoàn thành', exact: true });
 const disputeButton = page => completionRegion(page).getByRole('button', { name: /Mở tranh chấp/ });
 const operationId = expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+
+for (const [name, options, expected] of [
+  ['before opening', { clock: '2026-12-09T03:44:59.999Z' }, 'Chưa đến thời gian xác nhận kết quả'],
+  ['at opening', { clock: opens }, 'Đang chờ xác nhận kết quả buổi học'],
+  ['before deadline', { clock: inWindow }, 'Đang chờ xác nhận kết quả buổi học'],
+  ['at deadline', { clock: deadline }, 'Đang cập nhật kết quả buổi học'],
+  ['missing window', { windowOverride: null }, 'Chưa có thông tin về thời hạn phản hồi'],
+  ['invalid window', { windowOverride: { opensAt: deadline, deadlineAt: opens } }, 'Chưa có thông tin về thời hạn phản hồi'],
+  ['completed outcome', { outcomeOverride: 'completed' }, 'Đã xác nhận hoàn thành'],
+  ['not completed outcome', { outcomeOverride: 'not_completed' }, 'Đã ghi nhận chưa hoàn thành'],
+]) {
+  test(`completion status uses server window and outcome: ${name}`, { timeout: 20_000 }, async () => {
+    await withLesson(async ({ page, posts }) => {
+      await page.goto(classPath);
+      const panel = completionRegion(page);
+      await expect(panel.getByText(expected, { exact: true })).toBeVisible();
+      if (!options.windowOverride && options.windowOverride !== null && !options.outcomeOverride) {
+        await expect(panel).toContainText('10:45:00 9/12/2026 – 10:45:00 10/12/2026 (giờ Việt Nam)');
+      }
+      expect(posts).toEqual([]);
+    }, { ...options, stage: 'scheduled', reviewWithoutReport: true });
+  });
+}
 
 test('LRN-32 desktop uses the bound completion revision and persists assessment against only that lesson', { timeout: 25_000 }, async () => {
   await withLesson(async ({ page, posts }) => {

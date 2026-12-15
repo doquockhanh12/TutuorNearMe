@@ -24,7 +24,7 @@ import LessonRatingPanel from './LessonRatingPanel.jsx';
 import { attendanceAnomalyLabel } from './attendanceCopy.js';
 
 const labels = {
-  scheduled: 'Chờ Tutor nộp minh chứng',
+  scheduled: 'Chưa có thông tin về thời hạn phản hồi',
   awaiting_learner_confirmation: 'Chờ Learner xác nhận',
   completion_confirmed: 'Đã xác nhận hoàn thành',
   disputed: 'Đang tranh chấp · Chờ Admin xem xét',
@@ -343,6 +343,7 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   const completionWindow = data?.completionWindow;
   const opensAt = Date.parse(completionWindow?.opensAt);
   const completionDeadline = Date.parse(completionWindow?.deadlineAt);
+  const hasValidCompletionWindow = Number.isFinite(opensAt) && Number.isFinite(completionDeadline) && opensAt < completionDeadline;
   const classCloseout = Date.parse(data?.financialWindow?.classTeachingEndedAt);
   const disputeDeadline = Date.parse(data?.financialWindow?.disputeDeadline);
 
@@ -586,6 +587,13 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   const disputeWindowClosed = Number.isFinite(disputeDeadline) && now >= disputeDeadline;
   const teachingOpen = Boolean(completionWindow) && now >= opensAt && now < completionDeadline;
   const outcome = data?.teachingOutcome?.outcome;
+  const completionStatus = outcome === 'completed' ? 'Đã xác nhận hoàn thành'
+    : outcome === 'not_completed' ? 'Đã ghi nhận chưa hoàn thành'
+      : data?.status === 'scheduled' && hasValidCompletionWindow
+        ? now < opensAt ? 'Chưa đến thời gian xác nhận kết quả'
+          : now < completionDeadline ? 'Đang chờ xác nhận kết quả buổi học'
+            : 'Đang cập nhật kết quả buổi học'
+        : labels[data?.status] || 'Đang cập nhật trạng thái';
   const canonical = extractCanonicalAppeal(data?.canonicalAppeal);
   const hasExistingDispute = Boolean(canonical || data?.dispute);
 
@@ -706,8 +714,10 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
           <p role="status">{error ? 'Chưa tải được trạng thái. Bạn có thể bấm tải lại bên dưới.' : 'Đang tải trạng thái xác nhận…'}</p>
         ) : (
           <>
-            <p role="status">{outcome === 'completed' ? 'Đã xác nhận hoàn thành' : outcome === 'not_completed'
-              ? 'Đã ghi nhận chưa hoàn thành' : labels[data.status] || 'Đang cập nhật trạng thái'}</p>
+            <p role="status">{completionStatus}</p>
+            {!outcome && data.status === 'scheduled' && hasValidCompletionWindow && (
+              <p>Thời gian xác nhận: {formatViDateTime(completionWindow.opensAt)} – {formatViDateTime(completionWindow.deadlineAt)} (giờ Việt Nam).</p>
+            )}
 
             {attendanceState?.error && <p role="status">{attendanceState.error}</p>}
             {['in_person', 'online'].includes(attendanceState?.attendance?.format) && (

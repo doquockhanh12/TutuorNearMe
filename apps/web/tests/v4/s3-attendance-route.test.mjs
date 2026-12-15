@@ -53,7 +53,7 @@ test('LES-07 Tutor can open and submit online attendance from the desktop lesson
     });
     await page.goto(`/tutor/classes/${lessonId}`);
     const panel = page.getByRole('region', { name: 'Xác nhận hoàn thành và minh chứng' });
-    await expect(panel).toContainText('Chờ Tutor nộp minh chứng');
+    await expect(panel).toContainText('Chưa có thông tin về thời hạn phản hồi');
     const png = await page.evaluate(() => {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 2;

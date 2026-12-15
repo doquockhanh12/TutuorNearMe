@@ -132,7 +132,7 @@ test('LRN-31 desktop Learner timetable preserves overlap lanes, keyboard details
           await expect(detail).toBeVisible();
           await expect(detail.getByText(expected.label, { exact: true }).first()).toBeVisible();
           await expect(detail.locator('.lesson-info-meta')).toContainText(expected.time.replace('–', ' – '));
-          await expect(detail.getByText(fixture.body.status === 'completed' ? 'Đã xác nhận hoàn thành' : 'Chờ Tutor nộp minh chứng', { exact: true })).toBeVisible();
+          await expect(detail.getByText(fixture.body.status === 'completed' ? 'Đã xác nhận hoàn thành' : 'Chưa có thông tin về thời hạn phản hồi', { exact: true })).toBeVisible();
           const close = detail.getByRole('button', { name: 'Đóng cửa sổ' });
           const title = detail.getByRole('heading', { name: expected.title });
           if (intersects(await close.boundingBox(), await title.boundingBox())) defects.push(`${theme} ${width}: close button overlaps the ${expected.title} heading`);
