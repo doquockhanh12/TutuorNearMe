@@ -240,6 +240,7 @@ test.describe('Tutor Class Session & Interactive Timeline Specs', () => {
     ).toBeVisible();
 
     // Chia sẻ buổi dạy
+    await page.context().grantPermissions(['clipboard-write'], { origin: new URL(page.url()).origin });
     await page
       .getByRole('button', { name: 'Chia sẻ buổi dạy', exact: true })
       .click();

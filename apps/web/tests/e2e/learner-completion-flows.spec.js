@@ -117,16 +117,24 @@ test('Learner discovery blocks geography and filters by level without fabricated
   await expect(page.locator('.tutor-results-grid .tutor-card')).not.toHaveCount(0);
 });
 
-test('Learner post supports Mầm non and stores user-selected concrete session proposals', async ({ page }) => {
+test('Learner post supports Mầm non and stores its selected weekly schedule', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
+  await page.getByTestId('autofill-student-profile-btn').click();
+  await page.getByTestId('learner-guardian-consent-checkbox').check();
   await page.getByLabel('Khối lớp học viên *').selectOption('Mầm non');
   await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
   await page.locator('#class-goal').fill('Củng cố kiến thức và kỹ năng học tập.');
-  await page.getByLabel('Ngày học mong muốn').fill('2026-10-08');
-  await page.getByLabel('Giờ bắt đầu').fill('18:00');
-  await page.getByRole('button', { name: 'Thêm buổi học' }).click();
+  await page.getByRole('button', { name: 'Chỉnh sửa buổi học' }).click();
+  const calendar = page.getByRole('dialog', { name: 'Thời khóa biểu học tập' });
+  await calendar.getByRole('button', { name: 'Mở chi tiết 19:00' }).click();
+  await calendar.getByRole('button', { name: 'Thêm lịch rảnh T5 19:00', exact: true }).click();
+  await calendar.getByRole('button', { name: 'Xác nhận lịch học', exact: true }).click();
+  await expect(page.locator('.learner-post-slot-badge')).toContainText(['T2 (18:00', 'T5 (18:00', 'T5 (19:00']);
   await confirmLearnerPost(page);
-  await expect(page.locator('main')).toContainText('08/10');
+  const id = new URL(page.url()).pathname.split('/').at(-1);
+  const post = await page.evaluate(id => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).classPosts.find(item => item.id === id), id);
+  expect(post.grade).toBe('Mầm non');
+  expect(post.weeklySlots.some(slot => slot.dayOfWeek === 4 && slot.start === 1140)).toBe(true);
 });
 
 test('UI-COMP-L17 fixed-fee class does not persist hidden negotiation budgets', async ({ page }) => {

@@ -199,6 +199,32 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
       const { SchedulingService } = await load('scheduling/scheduling.service');
       const { ClassesService } = await load('classes/classes.service');
       const worker = app.get(SchedulingService);
+      const prisma = worker.prisma;
+      const transaction = prisma.$transaction.bind(prisma);
+      worker.prisma = new Proxy(prisma, {
+        get(target, name) {
+          if (name !== '$transaction') {
+            const value = Reflect.get(target, name);
+            return typeof value === 'function' ? value.bind(target) : value;
+          }
+          return async (callback, options) => {
+            const started = performance.now();
+            try { return await transaction(callback, options); }
+            catch (error) {
+              const cause = error.meta?.driverAdapterError?.cause;
+              const safeCode = value => typeof value === 'string' && /^[A-Z0-9_]{3,48}$/.test(value)
+                ? value : undefined;
+              const constraint = typeof cause?.constraint === 'string' && /^[a-z0-9_]{3,80}$/.test(cause.constraint)
+                ? cause.constraint : undefined;
+              console.error('LIVE_SCHEDULING_TRANSACTION_FAILED', JSON.stringify({
+                prismaCode: safeCode(error.code), sqlState: safeCode(cause?.originalCode ?? error.meta?.code),
+                constraint, elapsedMs: Math.round(performance.now() - started),
+              }));
+              throw error;
+            }
+          };
+        },
+      });
       const classes = app.get(ClassesService);
       return { origin, profile, stop, scheduling: {
         pause: () => worker.onModuleDestroy(),

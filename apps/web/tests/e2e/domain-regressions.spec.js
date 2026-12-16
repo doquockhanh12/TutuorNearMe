@@ -26,9 +26,7 @@ async function fundAfterTutorConsent(page, requestId) {
   await expect(page.getByRole('status').filter({ hasText: 'Đã chấp thuận điều kiện · Chờ giữ học phí' })).toBeVisible();
   await logout(page);
   await login(page, 'minhanh', `/requests/${requestId}`);
-  const funding = page.getByRole('region', { name: 'Học phí yêu cầu học' });
-  await funding.getByRole('checkbox').check();
-  await funding.getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận giữ học phí', exact: true }).click();
   await expect.poll(() => page.evaluate((id) => {
     const state = JSON.parse(localStorage.getItem('tnm.demo.domain.v1'));
     const request = state.requests.find((item) => item.id === id);
@@ -58,8 +56,7 @@ test('BUG-001 learner-created request appears for the canonical tutor and decisi
   await logout(page);
   await login(page, 'minhanh', `/requests/${requestId}`);
   await expect(page.locator('main')).toContainText('Chờ giữ học phí');
-  await page.getByRole('region', { name: 'Học phí yêu cầu học' }).getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Xác nhận giữ toàn bộ học phí', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận giữ học phí', exact: true }).click();
   await expect.poll(() => page.evaluate((id) => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).requests.find((item) => item.id === id)?.status, requestId)).toBe('accepted');
   const boundLessons = await page.evaluate((id) => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).lessons.filter((item) => item.requestId === id), requestId);
   expect(boundLessons).toHaveLength(4);
@@ -111,7 +108,9 @@ test('BUG-004 learner request and class badges expose distinct semantic tones', 
   await fundAfterTutorConsent(page, requestId);
   await expect(page.locator('main .badge').filter({ hasText: 'Đã xác nhận' })).toHaveClass(/badge--success/);
   await page.goto('/learner/classes/post-105');
-  await expect(page.locator('main .badge').filter({ hasText: 'Hoàn tất' })).toHaveClass(/badge--info/);
+  const classLifecycleBadge = page.locator('.learner-class-detail-summary .learner-class-inline-actions .badge')
+    .filter({ hasText: 'Hoàn tất' });
+  await expect(classLifecycleBadge).toHaveClass(/badge--info/);
 });
 
 for (const [decision, button, label, tone] of [['rejected','Từ chối','Đã từ chối','flow-error'], ['accepted','Chấp thuận điều kiện','Đã chấp thuận điều kiện · Chờ giữ học phí','tutor-stitch-badge--info']]) {
@@ -140,7 +139,7 @@ test('BUG-006 tutor identity stays consistent across header dashboard profile an
   await page.goto('/tutor/profile');
   await expect(page.getByLabel(/Họ và tên/)).toHaveValue('Trần Gia Bảo');
   await logout(page);
-  await page.goto('/tutors/quoc-bao');
+  await login(page, 'minhanh', '/tutors/quoc-bao');
   await expect(page.getByRole('heading', { name: 'Trần Gia Bảo', exact: true })).toBeVisible();
 });
 

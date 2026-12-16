@@ -161,6 +161,15 @@ for(const width of [1440,1024,390])test(`TUTOR-QA all connected Tutor screens an
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       }
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+      }));
+      await shareButton.click();
+      await expect(page.getByRole('status').filter({ hasText: 'Chưa sao chép được thông tin buổi dạy' })).toBeVisible();
+      await expect(page.getByText(/Đã sao chép thông tin buổi dạy/)).toHaveCount(0);
+      await page.evaluate(() => { delete navigator.clipboard; });
+      await page.context().grantPermissions(['clipboard-write'], { origin: new URL(page.url()).origin });
       await shareButton.click();
       await expect(page.getByRole('status').filter({ hasText: 'Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.' })).toBeVisible();
       await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-share.png`});

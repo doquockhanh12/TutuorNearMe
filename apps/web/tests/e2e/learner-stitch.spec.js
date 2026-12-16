@@ -57,7 +57,8 @@ test('Learner wallet deposits are explicit local demo actions', async ({ page })
   await resetDemo(page); await login(page, 'minhanh', '/learner/wallet');
   const balance = () => page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).wallets['demo-learner'].availableBalance);
   const before = await balance();
-  await page.getByRole('button', { name: 'Nạp tiền demo', exact: true }).click();
+  await page.locator('.wallet-card-actions').getByRole('button', { name: 'Nạp tiền', exact: true }).click();
+  await page.getByLabel('Số tiền nạp').fill('500000');
   await page.clock.fastForward(8000);
   expect(await balance()).toBe(before);
   await expect(page.getByRole('dialog')).not.toContainText('9704');
@@ -89,7 +90,19 @@ for (const width of [1440,1024,390,320]) {
     for (const [name, route] of routes) {
       await page.goto(route); await expect(page.getByRole('main')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      if (name === 'search') await expect.poll(() => page.locator('.stitch-tutor-photo').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
+      if (name === 'search') {
+        // Off-screen portraits are lazy on narrow screens. Verify every one before capture.
+        const portraits = page.locator('.stitch-tutor-photo');
+        await expect(portraits.first()).toBeVisible();
+        const count = await portraits.count();
+        for (let i = 0; i < count; i++) {
+          const portrait = portraits.nth(i);
+          await portrait.scrollIntoViewIfNeeded();
+          await expect.poll(() => portrait.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+        }
+        await expect(portraits).toHaveCount(count);
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      }
       await expect(page.locator('.learner-stitch')).toHaveCount(1);
       expect(await page.locator('.learner-stitch').evaluate(node => getComputedStyle(node).fontFamily)).toContain('Plus Jakarta Sans');
       const dimensions = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));

@@ -849,13 +849,15 @@ export default function TutorClassDetail() {
     setSafetyActionNotice('Đã ghi nhận Check-out ra về an toàn sau buổi dạy.');
   };
 
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(
         `[TutorNearMe] Buổi dạy an toàn ${currentLesson.subject} - Ngày ${dateLabel(currentLesson.date)}. Mã buổi: ${currentLesson.id}`,
       );
+      setSafetyActionNotice('Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.');
+    } catch {
+      setSafetyActionNotice('Chưa sao chép được thông tin buổi dạy. Vui lòng kiểm tra quyền truy cập bộ nhớ tạm của trình duyệt.');
     }
-    setSafetyActionNotice('Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.');
   };
 
   const handleSos = () => {

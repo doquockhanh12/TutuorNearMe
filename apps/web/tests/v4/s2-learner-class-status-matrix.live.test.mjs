@@ -456,11 +456,12 @@ function demoState() {
       tutorId: post.request_id ? tutor.id : null, subject, status: post.status,
       learningGoal: post.learning_goal, scheduleDesc: 'Thứ Sáu 19:00', format: 'online',
       budgetMode: 'fixed', budgetAmount: 180000 })),
-    lessons: classes.flatMap(({ post, subject, lessons }) => lessons.map(lesson => ({
+    lessons: classes.flatMap(({ post, subject, lessons }) => lessons.map((lesson, index) => ({
+      sessionIndex: index + 1, totalSessions: lessons.length,
       id: lesson.id, tutorId: tutor.id, learnerId, requestId: post.request_id, classPostId: post.id,
       subject, startsAt: lesson.starts_at, endsAt: lesson.ends_at, date: lesson.starts_at.slice(0, 10),
       start: toMinute(lesson.starts_at), end: toMinute(lesson.ends_at), status: lesson.status,
-      format: 'online', sessionFee: 180000, tutorConfirmedCompletedAt: lesson.status === 'in_progress' ? now.toISOString() : null,
+      format: 'online', sessionFee: 180000, tutorConfirmedCompletedAt: null,
     }))),
     requests: classes.filter(entry => entry.request.id).map(({ post, request, subject }) => ({ id: request.id,
       classPostId: post.id, tutorId: tutor.id, learnerId, subject, status: 'accepted',
@@ -569,7 +570,12 @@ test('LRN-38 DF-01..DF-06 desktop DEMO traverses every class and lesson then che
 
     const ongoing = matched.lessons[2];
     await page.goto(`${classPath(matched.post.id)}?lesson=${ongoing.id}`);
-    await page.getByRole('button', { name: 'Xác nhận hoàn thành buổi học', exact: true }).click();
+    const confirmCompletion = page.getByRole('button', { name: 'Xác nhận hoàn thành buổi học', exact: true });
+    await expect(page.locator('.session-scrubber-current-label')).toContainText('Buổi 3 / 5');
+    await expect(confirmCompletion).toHaveCount(0);
+    await page.clock.setFixedTime(new Date(Date.parse(ongoing.ends_at) + 60_000));
+    await page.reload();
+    await confirmCompletion.click();
     await expect(page.locator('.session-scrubber-badge')).toContainText('2 / 4 buổi hoàn tất');
     await page.getByRole('button', { name: '5 sao', exact: true }).click();
     const review = 'Gia sư giải thích rõ các bước làm bài tổng hợp.';
