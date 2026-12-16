@@ -1,3 +1,4 @@
+import { trackStagingEvent } from '../analytics/staging-events.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -541,6 +542,7 @@ export default function TutorPostClass() {
         setConfirming(false);
         return;
       }
+      trackStagingEvent('class_publish');
       if (domain?.refresh) await domain.refresh();
       navigate('/tutor/classes');
     } catch {

@@ -1,4 +1,20 @@
-const preferenceKey = 'tnm.analytics.v1';
+const publicPreferenceKey = 'tnm.analytics.v1';
+const stagingPreferenceKey = 'tnm.analytics.staging-actions.v1';
+const stagingHost = 'tutuor-near-me-git-staging-dquockhanh2006-9516.vercel.app';
+
+export function stagingEventConfig(env, origin) {
+  const config = firebaseConfig(env ?? {});
+  if (origin !== `https://${stagingHost}` ||
+      config?.projectId !== 'tutornearme-staging' ||
+      config.measurementId !== 'G-H8D5GV16TZ') return null;
+  return config;
+}
+
+export function stagingEventsEnabled() {
+  return typeof window !== 'undefined' && Boolean(stagingEventConfig(import.meta.env, window.location.origin));
+}
+
+const preferenceKey = () => stagingEventsEnabled() ? stagingPreferenceKey : publicPreferenceKey;
 const changeEvent = 'tnm:analytics-preference';
 
 export function firebaseConfig(env) {
@@ -33,7 +49,7 @@ export function publicPage(screen, origin) {
 }
 
 export function allowed() {
-  try { return window.localStorage.getItem(preferenceKey) === 'granted'; }
+  try { return window.localStorage.getItem(preferenceKey()) === 'granted'; }
   catch { return false; }
 }
 
@@ -50,8 +66,8 @@ export function subscribe(notify) {
 
 export function savePreference(granted) {
   try {
-    if (granted) window.localStorage.setItem(preferenceKey, 'granted');
-    else window.localStorage.removeItem(preferenceKey);
+    if (granted) window.localStorage.setItem(preferenceKey(), 'granted');
+    else window.localStorage.removeItem(preferenceKey());
     window.dispatchEvent(new Event(changeEvent));
     return true;
   } catch { return false; }

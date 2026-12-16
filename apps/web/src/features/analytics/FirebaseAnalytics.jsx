@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
-import { allowed, firebaseConfig, publicScreen, savePreference, subscribe } from './measurement.js';
+import { allowed, firebaseConfig, publicScreen, savePreference, stagingEventsEnabled, subscribe } from './measurement.js';
 
 const config = firebaseConfig(import.meta.env);
 
@@ -16,7 +16,9 @@ export function AnalyticsPreference() {
         Cho phép dùng cookie phân tích trên trình duyệt này
       </label>
       <p id="analytics-description" className="lgc-banner__detail">
-        TutorNearMe dùng Google Analytics cho Firebase để thống kê lượt xem trang chủ, trang giới thiệu và trợ giúp.
+        {stagingEventsEnabled()
+          ? 'Bản kiểm thử thống kê lượt xem và số lần đăng ký, đăng nhập, tìm gia sư, đăng lớp, ứng tuyển và chốt lớp. Các sự kiện chỉ gửi tên thao tác về hệ thống phân tích thử nghiệm.'
+          : 'TutorNearMe dùng Google Analytics cho Firebase để thống kê lượt xem trang chủ, trang giới thiệu và trợ giúp.'}
         Bạn có thể tắt tùy chọn này bất cứ lúc nào mà vẫn sử dụng đầy đủ dịch vụ.
       </p>
       {failed && <p role="alert">Không lưu được lựa chọn. Vui lòng kiểm tra cài đặt lưu trữ của trình duyệt.</p>}
