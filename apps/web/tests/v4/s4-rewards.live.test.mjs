@@ -917,6 +917,40 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
     return { tx, entries };
   }
 
+  async function withRewardsDrawEntropy(group, runDraw) {
+    assert.equal(process.env.TNM_S4_SIMULATED, '1');
+    const profile = globalThis[Symbol.for('tnm.s4.simulated.profile')];
+    assert.equal(profile?.databaseUrl, live.profile.runtimeDatabaseUrl);
+    assert.equal(new URL(profile.databaseUrl).hostname, '127.0.0.1');
+    assert.equal(new URL(profile.databaseUrl).pathname, '/tnm_s1_auth');
+    const signature = 'tnm_private.tutor_rewards_uniform(integer)';
+    const { rows: [{ source }] } = await db.query('SELECT pg_get_functiondef($1::regprocedure) AS source', [signature]);
+    const entropySource = 'bytes := uuid_send(gen_random_uuid());';
+    assert.equal(source.split(entropySource).length, 2, 'Rewards entropy source changed');
+    // 1000 produces group sample 0 and rate sample 1000. 95 produces group
+    // sample 95 and rate sample 95. The database still runs its real rejection
+    // sampler, group selection, allocation and posting logic.
+    const sample = { standard: '03e8', high: '005f' }[group];
+    assert.ok(sample, 'Use a fixture for a supported draw group');
+    try {
+      await db.query(source.replace(entropySource, "bytes := decode('" + sample + "', 'hex');"));
+      return await runDraw();
+    } finally {
+      await db.query(source);
+    }
+  }
+
+  async function expectRecordedDraw(tutorAccountId, group, rateBps) {
+    const { rows } = await db.query(
+      `SELECT d.draw_group, d.rate_bps
+       FROM tnm_private.tutor_rewards_draws d
+       JOIN tnm_private.tutor_rewards_cycles c ON c.id = d.cycle_id
+       WHERE c.tutor_account_id = $1 AND c.closed_at IS NULL`,
+      [tutorAccountId],
+    );
+    expect(rows).toEqual([{ draw_group: group, rate_bps: rateBps }]);
+  }
+
   async function runRewardsCycleJobFor(tutorAccountId, reviewInstant) {
     try {
       await freezeFunction('tnm_private.tutor_class_evaluate_impl(uuid,uuid,boolean,boolean)', reviewInstant);
@@ -1272,8 +1306,9 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       );
       assert.ok(cycle?.next_review_at);
       const drawInstant = new Date(Math.max(cycle.next_review_at.getTime(), reviewInstant.getTime() + 45_000) + 1);
-      const drawn = await runRewardsCycleJobFor(tutor.id, drawInstant);
+      const drawn = await withRewardsDrawEntropy('standard', () => runRewardsCycleJobFor(tutor.id, drawInstant));
       expect(drawn.tickResult?.[0]?.result).toBe('draw_recorded');
+      await expectRecordedDraw(tutor.id, 'standard', 4000);
       const postingInstant = new Date(drawInstant.getTime() + 45_001);
       const completed = await runRewardsCycleJobFor(tutor.id, postingInstant);
       expect(completed.tickResult?.[0]?.result).toBe('completed');
@@ -1346,7 +1381,9 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
 
       expect(postedT > 0n, 'Expected nonzero tutor reward T posted to ownerless tutor_reward_sandbox_credit').toBe(true);
       expect(postedT <= REWARD_CAP_HUNDREDTHS, 'Tutor reward T must not exceed 40,000,000 VND cap').toBe(true);
-      expect(postedD > 0n, 'Rewards job must post a nonzero charity contribution').toBe(true);
+      expect(postedD > 0n, 'A standard draw must post a nonzero charity contribution').toBe(true);
+      expect(postedT).toBe((F * 4000n + 5000n) / 10000n);
+      expect(postedD).toBe((F * 1000n + 5000n) / 10000n);
       expect(P >= 0n, 'Platform retained P must be non-negative').toBe(true);
       expect(postedT + postedD, 'Platform revenue debit must equal T + D').toBe(-platformDelta);
       expect(postedT + postedD + P, 'Exact conservation T + D + P === F (excluding unposted fees)').toBe(F);
@@ -1451,8 +1488,9 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
       );
       assert.ok(capCycle?.next_review_at);
       const capDrawInstant = new Date(Math.max(capCycle.next_review_at.getTime(), reviewInstant.getTime() + 45_000) + 1);
-      const capDrawn = await runRewardsCycleJobFor(cappedTutor.id, capDrawInstant);
+      const capDrawn = await withRewardsDrawEntropy('high', () => runRewardsCycleJobFor(cappedTutor.id, capDrawInstant));
       expect(capDrawn.tickResult?.[0]?.result).toBe('draw_recorded');
+      await expectRecordedDraw(cappedTutor.id, 'high', 5095);
       const capPostingInstant = new Date(capDrawInstant.getTime() + 45_001);
       const capCompleted = await runRewardsCycleJobFor(cappedTutor.id, capPostingInstant);
       expect(capCompleted.tickResult?.[0]?.result).toBe('completed');
@@ -1494,7 +1532,8 @@ describe('S4 Tutor Rewards — live API-050/051/117/118/188, TF-REWARDS-01..04, 
 
       const cappedP = state.cappedExpectedFeeH - cappedT - cappedD;
       expect(cappedT, 'Reward T MUST be capped at exactly 40,000,000 VND').toBe(REWARD_CAP_HUNDREDTHS);
-      expect(cappedD >= 0n).toBe(true);
+      expect(cappedD, 'A high draw must not allocate funds to charity').toBe(0n);
+      expect(entries.some(entry => entry.account_type === 'tutor_reward_sandbox_donation')).toBe(false);
       expect(cappedP >= 0n).toBe(true);
       expect(cappedT + cappedD).toBe(-platformDelta);
       expect(cappedT + cappedD + cappedP).toBe(state.cappedExpectedFeeH);

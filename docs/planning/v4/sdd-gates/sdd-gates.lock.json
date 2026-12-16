@@ -246,7 +246,7 @@
     "apps/web/tests/v4/s4-rewards-desktop.live.test.mjs": "3fada188d8341dc86caa46131105c5d33dbc857361961cfcb00342a39f35053b",
     "apps/web/tests/v4/s4-rewards-reload.live.test.mjs": "64bd92b68d0ed921f679c6bb88fa2511cfd9df01d1a32e5328a9701105428614",
     "apps/web/tests/v4/s4-rewards-routes.live.test.mjs": "dae1139fff9782d0eb01ece256a0e8eacb75818256e17a7ab17cff486aff3ce0",
-    "apps/web/tests/v4/s4-rewards.live.test.mjs": "b7e6765ebfea7d79080f8ddfacaf6c45f69d053ddb25202dd20a23746689e1dc",
+    "apps/web/tests/v4/s4-rewards.live.test.mjs": "a431bd48859bd9c8781cb42373df7472762476a48b9a7f95a75a3912c42bf068",
     "apps/web/tests/v4/s4-topup-capabilities.live.test.mjs": "cd2cde4803f4fdc2cde0ed0b2cb13760e65c021efca2d401d16c2a937f76af53",
     "apps/web/tests/v4/s4-tutor-fund.live.test.mjs": "d979e776b174ed0ff919c45427aa38dbab5927bdd3310ae75fd9628b6832b502",
     "apps/web/tests/v4/s4-wallet-actions.live.test.mjs": "cfc21828ef98e67b980315eee10f24a362b9c43cd8a2bc48cae84a79c8823d9b",
