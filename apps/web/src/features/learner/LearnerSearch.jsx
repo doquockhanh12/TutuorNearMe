@@ -1,3 +1,4 @@
+import { trackStagingEvent } from '../analytics/staging-events.js';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -128,6 +129,7 @@ export default function LearnerSearch({ mapView = false }) {
       });
       return;
     }
+    trackStagingEvent('tutor_search');
     const nextQuery = tutorSearchQuery(
       { query, category, selectedSubjects, levels, format, maxPrice, sortBy, maxDistanceKm },
       { subjects, educationLevels }

@@ -1,3 +1,4 @@
+import { trackStagingEvent } from '../analytics/staging-events.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient, clearApiSession, contextSnapshot } from '../../api/client.js';
 import { snapshotCurrent } from '../../api/session-context.js';
@@ -170,9 +171,15 @@ export default function ApiAuthProvider({ context: Context, children }) {
     setLoading(true);
     try {
       if (pendingUser.current) await pendingUser.current.promise;
-      return await completeResult(await apiClient(endpoint, { method: 'POST', body }), {
+      const authResponse = await apiClient(endpoint, { method: 'POST', body });
+      const result = await completeResult(authResponse, {
         selectionFlowId: endpoint === '/api/auth/account/select' ? body.flowId : null,
       });
+      if (result.ok && result.user && authResponse.data?.state === 'authenticated' &&
+          ['/api/auth/login', '/api/auth/account/select', '/api/auth/providers/callback'].includes(endpoint)) {
+        trackStagingEvent('login');
+      }
+      return result;
     } finally {
       setLoading(false);
     }
@@ -290,6 +297,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
         }
         if (!loaded.user) return { ok: false, status: 502, code: 'AUTH_SESSION_CONTRACT_INVALID' };
         loadedUser = loaded.user;
+        trackStagingEvent('sign_up');
       } else if (res.data?.flowId) {
         setPendingFlow(res.data);
       }

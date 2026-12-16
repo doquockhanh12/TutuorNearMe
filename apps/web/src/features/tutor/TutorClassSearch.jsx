@@ -1,3 +1,4 @@
+import { trackStagingEvent } from '../analytics/staging-events.js';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -372,6 +373,7 @@ export default function TutorClassSearch() {
         setError(result.error);
         return;
       }
+      if (apiMode && result?.ok) trackStagingEvent('class_apply');
       setMessage(`Ứng tuyển thành công cho lớp ${selectedPost.subject} - ${selectedPost.grade}`);
       closeApplication();
       setActiveTab('my-proposals');

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { trackStagingBooking } from '../analytics/staging-events.js';
 import { fetchRequestScheduling } from '../../api/requests.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { schedulingMessage, schedulingPending } from './schedulingStatus.js';
@@ -21,6 +22,8 @@ export default function SchedulingStatus({ receipt: initialReceipt, requestId = 
     setChecking(true);
     setRecheck(count => count + 1);
   };
+
+  useEffect(() => trackStagingBooking(receipt), [receipt]);
 
   const initialStatus = initialReceipt?.status;
   useEffect(() => {

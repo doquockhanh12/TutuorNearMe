@@ -1,3 +1,4 @@
+import { trackStagingEvent } from '../analytics/staging-events.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -507,6 +508,7 @@ export default function LearnerPostClass() {
         setConfirming(false);
         return;
       }
+      if (result.ok) trackStagingEvent('class_publish');
       navigate(`/learner/classes/${encodeURIComponent(result.postId)}`);
     } catch {
       setError('Chưa lưu được tin. Hãy thử lại với thông tin hiện tại.');
