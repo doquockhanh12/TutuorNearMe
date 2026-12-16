@@ -41,7 +41,7 @@
     "apps/api/test/v4/s3-same-uid-legacy.v4.spec.ts": "7176b36994f3493a0591437a65c293269749a2874ccddb2dc6002c257c11975d",
     "apps/api/test/v4/s4-payos-webhook.v4.spec.ts": "31a64f223d9593d237f33d95965c7a3354c169dab0a020055527ce92df1d1880",
     "apps/api/test/v4/s4-throttle.v4.spec.ts": "0dd1c4c1b783e114a8fa43ad299780fc13203f093ec2f3024e0a20bfd72f6a3b",
-    "apps/web/tests/e2e/live-v4-e01.spec.js": "ba6d5a234a2b9563d23801a960f4ff7ef418f71595a825ceaf1c65ef0b3d7449",
+    "apps/web/tests/e2e/live-v4-e01.spec.js": "b1e53908688b5e8a77fb97f8da5af956629cb2fde00c7f0ad26a0f7cb7bc3cb0",
     "apps/web/tests/e2e/live-v4-e02.spec.js": "8afb879ccf99815120b08f6092e6f5bbc0b881e360181d2b972115fc4398d8ac",
     "apps/web/tests/e2e/live-v4-e03-offer-flow.spec.js": "4085e20ed151ea499ee43bce812e4c59e650de0719e36fb4425b885800d8f128",
     "apps/web/tests/e2e/live-v4-e03.spec.js": "3a7387aedf9f2d6003331b25b70cd7cef046da42651ec8dfecce842ee130488d",

@@ -184,12 +184,22 @@ async function verifyReadOnlyIdentity(context, page, role) {
   try {
     const statusEndpoint = '/api/identity/verification/status';
     for (const [tab, destination] of [[page, 'profile'], [secondTab, 'profile'], [secondTab, 'wallet']]) {
-      const response = tab.waitForResponse(reply => new URL(reply.url()).pathname === statusEndpoint);
-      await tab.goto(`/${role}/${destination}`);
-      const reply = await response;
+      const path = `/${role}/${destination}`;
+      // A late response from the previous document can arrive during navigation.
+      // Follow the new document's own request and consume it before leaving the tab.
+      const identity = tab.waitForEvent('framenavigated', frame =>
+        frame === tab.mainFrame() && new URL(frame.url()).pathname === path
+      ).then(() => tab.waitForRequest(request =>
+        request.frame() === tab.mainFrame() && new URL(request.url()).pathname === statusEndpoint
+      )).then(async request => {
+        const response = await request.response();
+        expect(response).not.toBeNull();
+        return { reply: response, body: await response.json() };
+      });
+      const [{ reply, body }] = await Promise.all([identity, tab.goto(path)]);
       expect(reply.request().method()).toBe('GET');
       expect(reply.status()).toBe(200);
-      expect((await reply.json()).status).toBe('verified');
+      expect(body.status).toBe('verified');
       if (destination === 'profile') await expect(tab.getByText(/đã xác minh(?: eKYC| danh tính)?/i).first()).toBeVisible();
     }
   } finally { await secondTab.close(); }
