@@ -9,6 +9,8 @@ import {
   reconcileDemoLessonStatuses,
   selectFourWeekCourses,
   confirmSessionCompletion,
+  holdEscrowDeposit,
+  disburseEscrowLesson,
   confirmCourseCompletion,
   reportSessionAbsence,
   acknowledgeSessionAbsence,
@@ -16,10 +18,12 @@ import {
 } from '../src/features/domain/demoDomain.js';
 import {
   submitLessonReview,
+  saveLearningRecord,
   submitLessonHomeworkAssignment,
   gradeLessonHomeworkSubmission,
 } from '../src/features/domain/learning.js';
 import { selectTutorIncome } from '../src/features/domain/incomeSelectors.js';
+import { createDomainOffering, addLearnerRequest, decideRequest, fundDemoDirectRequest, processDemoSchedulingBatches } from '../src/features/domain/demoDomain.js';
 import {
   SESSION_STATUS_META,
   sessionStatusMeta,
@@ -154,6 +158,35 @@ test('DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and sessi
   const tutor = state.users.find((u) => u.id === 'demo-tutor');
   const stranger = state.users.find((u) => u.id === 'user-learner-active-2');
 
+  // The owner can respond only within the actual window, and neither party's
+  // confirmation may settle class funds before closeout and appeal deadlines.
+  const fixtureLesson = state.lessons.find((item) => item.id === 'seed-0');
+  const funded = holdEscrowDeposit(state, {learnerId: learner.id, tutorId: tutor.id, lessonId: fixtureLesson.id,
+    amount: fixtureLesson.sessionFee, subject: fixtureLesson.subject, sessionCount: 1, feePerSession: fixtureLesson.sessionFee});
+  assert.ok(funded.state);
+  const epoch = (item, field) => Date.parse(`${item.date}T00:00:00+07:00`) + item[field] * 60000;
+  const nextLesson = funded.state.lessons.find(item => item.courseId === fixtureLesson.courseId && item.sessionIndex === fixtureLesson.sessionIndex + 1);
+  assert.ok(nextLesson);
+  funded.state = { ...funded.state, lessons: funded.state.lessons.map(item => item.id === nextLesson.id ? { ...item, status: 'cancelled' } : item) }; // Original ordinal deadline.
+  assert.ok(confirmSessionCompletion(funded.state, learner, fixtureLesson.id, {}, new Date(epoch(fixtureLesson, 'end') - 1)).error);
+  assert.ok(confirmSessionCompletion(funded.state, tutor, fixtureLesson.id, {}, new Date(epoch(fixtureLesson, 'end') - 1)).error);
+  const tutorResult = confirmSessionCompletion(funded.state, tutor, fixtureLesson.id, {}, new Date(epoch(fixtureLesson, 'end') + 1));
+  assert.ok(tutorResult.ok);
+  assert.notEqual(tutorResult.state.lessons.find(item => item.id === fixtureLesson.id).status, 'completed');
+  assert.deepEqual(tutorResult.state.wallets, funded.state.wallets);
+  assert.deepEqual(tutorResult.state.escrowTransactions, funded.state.escrowTransactions);
+  assert.ok(confirmSessionCompletion(funded.state, learner, fixtureLesson.id, {}, new Date(epoch(nextLesson, 'start'))).error);
+  assert.ok(confirmSessionCompletion(funded.state, tutor, fixtureLesson.id, {}, new Date(epoch(nextLesson, 'start'))).error);
+  const learnerResult = confirmSessionCompletion(tutorResult.state, learner, fixtureLesson.id, {}, new Date(epoch(nextLesson, 'start') - 1));
+  assert.ok(learnerResult.ok);
+  assert.deepEqual(learnerResult.state.wallets, funded.state.wallets);
+  assert.deepEqual(learnerResult.state.escrowTransactions, funded.state.escrowTransactions);
+  assert.deepEqual(confirmSessionCompletion(learnerResult.state, learner, fixtureLesson.id, {}, new Date(epoch(nextLesson, 'start'))).state, learnerResult.state);
+  const lastLesson = funded.state.lessons.find(item => item.courseId === fixtureLesson.courseId && item.sessionIndex === fixtureLesson.totalSessions);
+  assert.ok(lastLesson);
+  assert.ok(confirmSessionCompletion(funded.state, learner, lastLesson.id, {}, new Date(epoch(lastLesson, 'end') + 12 * 3600000 - 1)).ok);
+  assert.ok(confirmSessionCompletion(funded.state, learner, lastLesson.id, {}, new Date(epoch(lastLesson, 'end') + 12 * 3600000)).error);
+
   // Seeded review on post-104 Buổi 7
   const seededReviews = selectSessionReviews(state, 'history-2026-11-ielts-gb-07');
   assert.equal(seededReviews.learnerReview?.rating, 5);
@@ -178,19 +211,21 @@ test('DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and sessi
   );
   assert.ok(state.notifications.some((n) => n.recipientId === tutor.id && n.type === 'lesson_completed'));
 
-  // Tutor confirms Buổi 9 (confirmed + escrow-001) -> settles once even if learner also confirms
+  // Both parties use the same post-lesson window; confirmation does not settle.
   const tutorBalBefore = state.wallets[tutor.id].availableBalance;
   const learnerEscrowBefore = state.wallets[learner.id].escrowBalance;
-  const resS09Tutor = confirmSessionCompletion(state, tutor, 'course-4w-ielts-active-s09', {}, fixedNow);
+  const lesson09 = state.lessons.find(item => item.id === 'course-4w-ielts-active-s09');
+  const window09 = new Date(epoch(lesson09, 'end') + 1);
+  const resS09Tutor = confirmSessionCompletion(state, tutor, lesson09.id, {}, window09);
   assert.equal(resS09Tutor.ok, true);
   state = resS09Tutor.state;
-  assert.equal(state.wallets[tutor.id].availableBalance, tutorBalBefore + 198000);
-  assert.equal(state.wallets[learner.id].escrowBalance, learnerEscrowBefore - 220000);
+  assert.equal(state.wallets[tutor.id].availableBalance, tutorBalBefore);
+  assert.equal(state.wallets[learner.id].escrowBalance, learnerEscrowBefore);
 
-  const resS09Learner = confirmSessionCompletion(state, learner, 'course-4w-ielts-active-s09', {}, fixedNow);
+  const resS09Learner = confirmSessionCompletion(state, learner, lesson09.id, {}, window09);
   assert.equal(resS09Learner.ok, true);
   state = resS09Learner.state;
-  assert.equal(state.wallets[tutor.id].availableBalance, tutorBalBefore + 198000);
+  assert.equal(state.wallets[tutor.id].availableBalance, tutorBalBefore);
   const s09 = state.lessons.find((l) => l.id === 'course-4w-ielts-active-s09');
   assert.ok(s09.tutorConfirmedCompletedAt);
   assert.ok(s09.learnerConfirmedCompletedAt);
@@ -219,11 +254,10 @@ test('DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and sessi
   assert.ok(confirmCourseCompletion(state, learner, 'post-108', fixedNow).error);
   for (let i = 0; i < 12; i += 1) {
     const sid = `seed-${i}`;
-    state = {
-      ...state,
-      lessons: state.lessons.map((l) => (l.id === sid ? { ...l, status: 'confirmed' } : l)),
-    };
-    state = confirmSessionCompletion(state, tutor, sid, {}, fixedNow).state;
+    const lesson = state.lessons.find(item => item.id === sid);
+    const completed = confirmSessionCompletion(state, learner, sid, {}, new Date(epoch(lesson, 'end') + 1));
+    assert.ok(completed.ok);
+    state = completed.state;
   }
   assert.ok(confirmCourseCompletion(state, stranger, 'post-108', fixedNow).error);
   const courseDone = confirmCourseCompletion(state, learner, 'post-108', fixedNow);
@@ -734,4 +768,110 @@ test('PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without 
       assert.ok(list.every((d) => d.status === 'pending' && d.verified === false));
     }
   }
+});
+
+test('Demo closeout waits for the class and appeal window before one reconciled release', () => {
+  const RealDate = Date;
+  let clock = RealDate.parse('2026-10-01T00:00:00+07:00');
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [clock])); }
+    static now() { return clock; }
+  };
+  try {
+    let state = createDemoState(new Date());
+    const learner = state.users.find(user => user.id === 'demo-learner');
+    const tutor = state.users.find(user => user.id === 'demo-tutor');
+    const tutorProfile = state.profiles.find(profile => profile.accountId === tutor.id);
+    assert.ok(tutorProfile);
+    const fee = 55000;
+    const ids = [1, 2, 3, 4].map(n => `closeout-fixture-${n}`);
+    const dates = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26'];
+    const lessons = ids.map((id, index) => ({ id, courseId: 'closeout-fixture', classPostId: 'closeout-fixture-post',
+      learnerId: learner.id, tutorId: tutorProfile.id, sessionFee: fee, sessionIndex: index + 1, totalSessions: 4,
+      date: dates[index], start: 1080, end: 1140, status: 'confirmed', materials: [] }));
+    state = { ...state, lessons: [...state.lessons, ...lessons],
+      fourWeekCourses: [...state.fourWeekCourses, { id: 'closeout-fixture', totalSessions: 4 }],
+      wallets: { ...state.wallets, [learner.id]: { ...state.wallets[learner.id], availableBalance: 1000000 } } };
+    const held = holdEscrowDeposit(state, { learnerId: learner.id, tutorId: tutor.id, amount: fee * 4,
+      classPostId: 'closeout-fixture-post', lessonIds: ids, sessionCount: 4, feePerSession: fee });
+    assert.ok(held.state);
+    state = held.state;
+    const balance = state.wallets[tutor.id].availableBalance;
+    const feePercent = state.escrowTransactions.find(item => item.id === held.escrowId).platformFeePercent;
+    assert.ok(Number.isFinite(feePercent));
+    assert.equal(disburseEscrowLesson(state, held.escrowId), state);
+    for (let i = 0; i < ids.length; i += 1) {
+      clock = RealDate.parse(`${dates[i]}T17:00:00+07:00`);
+      const saved = saveLearningRecord(state, tutor, ids[i], { materials: [{ name: `lesson-${i + 1}.txt`,
+        type: 'text/plain', dataUrl: 'data:text/plain;base64,SG9tZXdvcmsgYW5kIGxlc3NvbiBtYXRlcmlhbA==', kind: 'main' }] });
+      assert.ok(saved.ok);
+      state = saved.state;
+      clock = RealDate.parse(`${dates[i]}T19:01:00+07:00`);
+      const tutored = confirmSessionCompletion(state, tutor, ids[i], {}, new Date());
+      assert.ok(tutored.ok);
+      assert.equal(tutored.state.wallets[tutor.id].availableBalance, balance);
+      state = tutored.state;
+      const confirmed = confirmSessionCompletion(state, learner, ids[i], {}, new Date());
+      assert.ok(confirmed.ok);
+      state = confirmed.state;
+    }
+    assert.equal(disburseEscrowLesson(state, held.escrowId), state);
+    clock = RealDate.parse('2026-10-27T19:00:00+07:00');
+    const withoutMaterial = { ...state, lessons: state.lessons.map(item => item.id === ids[0] ? { ...item, materials: [] } : item) };
+    assert.equal(disburseEscrowLesson(withoutMaterial, held.escrowId), withoutMaterial);
+    const missingFee = { ...state, escrowTransactions: state.escrowTransactions.map(item => item.id === held.escrowId ? { ...item, platformFeePercent: null } : item) };
+    assert.equal(disburseEscrowLesson(missingFee, held.escrowId), missingFee);
+    const missingOutcome = { ...state, lessons: state.lessons.map(item => item.id === ids[1] ? { ...item, learnerConfirmedCompletedAt: null } : item) };
+    assert.equal(disburseEscrowLesson(missingOutcome, held.escrowId), missingOutcome);
+    const disputed = { ...state, issues: [...state.issues, { id: 'closeout-issue', status: 'new', relatedClassPostId: 'closeout-fixture-post' }] };
+    assert.equal(disburseEscrowLesson(disputed, held.escrowId), disputed);
+    state = disburseEscrowLesson(state, held.escrowId);
+    const closed = state.escrowTransactions.find(item => item.id === held.escrowId);
+    assert.equal(closed.classCloseoutAt, new Date().toISOString());
+    assert.equal(state.wallets[tutor.id].availableBalance, balance);
+    clock += 24 * 3600000 - 1;
+    assert.equal(disburseEscrowLesson(state, held.escrowId), state);
+    clock += 1;
+    state = disburseEscrowLesson(state, held.escrowId);
+    const expected = fee * 4 - Math.round(fee * 4 * feePercent / 100);
+    assert.equal(expected, 198000);
+    assert.equal(state.wallets[tutor.id].availableBalance, balance + 198000);
+    assert.equal(state.wallets[learner.id].escrowBalance, held.state.wallets[learner.id].escrowBalance - 220000);
+    assert.equal(state.wallets[tutor.id].ledger.filter(tx => tx.refId === held.escrowId && tx.type === 'lesson_disbursed').length, 1);
+    assert.equal(state.escrowTransactions.find(item => item.id === held.escrowId).settlements.length, 1);
+    assert.equal(disburseEscrowLesson(state, held.escrowId), state);
+  } finally {
+    globalThis.Date = RealDate;
+  }
+});
+
+test('Demo direct consent, full reserve, one-second batch and replay', () => {
+const RealDate=Date;let clock=RealDate.parse('2026-10-05T06:00:00+07:00');
+globalThis.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[clock]))}static now(){return clock}};
+try{
+ let state=createDemoState(new Date());state={...state,lessons:[]};
+ const tutor=state.users.find(x=>x.id==='demo-tutor'),learner=state.users.find(x=>x.id==='demo-learner');
+ const made=createDomainOffering(state,tutor,{title:'Lớp kiểm thử',subject:'Tiếng Anh',feePerSessionMinor:50000,sessionMinutes:90,teachingFormats:['online'],schedule:{slots:[{weekday:3,startsAt:'15:00'}]}});assert.ok(made.state,made.error);state=made.state;
+ const offer=state.tutorOfferings.find(o=>o.title==='Lớp kiểm thử');assert.ok(offer);
+ const p={id:offer.id+':3:900',weekday:3,startsAt:'15:00',start:900,end:990};
+ const created=addLearnerRequest(state,learner,{tutorId:offer.tutorId,offeringId:offer.id,subjects:['Tiếng Anh'],levels:['THPT'],formats:['Online'],format:'Online',goal:'Luyện tập',proposals:[p]},new Date());assert.ok(created.state,created.error);state=created.state;
+ const id=created.id, before=state.wallets[learner.id].availableBalance;
+ assert.ok(fundDemoDirectRequest(state,learner,id,new Date()).error);
+ const consent=decideRequest(state,id,'accepted',offer.tutorId,new Date());assert.ok(consent.state,consent.error);state=consent.state;
+ assert.equal(state.lessons.filter(x=>x.requestId===id).length,0);
+ const funded=fundDemoDirectRequest(state,learner,id,new Date());assert.ok(funded.state,funded.error);state=funded.state;
+ assert.equal(state.wallets[learner.id].availableBalance,before-200000);assert.equal(processDemoSchedulingBatches(state,new Date()),state);
+ assert.equal(fundDemoDirectRequest(state,learner,id,new Date()).state,state);
+ const deadline=Date.parse(state.requests.find(x=>x.id===id).funding.fundingDeadline);
+ const originalClock=clock;clock=deadline;
+ const expired=processDemoSchedulingBatches(state,new Date());
+ assert.equal(expired.requests.find(x=>x.id===id).status,'expired');
+ assert.equal(expired.wallets[learner.id].availableBalance,before);
+ assert.equal(expired.wallets[learner.id].ledger.filter(x=>x.refId===funded.escrowId&&x.type==='escrow_refund').length,1);
+ assert.equal(processDemoSchedulingBatches(expired,new Date()),expired);clock=originalClock;
+ clock+=1000;state=processDemoSchedulingBatches(state,new Date());
+ assert.equal(state.requests.find(x=>x.id===id).status,'accepted');assert.equal(state.lessons.filter(x=>x.requestId===id).length,4);
+ assert.equal(state.wallets[learner.id].availableBalance,before-200000);assert.equal(state.wallets[learner.id].ledger.filter(x=>x.refId===funded.escrowId&&x.type==='escrow_hold').length,1);
+ assert.equal(processDemoSchedulingBatches(state,new Date()),state);
+}finally{globalThis.Date=RealDate}
 });

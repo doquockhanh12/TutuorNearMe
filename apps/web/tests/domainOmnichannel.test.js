@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { makeDemoSettledClass } from './demoCloseoutFixture.js';
 import assert from 'node:assert/strict';
 import { validOfferProposals } from './offerTestHelpers.js';
 import {
@@ -158,16 +159,10 @@ test('OMNI-007: Escrow hold, disburse, and refund lifecycle', () => {
   const tutorId = 'demo-tutor';
 
   // 1. Hold
-  const holdRes = holdEscrowDeposit(state, {
-    learnerId,
-    tutorId,
-    amount: 400000,
-    subject: 'Toán 9',
-    sessionCount: 2,
-    feePerSession: 200000,
-  });
+  const fixture = makeDemoSettledClass(state, 400000, 'omni-closeout');
+  const holdRes = { escrowId: fixture.escrowId };
   assert.ok(holdRes.escrowId);
-  const heldState = holdRes.state;
+  const heldState = fixture.heldState;
   assert.equal(heldState.wallets[learnerId].availableBalance, state.wallets[learnerId].availableBalance - 400000);
   assert.equal(heldState.wallets[learnerId].escrowBalance, state.wallets[learnerId].escrowBalance + 400000);
   const escrowRecord = heldState.escrowTransactions.find((e) => e.id === holdRes.escrowId);
@@ -175,7 +170,9 @@ test('OMNI-007: Escrow hold, disburse, and refund lifecycle', () => {
 
   // 2. Disburse (10% fee deducted => 90% = 360,000 paid to tutor)
   const tutorInitial = heldState.wallets[tutorId].availableBalance;
-  const disbursedState = disburseEscrowLesson(heldState, holdRes.escrowId);
+  assert.equal(disburseEscrowLesson(heldState, holdRes.escrowId), heldState);
+  const disbursedState = fixture.settledState;
+  assert.equal(disburseEscrowLesson(disbursedState, holdRes.escrowId), disbursedState);
   assert.equal(disbursedState.wallets[tutorId].availableBalance, tutorInitial + 360000);
   const disbursedRecord = disbursedState.escrowTransactions.find((e) => e.id === holdRes.escrowId);
   assert.equal(disbursedRecord.status, 'disbursed');

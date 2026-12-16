@@ -53,7 +53,7 @@ test('LES-05 native learner meeting and private in-person location on desktop', 
     const event=page.locator('.weekly-timeline').getByRole('button',{name:new RegExp(online.starts_at.toISOString().slice(0,10))});
     await expect(event).toHaveCount(1); await event.click();
     const dialog=page.getByRole('dialog');
-    await expect(dialog.getByRole('link',{name:'Mở chi tiết lớp học'})).toHaveAttribute('href',`/learner/classes/${id}?lesson=${online.id}`);
+    await expect(dialog.getByRole('link',{name:'Mở chi tiết lớp học'})).toHaveAttribute('href',`/learner/classes/${id}?lesson=${online.id}&source=request`);
     const join=dialog.getByRole('button',{name:'Vào phòng học trực tuyến (Google Meet)'});
     if(await join.isDisabled()) console.log('LES05_BASELINE: learner schedule join disabled despite authorized room');
     await expect(join).toBeEnabled();

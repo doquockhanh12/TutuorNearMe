@@ -1,3 +1,4 @@
+import { reporterArgs } from './node-results.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -41,7 +42,7 @@ console.log('Running', mode, files.length, 'files');
 // Avoid competing builds and cache invalidation between Vite servers in one checkout.
 async function run(batch, concurrency) {
   if (!batch.length) return;
-  const child = spawn(process.execPath, ['--test', '--test-concurrency=' + concurrency, ...batch], {
+  const child = spawn(process.execPath, ['--test', ...reporterArgs(), '--test-concurrency=' + concurrency, ...batch], {
     cwd: root, stdio: 'inherit', env: { ...process.env, S1_API_DIST: resolve(root, '../api/dist') },
   });
   const [code] = await once(child, 'exit');

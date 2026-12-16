@@ -23,6 +23,12 @@ jobs:
     env:
       DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
     steps:
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -56,16 +62,20 @@ jobs:
           EKYC_TEST_OPENSSL_PATH: /usr/bin/openssl
         run: >-
           npm test -- --maxWorkers 2 --testTimeout 30000 --hookTimeout 60000
-          --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/backend.json"
+          --reporter=default --reporter=json --outputFile.json="$TNM_REPORT_DIR/backend.json"
       - name: Check backend discovery and report skipped suites
         if: always()
-        run: node ../../.github/scripts/verify-backend.mjs "$RUNNER_TEMP/backend.json"
+        run: node ../../.github/scripts/verify-backend.mjs "$TNM_REPORT_DIR/backend.json"
       - name: Check backend JavaScript contracts
-        run: node --test "test/**/*.spec.mjs"
+        run: node ../../.github/scripts/run-node.mjs "test/**/*.spec.mjs"
       - name: Exercise HTTP authentication with an isolated Nest application
-        run: npm run test:e2e -- --exclude test/read-api.db.e2e-spec.ts
+        run: npm run test:e2e -- --exclude test/read-api.db.e2e-spec.ts --reporter=default --reporter=json --outputFile.json="$TNM_REPORT_DIR/http.json"
       - name: Check web contracts against the built backend
         run: node ../../.github/scripts/test-web.mjs contracts
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: api
 
   web:
     if: github.ref != 'refs/heads/main' && github.base_ref != 'main'
@@ -75,6 +85,12 @@ jobs:
       run:
         working-directory: apps/web
     steps:
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -87,7 +103,7 @@ jobs:
         run: node ../../docs/planning/v4/sdd-gates/verify-sdd-lock.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check release safeguards
-        run: node --test ../../.github/scripts/*.test.mjs
+        run: node ../../.github/scripts/run-node.mjs ../../.github/scripts/*.test.mjs
       - name: Discover and run all web Node tests without browser or live services
         env:
           # The fixed demo schedules use local calendar dates anchored at UTC+07.
@@ -100,6 +116,10 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: web
 
   browser:
     if: github.ref != 'refs/heads/main' && github.base_ref != 'main'
@@ -109,6 +129,12 @@ jobs:
       VITE_DATA_MODE: API
       DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
     steps:
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -130,18 +156,24 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium firefox
       - name: Run browser tests using local fixtures
         run: node .github/scripts/test-web.mjs browser
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: browser
 
   feature:
     name: Feature CI
-    needs: [api, web, browser]
+    needs: [api, web, browser, extended, report]
     if: always() && github.event_name == 'pull_request' && github.base_ref == 'staging'
     runs-on: ubuntu-24.04
     steps:
-      - run: test "$API/$WEB/$BROWSER" = success/success/success
+      - run: test "$API/$WEB/$BROWSER/$EXTENDED/$REPORT" = success/success/success/success/success
         env:
           API: ${{ needs.api.result }}
           WEB: ${{ needs.web.result }}
           BROWSER: ${{ needs.browser.result }}
+          EXTENDED: ${{ needs.extended.result }}
+          REPORT: ${{ needs.report.result }}
 
   integration:
     name: Integration ${{ matrix.profile }}
@@ -156,6 +188,12 @@ jobs:
       DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
       PROFILE: ${{ matrix.profile }}
     steps:
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -173,13 +211,18 @@ jobs:
           set -euo pipefail
           unset DATABASE_URL
           case "$PROFILE" in
-            auth) node .github/scripts/staging-auth.mjs "$RUNNER_TEMP/auth.json" ;;
-            db) node .github/scripts/staging-db.mjs "$RUNNER_TEMP/db.json"
-                node .github/scripts/staging-manifest.mjs db "$RUNNER_TEMP/db.json" ;;
+            auth) node .github/scripts/staging-auth.mjs "$TNM_REPORT_DIR/auth.json" ;;
+            db) node .github/scripts/staging-db.mjs "$TNM_REPORT_DIR/db.json"
+                node .github/scripts/staging-manifest.mjs db "$TNM_REPORT_DIR/db.json" ;;
             scan) bash .github/scripts/staging-scan.sh
+                  cp "$RUNNER_TEMP/security-v1-real-scan.json" "$TNM_REPORT_DIR/security-v1-real-scan.json"
                   node .github/scripts/staging-manifest.mjs scan "$RUNNER_TEMP/security-v1-real-scan.json" ;;
             *) exit 1 ;;
           esac
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: ${{ matrix.profile }}
 
   cloud:
     name: Supabase Staging
@@ -188,6 +231,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -206,16 +255,191 @@ jobs:
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           STAGING_DB_CA: ${{ secrets.STAGING_DB_CA }}
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: cloud
+
+  auth_binary:
+    name: Provision GoTrue for isolated tests
+    if: github.ref == 'refs/heads/staging' || github.base_ref == 'staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Extract the pinned binary and SQL migrations once
+        shell: bash
+        run: |
+          image=public.ecr.aws/supabase/gotrue@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b
+          for delay in 0 15 45 90; do
+            sleep "$delay"
+            docker pull "$image" && break
+          done
+          cid=$(docker create --pull never --network none "$image")
+          trap 'docker rm "$cid" >/dev/null' EXIT
+          mkdir -p "$RUNNER_TEMP/gotrue"
+          docker cp "$cid:/usr/local/bin/auth" "$RUNNER_TEMP/gotrue/auth"
+          docker cp "$cid:/usr/local/etc/auth/migrations" "$RUNNER_TEMP/gotrue/"
+          chmod 700 "$RUNNER_TEMP/gotrue/auth"
+          "$RUNNER_TEMP/gotrue/auth" version 2>&1 | grep -Fx v2.197.0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gotrue-v2.197.0
+          path: ${{ runner.temp }}/gotrue/
+          overwrite: true
+          retention-days: 2
+          if-no-files-found: error
+
+  extended:
+    needs: [auth_binary]
+    name: Additional tests (${{ matrix.suite }})
+    if: "!cancelled() && (github.ref == 'refs/heads/staging' || github.base_ref == 'staging')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [extra, demo-1, demo-2, demo-3, demo-4, demo-5, live-0, live-1, live-2, live-3, live-4, live-5, live-6, live-7, live-8, live-9]
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      SUITE: ${{ matrix.suite }}
+      TNM_S0_PG_BIN: /usr/lib/postgresql/17/bin
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
+      - name: Install frontend and browser binaries
+        working-directory: apps/web
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+          echo "TNM_S0_BROWSER=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Build the local application without hosted credentials
+        if: "!startsWith(matrix.suite, 'demo-')"
+        env:
+          VITE_DATA_MODE: API
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+        run: |
+          npm --prefix apps/api ci --ignore-scripts --no-audit --no-fund
+          (cd apps/api && ./node_modules/.bin/prisma generate --config prisma7.config.ts)
+          npm --prefix apps/api run build
+          npm --prefix apps/web run build
+      - name: Run demo journeys in Chromium
+        if: startsWith(matrix.suite, 'demo-')
+        working-directory: apps/web
+        run: |
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="$TNM_REPORT_DIR/demo-playwright.json"
+          ./node_modules/.bin/vite build --mode demo
+          ./node_modules/.bin/playwright test --config=playwright.config.js --retries=0 --reporter=list,json --workers=2 --shard="${SUITE#demo-}/5"
+      - name: Run mobile, source, specification and local gateway tests
+        if: matrix.suite == 'extra'
+        run: |
+          npm --prefix apps/mobile ci --ignore-scripts --no-audit --no-fund
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nginx openssl
+          export NGINX_TEST_BINARY=/usr/sbin/nginx
+          code=0
+          (cd apps/mobile && node ../../.github/scripts/run-node.mjs tests/*.test.mjs) || code=1
+          (cd apps/web && node ../../.github/scripts/run-node.mjs "src/**/*.test.js") || code=1
+          node .github/scripts/run-node.mjs docs/planning/v4/sdd-gates/*.test.mjs || code=1
+          node .github/scripts/run-node.mjs infra/nginx/*.test.mjs || code=1
+          exit "$code"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: startsWith(matrix.suite, 'live-')
+        with:
+          name: gotrue-v2.197.0
+          path: ${{ github.workspace }}/tmp/s1-auth-portable/ci
+      - name: Locate the compatibility test in the current live inventory
+        if: startsWith(matrix.suite, 'live-')
+        id: compatibility
+        run: |
+          inventory=$(node .github/scripts/run-live.mjs "${SUITE#live-}" --list)
+          node -e 'const {files} = JSON.parse(process.argv[1]); console.log("required=" + files.includes("v4/s3-legacy-release-read.live.test.mjs"))' "$inventory" >> "$GITHUB_OUTPUT"
+      - name: Check out the last production client for the compatibility test
+        if: steps.compatibility.outputs.required == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: c451bd921cfbe5802664c619f9d4133d56754202
+          path: tmp/compatibility-client
+          persist-credentials: false
+      - name: Build the prior client independently
+        if: steps.compatibility.outputs.required == 'true'
+        working-directory: tmp/compatibility-client/apps/web
+        env:
+          VITE_DATA_MODE: API
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/vite build --outDir "$GITHUB_WORKSPACE/apps/web/tmp/s3-integrated/v12-web-dist"
+      - name: Exercise isolated Web, Nest, PostgreSQL and GoTrue
+        if: startsWith(matrix.suite, 'live-')
+        run: |
+          if [[ ! -x /usr/lib/postgresql/17/bin/initdb ]] && ! apt-cache show postgresql-17 >/dev/null 2>&1; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o "$RUNNER_TEMP/pgdg.asc"
+            test "$(gpg --show-keys --with-colons "$RUNNER_TEMP/pgdg.asc" | awk -F: '/^fpr:/ {print $10; exit}')" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+            sudo install -m 0644 "$RUNNER_TEMP/pgdg.asc" /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg openssl postgresql-17
+          export TNM_GOTRUE_DIR="$GITHUB_WORKSPACE/tmp/s1-auth-portable/ci"
+          chmod 700 "$TNM_GOTRUE_DIR/auth"
+          node .github/scripts/run-live.mjs "${SUITE#live-}"
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: ${{ matrix.suite }}
+
+  report:
+    name: Test report
+    needs: [api, web, browser, integration, cloud, extended, promotion, differences, production]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: cases-*
+          path: ${{ runner.temp }}/tnm-input
+      - name: Verify per-file evidence and render HTML
+        if: always()
+        env:
+          TNM_OUTCOMES: ${{ toJSON(needs) }}
+          MODE: ${{ github.ref == 'refs/heads/staging' && 'full' || github.ref == 'refs/heads/main' && 'release' || 'feature' }}
+        run: node .github/scripts/test-report.mjs "$RUNNER_TEMP/tnm-input" "$RUNNER_TEMP/tnm-html" "$MODE"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: TutorNearMe-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tnm-html/TutorNearMe.html
+          if-no-files-found: error
+          retention-days: 30
 
   full:
     name: Full Staging
-    needs: [api, web, browser, integration, cloud]
+    needs: [api, web, browser, integration, cloud, extended, report]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-24.04
     steps:
-      - run: test "$RESULTS" = success/success/success/success/success
+      - run: test "$RESULTS" = success/success/success/success/success/success/success
         env:
-          RESULTS: ${{ needs.api.result }}/${{ needs.web.result }}/${{ needs.browser.result }}/${{ needs.integration.result }}/${{ needs.cloud.result }}
+          RESULTS: ${{ needs.api.result }}/${{ needs.web.result }}/${{ needs.browser.result }}/${{ needs.integration.result }}/${{ needs.cloud.result }}/${{ needs.extended.result }}/${{ needs.report.result }}
 
   promotion:
     name: Staging Release Gate
@@ -246,6 +470,12 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      - name: Prepare per-job results
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tnm-results"
+          echo "TNM_REPORT_DIR=$RUNNER_TEMP/tnm-results" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -261,12 +491,16 @@ jobs:
         env:
           VITE_DATA_MODE: API
         run: |
-          node --test ../../.github/scripts/*.test.mjs
+          node ../../.github/scripts/run-node.mjs ../../.github/scripts/*.test.mjs
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           test "$(cat dist/release.txt)" = "$GITHUB_SHA"
       - name: Verify live HTTPS, secure cookies, catalog and guest restrictions
         run: node --input-type=module -e "import {smokeApi} from './.github/scripts/deploy-vercel.mjs'; await smokeApi()"
+      - uses: ./.github/actions/record-tests
+        if: always()
+        with:
+          suite: main
 
   production:
     name: Deploy tested commit to Vercel and verify production

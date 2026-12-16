@@ -177,7 +177,7 @@ test('TE-E04-01 desktop rejects B, selects A and binds one paid schedule', { tim
         await event.click();
         const dialog = tab.getByRole('dialog');
         const detail = dialog.getByRole('link', { name: /Mở chi tiết lớp học/ });
-        await expect(detail).toHaveAttribute('href', new RegExp(`${lesson.id}$`));
+        await expect(detail).toHaveAttribute('href', tab === page ? `/learner/classes/${requestId}?lesson=${lesson.id}&source=request` : `/tutor/classes/${lesson.id}`);
         await dialog.getByRole('button', { name: /Đóng/ }).click();
         if (index < 3) await tab.getByRole('button', { name: 'Tuần sau' }).click();
       }

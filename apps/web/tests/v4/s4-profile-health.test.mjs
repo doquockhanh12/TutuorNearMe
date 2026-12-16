@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { db, learner, live, post } from './s2-learner-direct-fixture.mjs';
 
 const simulated = process.env.TNM_S4_SIMULATED === '1';
-test('S4 profile: loopback health, authentication and finance policy', { timeout: 120_000 }, async () => {
+test(`S4 profile [${simulated ? 'simulated' : 'original'}]: loopback health, authentication and finance policy`, { timeout: 120_000 }, async () => {
   assert.equal(new URL(live.origin).hostname, '127.0.0.1');
   assert.equal(new URL(live.profile.runtimeDatabaseUrl).hostname, '127.0.0.1');
   const { rows: [identity] } = await db.query("SELECT current_setting('listen_addresses') AS addresses, current_database() AS database");

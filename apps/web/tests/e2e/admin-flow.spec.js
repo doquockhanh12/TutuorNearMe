@@ -3,6 +3,7 @@ import { resetDemo, login } from './demoHelpers.js';
 
 test.describe('Admin Subsystem Flow (E2E)', () => {
   test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await resetDemo(page);
   });
 
@@ -10,11 +11,11 @@ test.describe('Admin Subsystem Flow (E2E)', () => {
     await login(page, 'admin', '/admin/dashboard');
 
     // Verify Admin identity elements
-    await expect(page.locator('.admin-topbar__user')).toContainText('Quản trị viên');
-    await expect(page.locator('.admin-topbar__user')).toContainText('AD');
+    await expect(page.locator('.admin-sidebar__account')).toContainText('Quản trị viên');
+    await expect(page.locator('.admin-sidebar__account').getByRole('img', { name: 'Ảnh đại diện của Quản trị viên' })).toBeVisible();
 
     // Verify Red Logout button is present
-    const logoutBtn = page.locator('.admin-header__logout');
+    const logoutBtn = page.getByRole('button', { name: 'Đăng xuất khỏi quản trị' });
     await expect(logoutBtn).toBeVisible();
 
     // Verify RoleSwitcher is completely removed
@@ -32,6 +33,7 @@ test.describe('Admin Subsystem Flow (E2E)', () => {
     await page.getByRole('link', { name: 'Gia sư' }).click();
     await expect(page).toHaveURL(/\/admin\/tutors$/);
     await expect(page.getByRole('heading', { name: 'Quản lý Gia sư' })).toBeVisible();
+    await page.getByRole('tab', { name: /Danh bạ gia sư/ }).click();
     await expect(page.locator('.admin-record-counter')).toContainText(/Hiển thị \d+ \/ \d+ bản ghi/);
 
     // 3. Users
@@ -56,28 +58,26 @@ test.describe('Admin Subsystem Flow (E2E)', () => {
   test('ADM-E2E-003: Tutor operational drawer opens, shows verification documents, and closes', async ({ page }) => {
     await login(page, 'admin', '/admin/tutors');
 
-    // Switch to "Chờ duyệt" tab
-    await page.getByRole('tab', { name: 'Chờ duyệt' }).click();
-
-    // Click on view detail button on first row
-    const viewBtn = page.locator('.admin-table tbody tr').first().locator('button[title="Xem chi tiết"]');
-    await viewBtn.click();
-
-    // Slide-over drawer should be open
-    const drawer = page.locator('.admin-slideover');
+    await expect(page.getByRole('tab', { name: /Hàng đợi duyệt ẩn danh/ })).toHaveAttribute('aria-selected', 'true');
+    await page.getByTestId('claim-next-blind-tutor-btn').first().click();
+    const dossier = page.getByTestId('blind-dossier-card');
+    await expect(dossier).toBeVisible();
+    await expect(dossier.locator('.admin-verification-docs')).toBeVisible();
+    await dossier.getByRole('button', { name: 'Trả hồ sơ về hàng đợi' }).click();
+    await expect(dossier).toHaveCount(0);
+    await page.getByRole('tab', { name: /Danh bạ gia sư/ }).click();
+    await page.getByRole('button', { name: /Xem chi tiết hồ sơ/ }).first().click();
+    const drawer = page.locator('.admin-slideover__panel');
     await expect(drawer).toBeVisible();
-    await expect(drawer.locator('.admin-verification-docs')).toBeVisible();
-
-    // Close drawer using close button
-    await drawer.locator('.admin-slideover__close').click();
-    await expect(drawer).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(drawer).not.toBeVisible();
   });
 
   test('ADM-E2E-004: Admin Logout button navigates back to /login', async ({ page }) => {
     await login(page, 'admin', '/admin/dashboard');
 
     // Click red logout button
-    await page.locator('.admin-header__logout').click();
+    await page.getByRole('button', { name: 'Đăng xuất khỏi quản trị' }).click();
 
     // Expect to be back at /login
     await expect(page).toHaveURL(/\/login/);

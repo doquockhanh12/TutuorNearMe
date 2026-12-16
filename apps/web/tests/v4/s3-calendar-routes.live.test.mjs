@@ -45,7 +45,7 @@ test('WEB-034 WEB-057 WEB-065 WEB-066 signed desktop calendar routes and guards'
         await event.click();
         const dialog=page.getByRole('dialog');
         const link=dialog.getByRole('link',{name:/Mở chi tiết lớp học/});
-        await expect(link).toHaveAttribute('href',new RegExp(lessons[0].id+'$'));
+        await expect(link).toHaveAttribute('href',role === 'learner' ? `/learner/classes/${requestId}?lesson=${lessons[0].id}&source=request` : `/tutor/classes/${lessons[0].id}`);
         await dialog.getByRole('button',{name:/Đóng/}).click();
         await page.reload(); await expect(page).toHaveURL(new RegExp(target+'$'));
         await expect(event).toHaveCount(1);

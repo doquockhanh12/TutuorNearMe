@@ -4,6 +4,7 @@ import { createDemoState } from '../../src/features/domain/demoDomain.js';
 import { submitAppeal } from '../../src/features/domain/appeals.js';
 
 test.beforeEach(async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   let state;
   if (testInfo.title.startsWith('Admin connected') || testInfo.title.startsWith('User appeal responsive')) {
     state = createDemoState(new Date('2026-10-05T06:00:00+07:00'));
@@ -26,7 +27,8 @@ test('Report history opens both accounts and exposes recorded reports and warnin
   await page.getByRole('button', { name: 'Quay lại đối soát' }).click();
   await page.getByRole('button', { name: 'Lịch sử báo cáo của Hoàng Quang Huy' }).click();
   await expect(page.getByText('Vắng mặt buổi học online không báo trước', { exact: true })).toBeVisible();
-  await expect(page.getByText('4 cảnh cáo đã nhận', { exact: true })).toBeVisible();
+  await expect(page.locator('.admin-history-stat--warn strong')).toHaveText('4');
+  await expect(page.getByRole('region', { name: 'Cảnh cáo đã nhận' }).locator('article')).toHaveCount(4);
 });
 
 test('User evidence-backed appeal persists through admin review and returns to the same user', async ({ page }) => {
@@ -49,7 +51,7 @@ test('User evidence-backed appeal persists through admin review and returns to t
   await dialog.getByLabel('Kết quả xem xét').selectOption('accepted');
   await dialog.getByLabel('Căn cứ / phản hồi').fill('Đã đối chiếu bằng chứng và chấp nhận giải trình.');
   await dialog.getByRole('button', { name: 'Lưu kết quả' }).click();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng xuất khỏi quản trị', exact: true }).click();
   await login(page, 'giabao', '/appeals');
   await expect(page.getByText('Chấp nhận', { exact: true })).toBeVisible();
   await expect(page.getByText('Đã đối chiếu bằng chứng và chấp nhận giải trình.')).toBeVisible();
@@ -65,7 +67,8 @@ test('Suspended account can authenticate only into appeals without entering prod
   await expect(page.getByLabel('Sự cố cần kháng cáo')).toBeVisible();
   await page.goto('/tutor/dashboard');
   await expect(page).toHaveURL(/\/appeals$/);
-  await expect(page.getByText('Phiên này chỉ cho phép gửi và theo dõi kháng cáo.')).toBeVisible();
+  await expect(page.getByText('Bạn có thể xem lịch sử vi phạm, gửi và theo dõi kháng cáo tại đây.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gửi kháng cáo' })).toBeVisible();
 });
 
 test('ADM-REG-001 drawer traps keyboard focus and restores its trigger', async ({ page }) => {
@@ -102,7 +105,7 @@ test('ADM-REG-003 mobile dashboard stays within the viewport without clipping he
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   const heading = page.locator('.admin-approvals .admin-section__heading');
   expect((await heading.boundingBox()).width).toBeLessThanOrEqual(366);
-  await expect(heading.getByRole('link', { name: 'Xem tất cả' })).toBeVisible();
+  await expect(page.locator('.admin-approvals').getByRole('link', { name: /Nhận hồ sơ tiếp theo/ })).toBeVisible();
 });
 
 test('ADM-REG-004 visible dashboard metrics match shared records', async ({ page }) => {
@@ -133,6 +136,7 @@ for (const width of [1440, 1024, 390, 360]) {
     for (const route of ['dashboard', 'tutors', 'users', 'reviews', 'issues', 'appeals']) {
       await page.goto(`/admin/${route}`);
       await expect(page.locator('main h1')).toBeVisible();
+      if (route === 'tutors') await page.getByRole('tab', { name: /Danh bạ gia sư/ }).click();
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath(`${route}-${width}.png`), fullPage: true });
@@ -177,7 +181,7 @@ for (const width of [1440, 1024, 390, 360]) {
 
 test('Learner appeal entry preserves learner navigation and does not expose another account history', async ({ page }) => {
   await login(page, 'minhanh', '/learner/dashboard');
-  await page.getByRole('link', { name: 'Kháng cáo', exact: true }).click();
+  await page.getByRole('link', { name: 'Khiếu nại & Sự cố', exact: true }).click();
   await expect(page).toHaveURL(/\/appeals$/);
   await expect(page.getByRole('heading', { name: 'Kháng cáo', exact: true })).toBeVisible();
   await expect(page.getByText('Chưa có sự cố báo cáo bạn trong dữ liệu hiện có.')).toBeVisible();

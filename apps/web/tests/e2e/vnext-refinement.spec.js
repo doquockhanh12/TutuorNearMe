@@ -28,7 +28,7 @@ test.describe('TutorNearMe vNext — Final Refinement Test Suite', () => {
   // =========================================================================
   test.describe('1. Visual Tokens & Theme Unification', () => {
     test('TOKEN-01: Root CSS tokens define warm coral primary and deprecate legacy indigo', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/?skipIntro=1');
 
       const tokens = await page.evaluate(() => {
         const rootStyle = getComputedStyle(document.documentElement);
@@ -60,10 +60,10 @@ test.describe('TutorNearMe vNext — Final Refinement Test Suite', () => {
 
     test('TOKEN-02: Public Home primary interactive elements use warm coral and not legacy indigo', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto('/');
+      await page.goto('/?skipIntro=1');
 
       // Check primary CTA / header interactive element (e.g. .public-header__blue, .button--primary)
-      const primaryElement = page.locator('.public-header__blue, .button--primary, a.button--primary, .public-btn--blue').first();
+      const primaryElement = page.locator('.public-header__blue, .button--primary, a.button--primary, .public-btn--blue').filter({ visible: true }).first();
       await expect(primaryElement).toBeVisible();
 
       const elStyles = await primaryElement.evaluate((el) => {
@@ -228,7 +228,7 @@ test.describe('TutorNearMe vNext — Final Refinement Test Suite', () => {
       });
 
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto('/');
+      await page.goto('/?skipIntro=1');
       await page.waitForTimeout(500);
 
       // Also check learner search where multiple subject icons load
@@ -241,10 +241,12 @@ test.describe('TutorNearMe vNext — Final Refinement Test Suite', () => {
 
     test('CORAL-02: Coral Bloom icons render with natural dimensions and no container distortion', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto('/');
+      await page.goto('/?skipIntro=1');
 
       // Verify hero illustration
-      const heroIcon = page.locator('.tnm-icon--hero img, .coral-hero-centerpiece img, .tnm-icon img').first();
+      const heroIcon = page.locator('#portal .public-portal-card__image').first();
+      await heroIcon.scrollIntoViewIfNeeded();
+      await heroIcon.evaluate(img => img.decode());
       await expect(heroIcon).toBeVisible();
 
       const heroProps = await heroIcon.evaluate((img) => ({
@@ -256,10 +258,11 @@ test.describe('TutorNearMe vNext — Final Refinement Test Suite', () => {
 
       expect(heroProps.naturalWidth).toBeGreaterThan(0);
       expect(heroProps.naturalHeight).toBeGreaterThan(0);
-      // Aspect ratio must be square (1:1 with <= 15% tolerance)
+      // The portal now uses a landscape illustration. Check the actual asset ratio or CSS fit.
       const heroRatio = heroProps.clientWidth / heroProps.clientHeight;
-      expect(heroRatio).toBeGreaterThanOrEqual(0.85);
-      expect(heroRatio).toBeLessThanOrEqual(1.15);
+      const fit = await heroIcon.evaluate(img => getComputedStyle(img).objectFit);
+      const distortion = Math.abs(heroRatio / (heroProps.naturalWidth / heroProps.naturalHeight) - 1);
+      expect(distortion <= 0.15 || ['contain', 'cover', 'scale-down'].includes(fit)).toBe(true);
 
       // Check card icons in learner search
       await login(page, 'minhanh', '/learner/search');

@@ -12,6 +12,8 @@ import { linkedEscrow, settleEscrow, accountForTutor, profileForTutor, threadHas
 import {
   syncFourWeekCoursesWithLessons,
   confirmSessionCompletion,
+  learnerCompletionWindow,
+  validLocalFile,
   confirmCourseCompletion,
   reportSessionAbsence,
   acknowledgeSessionAbsence,
@@ -336,18 +338,44 @@ export function addLearnerRequest(state, user, values, now = new Date()) {
   const tutor = state.profiles.find((p) => p.id === values.tutorId);
   if (user?.role !== 'learner' || !tutor) return { error: 'Đăng nhập người học và chọn hồ sơ gia sư hợp lệ.' };
   if (!values.subjects?.length || !values.levels?.length || !values.formats?.length || !values.goal?.trim() || (values.formats.includes('Tại nhà') && !values.areas?.length)) return { error: 'Vui lòng hoàn thành các lựa chọn trước khi gửi.' };
-  const proposals = values.proposals || [];
-  if (!proposals.length || proposals.some((p, index) => {
+  const selected = values.proposals || [];
+  const offering = (state.tutorOfferings || []).find(item => item.id === values.offeringId && item.tutorId === tutor.id && item.published !== false && (item.moderationStatus || 'approved') === 'approved');
+  if (values.offeringId && !offering) return { error: 'Lớp dạy đã thay đổi hoặc không còn mở.' };
+  let proposals = selected;
+  let selectedWeekly = null;
+  if (offering && selected.every(item => item.id && Number.isInteger(item.weekday) && typeof item.startsAt === 'string')) {
+    const allowed = (offering.weeklySlots || []).map(slot => normalizeSlotEntry(slot));
+    const duration = offering.sessionMinutes;
+    const keys = new Set();
+    selectedWeekly = selected.map(item => {
+      const [hour, minute] = item.startsAt.split(':').map(Number);
+      const start = hour * 60 + minute, weekday = item.weekday % 7;
+      const match = allowed.find(slot => slot.dayOfWeek === weekday && slot.start === start && slot.end - slot.start === duration);
+      const key = weekday + ':' + start;
+      if (!match || keys.has(key) || item.end - item.start !== duration) return null;
+      keys.add(key); return match;
+    });
+    if (!selectedWeekly.length || selectedWeekly.some(item => !item)) return { error: 'Lịch đã chọn không thuộc lớp dạy này.' };
+    const today = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+    const day = new Date(today + 'T00:00:00Z').getUTCDay();
+    proposals = selectedWeekly.map(slot => {
+      let delta = (slot.dayOfWeek - day + 7) % 7;
+      let date = addDaysToDateKey(today, delta);
+      if (Date.parse(date + 'T00:00:00+07:00') + slot.start * 60000 <= now.getTime()) date = addDaysToDateKey(date, 7);
+      return { date, start: slot.start, end: slot.end };
+    });
+  } else if (!proposals.length || proposals.some((p, index) => {
     const schedule = selectPublicTutorSchedule(state, tutor, weekDates(0, new Date(p.date + 'T12:00:00')), tutor.sessionMinutes);
-    return !isFutureSession(p, now) || !isValidProposal(p, schedule.ranges, schedule.sessionMinutes, proposals.slice(0, index));
+    const duration = offering?.sessionMinutes ?? schedule.sessionMinutes;
+    return !isFutureSession(p, now) || !isValidProposal(p, schedule.ranges, duration, proposals.slice(0, index));
   })) return { error: 'Buổi học đã qua hoặc lịch rảnh đã thay đổi. Vui lòng chọn lại.' };
   let number = state.nextRequestNumber;
   while (state.requests.some((r) => r.id === 'request-' + number)) number++;
   const id = 'request-' + number;
-  const fourWeek = buildFourWeekBinding(values, { fallbackProposals: proposals });
-  const request = normalizeRequest({ ...structuredClone(values), ...fourWeek, id, learnerId: user.id, learner: user.fullName,
-    status: 'pending', received: 'Vừa gửi', area: values.areas?.join(', ') || values.format,
-    sessionFee: tutor.price });
+  const fourWeek = buildFourWeekBinding({ ...values, ...(selectedWeekly ? { weeklySlots: selectedWeekly } : {}) }, { fallbackProposals: proposals });
+  const request = normalizeRequest({ ...structuredClone(values), ...fourWeek, proposals, id, learnerId: user.id, learner: user.fullName,
+    status: 'pending', createdAt: now.toISOString(), funding: { consentStatus: 'awaiting_tutor', fundingStatus: 'unfunded' }, received: 'Vừa gửi', area: values.areas?.join(', ') || values.format,
+    sessionFee: offering?.price ?? tutor.price });
   return { id, state: { ...state, nextRequestNumber: number + 1, requests: [...state.requests, request] } };
 }
 export const defaultSubjects = canonicalDemoData.subjects;
@@ -1329,51 +1357,46 @@ function attachFourWeekCourseRecord(nextState, { courseId, requestId = null, cla
     fourWeekCourses: nextCourses,
   };
 }
+function demoRequestSnapshot(request) {
+  return JSON.stringify({ offeringId: request.offeringId, tutorId: request.tutorId, learnerId: request.learnerId,
+    fee: request.sessionFee, totalSessions: request.totalSessions, weeklySlots: request.weeklySlots,
+    format: request.format });
+}
 export function decideRequest(state, id, status, tutorId, now = new Date()) {
   const request = state.requests.find((r) => r.id === id && r.tutorId === tutorId);
   if (!request || request.status !== 'pending') return { error: 'Yêu cầu này không còn chờ phản hồi hoặc không thuộc gia sư.' };
   if (status === 'accepted') {
-    const result = acceptanceResult(state, id);
-    if (!result || result.error || !result.state) return result;
-    const prevLessonIds = new Set((state.lessons || []).map((l) => l.id));
-    const createdLessons = (result.state.lessons || []).filter((l) => !prevLessonIds.has(l.id));
-    const acceptedReq = (result.state.requests || []).find((r) => r.id === id) || request;
-    const connectedAt = acceptedReq.connectedAt || localDateKey(now);
-    return {
-      ...result,
-      state: attachFourWeekCourseRecord(result.state, {
-        courseId: `course-${id}`,
-        requestId: id,
-        classPostId: acceptedReq.classPostId || null,
-        entity: acceptedReq,
-        createdLessons,
-        connectedAt,
-      }),
-    };
+    if (request.funding?.consentStatus === 'approved') return { state };
+    const created = Date.parse(request.createdAt);
+    const firstStart = Math.min(...(request.proposals || []).map(slot => Date.parse(slot.date + 'T00:00:00+07:00') + slot.start * 60000));
+    const nowMs = now.getTime();
+    if (!Number.isFinite(created) || !Number.isFinite(firstStart) || !Number.isFinite(nowMs) ||
+        nowMs >= Math.min(created + 24 * 3600000, firstStart)) return { error: 'Yêu cầu đã hết hạn hoặc thiếu thời hạn chấp thuận.' };
+    const fundingDeadline = Math.min(nowMs + 24 * 3600000, firstStart);
+    return { state: { ...state, requests: state.requests.map(item => item.id === id ? { ...item,
+      funding: { ...item.funding, consentStatus: 'approved', fundingStatus: 'unfunded',
+        consentDeadline: new Date(Math.min(created + 24 * 3600000, firstStart)).toISOString(),
+        fundingRequestedAt: now.toISOString(), fundingDeadline: new Date(fundingDeadline).toISOString(),
+        contractSnapshot: demoRequestSnapshot(item) } } : item) } };
   }
   if (status !== 'rejected') return { error: 'Trạng thái không hợp lệ.' };
-  return { state: { ...state, requests: state.requests.map((r) => r.id === id ? { ...r, status } : r) } };
+  let next = state;
+  if (request.funding?.fundingStatus === 'reserved') {
+    next = refundEscrowLesson(state, request.funding.escrowId, undefined, 'Yêu cầu bị từ chối');
+    if (next === state) return { error: 'Chưa thể hoàn khoản giữ học phí.' };
+  }
+  return { state: { ...next, requests: next.requests.map(r => r.id === id ? { ...r, status,
+    ...(r.funding?.fundingStatus === 'reserved' ? { funding: { ...r.funding, fundingStatus: 'refunded' } } : {}) } : r) } };
 }
 export const respondMatchRequest = decideRequest;
 export const canCompleteLesson = (lesson) => ['confirmed', 'upcoming', 'ongoing'].includes(lesson?.status);
 export function completeDomainLesson(state, tutorId, id) {
   const lesson = state.lessons.find(l => l.id === id && l.tutorId === tutorId && canCompleteLesson(l));
   if (!lesson) return state;
-  const nowIso = new Date().toISOString();
-  const escrow = linkedEscrow(state, id);
-  const next = escrow ? settleEscrow(state, escrow.id, { lessonId: id }) : state;
-  const updatedLessons = next.lessons.map(l => l.id === id ? {
-    ...l,
-    status: 'completed',
-    completedAt: l.completedAt || nowIso,
-    tutorCompleted: true,
-    tutorConfirmedCompletedAt: l.tutorConfirmedCompletedAt || nowIso,
-  } : l);
-  return {
-    ...next,
-    lessons: updatedLessons,
-    fourWeekCourses: syncFourWeekCoursesWithLessons(next.fourWeekCourses, updatedLessons),
-  };
+  const actorId = accountForTutor(state, tutorId);
+  const actor = state.users.find(user => user.id === actorId && user.role === 'tutor');
+  if (!actor) return state;
+  return confirmSessionCompletion(state, actor, id).state || state;
 }
 
 export function approveTutor(state, tutorId) {
@@ -1871,8 +1894,23 @@ export function depositToWallet(state, accountId, amount, paymentMethod = 'vietq
   };
 }
 
-export function holdEscrowDeposit(state, { learnerId, tutorId, amount, classPostId, lessonId, subject, sessionCount, feePerSession }) {
+export function holdEscrowDeposit(state, { learnerId, tutorId, amount, classPostId, lessonId, lessonIds, subject, sessionCount, feePerSession }) {
   if (!state || !learnerId || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return { error: 'Dữ liệu cọc không hợp lệ.' };
+  if (lessonIds !== undefined) {
+    const ids = Array.isArray(lessonIds) ? lessonIds : [];
+    const lessons = ids.map(id => (state.lessons || []).find(lesson => lesson.id === id));
+    if (!Number.isInteger(sessionCount) || sessionCount < 1 || ids.length !== sessionCount ||
+        new Set(ids).size !== ids.length || !Number.isSafeInteger(feePerSession) || feePerSession <= 0 ||
+        Number(amount) !== sessionCount * feePerSession || lessons.some(lesson => !lesson ||
+          lesson.learnerId !== learnerId || accountForTutor(state, lesson.tutorId) !== accountForTutor(state, tutorId) ||
+          lesson.sessionFee !== feePerSession || lesson.totalSessions !== sessionCount ||
+          !lesson.courseId || lesson.courseId !== lessons[0]?.courseId ||
+          (classPostId && lesson.classPostId !== classPostId)) ||
+        (state.escrowTransactions || []).some(escrow => escrow.status === 'held' &&
+          ids.some(id => escrow.lessonId === id || escrow.lessonIds?.includes(id)))) {
+      return { error: 'Không đủ thông tin lớp và học phí để giữ ký quỹ.' };
+    }
+  }
   const currentWallets = state.wallets || {};
   const learnerWallet = currentWallets[learnerId] || { accountId: learnerId, availableBalance: 0, escrowBalance: 0, ledger: [] };
   if ((learnerWallet.availableBalance || 0) < amount) {
@@ -1899,13 +1937,14 @@ export function holdEscrowDeposit(state, { learnerId, tutorId, amount, classPost
     id: escrowId,
     classPostId: classPostId || null,
     lessonId: lessonId || null,
+    ...(lessonIds ? { lessonIds: [...lessonIds] } : {}),
     learnerId,
     tutorId,
     subject: subject || 'Buổi học',
     amount: Number(amount),
     sessionCount: sessionCount || 1,
     feePerSession: feePerSession || Number(amount),
-    platformFeePercent: state.systemSettings?.platformFeePercent || 10,
+    platformFeePercent: state.systemSettings?.platformFeePercent ?? null,
     status: 'held',
     heldAt: nowIso,
     disbursedAt: null,
@@ -1924,9 +1963,160 @@ export function holdEscrowDeposit(state, { learnerId, tutorId, amount, classPost
   };
 }
 
-export function disburseEscrowLesson(state, escrowId) {
-  return settleEscrow(state, escrowId);
+// Closeout is intentionally conservative for old Demo records: a legacy hold
+// without a complete class binding, dated materials and fee snapshot cannot
+// establish the conditions for release.
+export function disburseEscrowLesson(state, escrowId, now = new Date()) {
+  const escrow = (state.escrowTransactions || []).find(item => item.id === escrowId && item.status === 'held');
+  const nowMs = now instanceof Date ? now.getTime() : NaN;
+  if (!escrow || !Number.isFinite(nowMs) || !Number.isInteger(escrow.sessionCount) || escrow.sessionCount < 1 ||
+      !Array.isArray(escrow.lessonIds) || escrow.lessonIds.length !== escrow.sessionCount ||
+      new Set(escrow.lessonIds).size !== escrow.sessionCount || !Number.isSafeInteger(escrow.feePerSession) ||
+      escrow.feePerSession <= 0 || escrow.amount !== escrow.feePerSession * escrow.sessionCount ||
+      !Number.isFinite(escrow.platformFeePercent) || escrow.platformFeePercent < 0 || escrow.platformFeePercent > 100 ||
+      (escrow.settlements || []).length || (state.wallets?.[escrow.learnerId]?.escrowBalance || 0) < escrow.amount ||
+      !(state.wallets?.[escrow.learnerId]?.ledger || []).some(tx => tx.type === 'escrow_hold' && tx.refId === escrowId && tx.amount === -escrow.amount)) return state;
+
+  const lessons = escrow.lessonIds.map(id => (state.lessons || []).find(item => item.id === id));
+  if (lessons.some(item => !item)) return state;
+  lessons.sort((a, b) => a.sessionIndex - b.sessionIndex);
+  const courseId = lessons[0].courseId;
+  if (!courseId || (state.lessons || []).filter(item => item.courseId === courseId).length !== escrow.sessionCount ||
+      !Number.isFinite(Date.parse(escrow.heldAt)) || lessons.some((lesson, index) => {
+    const window = learnerCompletionWindow(state, lesson);
+    const confirmation = Date.parse(lesson.learnerConfirmedCompletedAt);
+    const start = Date.parse(lesson.date + 'T00:00:00+07:00') + lesson.start * 60000;
+    const materials = lesson.materials || [];
+    const nextStart = index + 1 < lessons.length
+      ? Date.parse(lessons[index + 1].date + 'T00:00:00+07:00') + lessons[index + 1].start * 60000
+      : window?.opensAt + 24 * 3600000;
+    return lesson.courseId !== courseId || lesson.sessionIndex !== index + 1 || lesson.totalSessions !== escrow.sessionCount ||
+      lesson.learnerId !== escrow.learnerId || accountForTutor(state, lesson.tutorId) !== accountForTutor(state, escrow.tutorId) ||
+      lesson.sessionFee !== escrow.feePerSession || lesson.status !== 'completed' || !lesson.learnerConfirmed ||
+      !window || !Number.isFinite(start) || Date.parse(escrow.heldAt) >= start || !Number.isFinite(nextStart) || nowMs < nextStart ||
+      !Number.isFinite(confirmation) || confirmation < window.opensAt || confirmation >= window.deadline ||
+      !materials.some(file => file.kind === 'main' && validLocalFile(file) &&
+        file.uploadedBy === accountForTutor(state, escrow.tutorId) && Date.parse(file.readyAt) < start) ||
+      materials.some(file => !['main', 'supplement'].includes(file.kind) || !validLocalFile(file) ||
+        file.uploadedBy !== accountForTutor(state, escrow.tutorId) || !Number.isFinite(Date.parse(file.readyAt)) ||
+        Date.parse(file.readyAt) >= (file.kind === 'main' ? start : nextStart));
+  })) return state;
+
+  // Disputes are linked through the issue in the Demo store. Unknown or open
+  // disputes fail closed instead of inventing a resolution or penalty.
+  const issues = (state.issues || []).filter(issue => issue.relatedClassPostId === escrow.classPostId && escrow.classPostId ||
+    issue.classPostId === escrow.classPostId && escrow.classPostId ||
+    escrow.lessonIds.includes(issue.lessonId) || escrow.lessonIds.includes(issue.relatedLessonId));
+  if (issues.length || (state.appeals || []).some(appeal => issues.some(issue => issue.id === appeal.issueId))) return state;
+
+  if (!escrow.classCloseoutAt) {
+    const stamp = now.toISOString();
+    return { ...state, escrowTransactions: state.escrowTransactions.map(item =>
+      item.id === escrowId ? { ...item, classCloseoutAt: stamp } : item),
+      fourWeekCourses: (state.fourWeekCourses || []).map(course =>
+        course.id === courseId && !course.classCloseoutAt ? { ...course, classCloseoutAt: stamp } : course) };
+  }
+  const closeout = Date.parse(escrow.classCloseoutAt);
+  if (!Number.isFinite(closeout) || nowMs < closeout + 24 * 3600000) return state;
+  return settleEscrow(state, escrowId, { now });
 }
+
+// Reserve and schedule are separate Demo transitions. Neither treats Tutor
+// consent as a booking; all financial mutations remain in the local store.
+export function fundDemoDirectRequest(state, actor, requestId, now = new Date()) {
+  const request = (state.requests || []).find(item => item.id === requestId && item.learnerId === actor?.id);
+  if (!request || actor?.role !== 'learner' || actor.status === 'suspended' || actor.appealOnly) return { error: 'Không thể giữ học phí cho yêu cầu này.' };
+  if (['reserved', 'bound'].includes(request.funding?.fundingStatus)) return { ok: true, state, escrowId: request.funding.escrowId };
+  const deadline = Date.parse(request.funding?.fundingDeadline);
+  if (request.status !== 'pending' || request.funding?.consentStatus !== 'approved' ||
+      !Number.isFinite(deadline) || !Number.isFinite(now.getTime()) || now.getTime() >= deadline ||
+      !request.funding.contractSnapshot || request.funding.contractSnapshot !== demoRequestSnapshot(request)) return { error: 'Chưa có chấp thuận hoặc thời hạn giữ học phí hợp lệ.' };
+  const offering = (state.tutorOfferings || []).find(item => item.id === request.offeringId && item.tutorId === request.tutorId);
+  const offeredSlots = (offering?.weeklySlots || []).map(slot => normalizeSlotEntry(slot));
+  if (!offering || offering.published === false || (offering.moderationStatus || 'approved') !== 'approved' ||
+      Number(offering.price) !== request.sessionFee || !(request.weeklySlots || []).every(slot =>
+        offeredSlots.some(offered => offered.dayOfWeek === slot.dayOfWeek && offered.start === slot.start && offered.end === slot.end))) {
+    return { error: 'Điều kiện lớp đã thay đổi. Vui lòng tạo yêu cầu mới.' };
+  }
+  const count = request.weeklySlots?.length * 4;
+  const fee = request.sessionFee;
+  if (!request.offeringId || !Number.isSafeInteger(count) || count < 4 || request.totalSessions !== count ||
+      !Number.isSafeInteger(fee) || fee <= 0 || !Number.isSafeInteger(fee * count)) return { error: 'Chưa đủ thông tin học phí và lịch của lớp.' };
+  const held = holdEscrowDeposit(state, { learnerId: actor.id, tutorId: request.tutorId, amount: fee * count,
+    subject: request.subject, sessionCount: count, feePerSession: fee });
+  if (!held.state) return held;
+  const funding = { ...request.funding, fundingStatus: 'reserved', escrowId: held.escrowId,
+    reservedAt: now.toISOString(), batchReadyAt: new Date(now.getTime() + 1000).toISOString() };
+  return { ok: true, escrowId: held.escrowId, state: { ...held.state,
+    requests: held.state.requests.map(item => item.id === requestId ? { ...item, funding } : item),
+    escrowTransactions: held.state.escrowTransactions.map(item => item.id === held.escrowId ? { ...item, requestId } : item) } };
+}
+
+export function processDemoSchedulingBatches(state, now = new Date()) {
+  const nowMs = now instanceof Date ? now.getTime() : NaN;
+  if (!Number.isFinite(nowMs)) return state;
+  return (state.requests || []).filter(request => request.status === 'pending' && request.funding?.fundingStatus === 'reserved' &&
+      Number.isFinite(Date.parse(request.funding.batchReadyAt)) && Date.parse(request.funding.batchReadyAt) <= nowMs)
+    .reduce((current, pending) => {
+      const request = current.requests.find(item => item.id === pending.id);
+      const escrow = current.escrowTransactions.find(item => item.id === request.funding.escrowId && item.requestId === request.id && item.status === 'held');
+      const slots = request.weeklySlots || [], count = slots.length * 4, fee = request.sessionFee;
+      const expired = !Number.isFinite(Date.parse(request.funding.fundingDeadline)) || nowMs >= Date.parse(request.funding.fundingDeadline);
+      const changed = !request.funding.contractSnapshot || request.funding.contractSnapshot !== demoRequestSnapshot(request);
+      if (escrow && (expired || changed)) {
+        const refunded = refundEscrowLesson(current, escrow.id, escrow.amount, expired ? 'Yêu cầu hết hạn' : 'Điều kiện lớp đã thay đổi');
+        if (refunded === current) return current;
+        return { ...refunded, requests: refunded.requests.map(item => item.id === request.id ? { ...item,
+          status: expired ? 'expired' : 'schedule_conflict', funding: { ...item.funding, fundingStatus: 'refunded' } } : item) };
+      }
+      // Competing candidates require the optimizer; this Demo reducer must not
+      // greedily select one or treat missing travel calculations as feasible.
+      if (current.requests.filter(item => item.tutorId === request.tutorId && item.status === 'pending' && item.funding?.fundingStatus === 'reserved').length !== 1 ||
+          !/online|trực tuyến/i.test(request.format || '')) return current;
+      if (!escrow || !count || request.totalSessions !== count || escrow.sessionCount !== count ||
+          escrow.learnerId !== request.learnerId || escrow.tutorId !== request.tutorId ||
+          escrow.amount !== count * fee || escrow.feePerSession !== fee || (escrow.settlements || []).length ||
+          !(current.wallets?.[request.learnerId]?.ledger || []).some(tx => tx.type === 'escrow_hold' && tx.refId === escrow.id && tx.amount === -escrow.amount)) return current;
+      const today = new Date(nowMs + 7 * 3600000).toISOString().slice(0, 10);
+      const day = new Date(today + 'T00:00:00Z').getUTCDay();
+      const sessions = [];
+      for (const slot of slots) {
+        if (!Number.isInteger(slot.dayOfWeek) || slot.dayOfWeek < 0 || slot.dayOfWeek > 6 || !Number.isInteger(slot.start) ||
+            !Number.isInteger(slot.end) || slot.start < 0 || slot.end > 1440 || slot.start >= slot.end) return current;
+        let date = addDaysToDateKey(today, (slot.dayOfWeek - day + 7) % 7);
+        if (Date.parse(date + 'T00:00:00+07:00') + slot.start * 60000 <= nowMs) date = addDaysToDateKey(date, 7);
+        for (let week = 0; week < 4; week++) sessions.push({ date: addDaysToDateKey(date, week * 7), start: slot.start, end: slot.end });
+      }
+      sessions.sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+      const overlaps = (a, b) => a.date === b.date && a.start < b.end && b.start < a.end;
+      // Even online lessons can require travel when the participant changes
+      // location. Without verified routing, any same-day commitment is unknown.
+      if (sessions.some(lesson => current.lessons.some(item => item.status !== 'cancelled' && item.date === lesson.date &&
+        (item.learnerId === request.learnerId || accountForTutor(current, item.tutorId) === accountForTutor(current, request.tutorId))))) return current;
+      const conflicted = sessions.some((lesson, index) => sessions.slice(0, index).some(item => overlaps(item, lesson)) ||
+        current.lessons.some(item => item.status !== 'cancelled' &&
+          (item.learnerId === request.learnerId || accountForTutor(current, item.tutorId) === accountForTutor(current, request.tutorId)) && overlaps(item, lesson)));
+      // An overlapping first candidate may still have a later feasible start.
+      // Leave it pending until a solver can establish the final outcome.
+      if (conflicted) return current;
+      const courseId = 'course-' + request.id;
+      if ((current.fourWeekCourses || []).some(course => course.id === courseId)) return current;
+      const lessons = sessions.map((slot, index) => ({ ...slot, id: courseId + '-lesson-' + (index + 1),
+        courseId, requestId: request.id, tutorId: request.tutorId, learnerId: request.learnerId, learner: request.learner,
+        subject: request.subject, sessionFee: fee, sessionIndex: index + 1, totalSessions: count,
+        durationWeeks: 4, sessionsPerWeek: slots.length, weeklySlots: structuredClone(slots),
+        format: request.format, place: request.area, status: 'confirmed', escrowId: escrow.id }));
+      const course = { id: courseId, requestId: request.id, tutorId: request.tutorId, learnerId: request.learnerId,
+        weeklySlots: structuredClone(slots), totalSessions: count, durationWeeks: 4, sessionsPerWeek: slots.length,
+        completedSessions: 0, courseStatus: 'upcoming', lessons: structuredClone(lessons) };
+      return { ...current, lessons: [...current.lessons, ...lessons],
+        availability: subtractLessons(current.availability, lessons), fourWeekCourses: [...(current.fourWeekCourses || []), course],
+        requests: current.requests.map(item => item.id === request.id ? { ...item, status: 'accepted', courseId,
+          funding: { ...item.funding, fundingStatus: 'bound' } } : item),
+        escrowTransactions: current.escrowTransactions.map(item => item.id === escrow.id ? { ...item, lessonIds: lessons.map(lesson => lesson.id) } : item) };
+    }, state);
+}
+
 export function refundEscrowLesson(state, escrowId, refundAmount, reason) {
   const escrow = state.escrowTransactions.find(e => e.id === escrowId && e.status === 'held');
   if (!escrow || !Number.isFinite(escrow.amount) || escrow.amount <= 0) return state;

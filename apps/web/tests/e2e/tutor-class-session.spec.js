@@ -240,13 +240,14 @@ test.describe('Tutor Class Session & Interactive Timeline Specs', () => {
     ).toBeVisible();
 
     // Chia sẻ buổi dạy
+    await page.context().grantPermissions(['clipboard-write'], { origin: new URL(page.url()).origin });
     await page
       .getByRole('button', { name: 'Chia sẻ buổi dạy', exact: true })
       .click();
     await expect(
       page
         .getByRole('status')
-        .filter({ hasText: 'Đã sao chép liên kết chia sẻ buổi dạy' }),
+        .filter({ hasText: 'Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.' }),
     ).toBeVisible();
 
     // Check-out ra về

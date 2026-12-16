@@ -42,7 +42,7 @@ import { timeLabel, localDateKey } from '../../data/tutorSchedule.js';
 import { canonicalShortFallbackPdfDataUrl } from '../../data/canonicalDemoData.js';
 import { sessionStatusMeta, formatCleanSessionTitle } from '../domain/statusMetadata.js';
 import { resolveEffectiveLessonStatus } from '../domain/demoDomain.js';
-import { selectSessionReviews } from '../domain/learning.js';
+import { learnerCompletionWindow, selectSessionReviews } from '../domain/learning.js';
 import SosHoldButton from './SosHoldButton.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
 import ClassRenewalPanel from '../classes/ClassRenewalPanel.jsx';
@@ -169,6 +169,12 @@ function noteFailure(result, fallback) {
 export default function TutorClassDetail() {
   const { id } = useParams();
   const apiMode = isApiMode();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (apiMode) return undefined;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [apiMode]);
   const {
     tutorId,
     lessons,
@@ -273,9 +279,9 @@ export default function TutorClassDetail() {
     () =>
       (resolvedGroup?.lessons || []).map((lesson) => ({
         ...lesson,
-        status: resolveEffectiveLessonStatus(lesson),
+        status: resolveEffectiveLessonStatus(lesson, new Date(nowMs)),
       })),
-    [resolvedGroup],
+    [resolvedGroup, nowMs],
   );
 
   const resolveDefaultLessonIndex = (list, routeId) => {
@@ -307,6 +313,7 @@ export default function TutorClassDetail() {
 
   // Two-way completion & inline review state
   const [completionBusy, setCompletionBusy] = useState(false);
+  const [materialKind, setMaterialKind] = useState('main');
   const [tutorReviewRating, setTutorReviewRating] = useState(5);
   const [tutorReviewNote, setTutorReviewNote] = useState('');
   const [tutorReviewBusy, setTutorReviewBusy] = useState(false);
@@ -464,6 +471,8 @@ export default function TutorClassDetail() {
     await saveLessonLearningRecord(currentLesson.id, patch);
   };
 
+  const demoCompletionWindow = apiMode ? null : learnerCompletionWindow({lessons}, currentLesson);
+  const canSubmitDemoCompletion = Boolean(demoCompletionWindow && nowMs >= demoCompletionWindow.opensAt && nowMs < demoCompletionWindow.deadline);
   const isFutureLesson = ['upcoming', 'scheduled', 'pending'].includes(
     currentLesson.status,
   );
@@ -503,7 +512,6 @@ export default function TutorClassDetail() {
     if (isCourseReadOnly) return;
     const file = e.target.files?.[0];
     if (!file) return;
-    const rawDataUrl = await readFileAsDataUrl(file);
     const allowedTypes = [
       'image/png',
       'image/jpeg',
@@ -511,24 +519,35 @@ export default function TutorClassDetail() {
       'application/pdf',
       'text/plain',
     ];
-    const safeType = allowedTypes.includes(file.type)
-      ? file.type
-      : 'application/pdf';
+    if (!allowedTypes.includes(file.type) || file.size <= 0 || file.size > 500 * 1024) {
+      setErrorMessage('Chọn tệp PDF, TXT hoặc ảnh PNG/JPEG/WEBP không quá 500 KB.');
+      e.target.value = '';
+      return;
+    }
+    const rawDataUrl = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+    if (typeof rawDataUrl !== 'string' || !rawDataUrl.startsWith(`data:${file.type};base64,`)) {
+      setErrorMessage('Không đọc được tệp. Vui lòng chọn lại tài liệu.');
+      e.target.value = '';
+      return;
+    }
     const newMaterial = {
       name: file.name,
-      type: safeType,
-      dataUrl:
-        typeof rawDataUrl === 'string' &&
-        rawDataUrl.startsWith(`data:${safeType};base64,`)
-          ? rawDataUrl
-          : canonicalShortFallbackPdfDataUrl,
-      size: file.size || 102400,
+      type: file.type,
+      dataUrl: rawDataUrl,
+      size: file.size,
+      kind: materialKind,
     };
     const updatedMaterials = [
       ...(currentLesson.materials || []),
       newMaterial,
     ];
-    await updateCurrentLesson({ materials: updatedMaterials });
+    const result = await saveLessonLearningRecord(currentLesson.id, { materials: updatedMaterials });
+    if (result?.error) { setErrorMessage(result.error); e.target.value = ''; return; }
     setStatusMessage(`Đã tải lên tài liệu học tập: "${file.name}"`);
     e.target.value = '';
   };
@@ -830,13 +849,15 @@ export default function TutorClassDetail() {
     setSafetyActionNotice('Đã ghi nhận Check-out ra về an toàn sau buổi dạy.');
   };
 
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(
-        `[TutorNearMe] Buổi dạy an toàn ${currentLesson.subject} - Ngày ${dateLabel(currentLesson.date)} tại ${currentLesson.place || 'Điểm dạy'}. Mã buổi: ${currentLesson.id}`,
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `[TutorNearMe] Buổi dạy an toàn ${currentLesson.subject} - Ngày ${dateLabel(currentLesson.date)}. Mã buổi: ${currentLesson.id}`,
       );
+      setSafetyActionNotice('Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.');
+    } catch {
+      setSafetyActionNotice('Chưa sao chép được thông tin buổi dạy. Vui lòng kiểm tra quyền truy cập bộ nhớ tạm của trình duyệt.');
     }
-    setSafetyActionNotice('Đã sao chép liên kết chia sẻ buổi dạy an toàn cho người thân.');
   };
 
   const handleSos = () => {
@@ -851,7 +872,7 @@ export default function TutorClassDetail() {
         // ignore
       }
     }
-    setSafetyActionNotice('Tín hiệu SOS khẩn cấp đã được gửi tới hệ thống hỗ trợ TutorNearMe.');
+    setSafetyActionNotice('Đã ghi nhận tín hiệu SOS trên thiết bị. Không có SMS hoặc vị trí được gửi đi.');
   };
 
   return (
@@ -1356,7 +1377,7 @@ export default function TutorClassDetail() {
                     </div>
                   </div>
 
-                  {!tutorConfirmed && !isCourseReadOnly && !['absent', 'no_show'].includes(currentLesson.status) && (
+                  {!tutorConfirmed && !isCourseReadOnly && !['absent', 'no_show'].includes(currentLesson.status) && (apiMode || canSubmitDemoCompletion) && (
                     <div className="tutor-completion-action-row">
                       <button
                         type="button"
@@ -1570,6 +1591,11 @@ export default function TutorClassDetail() {
               {/* Form upload tài liệu */}
               {!isCourseReadOnly && (
                 <div className="tutor-upload-material-box">
+                  <label htmlFor="tutor-material-kind">Loại tài liệu</label>
+                  <select id="tutor-material-kind" value={materialKind} onChange={(event) => setMaterialKind(event.target.value)}>
+                    <option value="main">Tài liệu chính</option>
+                    <option value="supplement">Tài liệu bổ sung</option>
+                  </select>
                   <label
                     htmlFor="tutor-material-upload-input"
                     className="tutor-upload-btn"
@@ -1584,7 +1610,7 @@ export default function TutorClassDetail() {
                     className="tutor-sr-only"
                   />
                   <span className="tutor-upload-hint">
-                    Hỗ trợ PDF, DOCX, TXT, hình ảnh (tối đa 500 KB)
+                    Hỗ trợ PDF, TXT, PNG, JPEG, WEBP (tối đa 500 KB)
                   </span>
                 </div>
               )}

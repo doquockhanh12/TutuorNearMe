@@ -13,7 +13,7 @@ const level = 'Bậc học tin lớp tổng hợp';
 const fee = '180000';
 const contexts = [];
 const nativeFetch = globalThis.fetch;
-let live, browser, owner, other, tutor, disciplineId, levelId;
+let live, browser, owner, other, tutor, disciplineId, levelId, retryOwner;
 
 before(async () => {
   globalThis.fetch = (input, options) => {
@@ -61,6 +61,15 @@ async function openAccount(account, role) {
   return { account, context, page, headers, errors };
 }
 
+async function publicationRetryActor() {
+  // Keep retry scenarios on an independent actor without overloading the login or publication limits.
+  retryOwner ??= await openAccount(
+    await seedAccount(live.profile.operator, 'learner', 'Học viên thử lại đăng tin tổng hợp', 479),
+    'learner',
+  );
+  return retryOwner;
+}
+
 async function mutationHeaders(actor) {
   const token = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
   expect(token.status()).toBe(200);
@@ -103,9 +112,7 @@ test('LRN-15 a committed class survives a lost response, F5, and retry from a se
     return modal.getByRole('button', { name: 'Xác nhận & Đăng tin ngay' });
   }
   const isClassPost = request => request.method() === 'POST' && new URL(request.url()).pathname === classes;
-  // Keep this actual submission outside the actor's moderation budget tested by later cases.
-  const retryAccount = await seedAccount(live.profile.operator, 'learner', 'Học viên thử lại đăng tin tổng hợp', 479);
-  const { page, context } = await openAccount(retryAccount, 'learner');
+  const { page, context, account: retryAccount } = await publicationRetryActor();
   await page.goto('/learner/post-class');
   const firstSubmit = await review(page);
   let release;
@@ -156,7 +163,7 @@ test('LRN-15 a committed class survives a lost response, F5, and retry from a se
     await expect(second).toHaveURL(url => url.pathname === '/learner/classes/' + original.receipt.id);
     const { rows } = await live.profile.operator.query('SELECT id FROM public.class_posts WHERE learner_id=$1 AND title=$2', [retryAccount.id, title]);
     expect(rows).toEqual([{ id: original.receipt.id }]);
-  } finally { await context.close(); }
+  } finally { await second.close(); }
 });
 
 test('T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission', { timeout: 180_000 }, async () => {
@@ -420,8 +427,8 @@ test('T-API-075-QUERY-EDGE applies actual filters and page order across the Tuto
 
 test('T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID and can search again', { timeout: 90_000 }, async () => {
   const title = 'Tin thử tìm lớp khi mất nguồn';
-  const fixture = await openAccount(await seedAccount(live.profile.operator, 'learner', 'Học viên fixture nguồn tin lớp', 475), 'learner');
-  const existing = await create(fixture, classInput(title));
+  const existing = await create(await publicationRetryActor(), classInput(title));
+  expect(existing).toMatchObject({ status: 'open', moderation_status: 'approved' });
   const page = tutor.page;
   const pattern = url => url.pathname === classes;
   const requestId = 's2-tutor-class-list-500';
@@ -443,7 +450,12 @@ test('T-API-075-WEB-LIVE Tutor sees a failed catalog read with its request ID an
     await expect(card).toHaveCount(0);
     await expect(empty).toHaveCount(0);
   } finally { await page.unroute(pattern, status); }
-  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+  const [recovered] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'GET' && pattern(new URL(response.url()))),
+    page.getByRole('button', { name: 'Thử lại', exact: true }).click(),
+  ]);
+  expect(recovered.status()).toBe(200);
+  expect((await recovered.json()).data).toEqual(expect.arrayContaining([expect.objectContaining({ id: existing.id, title })]));
   await expect(card).toBeVisible();
   await expect(alert).toHaveCount(0);
   await box.fill('Tin lớp không phù hợp 20261208');

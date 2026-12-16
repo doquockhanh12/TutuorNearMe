@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { resetDemo, login, logout, confirmLearnerPost } from './demoHelpers.js';
 import { createDemoState } from '../../src/features/domain/demoDomain.js';
 import { fixedTime } from './demoHelpers.js';
+import { renewDomainLesson } from '../../src/features/domain/learning.js';
 import { acceptDomainOffer } from '../../src/features/domain/commerce.js';
 import { getBookableRanges } from '../../src/data/tutorSchedule.js';
 import { bookableSessions } from '../../src/features/learner/profileSelection.js';
@@ -20,17 +21,29 @@ test('Learner lesson downloads real attached content and can submit homework', a
   await expect(page.getByText('homework.txt', { exact: true })).toBeVisible();
 });
 
-test('Learner completed lesson supports review and a four-session renewal with concrete dates', async ({ page }) => {
+test('Learner reviews a completed lesson and renewal requires both parties to agree', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/schedule');
   await page.getByRole('button', { name: 'Tuần trước' }).click();
   await page.locator('.weekly-timeline-block.lesson').first().click();
   await page.getByLabel('Nhận xét', { exact: true }).fill('Buổi học rõ ràng, giải thích dễ hiểu.');
   await page.getByRole('button', { name: 'Gửi đánh giá buổi học' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã gửi đánh giá' })).toContainText('Đã gửi đánh giá');
-  await page.getByLabel(/Gia hạn với gia sư/).selectOption('4');
-  for (let index = 0; index < 4; index++) await page.locator('.offer-session-picker input').nth(index).check();
-  await page.getByRole('button', { name: 'Đặt cọc gia hạn' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã đặt cọc và gia hạn');
+  // The API class renewal panel tests proposal, counterparty consent and
+  // funding separately. Demo must not invent Tutor consent or reserve money.
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  await expect(page.getByText('Chưa thể gửi đề xuất gia hạn tại đây. Gia hạn cần sự đồng ý của cả hai bên trước khi giữ học phí.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đặt cọc gia hạn' })).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Mở chi tiết lớp', exact: true })).toHaveCount(0);
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  expect(after.wallets).toEqual(before.wallets);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(after.lessons).toEqual(before.lessons);
+  expect(after.messages).toEqual(before.messages);
+  const learner = before.users.find(item => item.id === 'demo-learner');
+  const completed = before.lessons.find(item => item.learnerId === learner.id && item.status === 'completed');
+  const blocked = renewDomainLesson(before, learner, completed.id, { sessionsCount: 4, proposals: [] });
+  expect(blocked.error).toMatch(/cả hai bên/);
+  expect(blocked.state).toBeUndefined();
 });
 
 test('Bound future lesson locks direct rescheduling and guides learner to class absence report', async ({ page }) => {
@@ -67,26 +80,30 @@ test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked de
   expect(after.wallets['demo-learner'].availableBalance).toBe(paid.state.wallets['demo-learner'].availableBalance + lesson.sessionFee / 2);
 });
 
-test('UI-COMP-L18 concrete offer form remains scrollable and payable across roles', async ({ page }) => {
-  test.skip(true, 'In-chat offers are deferred to the later MVP with AI Core V2.');
-  const browserErrors = [];
-  page.on('pageerror', error => browserErrors.push(error.message));
-  await resetDemo(page); await login(page, 'giabao', '/messages');
-  await page.getByRole('button', { name: 'Gửi Đề xuất Học phí', exact: true }).first().click();
-  expect(browserErrors).toEqual([]);
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByLabel('Khối lớp / Trình độ').fill('THPT');
-  await page.getByLabel('Lịch học dự kiến').fill('Lịch cụ thể đã chọn');
-  await page.locator('.custom-offer-modal .offer-session-picker input').nth(0).check();
-  await page.locator('.custom-offer-modal .offer-session-picker input').nth(1).check();
-  await page.getByRole('button', { name: 'Xác nhận gửi đề xuất' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.goto('/tutor/dashboard'); await logout(page);
-  await login(page, 'minhanh', '/messages');
-  const offer = page.getByTestId('custom-offer-card').filter({ hasText: 'THPT' });
-  await offer.getByRole('button', { name: 'Đồng ý & Đặt cọc ngay' }).click();
-  await page.getByRole('button', { name: 'Xác nhận đặt cọc', exact: true }).click();
-  await expect(offer.locator('[data-status="accepted"]')).toBeVisible();
+// Current MVP: chat offers are deferred; verify the supported application route.
+test('UI-COMP-L18 deferred offer redirects safely and class applications retain fixed tuition', async ({ page }) => {
+  const state = createDemoState(fixedTime);
+  state.proposals = state.proposals.filter(p => p.classPostId !== 'post-101');
+  await resetDemo(page, { state });
+  await login(page, 'giabao', '/tutor/find-students');
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  await page.goto('/messages');
+  await expect(page).toHaveURL(/\/tutor\/dashboard$/);
+  await expect(page.locator('.floating-chat-container, [data-testid="custom-offer-card"]')).toHaveCount(0);
+  await page.goto('/tutor/find-students');
+  const card = page.locator('.tutor-find__class').filter({hasText:'Mã #post-101'});
+  await card.getByRole('button', {name:'Ứng tuyển nhận lớp', exact:true}).click();
+  const dialog = page.getByRole('dialog', {name:'Toán – Lớp 8', exact:true});
+  await expect(dialog).toContainText('220.000đ');
+  await expect(dialog.getByRole('spinbutton')).toHaveCount(0);
+  await dialog.getByLabel('Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *')
+    .fill('Tôi đồng ý học phí và lịch học cố định của lớp.');
+  await dialog.getByRole('button', {name:'Gửi hồ sơ ứng tuyển', exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Ứng tuyển thành công');
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  expect(after.proposals.find(p => p.classPostId === 'post-101' && p.tutorId === 'demo-tutor').proposedFee).toBe(220000);
+  expect(after.wallets).toEqual(before.wallets);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
 });
 
 test('Learner discovery blocks geography and filters by level without fabricated map data', async ({ page }) => {
@@ -100,24 +117,33 @@ test('Learner discovery blocks geography and filters by level without fabricated
   await expect(page.locator('.tutor-results-grid .tutor-card')).not.toHaveCount(0);
 });
 
-test('Learner post supports Mầm non and stores user-selected concrete session proposals', async ({ page }) => {
+test('Learner post supports Mầm non and stores its selected weekly schedule', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
+  await page.getByTestId('autofill-student-profile-btn').click();
+  await page.getByTestId('learner-guardian-consent-checkbox').check();
   await page.getByLabel('Khối lớp học viên *').selectOption('Mầm non');
   await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
   await page.locator('#class-goal').fill('Củng cố kiến thức và kỹ năng học tập.');
-  await page.getByLabel('Ngày học mong muốn').fill('2026-10-08');
-  await page.getByLabel('Giờ bắt đầu').fill('18:00');
-  await page.getByRole('button', { name: 'Thêm buổi học' }).click();
+  await page.getByRole('button', { name: 'Chỉnh sửa buổi học' }).click();
+  const calendar = page.getByRole('dialog', { name: 'Thời khóa biểu học tập' });
+  await calendar.getByRole('button', { name: 'Mở chi tiết 19:00' }).click();
+  await calendar.getByRole('button', { name: 'Thêm lịch rảnh T5 19:00', exact: true }).click();
+  await calendar.getByRole('button', { name: 'Xác nhận lịch học', exact: true }).click();
+  await expect(page.locator('.learner-post-slot-badge')).toContainText(['T2 (18:00', 'T5 (18:00', 'T5 (19:00']);
   await confirmLearnerPost(page);
-  await expect(page.locator('main')).toContainText('08/10');
+  const id = new URL(page.url()).pathname.split('/').at(-1);
+  const post = await page.evaluate(id => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).classPosts.find(item => item.id === id), id);
+  expect(post.grade).toBe('Mầm non');
+  expect(post.weeklySlots.some(slot => slot.dayOfWeek === 4 && slot.start === 1140)).toBe(true);
 });
 
 test('UI-COMP-L17 fixed-fee class does not persist hidden negotiation budgets', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
+  await page.getByTestId('autofill-student-profile-btn').click();
+  await page.getByTestId('learner-guardian-consent-checkbox').check();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).classPosts.map(post => post.id));
   await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
   await page.locator('#class-goal').fill('Luyện tập kiến thức cơ bản.');
-  await page.locator('#class-schedule').fill('Hai buổi tối mỗi tuần.');
   await page.locator('#class-budget').fill('230000');
   await expect(page.getByRole('button', { name: /Thương lượng|Khoảng giá/ })).toHaveCount(0);
   await confirmLearnerPost(page);

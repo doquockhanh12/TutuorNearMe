@@ -62,8 +62,9 @@ export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) 
   const port = await availablePort();
   // All clients use loopback TCP. Packaged Linux builds may default to a socket
   // directory owned by the system postgres user rather than the CI runner.
+  // Match the non-LLVM Supabase fixture images on Linux runners that ship LLVM.
   const server = spawn(bin('postgres'), ['-D', data, '-h', host, '-p', String(port),
-    '-c', 'timezone=UTC', '-c', 'unix_socket_directories='], {
+    '-c', 'timezone=UTC', '-c', 'unix_socket_directories=', '-c', 'jit=off'], {
     stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true,
   });
   let startupLog = '';
@@ -103,8 +104,9 @@ export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) 
         try {
           const { rows: [identity] } = await client.query(`SELECT current_user AS username,
             current_setting('data_directory') AS directory, current_setting('listen_addresses') AS addresses,
-            current_setting('unix_socket_directories') AS sockets`);
-          if (identity.username !== user || resolve(identity.directory) !== resolve(data) || identity.addresses !== host || identity.sockets !== '') {
+            current_setting('unix_socket_directories') AS sockets, current_setting('jit') AS jit`);
+          if (identity.username !== user || resolve(identity.directory) !== resolve(data) ||
+              identity.addresses !== host || identity.sockets !== '' || identity.jit !== 'off') {
             throw new Error('S0 will only use the local PostgreSQL process it started.');
           }
           server.stderr.off('data', collectStartup);

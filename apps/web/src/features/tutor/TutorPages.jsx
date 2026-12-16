@@ -1865,7 +1865,7 @@ export function TutorRequestDetail() {
                 </p>
               )}
               <p style={{ fontSize: '0.85rem', color: 'var(--on-surface-variant)', lineHeight: 1.5, margin: '0 0 1rem' }}>
-                {apiMode ? 'Hệ thống sẽ xếp lịch khóa 4 tuần sau khi học viên giữ học phí.' : 'Nhận yêu cầu sẽ đồng bộ các buổi dạy khóa 4 tuần vào thời khóa biểu trên thiết bị.'} Học phí cố định và lịch học gắn trực tiếp theo lớp.
+                Hệ thống sẽ xếp lịch khóa 4 tuần sau khi học viên giữ học phí. Học phí cố định và lịch học gắn trực tiếp theo lớp.
               </p>
 
               {scheduling?.batchId && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
@@ -1897,7 +1897,7 @@ export function TutorRequestDetail() {
 
               {request.status === 'pending' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  {apiMode && !isFunded ? (
+                  {!isFunded ? (
                     isConditionallyConsented ? (
                       <div
                         className="tutor-stitch-badge tutor-stitch-badge--info"
@@ -1913,9 +1913,8 @@ export function TutorRequestDetail() {
                         disabled={newClassRestricted || consentBusy}
                         onClick={async () => {
                           setConsentBusy(true);
-                          const res = consentRequest
-                            ? await consentRequest(id)
-                            : { ok: false, error: 'Chưa kết nối thao tác chấp thuận điều kiện.' };
+                          const decision = apiMode ? await consentRequest?.(id) : await decide(id, 'accepted');
+                          const res = apiMode ? decision : typeof decision === 'string' && decision ? { ok: false, error: decision } : { ok: true };
                           setConsentBusy(false);
                           if (res?.ok) {
                             setError('');
@@ -1934,7 +1933,7 @@ export function TutorRequestDetail() {
                         {consentBusy ? 'Đang gửi…' : 'Chấp thuận điều kiện'}
                       </button>
                     )
-                  ) : apiMode ? (
+                  ) : isFunded ? (
                     <p role="status">Học viên đã giữ học phí. Hệ thống đang xếp lịch.</p>
                   ) : isServerBound ? (
                     <div

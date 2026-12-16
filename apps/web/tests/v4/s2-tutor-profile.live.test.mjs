@@ -296,7 +296,10 @@ test('TUT-02 radius desktop uses kilometers and saves only edited profile fields
   const radius = page.getByLabel('Bán kính di chuyển (km)', { exact: true });
   const save = page.getByRole('button', { name: 'Lưu hồ sơ', exact: true });
   await expect(radius).toHaveValue('7');
-  await expect(page.getByLabel('Họ và tên', { exact: true })).not.toBeEditable();
+  const legalName = page.getByRole('textbox', { name: /^Họ và tên(?: |$)/ });
+  await expect(legalName).toHaveAttribute('id', 'tutor-name-input');
+  await expect(legalName).toHaveJSProperty('readOnly', true);
+  await expect(legalName).not.toBeEditable();
   await radius.fill('12.5');
   const updated = page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === profilePath);
   await save.click();

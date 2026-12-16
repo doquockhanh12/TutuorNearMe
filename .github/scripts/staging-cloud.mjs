@@ -19,8 +19,16 @@ try {
     'test/read-api.db.e2e-spec.ts','--reporter=json','--outputFile='+path],
     { cwd:'apps/api', stdio:'ignore', timeout:150000, env:{PATH:process.env.PATH, SystemRoot:process.env.SystemRoot,
       HOME:process.env.HOME, NODE_ENV:'test', DATABASE_URL:url.href, CI:'true'} });
-  assert.equal(result.status, 0, 'Staging read-only profile failed. Raw database output suppressed.');
+  if (result.error || result.signal || !Number.isInteger(result.status)) throw Error('Staging process did not finish');
   const report = JSON.parse(readFileSync(path));
+  if (process.env.TNM_REPORT_DIR) {
+    // Only keep test identities and verdicts. Never publish DB errors, fixtures or connection details.
+    const testResults = report.testResults.map(({name, assertionResults}) => ({
+      name, assertionResults: assertionResults.map(({fullName,status,duration}) => ({fullName,status,duration})),
+    }));
+    writeFileSync(join(process.env.TNM_REPORT_DIR,'cloud.json'), JSON.stringify({testResults}));
+  }
+  assert.equal(result.status, 0, 'Staging read-only profile failed. Raw database output suppressed.');
   assert(report.numTotalTests >= 3 && report.numTotalTests === report.numPassedTests && report.success);
   console.log('Read-only Staging API, ownership and ledger cases passed:',report.numPassedTests);
 } finally {

@@ -25,7 +25,7 @@ export function useTutorProposalValidation(tutor) {
   if (isApiMode()) return { sessionMinutes: tutor?.selectedOffering?.sessionMinutes || tutor?.offerings?.[0]?.sessionMinutes,
     validProposal: (proposal, selected = []) => Boolean(proposal.id) && !selected.some(row => row.id === proposal.id) };
   const state = useDemoDomain();
-  const sessionMinutes = selectPublicTutorSchedule(state, tutor, weekDates(), tutor.sessionMinutes).sessionMinutes;
+  const sessionMinutes = tutor.selectedOffering?.sessionMinutes ?? selectPublicTutorSchedule(state, tutor, weekDates(), tutor.sessionMinutes).sessionMinutes;
   return { sessionMinutes, validProposal: (proposal, selected = []) => isFutureSession(proposal) && isValidProposal(proposal,
     selectPublicTutorSchedule(state, tutor, weekDates(0, new Date(proposal.date + 'T12:00:00')), tutor.sessionMinutes).ranges, sessionMinutes, selected) };
 }

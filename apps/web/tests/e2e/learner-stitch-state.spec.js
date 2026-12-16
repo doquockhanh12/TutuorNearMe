@@ -4,7 +4,7 @@ import { selectTutorIncome } from '../../src/features/domain/incomeSelectors.js'
 import { resetDemo, login, fixedTime } from './demoHelpers.js';
 
 for (const width of [1440,1024,390,320]) {
-  test(`Persisted Learner calendar preserves snapshots and independent overlapping hit targets at ${width}px`, async ({ page }) => {
+  test(`Persisted Learner calendar preserves snapshots and independent overlapping hit targets at ${width}px`, async ({ page }, testInfo) => {
     const state = createDemoState(new Date('2026-09-28T06:00:00+07:00'));
     const base = state.lessons.find(lesson => lesson.learnerId === 'demo-learner');
     const records = [
@@ -47,14 +47,14 @@ for (const width of [1440,1024,390,320]) {
     await revealLane(first);
     await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,left:0,behavior:'instant'});});
     await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
-    await page.screenshot({path:`../../artifacts/learner-stitch/persisted-calendar-${width}.png`,fullPage:true,animations:'disabled'});
+    await page.screenshot({path:testInfo.outputPath(`persisted-calendar-${width}.png`),fullPage:true,animations:'disabled'});
     await revealLane(second);
     await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,left:0,behavior:'instant'});});
     await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
-    await page.screenshot({path:`../../artifacts/learner-stitch/persisted-calendar-lane-b-${width}.png`,fullPage:true,animations:'disabled'});
+    await page.screenshot({path:testInfo.outputPath(`persisted-calendar-lane-b-${width}.png`),fullPage:true,animations:'disabled'});
     const scroller=page.locator('.weekly-timeline-scroll');
     for (const position of [0,.5,1]) await scroller.evaluate((node,position)=>{node.scrollTop=(node.scrollHeight-node.clientHeight)*position;node.scrollLeft=(node.scrollWidth-node.clientWidth)*position;},position);
-    await page.screenshot({path:`../../artifacts/learner-stitch/persisted-calendar-end-${width}.png`,fullPage:true,animations:'disabled'});
+    await page.screenshot({path:testInfo.outputPath(`persisted-calendar-end-${width}.png`),fullPage:true,animations:'disabled'});
     await page.getByRole('button',{name:/Buổi chưa có học phí.*2026-10-07/}).click();
     await expect(page.getByRole('dialog')).toContainText('Chưa có dữ liệu'); await page.keyboard.press('Escape');
     await page.reload();

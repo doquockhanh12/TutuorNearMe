@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TutorNearMe · Báo cáo kiểm thử tự động</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8fa;color:#123348;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#103046;color:white;border-bottom:4px solid #35c9ab}header>div,main{width:min(1150px,94%);margin:auto;padding:24px 0}header a,header small{color:#9aebd7}a{color:#006c77;text-underline-offset:3px}h1{font-size:clamp(26px,4vw,38px);margin:12px 0 4px}header p{margin:6px 0 0}
+section,article{border:1px solid #d3e2e9;border-radius:13px;padding:18px;background:white;margin-bottom:16px}
+.grid,.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article strong{display:block;font-size:28px}
+.passed{color:#036849}.failed{color:#ad261b}.missing,.skipped{color:#825105}small{display:block;color:#537180;overflow-wrap:anywhere}
+h2{font-size:21px;margin:0 0 12px}label{display:grid;gap:5px;min-width:0;font-weight:600;font-size:14px}
+input,button,select{min-width:0;font:inherit;background:white;border:1px solid #abc6cf;border-radius:8px;color:inherit;padding:10px}
+button{cursor:pointer;font-weight:600}button:hover{background:#e3f5f1}button:disabled{opacity:.5;cursor:auto}.filters{grid-template-columns:2fr 1fr 1fr auto;align-items:end}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:15px 0}nav span:first-child{margin-right:auto}
+table{border-collapse:collapse;table-layout:fixed;width:100%}th{background:#183e56;color:white}td,th{padding:10px;text-align:left;font-size:14px;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #d6e2e9}tr:nth-child(even){background:#f6fafb}th:first-child{width:18%}th:last-child{width:16%}summary{cursor:pointer;font-weight:650}#state{overflow-wrap:anywhere}#alerts:empty{display:none}
+@media(max-width:700px){.filters,.grid{grid-template-columns:1fr 1fr;gap:6px}article,section{padding:10px}.filters label:first-child{grid-column:1/-1}td,th{padding:7px;font-size:13px}th:first-child,th:last-child{width:23%}nav span:first-child{width:100%}}
+@media print{nav,.filters,button{display:none}tr{break-inside:avoid}header,header small,header a,th{color:#123348;background:white}}
+</style></head><body><header><div><small id="meta"></small><h1>TutorNearMe · Kiểm thử tự động</h1><p id="summary"></p><p><a id="run">Xem nhật ký GitHub Actions</a></p></div></header>
+<main><div id="cards" class="grid"></div><section><h2>Phạm vi lượt chạy</h2><div id="state"></div><p id="alerts" class="failed"></p><details><summary>Trạng thái các bước</summary><ul id="jobs"></ul></details></section>
+<section><h2>Tra cứu kết quả</h2>
+<div class="filters"><label>Tên ca hoặc đường dẫn<input id="search" type="search" placeholder="Ví dụ · wallet, auth, tutor"></label>
+<label>Nhóm<select id="group"><option value="">Tất cả nhóm</option></select></label>
+<label>Kết quả<select id="status"><option value="">Tất cả kết quả</option></select></label><button id="reset">Xóa bộ lọc</button></div>
+<nav><span id="count" aria-live="polite"></span><button id="prev">Trang trước</button><span id="page"></span><button id="next">Trang sau</button><button id="print">In kết quả</button></nav>
+<table><thead><tr><th>Nhóm</th><th>Tên ca và tệp kiểm thử</th><th>Kết quả</th></tr></thead><tbody id="rows"></tbody></table></section>
+<p>Ca tích hợp được tính theo kết quả chạy trong môi trường riêng. Các ca PostgreSQL dùng chung và tên nhóm Node không được cộng hai lần. Mỗi tệp thiếu bằng chứng có một dòng riêng, không được tính là một ca. Các giá trị nhận dạng giả lập trong tên ca có thể được ẩn.</p>
+<p>Phạm vi MVP hiện tại kiểm tra đường đi qua lớp và đơn ứng tuyển. Chat nổi, hộp thư và đề nghị trong chat thuộc giai đoạn sau.</p>
+</main><script id="data" type="application/json">__REPORT__</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($('data').textContent);
+const el=(p,t,s,c)=>{const e=document.createElement(t);e.textContent=s;if(c)e.className=c;p.append(e);return e};
+const label={passed:'Đạt',failed:'Lỗi',skipped:'Bỏ qua',missing:'Thiếu kết quả'};
+const fmt=n=>n.toLocaleString('vi-VN'),rows=d.results.flatMap(({file,rows})=>rows.length?rows.map(t=>({...t,file})):[{job:'—',status:'missing',name:'Chưa có kết quả cho tệp này',file}]);
+const totals=Object.fromEntries(Object.keys(label).map(s=>[s,rows.filter(x=>x.status===s).length]));
+$('meta').textContent=({full:'FULL STAGING',feature:'FEATURE CI',release:'PHÁT HÀNH'})[d.mode]+' · '+d.sha.slice(0,7)+' · '+new Date(d.date).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' GMT+7';
+$('run').href=d.workflow;
+$('summary').textContent=fmt(d.passed)+' / '+fmt(d.results.length)+' tệp đạt trong lượt chạy này';
+for(const [s,v] of Object.entries(label)){
+ const a=el($('cards'),'article',s==='missing'?'Tệp thiếu kết quả':'Ca · '+v);el(a,'strong',fmt(totals[s]),s);$('status').add(new Option(v,s));
+}
+$('state').textContent=fmt(rows.length-totals.missing)+' ca có kết quả. '+(d.full?'Full Staging yêu cầu mọi tệp đều có kết quả đạt.':'Đây là kết quả của bước kiểm tra riêng. Xem lần chạy trên staging để đối chiếu đầy đủ.');
+$('alerts').textContent=d.problems.slice(0,10).join(' · ');
+for(const [job,result] of d.jobs)el($('jobs'),'li',job+' · '+result,result==='failure'?'failed':result==='success'?'passed':'');
+for(const job of [...new Set(rows.map(x=>x.job))].sort())$('group').add(new Option(job,job));
+const norm=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+let page=0;function draw(print=false){
+ const words=norm($('search').value).split(/\s+/),status=$('status').value,group=$('group').value;
+ const list=rows.filter(r=>(!status||status===r.status)&&(!group||r.job===group)&&words.every(w=>norm(r.name+' '+r.file).includes(w)));
+ const start=print?0:page*50,end=print?list.length:Math.min(start+50,list.length);
+ $('prev').disabled=page===0;$('next').disabled=end>=list.length;$('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(list.length/50));
+ $('count').textContent=list.length?fmt(start+1)+'–'+fmt(end)+' trong '+fmt(list.length)+' dòng':'Không có kết quả';
+ $('rows').replaceChildren();for(const r of list.slice(start,end)){
+  const tr=el($('rows'),'tr','');el(tr,'td',r.job);const td=el(tr,'td',r.name);
+  const a=el(el(td,'small',''),'a',r.file);a.href=d.source+r.file;a.target='_blank';a.rel='noopener noreferrer';
+  const verdict=el(tr,'td',label[r.status],r.status);if(r.ms)el(verdict,'small',fmt(r.ms)+' ms');
+ }
+}
+for(const key of ['search','group','status'])$(key).oninput=()=>{page=0;draw()};
+$('reset').onclick=()=>{for(const k of ['search','group','status'])$(k).value='';page=0;draw()};
+$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};$('print').onclick=()=>window.print();
+window.onbeforeprint=()=>draw(true);window.onafterprint=()=>draw();draw();
+</script></body></html>
