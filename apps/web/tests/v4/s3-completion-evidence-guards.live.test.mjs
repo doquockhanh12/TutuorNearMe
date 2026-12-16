@@ -133,23 +133,34 @@ test('API-256/257 evidence intent and content ownership, replay, desktop upload'
     expect((await invalidBrowserContent).status()).toBe(400);
     await expect(panel.getByRole('alert')).toContainText('Ảnh chưa đúng định dạng PNG hợp lệ');
     await expect(panel.getByRole('alert')).not.toContainText(imageError.message);
-    await page.route(url=>url.pathname===uiContent,async route=>{
+    // A definitive 400 ends this intent. A corrected upload starts a new one.
+    const nextIntent = direct.responseFor(page, 'POST', intentPath);
+    await page.route(url=>url.pathname.startsWith(base + '/') && url.pathname.endsWith('/content'),async route=>{
       const response=await route.fetch();expect(response.status()).toBe(201);
       await route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({statusCode:500,code:'INTERNAL_ERROR',message:'raw internal content failure',requestId:contentFailureId})});
     },{times:1});
-    const failedContent=direct.responseFor(page,'POST',uiContent);
+    const failedContent=page.waitForResponse(res=>res.request().method()==='POST' &&
+      new URL(res.url()).pathname.startsWith(base + '/') && new URL(res.url()).pathname.endsWith('/content'));
     await selectImage();
+    const corrected = await nextIntent;
+    expect(corrected.status()).toBe(201);
+    const correctedId = (await corrected.json()).evidenceId;
+    expect(correctedId).toBeTruthy();
+    expect(correctedId).not.toBe(uiId);
+    expect(corrected.request().postDataJSON().operationId).not.toBe(intentReceipt.operationId);
+    const correctedContent = `${base}/${correctedId}/content`;
+    expect(new URL((await failedContent).url()).pathname).toBe(correctedContent);
     expect((await failedContent).status()).toBe(500);
     await expect(panel.getByRole('alert')).toContainText(contentFailureId);
     await expect(panel.getByRole('alert')).toContainText(/chưa xác nhận|tải lại|thử tiếp/i);
     await expect(panel).not.toContainText('raw internal content failure');
-    expect((await db.query('SELECT status FROM tnm_private.lesson_evidence WHERE id=$1',[uiId])).rows).toEqual([{status:'ready'}]);
-    const retryContent=direct.responseFor(page,'POST',uiContent);
+    expect((await db.query('SELECT status FROM tnm_private.lesson_evidence WHERE id=$1',[correctedId])).rows).toEqual([{status:'ready'}]);
+    const retryContent=direct.responseFor(page,'POST',correctedContent);
     await selectImage();
     expect((await retryContent).status()).toBe(201);
     await expect(panel.getByRole('alert')).toHaveCount(0);
     await expect(panel.getByRole('button',{name:'Gửi Learner xác nhận'})).toBeEnabled({timeout:20_000});
-    expect((await db.query('SELECT status,purpose FROM tnm_private.lesson_evidence WHERE id=$1',[uiId])).rows).toEqual([{status:'ready',purpose:'completion'}]);
+    expect((await db.query('SELECT status,purpose FROM tnm_private.lesson_evidence WHERE id=$1',[correctedId])).rows).toEqual([{status:'ready',purpose:'completion'}]);
     const report='Buổi học hoàn thành nội dung, có bài tập và minh chứng.';
     await post(tutor,`${path}/completion-submit`,{operationId:randomUUID(),report,evidenceIds:[evidenceId]},200);
     expect((await db.query('SELECT status,purpose,owner_user_id FROM tnm_private.lesson_evidence WHERE id=$1',[learnerIntent.evidenceId])).rows)

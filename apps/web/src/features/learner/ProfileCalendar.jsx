@@ -41,7 +41,8 @@ export default function ProfileCalendar({
   onRemove,
   invalid = false,
 }) {
-  if (isApiMode()) {
+  const offeringSchedule = tutor.selectedOffering?.schedule || tutor.schedule;
+  if (isApiMode() || tutor.selectedOffering?.schedule) {
     return (
       <section id="profile-calendar" className="profile-section" aria-invalid={invalid || undefined}>
         <div className="profile-section__heading">
@@ -51,10 +52,10 @@ export default function ProfileCalendar({
           </h2>
         </div>
         <p>
-          {tutor.schedule?.timezone} · {tutor.selectedOffering?.sessionMinutes} phút / buổi. Chọn lịch
+          {offeringSchedule?.timezone} · {tutor.selectedOffering?.sessionMinutes} phút / buổi. Chọn lịch
           lặp trong 4 tuần; máy chủ xác định ngày học khi ghép lớp.
         </p>
-        {(tutor.schedule?.weeklySlots || []).map((slot) => (
+        {(offeringSchedule?.weeklySlots || []).map((slot) => (
           <label key={slot.id} className="profile-weekly-slot-item">
             <input
               type="checkbox"
@@ -77,7 +78,7 @@ export default function ProfileCalendar({
             <span>{weeklySlotLabel(slot)}</span>
           </label>
         ))}
-        {!tutor.schedule?.weeklySlots?.length && <p>Gói môn dạy chưa có lịch đề xuất.</p>}
+        {!offeringSchedule?.weeklySlots?.length && <p>Gói môn dạy chưa có lịch đề xuất.</p>}
         <p>
           {selected.length} buổi / tuần × 4 tuần = {selected.length * 4} buổi. Lịch đề xuất chưa phải
           lịch chính thức.

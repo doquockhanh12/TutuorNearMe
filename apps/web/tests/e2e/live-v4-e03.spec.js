@@ -318,7 +318,10 @@ test('TE-E03-04 desktop Request and both timetables agree with held tuition and 
         await expect(event).toHaveCount(1);
         await event.click();
         const detail = page.getByRole('dialog').getByRole('link', { name: /Mở chi tiết lớp học/ });
-        await expect(detail).toHaveAttribute('href', new RegExp(`${lesson.id}$`));
+        const classDetailPath = actor === learner
+          ? `/learner/classes/${id}?lesson=${lesson.id}&source=request`
+          : `/tutor/classes/${lesson.id}`;
+        await expect(detail).toHaveAttribute('href', classDetailPath);
         await page.getByRole('dialog').getByRole('button', { name: /Đóng/ }).click();
         if (index < lessons.length - 1) await page.getByRole('button', { name: 'Tuần sau' }).click();
       }

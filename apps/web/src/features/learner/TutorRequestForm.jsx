@@ -106,8 +106,9 @@ export default function TutorRequestForm({
   const ranges = selection.proposals;
   const { validProposal } = useTutorProposalValidation(tutor);
 
-  const proposalsValid = isApiMode()
-    ? ranges.every((row) => row.id && row.end - row.start >= sessionMinutes)
+  const usesWeeklyOffering = isApiMode() || Boolean(tutor.selectedOffering?.schedule);
+  const proposalsValid = usesWeeklyOffering
+    ? ranges.every((row) => row.id && row.end - row.start === sessionMinutes)
     : ranges.every((proposal, index) =>
         validProposal(proposal, ranges.slice(0, index))
       );
@@ -213,8 +214,8 @@ export default function TutorRequestForm({
       subjects: selection.subjects,
       subject: selection.subjects.join(', '),
       levels: selection.levels,
-      proposals: isApiMode() ? ranges : proposals,
-      schedule: (isApiMode()
+      proposals: usesWeeklyOffering ? ranges : proposals,
+      schedule: (usesWeeklyOffering
         ? ranges.map(weeklySlotLabel)
         : proposals.map(concreteScheduleLabel)
       ).join('; '),

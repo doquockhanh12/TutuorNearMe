@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { login, resetDemo } from './demoHelpers.js';
-import { createDemoState, decideRequest } from '../../src/features/domain/demoDomain.js';
+import { createDemoState } from '../../src/features/domain/demoDomain.js';
+import { acceptanceResult } from '../../src/data/tutorSchedule.js';
 
 function legacyWeek() {
   const referenceTime = new Date('2026-10-04T10:00:00+07:00');
   const state = createDemoState(referenceTime);
   state.lessons = state.lessons.filter((lesson) => !lesson.id.startsWith('history-'));
-  const accepted = decideRequest(state, 'req-1', 'accepted', 'quoc-bao').state;
-  accepted.lessons[0].status = 'completed';
+  // Reconstruct a previously persisted legacy week for migration checks only.
+  const accepted = acceptanceResult(state, 'req-1').state;
   delete accepted.lessons[0].sessionFee;
   accepted.availability = accepted.availability.filter((range) => range.date !== '2026-10-02');
   accepted.availability.push({ id: 'runtime-friday-range', tutorId: 'quoc-bao', date: '2026-10-02', start: 1095, end: 1320 });
@@ -27,8 +28,8 @@ test('SCHED-005 approved cleanup keeps Thursday English and Friday IELTS across 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /Lịch rảnh 2026-10-02 18:/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Lịch rảnh 2026-10-02 19:45/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /IELTS Học sinh THPT.*2026-10-02/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('Học sinh THPT');
+  await page.getByRole('button', { name: /IELTS Lê Hoàng Nam.*2026-10-02/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Lê Hoàng Nam');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('approved-demo-cleanup.png'), fullPage: true });
@@ -41,10 +42,11 @@ test('SCHED-003 restoring the previous demo week cuts IELTS out of saved Friday 
   await resetDemo(page, legacyWeek());
   await login(page, 'giabao', '/tutor/timetable');
   await expect(page.getByRole('heading', { name: 'Thời Khóa Biểu Giảng Dạy', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 18:15–22:00', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 18:15–19:00', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 19:45–22:00', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /IELTS Học sinh THPT.*2026-10-02/ })).toBeVisible();
+  const ranges = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).availability
+    .filter(item => item.tutorId === 'quoc-bao' && item.date === '2026-10-02').map(item => [item.start,item.end]));
+  expect(ranges).toEqual([[1095,1140],[1185,1320]]);
+  await expect(page.getByRole('button', { name: /Lịch rảnh 2026-10-02/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /IELTS Lê Hoàng Nam.*2026-10-02/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 18:15–22:00', exact: true })).toHaveCount(0);
 });
@@ -92,14 +94,16 @@ for (const width of [1440, 1024, 390]) {
 test('INCOME-002 completed legacy Lesson explains its fee and accounting month without appearing in the wrong month', async ({ page }) => {
   await resetDemo(page, legacyWeek());
   await login(page, 'giabao', '/tutor/timetable');
-  await page.getByRole('button', { name: /Toán N.M.A.*Hoàn tất 2026-09-29/ }).click();
+  await page.getByRole('button', { name: /IELTS Lê Hoàng Nam.*Hoàn tất 2026-10-02/ }).click();
   const modal = page.getByRole('dialog');
-  await expect(modal).toContainText('29/09/2026');
-  await expect(modal).toContainText('220.000đ / buổi');
-  await expect(modal).toContainText('thu nhập tháng 09/2026');
+  await expect(modal).toContainText('02/10/2026');
+  await expect(modal).toContainText('220.000');
+  await expect(modal).toContainText('thu nhập tháng 10/2026');
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Thu nhập', exact: true }).click();
-  await expect(page.getByLabel('Tổng quan thu nhập tháng hiện tại')).toContainText('660.000đ');
-  await expect(page.getByRole('table')).not.toContainText('N.M.A');
-  await expect(page.getByLabel('Giá trị thu nhập theo tháng').getByRole('listitem').nth(4)).toContainText('1.100.000đ');
+  await expect(page.getByLabel('Tổng quan thu nhập tháng hiện tại')).toContainText('594.000');
+  await expect(page.getByRole('table')).toContainText('Lê Hoàng Nam');
+  await page.getByRole('button', { name: /Xem chi tiết tháng 09\/2026/ }).click();
+  await expect(page.getByRole('table')).not.toContainText('02/10/2026');
+  await expect(page.getByText('792.000 đ', { exact: true }).first()).toBeVisible();
 });

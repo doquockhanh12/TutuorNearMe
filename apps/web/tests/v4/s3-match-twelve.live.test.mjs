@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect } from '@playwright/test';
-import { approve, booking, db, deposit, expectBound, launchedOfferings, learner, live, pathFor, post, requestData } from './s2-learner-direct-fixture.mjs';
+import { approve, booking, db, deposit, expectBound, expectCompletedScheduling, launchedOfferings, learner, live, pathFor, post, requestData } from './s2-learner-direct-fixture.mjs';
 
 test('TF-MATCH-05 native two windows preserve a prebound class and reconcile twelve lessons', { timeout: 150000 }, async () => {
   const [firstOffer, secondOffer, existingOffer] = launchedOfferings;
@@ -52,8 +52,8 @@ test('TF-MATCH-05 native two windows preserve a prebound class and reconcile twe
     expect((await booking(first)).lessons).toEqual([]);
     expect((await booking(second)).lessons).toEqual([]);
   } finally { await live.scheduling.resume(); }
-  await expect.poll(async () => [(await requestData(first)).status,(await requestData(second)).status],{timeout:30000})
-    .toEqual(['accepted','schedule_conflict']);
+  await Promise.all([expectCompletedScheduling(first), expectCompletedScheduling(second)]);
+  expect([(await requestData(first)).status, (await requestData(second)).status]).toEqual(['accepted', 'schedule_conflict']);
   const winner = await booking(first), loser = await booking(second);
   expect(winner.lessons).toHaveLength(12);
   const weekdays = winner.lessons.map(lesson => lesson.starts_at.toLocaleDateString('en-US',{weekday:'short',timeZone:'Asia/Ho_Chi_Minh'}));

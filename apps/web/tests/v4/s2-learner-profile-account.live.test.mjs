@@ -50,7 +50,10 @@ test('LRN-09 desktop persists the display name and parent type and preserves ver
       await expect(identity.getByRole('textbox', { name: field })).not.toBeEditable();
       await expect(identity.getByText(hint, { exact: true })).toBeVisible();
     }
-    await identity.getByRole('textbox', { name: /Họ và tên/ }).fill(displayName);
+    const legalName = identity.getByRole('textbox', { name: /Họ và tên/ });
+    await expect(legalName).toHaveValue(registrantName);
+    await expect(legalName).toHaveJSProperty('readOnly', true);
+    await identity.getByRole('textbox', { name: /Tên hiển thị/ }).fill(displayName);
     await identity.getByRole('combobox', { name: /Loại tài khoản/ }).selectOption('parent');
     const save = page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === profilePath);
     await identity.getByRole('button', { name: 'Lưu thay đổi' }).click();
@@ -61,6 +64,7 @@ test('LRN-09 desktop persists the display name and parent type and preserves ver
     await page.reload();
     const updatedIdentity = page.getByRole('region', { name: displayName });
     await expect(updatedIdentity.getByText('Phụ huynh', { exact: true }).first()).toBeVisible();
+    await expect(updatedIdentity.getByText(registrantName, { exact: true })).toBeVisible();
     expect(await getProfile()).toMatchObject({
       id: account.id, display_name: displayName, email: original.email, phone_e164: original.phone_e164,
       learner_profiles: { account_type: 'parent' }, registrantName, studentProfile: original.studentProfile,

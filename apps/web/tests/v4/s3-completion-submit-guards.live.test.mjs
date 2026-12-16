@@ -113,7 +113,7 @@ test('API-253 desktop report admission, replay, and stale-state guards', { timeo
     await student.reload();
     await expect(review).toContainText(report);
     await review.getByLabel('Đánh giá việc hoàn thành').fill('Buổi học đầy đủ và có bài tập phù hợp.');
-    await review.getByRole('checkbox').check();
+    await review.getByRole('checkbox', { name: 'Tôi xác nhận buổi học đã hoàn thành.', exact: true }).check();
     await review.getByRole('group', { name: 'Gia sư có đi dạy đúng giờ không?' }).getByRole('radio', { name: 'Có', exact: true }).check();
     await review.getByRole('group', { name: 'Gia sư có dạy đủ thời lượng buổi học không?' }).getByRole('radio', { name: 'Có', exact: true }).check();
     const confirming = responseFor(student, 'POST', `${path}/completion-review`);

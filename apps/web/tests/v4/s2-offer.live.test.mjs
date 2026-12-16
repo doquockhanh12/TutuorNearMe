@@ -18,7 +18,7 @@ const tuition = '9007199254740993';
 const contexts = [];
 const sessions = new Map();
 const nativeFetch = globalThis.fetch;
-let live, browser, tutor, learner, disciplineId, levelId, ownedSubject, unrelatedSubject;
+let live, browser, tutor, learner, otherTutor, disciplineId, levelId, ownedSubject, unrelatedSubject;
 
 before(async () => {
   globalThis.fetch = (input, options) => {
@@ -32,6 +32,7 @@ before(async () => {
   await seedPolicies(db);
   tutor = await seedAccount(db, 'tutor', 'Gia sư kiểm vòng đời Offering', 461);
   learner = await seedAccount(db, 'learner', 'Học viên kiểm vòng đời Offering', 462);
+  otherTutor = await seedAccount(db, 'tutor', 'Gia sư kiểm phạm vi gói môn và môn cũ', 463);
   disciplineId = (await db.query(
     "INSERT INTO public.disciplines(name,slug,level_scheme) VALUES ($1,'s2-offer-lifecycle','academic') RETURNING id", [disciplineName],
   )).rows[0].id;
@@ -298,7 +299,7 @@ test('TUT-05 creates a draft without a schedule from Profile and adds the schedu
 test('Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay', { timeout: 180_000 }, async () => {
   const ownerAccount = await seedAccount(live.profile.operator, 'tutor', 'Gia sư kiểm hợp đồng gói môn', 465);
   const owner = await openAccount(ownerAccount, 'tutor');
-  const outsider = await openAccount(await seedAccount(live.profile.operator, 'tutor', 'Gia sư độc lập kiểm gói môn', 463), 'tutor');
+  const outsider = await openAccount(otherTutor, 'tutor');
   const viewer = await openAccount(learner, 'learner');
   const operationId = randomUUID();
   const input = { operationId, title: 'Gói tổng hợp kiểm hợp đồng', educationLevelIds: [levelId],
@@ -427,7 +428,6 @@ test('T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offerin
 
 test('API-007 API-291 compatibility mutations preserve ownership, validation and one durable effect', { timeout: 180000 }, async () => {
   const db = live.profile.operator;
-  const otherTutor = await seedAccount(db, 'tutor', 'Gia sư kiểm phạm vi môn cũ', 466);
   const [owner, outsider, wrongRole] = await Promise.all([
     openAccount(tutor, 'tutor'), openAccount(otherTutor, 'tutor'), openAccount(learner, 'learner'),
   ]);

@@ -174,7 +174,7 @@ test('TE-E05-04 both roles compare completion, rating and all lesson dates acros
         await expect(event).toHaveCount(1);
         await event.click();
         const dialog = actor.page.getByRole('dialog');
-        await expect(dialog.getByRole('link',{name:/Mở chi tiết lớp học/})).toHaveAttribute('href',new RegExp(lesson.id + '$'));
+        await expect(dialog.getByRole('link',{name:/Mở chi tiết lớp học/})).toHaveAttribute('href',actor === learner ? `/learner/classes/${requestId}?lesson=${lesson.id}&source=request` : `/tutor/classes/${lesson.id}`);
         await dialog.getByRole('button',{name:/Đóng/}).click();
       }
     }

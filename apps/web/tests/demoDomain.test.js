@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demoReferenceData } from '../src/data/demoReferenceData.js';
 import { tutors, subjectOptions, locationOptions } from '../src/data/tutors.js';
-import { overlaps } from '../src/data/tutorSchedule.js';
-import { createDemoState, restoreDemoState, resolveEffectiveLessonStatus, DOMAIN_STORAGE_KEY, updateLearnerRequest, completeDomainLesson, addLearnerRequest, decideRequest } from '../src/features/domain/demoDomain.js';
+import { overlaps, acceptanceResult } from '../src/data/tutorSchedule.js';
+import { createDemoState, restoreDemoState, resolveEffectiveLessonStatus, DOMAIN_STORAGE_KEY, updateLearnerRequest, completeDomainLesson, addLearnerRequest, decideRequest, createDomainOffering, fundDemoDirectRequest, processDemoSchedulingBatches } from '../src/features/domain/demoDomain.js';
 const now = new Date('2026-10-05T06:00:00+07:00');
 
 test('SCHED-005 approved demo cleanup removes only Thursday Math and Friday evening free ranges once', () => {
   const state = createDemoState(new Date('2026-10-04T10:00:00+07:00'));
   state.lessons = state.lessons.filter((l) => !l.id.startsWith('history-'));
-  const accepted = decideRequest(state, 'req-1', 'accepted', 'quoc-bao').state;
+  // Historical migration fixture; current admission still requires FUND.
+  const accepted = acceptanceResult(state, 'req-1').state;
   delete accepted.appliedDemoCleanups;
   accepted.availability.push({ id: 'approved-friday-cleanup-example', tutorId: 'quoc-bao', date: '2026-10-02', start: 1095, end: 1320 });
   const restore = (value) => restoreDemoState({ getItem: (key) => key === DOMAIN_STORAGE_KEY ? JSON.stringify(value) : null }, now);
@@ -31,7 +32,8 @@ test('SCHED-005 approved demo cleanup removes only Thursday Math and Friday even
 test('SCHED-003 historical reconciliation removes occupied time from legacy availability without losing runtime lessons', () => {
   const state = createDemoState(new Date('2026-09-28T06:00:00+07:00'));
   state.lessons = state.lessons.filter((lesson) => !lesson.id.startsWith('history-'));
-  const result = decideRequest(state, 'req-1', 'accepted', 'quoc-bao').state;
+  // Recreate the legacy persisted record only for reconciliation.
+  const result = acceptanceResult(state, 'req-1').state;
   result.availability = result.availability.filter((range) => range.date !== '2026-10-02');
   result.availability.push({ id: 'runtime-friday-range', tutorId: 'quoc-bao', date: '2026-10-02', start: 1095, end: 1320 });
   result.lessons[0].status = 'completed';
@@ -94,14 +96,27 @@ test('BUG-013 public filter options represent the canonical directory without an
   assert.deepEqual(new Set(locationOptions.slice(1)), new Set(tutors.map((t) => t.location)));
 });
 
-test('BUG-014 only confirmed/upcoming lessons belonging to the tutor can complete', () => {
-  for (const status of ['confirmed','upcoming','pending','completed','cancelled']) {
-    const state = createDemoState(now);
-    state.lessons[0].status = status;
-    assert.equal(completeDomainLesson(state, 'quoc-bao', state.lessons[0].id).lessons[0].status,
-      ['confirmed','upcoming'].includes(status) ? 'completed' : status);
-    assert.equal(completeDomainLesson(state, 'different-owner', state.lessons[0].id).lessons[0].status, status);
-  }
+test('BUG-014 only the Tutor can confirm within the shared completion window', () => {
+  const RealDate = Date;
+  const fixture = createDemoState(now), lesson = fixture.lessons.find(item => item.id === 'seed-0');
+  const end = RealDate.parse(lesson.date + 'T00:00:00+07:00') + lesson.end * 60000;
+  let clock = end - 1;
+  globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [clock])); } static now() { return clock; } };
+  try {
+    assert.equal(completeDomainLesson(fixture, 'quoc-bao', lesson.id), fixture);
+    clock = end + 1;
+    for (const status of ['confirmed','upcoming','pending','completed','cancelled']) {
+      const state = structuredClone(fixture);
+      state.lessons.find(item => item.id === lesson.id).status = status;
+      assert.equal(completeDomainLesson(state, 'different-owner', lesson.id), state);
+      const result = completeDomainLesson(state, 'quoc-bao', lesson.id);
+      const changed = result.lessons.find(item => item.id === lesson.id);
+      assert.equal(changed.status, status);
+      assert.equal(Boolean(changed.tutorConfirmedCompletedAt), ['confirmed','upcoming'].includes(status));
+      assert.deepEqual(result.wallets, state.wallets);
+      assert.deepEqual(result.escrowTransactions, state.escrowTransactions);
+    }
+  } finally { globalThis.Date = RealDate; }
 });
 
 test('INCOME seed reconciliation adds missing historical lessons once and preserves runtime records', () => {
@@ -145,18 +160,32 @@ test('INCOME fresh state contains absolute historical lessons and hydrates only 
   assert.equal(restored.lessons.find((l) => l.id === lessons[2].id).sessionFee, seed.sessionFee);
 });
 
-test('INCOME-001 accepted request snapshots its fee into each Lesson without profile fallback', () => {
-  for (const fee of [180000, undefined]) {
-    const state = createDemoState(now);
-    const request = state.requests.find((r) => r.id === 'req-2');
-    request.sessionFee = fee;
-    state.profiles.find((p) => p.id === 'quoc-bao').price = 999999;
-    const result = decideRequest(state, request.id, 'accepted', 'quoc-bao');
-    assert.equal(result.error, undefined);
-    const lessons = result.state.lessons.filter((l) => l.requestId === request.id);
-    assert.ok(lessons.length > 0);
-    assert.ok(lessons.every((l) => l.sessionFee === fee));
-  }
+test('INCOME-001 funded request snapshots its fee into each Lesson without profile fallback', () => {
+  const RealDate = Date; let clock = RealDate.parse('2026-10-05T06:00:00+07:00');
+  globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [clock])); } static now() { return clock; } };
+  try {
+    let state = createDemoState(new Date()); state = { ...state, lessons: [] };
+    const tutor = state.users.find(user => user.id === 'demo-tutor'), learner = state.users.find(user => user.id === 'demo-learner');
+    const made = createDomainOffering(state, tutor, { title: 'Thu nhập kiểm thử', subject: 'Tiếng Anh', feePerSessionMinor: 180000,
+      sessionMinutes: 90, teachingFormats: ['online'], schedule: { slots: [{ weekday: 3, startsAt: '15:00' }] } });
+    assert.ok(made.state, made.error); state = made.state;
+    const offering = state.tutorOfferings.find(item => item.title === 'Thu nhập kiểm thử');
+    const slot = { id: offering.id + ':3:900', weekday: 3, startsAt: '15:00', start: 900, end: 990 };
+    const created = addLearnerRequest(state, learner, { tutorId: offering.tutorId, offeringId: offering.id, subjects: ['Tiếng Anh'],
+      levels: ['THPT'], formats: ['Online'], format: 'Online', goal: 'Luyện tập', proposals: [slot] }, new Date());
+    assert.ok(created.state, created.error); state = created.state;
+    state.profiles.find(item => item.id === 'quoc-bao').price = 999999;
+    const consent = decideRequest(state, created.id, 'accepted', offering.tutorId, new Date()); assert.ok(consent.state, consent.error);
+    const invalid = { ...consent.state, requests: consent.state.requests.map(item => item.id === created.id ? { ...item, sessionFee: undefined } : item) };
+    assert.ok(fundDemoDirectRequest(invalid, learner, created.id, new Date()).error);
+    assert.deepEqual(invalid.wallets, consent.state.wallets);
+    const funded = fundDemoDirectRequest(consent.state, learner, created.id, new Date()); assert.ok(funded.state, funded.error);
+    clock += 1000; state = processDemoSchedulingBatches(funded.state, new Date());
+    const lessons = state.lessons.filter(item => item.requestId === created.id);
+    assert.equal(lessons.length, 4);
+    assert.ok(lessons.every(item => item.sessionFee === 180000));
+    assert.equal(state.wallets[learner.id].ledger.filter(tx => tx.refId === funded.escrowId && tx.type === 'escrow_hold').length, 1);
+  } finally { globalThis.Date = RealDate; }
 });
 
 test('BUG-010 submit rechecks the clock and rejects stale selections without changing state', () => {

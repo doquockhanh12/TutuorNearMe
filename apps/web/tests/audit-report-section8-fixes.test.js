@@ -136,9 +136,9 @@ test('TUT-01, TUT-03, TUT-05, TUT-06: Tutor controls fix contrast, read-only rew
   assert.ok(tutorRequestPageSrc.includes("const isFunded = ['reserved', 'bound'].includes(request.funding?.fundingStatus);"));
   assert.ok(tutorRequestPageSrc.includes("request.funding?.consentStatus === 'approved'"));
   assert.ok(tutorRequestPageSrc.includes("request.status === 'pending' ? ("));
-  assert.ok(tutorRequestPageSrc.includes('apiMode && !isFunded ? ('));
+  assert.ok(tutorRequestPageSrc.includes('{!isFunded ? ('));
   assert.ok(tutorRequestPageSrc.includes('Đã chấp thuận điều kiện · Chờ giữ học phí'));
-  const fundedBranchStart = tutorRequestPageSrc.indexOf(') : apiMode ? (', tutorRequestPageSrc.indexOf('apiMode && !isFunded ? ('));
+  const fundedBranchStart = tutorRequestPageSrc.indexOf(') : isFunded ? (', tutorRequestPageSrc.indexOf('{!isFunded ? ('));
   assert.ok(fundedBranchStart >= 0, 'funded requests must take the non-consent branch');
   const fundedBranchSrc = tutorRequestPageSrc.slice(fundedBranchStart, fundedBranchStart + 350);
   assert.ok(fundedBranchSrc.includes('Học viên đã giữ học phí. Hệ thống đang xếp lịch.'));

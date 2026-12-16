@@ -7,7 +7,7 @@ const direct = await import('./s2-learner-direct-fixture.mjs');
 delete process.env.TNM_S3_LESSON_WORKFLOW_FIXTURE;
 
 test('TF-DONE-04 Tutor projected income follows captured fee and class closeout', { timeout: 150_000 }, async () => {
-  const { approve, booking, create, db, deposit, expectBound, hold, launchedOfferings, learner, pathFor, post, total, tutor } = direct;
+  const { approve, booking, create, db, deposit, expectBound, hold, launchedOfferings, learner, pathFor, post, responseFor, total, tutor } = direct;
   await db.query("UPDATE public.platform_settings SET value='1250'::jsonb,updated_by=NULL WHERE key='platform_fee_bps'");
   const request = await create(launchedOfferings[0], 'Đối chiếu thu nhập dự kiến sau phí.');
   await approve(request); await deposit(total); await post(learner, pathFor(request, 'fund'), { operationId: randomUUID() }, 200);
@@ -58,9 +58,20 @@ test('TF-DONE-04 Tutor projected income follows captured fee and class closeout'
     await projections('63000000');
     const completedSummary = await get(tutor, summary);
     expect(completedSummary.body.summary.stats).toMatchObject({ completedLessons: 4, eligibleLessons: 4 });
+    const detailLoaded = responseFor(tutor.page, 'GET', detail);
     await tutor.page.goto(`/tutor/classes/${lesson}`);
+    const detailResponse = await detailLoaded;
+    expect(detailResponse.status(), 'Tutor class navigation loads the selected lesson from the API').toBe(200);
+    expect((await detailResponse.json()).expectedTeachingIncomeHundredths).toBe('63000000');
     await expect(tutor.page.getByRole('region', { name: 'Thu nhập dự kiến của lớp' })).toContainText('630.000');
+    const summaryLoaded = tutor.page.waitForResponse(response => {
+      const { pathname, searchParams } = new URL(response.url());
+      return response.request().method() === 'GET' && pathname === '/api/lessons' && searchParams.get('summary') === 'income';
+    });
     await tutor.page.goto('/tutor/dashboard');
+    const summaryResponse = await summaryLoaded;
+    expect(summaryResponse.status(), 'Tutor dashboard loads the income summary from the API').toBe(200);
+    expect((await summaryResponse.json()).summary.expectedTeachingIncomeHundredths).toBe('63000000');
     await expect(tutor.page.getByRole('region', { name: 'Thu nhập dự kiến', exact: true })).toContainText('630.000');
     await learner.page.goto(`/learner/classes/${request}?lesson=${lesson}`);
     await expect(learner.page.getByText(/Thu nhập dự kiến/i)).toHaveCount(0);

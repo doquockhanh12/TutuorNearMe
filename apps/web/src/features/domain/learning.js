@@ -1,4 +1,4 @@
-import { accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, linkedEscrow, settleEscrow } from './commerce.js';
+import { accountForTutor, profileForTutor, threadHasUser } from './commerce.js';
 import { isFutureSession, isValidProposal, selectPublicTutorSchedule, weekDates, subtractLessons, mergeAdjacentRanges } from '../../data/tutorSchedule.js';
 import { resolveFourWeekCourseStatus } from '../../data/canonicalDemoData.js';
 const MAX_FILE = 500 * 1024;
@@ -32,6 +32,18 @@ export function saveLearningRecord(state, actor, lessonId, values) {
   if (values.materials?.some(file => !validLocalFile(file)) || (values.materials?.length || 0) > 3) return { error: 'Tối đa 3 tài liệu ảnh/PDF/TXT, mỗi tệp 500 KB.' };
   const patch = {};
   for (const key of ['title', 'topic', 'progress', 'notes', 'meeting', 'materials', 'homeworkList', 'checkInPhoto', 'checkInStatus', 'checkInTime', 'safetyLogs']) if (values[key] !== undefined) patch[key] = structuredClone(values[key]);
+  if (values.materials !== undefined) {
+    const stamp = new Date().toISOString();
+    patch.materials = values.materials.map(file => {
+      const existing = (lesson.materials || []).find(old => old.name === file.name && old.type === file.type && old.dataUrl === file.dataUrl);
+      if (existing) return structuredClone(existing);
+      const kind = file.kind ?? 'unclassified';
+      if (!['main', 'supplement', 'unclassified'].includes(kind)) return null;
+      return {name:file.name, type:file.type, dataUrl:file.dataUrl, size:file.size, kind,
+        uploadedBy:actor.id, readyAt:stamp};
+    });
+    if (patch.materials.some(file => !file)) return { error: 'Chọn loại tài liệu trước khi tải lên.' };
+  }
   return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, ...patch } : l) } };
 }
 export function submitLessonReview(state, actor, lessonId, values) {
@@ -69,14 +81,10 @@ export function withdrawDomainProposal(state, actor, id) {
   if (actor?.role !== 'tutor' || !proposal) return { error: 'Chỉ được rút đơn đang chờ của chính bạn.' };
   return { ok: true, state: { ...state, proposals: state.proposals.map(p => p.id === id ? { ...p, status: 'withdrawn' } : p), classPosts: state.classPosts.map(p => p.id === proposal.classPostId ? { ...p, proposalCount: Math.max(0, (p.proposalCount || 0) - 1) } : p) } };
 }
-export function renewDomainLesson(state, actor, lessonId, values, now = new Date()) {
-  const lesson = state.lessons.find(l => l.id === lessonId && l.learnerId === actor?.id && l.status === 'completed');
-  if (!lesson || actor?.role !== 'learner' || ![4, 8, 12].includes(values.sessionsCount) || !Number.isFinite(lesson.sessionFee)) return { error: 'Chọn gia hạn 4/8/12 buổi đã hoàn tất có học phí thỏa thuận.' };
-  const opened = openDomainConversation(state, actor, lesson.tutorId);
-  if (opened.error) return opened;
-  const id = `renew-${lessonId}-${opened.state.messages.length}`;
-  const message = { id, threadId: opened.threadId, type: 'custom_offer', senderId: accountForTutor(state, lesson.tutorId), offerData: { id, subject: lesson.subject, grade: lesson.levels?.[0] || '', sessionsCount: values.sessionsCount, sessionFee: lesson.sessionFee, proposals: values.proposals, format: lesson.format, area: lesson.area, status: 'pending' } };
-  return acceptDomainOffer({ ...opened.state, messages: [...opened.state.messages, message] }, id, 'accepted', actor, values, now);
+export function renewDomainLesson() {
+  // Renewal requires a proposal and the other party's consent. The legacy
+  // conversation shortcut fabricated that consent and immediately took funds.
+  return { error: 'Chưa thể gửi đề xuất gia hạn tại đây. Gia hạn cần sự đồng ý của cả hai bên trước khi giữ học phí.' };
 }
 export function rescheduleDomainLesson(state, actor, lessonId, proposal, now = new Date()) {
   if (!proposal?.date || !Number.isFinite(proposal.start) || !Number.isFinite(proposal.end)) return { error: 'Chọn một buổi còn rảnh trước khi xác nhận đổi lịch.' };
@@ -271,9 +279,30 @@ export function selectSessionReviews(state, lessonId) {
   };
 }
 
+export function learnerCompletionWindow(state, lesson) {
+  const ordinal = Number(lesson?.sessionIndex);
+  const total = Number(lesson?.totalSessions);
+  const groupKey = lesson?.courseId ? 'courseId' : lesson?.classPostId ? 'classPostId' : lesson?.requestId ? 'requestId' : null;
+  const timestamp = (item, field) => {
+    const minutes = item?.[field];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(item?.date || '') || typeof minutes !== 'number' ||
+        !Number.isFinite(minutes) || minutes < 0 || minutes > 1440) return NaN;
+    return Date.parse(`${item.date}T00:00:00+07:00`) + minutes * 60000;
+  };
+  const opensAt = timestamp(lesson, 'end');
+  const next = groupKey && Number.isInteger(ordinal)
+    ? (state?.lessons || []).filter(item => item[groupKey] === lesson[groupKey] && Number(item.sessionIndex) === ordinal + 1)
+    : [];
+  const deadline = Number.isInteger(total) && ordinal === total
+    ? opensAt + 12 * 3600000 : next.length === 1 ? timestamp(next[0], 'start') : NaN;
+  if (!groupKey || !Number.isInteger(ordinal) || ordinal < 1 || !Number.isInteger(total) || total < ordinal ||
+      !Number.isFinite(opensAt) || !Number.isFinite(deadline) || deadline <= opensAt) return null;
+  return { opensAt, deadline };
+}
+
 export function confirmSessionCompletion(state, actor, lessonId, { note = '' } = {}, now = new Date()) {
   const lesson = (state?.lessons || []).find((item) => item.id === lessonId);
-  const allowedStatuses = ['confirmed', 'ongoing', 'in_progress', 'started', 'completed'];
+  const allowedStatuses = ['upcoming', 'scheduled', 'confirmed', 'ongoing', 'in_progress', 'started', 'completed'];
   if (!lesson || !isLessonOwner(state, actor, lesson) || !allowedStatuses.includes(lesson.status)) {
     return { error: 'Chỉ học viên hoặc gia sư của buổi học đang diễn ra, đã xác nhận hoặc đã hoàn tất mới được xác nhận hoàn thành.' };
   }
@@ -285,19 +314,23 @@ export function confirmSessionCompletion(state, actor, lessonId, { note = '' } =
     actor.role === 'tutor'
       ? Boolean(lesson.tutorConfirmedCompletedAt)
       : Boolean(lesson.learnerConfirmedCompletedAt);
-  const escrow = linkedEscrow(state, lessonId);
-
-  if (alreadyConfirmed && !trimmedNote && lesson.status === 'completed' && !escrow) {
+  if (alreadyConfirmed && !trimmedNote) {
     return { ok: true, state };
   }
+  if (!alreadyConfirmed) {
+    const window = learnerCompletionWindow(state, lesson);
+    if (!window || effectiveNow.getTime() < window.opensAt || effectiveNow.getTime() >= window.deadline) {
+      return { error: 'Chưa thể xác nhận: thời hạn phản hồi chưa mở, đã hết hoặc chưa có đủ thông tin.' };
+    }
+  }
 
-  const settledState = escrow ? settleEscrow(state, escrow.id, { lessonId, now: effectiveNow }) : state;
-  const updatedLessons = (settledState.lessons || []).map((item) => {
+  // Financial closeout requires class-wide evidence and the appeal window. A
+  // per-session confirmation must never settle escrow by itself.
+  const updatedLessons = (state.lessons || []).map((item) => {
     if (item.id !== lessonId) return item;
     return {
       ...item,
-      status: 'completed',
-      completedAt: item.completedAt || nowIso,
+      ...(actor.role === 'learner' ? { status: 'completed', completedAt: item.completedAt || nowIso } : {}),
       ...(actor.role === 'tutor'
         ? {
             tutorCompleted: true,
@@ -310,9 +343,9 @@ export function confirmSessionCompletion(state, actor, lessonId, { note = '' } =
       ...(trimmedNote ? { completionNote: trimmedNote } : {}),
     };
   });
-  const updatedCourses = syncFourWeekCoursesWithLessons(settledState.fourWeekCourses, updatedLessons);
+  const updatedCourses = syncFourWeekCoursesWithLessons(state.fourWeekCourses, updatedLessons);
 
-  const recipientId = actor.role === 'learner' ? accountForTutor(settledState, lesson.tutorId) : lesson.learnerId;
+  const recipientId = actor.role === 'learner' ? accountForTutor(state, lesson.tutorId) : lesson.learnerId;
   const targetSlug = lesson.classPostId || lesson.courseId || lesson.id;
   const actorName = actor.fullName || (actor.role === 'learner' ? 'Học viên' : 'Gia sư');
   const notifications = !alreadyConfirmed && recipientId
@@ -321,20 +354,20 @@ export function confirmSessionCompletion(state, actor, lessonId, { note = '' } =
           id: `notif-session-confirm-${lessonId}-${actor.role}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           recipientId,
           type: 'lesson_completed',
-          title: 'Xác nhận hoàn tất buổi học',
-          message: `${actorName} đã xác nhận hoàn tất buổi học ${lesson.subject || ''}.`.trim(),
+          title: 'Cập nhật buổi học',
+          message: `${actorName} đã cập nhật buổi học ${lesson.subject || ''}.`.trim(),
           link: actor.role === 'learner' ? `/tutor/classes/${targetSlug}` : `/learner/classes/${targetSlug}`,
           isRead: false,
           createdAt: nowIso,
         },
-        ...(settledState.notifications || []),
+        ...(state.notifications || []),
       ]
-    : settledState.notifications || [];
+    : state.notifications || [];
 
   return {
     ok: true,
     state: {
-      ...settledState,
+      ...state,
       lessons: updatedLessons,
       fourWeekCourses: updatedCourses,
       notifications,

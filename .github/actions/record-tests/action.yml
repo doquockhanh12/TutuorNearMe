@@ -1,0 +1,21 @@
+name: Record test outcomes
+description: Export sanitized case evidence from a single suite
+inputs:
+  suite:
+    description: Stable job identifier
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SUITE: ${{ inputs.suite }}
+      run: node .github/scripts/collect-tests.mjs "$SUITE" "$RUNNER_TEMP/tnm-evidence"
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      if: always()
+      with:
+        name: cases-${{ inputs.suite }}
+        path: ${{ runner.temp }}/tnm-evidence/*.json
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 14

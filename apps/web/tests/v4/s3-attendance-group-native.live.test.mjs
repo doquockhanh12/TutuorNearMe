@@ -8,15 +8,17 @@ const direct=await import('./s2-learner-direct-fixture.mjs');
 delete process.env.TNM_S3_LESSON_WORKFLOW_FIXTURE;
 
 test('TE-E05-03 native grouped adjacent lessons preserve first and last attendance', {timeout:150_000}, async()=>{
-  const { db, learner, tutor, launchedOfferings, post, approve, deposit, booking, hold, pathFor }=direct;
+  const { db, learner, tutor, launchedOfferings, post, approve, deposit, booking, hold, pathFor, expectCompletedScheduling }=direct;
   const offering=launchedOfferings[0], second=randomUUID();
   await db.query(`INSERT INTO tnm_private.offering_schedule_proposals(id,offering_id,weekday,starts_local,timezone,revision) VALUES($1,$2,1,'18:45','Asia/Ho_Chi_Minh',1)`,[second,offering.id]);
   await db.query("INSERT INTO public.tutor_offering_formats(offering_id,format) VALUES($1,'in_person')",[offering.id]);
   const {rows:[address]}=await db.query("INSERT INTO public.user_addresses(user_id,address_line,latitude,longitude) VALUES($1,'Địa chỉ thử',0,0) RETURNING id",[learner.id]);
   const made=await post(learner,'/api/requests',{operationId:randomUUID(),offeringId:offering.id,scheduleSlotIds:[offering.slot,second],format:'in_person',addressId:address.id,goal:'Kiểm tra nhóm hai buổi liền nhau.'},201);
   await approve(made.id); await deposit(1440000); await post(learner,pathFor(made.id,'fund'),{operationId:randomUUID()},200);
-  await expect.poll(async()=> (await booking(made.id)).lessons.length,{timeout:25000}).toBe(8);
-  const lessons=(await booking(made.id)).lessons, first=lessons[0], last=lessons[1];
+  await expectCompletedScheduling(made.id, 25_000);
+  const lessons=(await booking(made.id)).lessons;
+  expect(lessons).toHaveLength(8);
+  const [first, last]=lessons;
   expect(first.ends_at.getTime()).toBe(last.starts_at.getTime());
   const read=async(actor,id)=>{const r=await actor.page.request.get(`/api/lessons/${id}`,{headers:actor.headers});expect(r.status()).toBe(200);return r.json();};
   const groups=await Promise.all([read(learner,first.id),read(learner,last.id),read(tutor,first.id),read(tutor,last.id)]);

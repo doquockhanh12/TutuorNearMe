@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { makeDemoSettledClass } from './demoCloseoutFixture.js';
+import { disburseEscrowLesson } from '../src/features/domain/demoDomain.js';
 import assert from 'node:assert/strict';
 import { createDemoState, respondInChatOffer, completeDomainLesson, cancelDomainLessonWithPenalty, createClassPost, selectTutorProposal, updateDomainSystemSettings, warnUserIssue } from '../src/features/domain/demoDomain.js';
 const now = new Date('2026-10-05T06:00:00+07:00');
@@ -41,16 +43,17 @@ test('MASTER-L03 completed lesson cannot be cancelled or mint compensation', () 
   assert.deepEqual(next, state);
 });
 
-test('MASTER-T08 completing linked paid lesson disburses once into tutor account wallet', () => {
-  const state = createDemoState(now);
-  const lesson = state.lessons.find(l => ['upcoming', 'confirmed'].includes(l.status) && l.tutorId === 'quoc-bao');
-  const escrow = state.escrowTransactions[0];
-  escrow.lessonId = lesson.id; escrow.tutorId = 'demo-tutor'; escrow.amount = 220000;
-  const before = state.wallets['demo-tutor'].availableBalance;
-  const next = completeDomainLesson(state, 'quoc-bao', lesson.id);
-  assert.equal(next.wallets['demo-tutor'].availableBalance, before + 198000);
-  assert.equal(next.escrowTransactions.find(e => e.id === escrow.id).status, 'disbursed');
-  assert.deepEqual(completeDomainLesson(next, 'quoc-bao', lesson.id), next);
+test('MASTER-T08 four-week escrow pays the tutor once after evidence and the appeal window', () => {
+  const { heldState, closedState, settledState, escrowId } = makeDemoSettledClass(createDemoState(now), 220000, 'master-t08');
+  const before = heldState.wallets['demo-tutor'].availableBalance;
+  const escrow = heldState.escrowTransactions.find(e => e.id === escrowId);
+  assert.equal(escrow.status, 'held');
+  assert.equal(escrow.lessonIds.length, 4);
+  assert.equal(completeDomainLesson(heldState, 'quoc-bao', escrow.lessonIds[0]).wallets['demo-tutor'].availableBalance, before);
+  assert.equal(closedState.wallets['demo-tutor'].availableBalance, before);
+  assert.equal(settledState.wallets['demo-tutor'].availableBalance, before + 198000);
+  assert.equal(settledState.escrowTransactions.find(e => e.id === escrowId).status, 'disbursed');
+  assert.deepEqual(disburseEscrowLesson(settledState, escrowId), settledState);
 });
 
 test('MASTER-L09 learner class post publishes directly without Admin approval', () => {

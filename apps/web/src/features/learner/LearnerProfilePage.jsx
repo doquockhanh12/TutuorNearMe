@@ -130,6 +130,7 @@ export default function LearnerProfilePage() {
     (user?.verified?.identity ? 'verified' : 'unverified');
 
   const kycMeta = getKycMeta(kycStatus);
+  const legalName = isApiMode() ? matchedLearnerProfile?.registrantName || user?.legalName : user?.fullName;
 
   // Personal Info edit state
   const [editingProfile, setEditingProfile] = useState(false);
@@ -176,11 +177,13 @@ export default function LearnerProfilePage() {
     if (profileBusy) return;
 
     const trimmedName = profileDraft.fullName.trim();
+    // The API maps fullName to displayName. Only the demo stores both names in a single field.
+    const nameChanges = !isApiMode() && kycMeta.confirmed ? {} : { fullName: trimmedName };
     const trimmedEmail = profileDraft.email.trim();
     const cleanPhone = normalizeLocalPhone(profileDraft.phone);
 
-    if (!trimmedName) {
-      setProfileError('Vui lòng nhập họ và tên.');
+    if ((isApiMode() || !kycMeta.confirmed) && !trimmedName) {
+      setProfileError(isApiMode() ? 'Vui lòng nhập tên hiển thị.' : 'Vui lòng nhập họ và tên.');
       return;
     }
     if (!['learner', 'parent'].includes(profileDraft.accountType)) {
@@ -197,7 +200,7 @@ export default function LearnerProfilePage() {
       setProfileError('');
       try {
         const result = await updateProfile({
-          fullName: trimmedName,
+          ...nameChanges,
           accountType: profileDraft.accountType,
         });
         if (result?.error || result?.ok === false) {
@@ -227,7 +230,7 @@ export default function LearnerProfilePage() {
 
     if (emailChanged || phoneChanged) {
       setVerifyChanges({
-        fullName: trimmedName,
+        ...nameChanges,
         accountType: profileDraft.accountType,
         ...(emailChanged ? { email: trimmedEmail } : {}),
         ...(phoneChanged ? { phone: cleanPhone } : {}),
@@ -237,7 +240,7 @@ export default function LearnerProfilePage() {
     }
 
     const result = updateProfile({
-      fullName: trimmedName,
+      ...nameChanges,
       accountType: profileDraft.accountType,
     });
     if (result?.error) {
@@ -365,13 +368,14 @@ export default function LearnerProfilePage() {
                     <label className="learner-profile-field">
                       <span>
                         Họ và tên *{' '}
-                        <Badge tone={kycMeta.confirmed && Boolean(user?.fullName) ? 'success' : 'neutral'}>
-                          {kycMeta.confirmed && Boolean(user?.fullName) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                        <Badge tone={kycMeta.confirmed && Boolean(legalName) ? 'success' : 'neutral'}>
+                          {kycMeta.confirmed && Boolean(legalName) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
                         </Badge>
                       </span>
                       <input
                         type="text"
-                        value={profileDraft.fullName}
+                        value={isApiMode() ? legalName || '' : profileDraft.fullName}
+                        readOnly={isApiMode() || kycMeta.confirmed}
                         onChange={(e) => {
                           setProfileDraft((curr) => ({ ...curr, fullName: e.target.value }));
                           setProfileError('');
@@ -379,7 +383,22 @@ export default function LearnerProfilePage() {
                         placeholder="Nhập họ và tên"
                         maxLength={100}
                       />
+                      {kycMeta.confirmed && legalName && <small className="learner-profile-field__hint">Họ tên đã được xác minh qua eKYC.</small>}
                     </label>
+                    {isApiMode() && (
+                      <label className="learner-profile-field">
+                        <span>Tên hiển thị *</span>
+                        <input
+                          type="text"
+                          maxLength={100}
+                          value={profileDraft.fullName}
+                          onChange={e => {
+                            setProfileDraft(curr => ({ ...curr, fullName: e.target.value }));
+                            setProfileError('');
+                          }}
+                        />
+                      </label>
+                    )}
 
                     <label className="learner-profile-field">
                       <span>
@@ -488,10 +507,10 @@ export default function LearnerProfilePage() {
                   <div className="learner-profile-dl__item">
                     <dt>Họ và tên</dt>
                     <dd style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-                      <span>{user?.fullName || 'Chưa cập nhật'}</span>
+                      <span>{legalName || 'Chưa cập nhật'}</span>
                       <span data-testid="learner-name-verification-status">
-                        <Badge tone={kycMeta.confirmed && Boolean(user?.fullName) ? 'success' : 'neutral'}>
-                          {kycMeta.confirmed && Boolean(user?.fullName) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
+                        <Badge tone={kycMeta.confirmed && Boolean(legalName) ? 'success' : 'neutral'}>
+                          {kycMeta.confirmed && Boolean(legalName) ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
                         </Badge>
                       </span>
                     </dd>

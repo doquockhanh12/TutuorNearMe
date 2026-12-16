@@ -35,7 +35,9 @@ export async function verify(event, env, get) {
   assert(run && run.head_sha === head && run.head_branch === 'staging' && run.event === 'push'
     && run.conclusion === 'success' && run.status === 'completed', 'Latest staging push has not passed for ' + head);
   const { jobs } = await get('/actions/runs/' + run.id + '/jobs?per_page=100');
-  for (const name of ['api','web','browser','Integration auth','Integration db','Integration scan','Supabase Staging','Full Staging']) {
+  for (const name of ['api','web','browser','Integration auth','Integration db','Integration scan','Supabase Staging','Test report',
+    ...['extra', ...Array.from({ length: 5 }, (_, i) => 'demo-' + (i + 1)), ...Array.from({ length: 10 }, (_, i) => 'live-' + i)].map(x => 'Additional tests (' + x + ')'),
+    'Full Staging']) {
     const matches = jobs.filter(job => job.name === name);
     assert.equal(matches.length, 1, 'Missing or ambiguous job ' + name);
     assert.equal(matches[0].conclusion, 'success', name + ' did not succeed');

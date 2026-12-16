@@ -27,15 +27,16 @@ for (const width of [1440, 1024, 390]) {
       else errors.push(message.text());
     });
     const check = async (route, expected = route) => {
-      await page.goto(route);
+      await page.goto(['/', '/tutor', '/learner'].includes(route) ? route + '?skipIntro=1' : route);
       await expect(page.locator('main')).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === expected.split('?')[0]);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `page overflow: ${route} at ${width}` }).toBeLessThanOrEqual(1);
       await page.screenshot({ path: testInfo.outputPath(route.replace(/[^a-z0-9]+/gi, '-') + '.png'), fullPage: true });
     };
-    for (const route of ['/', '/learner', '/tutor', '/login', '/register']) await check(route);
-    await check('/tutor/register', '/register');
-    await expect(page).toHaveURL(/\/register\?role=tutor$/);
+    for (const route of ['/', '/learner', '/tutor', '/login']) await check(route);
+    await check('/register');
+    await check('/tutor/register', '/register/start');
+    await expect(page).toHaveURL(/\/register\/start\?role=tutor$/);
     await page.goto('/login');
     await page.getByRole('button', { name: 'Tiếp tục với số điện thoại' }).click();
     const phone = page.getByRole('dialog');
@@ -53,7 +54,7 @@ for (const width of [1440, 1024, 390]) {
     for (const route of ['/tutor/dashboard','/tutor/income','/tutor/profile','/tutor/timetable','/tutor/find-students','/tutor/requests','/tutor/requests/req-1']) await check(route);
     await check('/tutor/availability', '/tutor/timetable');
     await check('/tutor/lessons', '/tutor/timetable');
-    await page.getByRole('button', { name: /Toán.*N.M.A/ }).click();
+    await page.getByRole('button', { name: /Toán Nguyễn Minh Anh · Buổi 1\/12 2026-10-05/ }).click();
     const lesson = page.getByRole('dialog', { name: 'Chi tiết lớp học' });
     await expect(lesson).toBeVisible();
     const lessonBounds = await lesson.boundingBox();

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createDemoState, DOMAIN_STORAGE_KEY } from '../../src/features/domain/demoDomain.js';
-import { resetDemo, login, fixedTime } from './demoHelpers.js';
+import { resetDemo, login, logout, fixedTime } from './demoHelpers.js';
+import { timeLabel } from '../../src/data/tutorSchedule.js';
 import { selectTutorTier } from '../../src/features/domain/commerce.js';
 
 test('TUTOR-FLOW tier and profile catalog read runtime data without invented punctuality',async({page})=>{
@@ -31,18 +32,30 @@ test('TUTOR-FLOW Wallet fee labels follow the same earned tier as bidding',async
   await expect(page.locator('main')).toContainText('93%');
 });
 
-test('TUTOR-FLOW share trip opens a functional local demo view and stays within mobile bounds', async ({ page }) => {
-  await page.setViewportSize({width:390,height:844});
-  await resetDemo(page); await login(page,'giabao','/tutor/timetable');
-  await page.getByRole('button',{name:'Chia sẻ buổi dạy',exact:true}).first().click();
-  const dialog=page.getByRole('dialog',{name:'Chia sẻ hành trình dạy học cho người thân'});
-  const link=dialog.getByLabel('Liên kết demo buổi dạy');
-  await expect(link).toHaveValue(/\/safety\/trip\?lesson=/);
-  const box=await dialog.boundingBox(); const copy=await dialog.getByRole('button',{name:'Sao chép',exact:true}).boundingBox();
-  expect(copy.x+copy.width).toBeLessThanOrEqual(box.x+box.width);
-  await dialog.getByRole('link',{name:'Xem hành trình demo'}).click();
-  await expect(page.getByRole('heading',{name:'Hành trình buổi dạy demo'})).toBeVisible();
+test('TUTOR-FLOW copies safe sharing information and opens the local demo trip within mobile bounds', async ({ page, context }) => {
+  const state = createDemoState(fixedTime);
+  const lesson = state.lessons.find(item => item.id === 'seed-0');
+  expect(lesson.place).toBeTruthy();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await resetDemo(page, { state });
+  await login(page, 'giabao', '/tutor/classes/seed-0');
+  const origin = new URL(page.url()).origin;
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+  await page.getByRole('button', { name: 'Chia sẻ buổi dạy', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.' })).toBeVisible();
+  const date = new Date(lesson.date + 'T12:00:00+07:00').toLocaleDateString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
+  });
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe('[TutorNearMe] Buổi dạy an toàn ' + lesson.subject + ' - Ngày ' + date + '. Mã buổi: ' + lesson.id);
+  expect(copied).not.toContain(lesson.place);
+  expect(copied).not.toMatch(/(?:\+84|0)\d{8,10}\b/);
+
+  await page.goto('/safety/trip?lesson=' + encodeURIComponent(lesson.id));
+  await expect(page.getByRole('heading', { name: 'Hành trình buổi dạy demo', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: new RegExp(lesson.subject) })).toBeVisible();
   await expect(page.locator('main')).toContainText(/không.*GPS/i);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('TUTOR-FLOW onboarding checklist and two student card images persist', async ({page})=>{
@@ -69,28 +82,58 @@ test('TUTOR-FLOW pending application can be withdrawn and remains withdrawn on r
   await expect(page.locator('.my-proposal-card').first()).toContainText('Đã rút đơn');
 });
 
-test('TUTOR-FLOW lesson progress, material and learner review persist through the shared domain',async({page})=>{
-  const state=createDemoState(fixedTime);const lesson=state.lessons.find(l=>l.id==='seed-0');
-  // Isolate learning/review behavior with the existing canonical learner identity.
-  // Historical/operational lessons without learnerId cannot receive a review.
-  const learner=state.users.find(u=>u.id==='demo-learner');
-  lesson.learnerId=learner.id; lesson.learner=learner.fullName;
-  await resetDemo(page,{state}); await login(page,'giabao','/tutor/timetable');
-  await page.getByRole('button',{name:new RegExp(`${lesson.subject}.*${lesson.learner}.*Buổi 1/3`)}).click();
-  const dialog=page.getByRole('dialog',{name:'Chi tiết lớp học'});
+test('TUTOR-FLOW lesson progress, material and learner review persist through the shared domain', async ({ page }) => {
+  const state = createDemoState(fixedTime);
+  const lesson = state.lessons.find(item => item.id === 'seed-0' && item.learnerId === 'demo-learner');
+  const lessonEnd = new Date(new Date(lesson.date + 'T00:00:00+07:00').getTime() + (lesson.end + 1) * 60_000);
+  const learnerClass = '/learner/classes/' + lesson.classPostId;
+  const timetable = '/tutor/timetable';
+  const readState = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), DOMAIN_STORAGE_KEY);
+  const savedLesson = async () => (await readState()).lessons.find(item => item.id === lesson.id);
+  const openLesson = async () => {
+    const when = lesson.date + ' ' + timeLabel(lesson.start) + '–' + timeLabel(lesson.end);
+    await page.locator('.weekly-timeline').getByRole('button', { name: new RegExp(lesson.subject + '.*' + when) }).click();
+    const dialog = page.getByRole('dialog', { name: 'Chi tiết lớp học' });
+    await expect(dialog).toContainText(lesson.learner);
+    return dialog;
+  };
+  await resetDemo(page, { state, referenceTime: lessonEnd });
+  await login(page, 'giabao', timetable);
+  let dialog = await openLesson();
   await dialog.getByLabel('Nhận xét tiến độ buổi học').fill('Đã nắm chắc nội dung; luyện thêm bài tập.');
-  await dialog.getByLabel('Tài liệu và bài tập buổi học').setInputFiles({name:'lesson.txt',mimeType:'text/plain',buffer:Buffer.from('Demo lesson material')});
-  await dialog.getByRole('button',{name:'Lưu tiến độ và tài liệu'}).click();
-  await expect(dialog.getByRole('link',{name:'lesson.txt'})).toBeVisible();
-  await dialog.getByRole('button',{name:'Đánh dấu hoàn tất'}).click();
+  await dialog.getByLabel('Tài liệu và bài tập buổi học').setInputFiles({
+    name: 'lesson.txt', mimeType: 'text/plain', buffer: Buffer.from('Demo lesson material'),
+  });
+  await dialog.getByRole('button', { name: 'Lưu tiến độ và tài liệu' }).click();
+  await expect(dialog.getByRole('link', { name: 'lesson.txt', exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Đánh dấu hoàn tất', exact: true }).click();
+  await expect(dialog.getByRole('status').filter({ hasText: 'Đã ghi nhận xác nhận của gia sư' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Gửi đánh giá người học' })).toHaveCount(0);
+  const tutorConfirmed = await savedLesson();
+  expect(tutorConfirmed.tutorConfirmedCompletedAt).toBeTruthy();
+  expect(tutorConfirmed.status).not.toBe('completed');
+  await dialog.getByRole('button', { name: 'Đóng chi tiết lớp học', exact: true }).click();
+
+  await logout(page);
+  await login(page, 'minhanh', learnerClass);
+  await page.getByRole('button', { name: 'Buổi ' + lesson.sessionIndex, exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận hoàn thành buổi học', exact: true }).click();
+  await expect(page.getByText('Học viên đã xác nhận hoàn thành buổi học này', { exact: false })).toBeVisible();
+  await expect.poll(async () => (await savedLesson()).status).toBe('completed');
+
+  await logout(page);
+  await login(page, 'giabao', timetable);
+  dialog = await openLesson();
+  await expect(dialog.getByRole('link', { name: 'lesson.txt', exact: true })).toBeVisible();
   await dialog.getByLabel('Đánh giá người học').selectOption('5');
   await dialog.getByLabel('Nhận xét về người học').fill('Người học tích cực và đúng giờ.');
-  await dialog.getByRole('button',{name:'Gửi đánh giá người học'}).click();
+  await dialog.getByRole('button', { name: 'Gửi đánh giá người học' }).click();
   await expect(dialog).toContainText('Đã lưu đánh giá người học');
-  const runtime=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),DOMAIN_STORAGE_KEY);
-  const saved=runtime.lessons.find(l=>l.id===lesson.id);
-  expect(saved.progress).toContain('Đã nắm chắc');expect(saved.materials.some(m=>m.name==='lesson.txt')).toBe(true);
-  expect(runtime.twoWayReviews.some(r=>r.lessonId===lesson.id)).toBe(true);
+  const runtime = await readState();
+  const saved = runtime.lessons.find(item => item.id === lesson.id);
+  expect(saved.progress).toContain('Đã nắm chắc');
+  expect(saved.materials.some(material => material.name === 'lesson.txt')).toBe(true);
+  expect(runtime.twoWayReviews.some(review => review.lessonId === lesson.id)).toBe(true);
 });
 
 for(const width of [1440,1024,390])test(`TUTOR-QA all connected Tutor screens and dialogs remain usable at ${width}px`,async({page})=>{
@@ -108,13 +151,28 @@ for(const width of [1440,1024,390])test(`TUTOR-QA all connected Tutor screens an
         expect(await timeline.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThanOrEqual(1);
       }
       await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-timetable-end.png`,fullPage:true});
-      await page.getByRole('button',{name:'Chia sẻ buổi dạy',exact:true}).first().click();
-      const dialog=page.getByRole('dialog');const bounds=await dialog.boundingBox();
-      expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
-      const heading=await dialog.getByRole('heading',{level:2}).boundingBox();const close=await dialog.getByRole('button',{name:'Đóng cửa sổ'}).boundingBox();
-      expect(heading.x+heading.width,'Share title must not extend under close target').toBeLessThanOrEqual(close.x);
-      await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-share-modal.png`});
-      await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
+      await page.goto('/tutor/classes/seed-0');
+      const safetyHeading = page.getByRole('heading', { name: 'Khiên An Toàn Gia Sư', exact: true });
+      const shareButton = page.getByRole('button', { name: 'Chia sẻ buổi dạy', exact: true });
+      await expect(safetyHeading).toBeVisible();
+      await expect(shareButton).toBeVisible();
+      for (const element of [safetyHeading, shareButton]) {
+        const bounds = await element.boundingBox();
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      }
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+      }));
+      await shareButton.click();
+      await expect(page.getByRole('status').filter({ hasText: 'Chưa sao chép được thông tin buổi dạy' })).toBeVisible();
+      await expect(page.getByText(/Đã sao chép thông tin buổi dạy/)).toHaveCount(0);
+      await page.evaluate(() => { delete navigator.clipboard; });
+      await page.context().grantPermissions(['clipboard-write'], { origin: new URL(page.url()).origin });
+      await shareButton.click();
+      await expect(page.getByRole('status').filter({ hasText: 'Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.' })).toBeVisible();
+      await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-share.png`});
     }
     if(path==='wallet'){
       await page.getByRole('button',{name:'Rút về ngân hàng',exact:true}).click();

@@ -27,7 +27,6 @@ import { classOperation } from './learnerClassForm.js';
 import LearnerHeader from './LearnerHeader.jsx';
 import Badge from '../../components/Badge.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
-import OfferSessionPicker from '../chat/OfferSessionPicker.jsx';
 import { weekDates, localDateKey, timeLabel, shortDate, overlaps } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import { learnerLessonClassHref, learnerTimetableWeek } from '../scheduling/learnerTimetable.js';
@@ -90,7 +89,7 @@ export default function LearnerSchedule() {
     : learnerLessons
         .filter(
           (lesson) =>
-            ['confirmed', 'upcoming'].includes(getEffectiveStatus(lesson)) &&
+            ['confirmed', 'upcoming', 'scheduled'].includes(getEffectiveStatus(lesson)) &&
             new Date(`${lesson.date}T00:00:00`).getTime() + lesson.start * 60000 >= Date.now()
         )
         .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
@@ -400,8 +399,6 @@ export default function LearnerSchedule() {
             }}
             onOneClickRefund={(escrowId, amount, reason) => {
               if (!escrowId) {
-                showToast('Đã ghi nhận phản ánh sự cố để đối soát theo quy định buổi học.');
-                setSelectedLesson(null);
                 return;
               }
               const result = refundEscrow(escrowId, amount, reason, selectedLesson.id);
@@ -438,19 +435,18 @@ function LearnerLessonDetailModal({
 }) {
   const selectedLessonId = selectedLesson.id;
   const navigate = useNavigate();
-  const { lessons, availability, settings, renewLesson, submitLearnerReview, submitLessonHomework } = useDemoDomain();
+  const { lessons, submitLearnerReview, submitLessonHomework } = useDemoDomain();
   const [uploadSuccess, setUploadSuccess] = useState('');
   const [cancelReason, setCancelReason] = useState('Bận việc gia đình đột xuất');
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const dialogRef = useDialogFocus(onClose);
-  const [renewCount, setRenewCount] = useState(4);
-  const [renewSessions, setRenewSessions] = useState([]);
   const [rating, setRating] = useState(5);
   const reviewOperation = useRef(null);
   const [comment, setComment] = useState('');
   const [lessonFeedback, setLessonFeedback] = useState('');
   const [roomOpen, setRoomOpen] = useState(false);
   const [refundReason, setRefundReason] = useState('');
+  const [refundUnavailable, setRefundUnavailable] = useState(false);
 
   const currentLesson = lessons.find(item => item.id === selectedLessonId) || selectedLesson;
   const lesson = currentLesson;
@@ -674,38 +670,8 @@ function LearnerLessonDetailModal({
             {isApiMode() ? (renewalHref ? (
               <Link className="button button--secondary" to={renewalHref}>Mở chi tiết lớp để gia hạn</Link>
             ) : <p>Không tìm thấy lớp liên kết để gia hạn.</p>) : <>
-            <label htmlFor="renew-count">Gia hạn với gia sư {tutor?.name}</label>
-            <select
-              id="renew-count"
-              value={renewCount}
-              onChange={event => {
-                setRenewCount(Number(event.target.value));
-                setRenewSessions([]);
-              }}
-            >
-              {[4, 8, 12].map(value => (
-                <option key={value} value={value}>{value} buổi</option>
-              ))}
-            </select>
-            <OfferSessionPicker
-              tutorId={lesson.tutorId}
-              availability={availability}
-              lessons={lessons}
-              duration={settings?.[lesson.tutorId]?.sessionMinutes}
-              selected={renewSessions}
-              onChange={setRenewSessions}
-              limit={renewCount}
-            />
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() => {
-                const result = renewLesson(lesson.id, { sessionsCount: renewCount, proposals: renewSessions });
-                setLessonFeedback(result.error || 'Đã giữ học phí và gia hạn các buổi học đã chọn.');
-              }}
-            >
-              Đặt cọc gia hạn
-            </button>
+              <p>Chưa thể gửi đề xuất gia hạn tại đây. Gia hạn cần sự đồng ý của cả hai bên trước khi giữ học phí.</p>
+              {classDetailHref && <Link className="button button--secondary" to={classDetailHref}>Mở chi tiết lớp</Link>}
             </>}
             {lessonFeedback && <p role="status">{lessonFeedback}</p>}
           </section>
@@ -818,7 +784,7 @@ function LearnerLessonDetailModal({
               <span style={{ fontWeight: 700, fontSize: '0.88rem', display: 'block' }}>Gặp sự cố trong buổi học?</span>
               <small style={{ color: 'var(--text-muted)' }}>Khoản điều chỉnh hoặc hoàn học phí được đối soát sau khi kiểm tra kết quả buổi học và quy định liên quan.</small>
               <label className="lesson-refund-label" htmlFor="lesson-refund-reason">Lý do phản ánh sự cố</label>
-              <select id="lesson-refund-reason" value={refundReason} onChange={event => setRefundReason(event.target.value)}>
+              <select id="lesson-refund-reason" value={refundReason} onChange={event => { setRefundReason(event.target.value); setRefundUnavailable(false); }}>
                 <option value="">Chọn sự cố đã xảy ra</option>
                 <option>Gia sư vắng mặt</option>
                 <option>Gia sư trễ từ 15 phút</option>
@@ -838,15 +804,18 @@ function LearnerLessonDetailModal({
                   navigate(target);
                   return;
                 }
-                if (escrow?.id) {
-                  onOneClickRefund(escrow.id, sessionFee ?? 0, refundReason);
-                } else {
-                  onOneClickRefund(null, 0, refundReason);
-                }
+                if (!escrow?.id) { setRefundUnavailable(true); return; }
+                onOneClickRefund(escrow.id, sessionFee ?? 0, refundReason);
               }}
             >
               <ShieldCheck size={18} /> Gửi phản ánh &amp; yêu cầu xem xét
             </button>
+            {refundUnavailable && <p role="alert">
+              Chưa ghi nhận phản ánh vì buổi học chưa có thông tin ký quỹ.{' '}
+              <Link to={`/appeals?source=lesson_incident&targetType=lesson&targetId=${encodeURIComponent(lesson.id)}&reason=${encodeURIComponent(refundReason)}`}>
+                Mở khiếu nại
+              </Link>
+            </p>}
           </div>
         )}
       </div>

@@ -27,21 +27,33 @@ export async function login(page, username, destination) {
   await page.getByLabel('Username / Email / Số điện thoại *').fill(username);
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('demo1234');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  const destRegex = new RegExp(`${destination}$`);
-  await page.waitForURL((url) => url.pathname === '/auth/select-role' || destRegex.test(url.pathname + url.search));
+  const atDestination = (url) => url.pathname + url.search === destination;
+  await page.waitForURL((url) => url.pathname === '/auth/select-role' || atDestination(url));
   if (new URL(page.url()).pathname === '/auth/select-role') {
-    await page.getByTestId('role-select-submit').click();
+    const role = username === 'giabao' ? 'Gia sư' : username === 'minhanh' ? 'Học viên' : null;
+    const submit = role
+      ? page.getByRole('button', { name: `Mở hồ sơ ${role}`, exact: true })
+      : page.getByTestId('role-select-submit');
+    // The router updates location before the outgoing login animation unmounts.
+    await expect(page.getByRole('button', { name: 'Đăng nhập thành công', exact: true })).toHaveCount(0, { timeout: 15_000 });
+    await submit.click();
   }
-  await expect(page).toHaveURL(destRegex);
+  await expect(page).toHaveURL(atDestination);
+  await expect(page.getByTestId('role-select-submit')).toHaveCount(0, { timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toHaveCount(0);
 }
 
 export async function logout(page) {
-  await expect(page.getByRole('button', { name: 'Đăng xuất', exact: true }).or(page.getByRole('button', { name: 'Mở menu', exact: true })).first()).toBeVisible();
-  if (await page.getByRole('button', { name: 'Đăng xuất', exact: true }).count() === 0) {
-    await page.getByRole('button', { name: 'Mở menu', exact: true }).click();
-  }
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  const signOut = page.getByRole('button', { name: 'Đăng xuất', exact: true });
+  const openMenu = page.getByRole('button', { name: /^Mở menu(?: điều hướng)?$/ });
+  await expect(signOut.or(openMenu).first()).toBeVisible();
+  if (await openMenu.isVisible() && !(await signOut.evaluateAll(
+    (items) => items.some(item => {
+      const box = item.getBoundingClientRect();
+      return box.width > 0 && box.right > 0 && box.left >= 0 && box.left < window.innerWidth;
+    }),
+  ))) await openMenu.click();
+  await signOut.click();
 }
 
 export async function confirmLearnerPost(page) {

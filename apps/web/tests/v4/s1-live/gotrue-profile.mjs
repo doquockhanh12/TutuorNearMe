@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
-import { extname, isAbsolute, relative, sep } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -179,6 +179,7 @@ export async function startPortableAuthProfile({
       GOTRUE_SITE_URL: frontend,
       GOTRUE_URI_ALLOW_LIST: frontend + '/auth/callback',
       GOTRUE_DB_DRIVER: 'postgres',
+      ...(process.platform === 'linux' ? { GOTRUE_DB_MIGRATIONS_PATH: join(dirname(binary), 'migrations') } : {}),
       GOTRUE_DB_DATABASE_URL: dbUrl(authUser, authPassword),
       DB_NAMESPACE: 'auth',
       GOTRUE_JWT_ISSUER: issuer,

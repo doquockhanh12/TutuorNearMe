@@ -52,6 +52,8 @@ import {
   deleteDomainOffering,
   updateDomainOffering,
   claimTutorRewardCycle,
+  fundDemoDirectRequest,
+  processDemoSchedulingBatches,
 } from './demoDomain.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
@@ -78,6 +80,11 @@ import {
 } from './learning.js';
 
 const Context = createContext(null);
+function withoutPrivateTutorData(profile) {
+  const publicProfile = { ...profile };
+  delete publicProfile.privateAddress;
+  return publicProfile;
+}
 export function DemoDomainProvider({ children }) {
   return isApiMode() ? <LiveDomainProvider>{children}</LiveDomainProvider> : <PrototypeDomainProvider>{children}</PrototypeDomainProvider>;
 }
@@ -112,6 +119,24 @@ function PrototypeDomainProvider({ children }) {
     });
   }, [user]);
   useEffect(() => { try { localStorage.setItem(DOMAIN_STORAGE_KEY, JSON.stringify(state)); } catch { /* Demo storage may be unavailable. */ } }, [state]);
+  useEffect(() => {
+    if (!(state.requests || []).some(request => request.status === 'pending' && request.funding?.fundingStatus === 'reserved')) return undefined;
+    const process = () => setState(current => processDemoSchedulingBatches(current));
+    process();
+    const timer = setInterval(process, 1000);
+    return () => clearInterval(timer);
+  }, [state.requests]);
+  useEffect(() => {
+    // The prototype has no backend scheduler. Only bound, held classes need a
+    // periodic check; the reducer itself verifies closeout and appeal timing.
+    if (!(state.escrowTransactions || []).some(item => item.status === 'held' && item.lessonIds?.length)) return undefined;
+    const advance = () => setState(current => (current.escrowTransactions || [])
+      .filter(item => item.status === 'held' && item.lessonIds?.length)
+      .reduce((next, item) => disburseEscrowLesson(next, item.id), current));
+    advance();
+    const timer = setInterval(advance, 60_000);
+    return () => clearInterval(timer);
+  }, [state.escrowTransactions]);
   const tutorId = user?.role === 'tutor' ? profileForTutor(state, user.id)?.id : undefined;
   const proposals = state.proposals.map(proposal => {
     const profile = profileForTutor(state, proposal.tutorId);
@@ -121,6 +146,11 @@ function PrototypeDomainProvider({ children }) {
   });
   const createRequest = (values) => {
     const result = addLearnerRequest(state, user, values);
+    if (result.state) setState(result.state);
+    return result;
+  };
+  const fundRequest = (id) => {
+    const result = fundDemoDirectRequest(state, user, id);
     if (result.state) setState(result.state);
     return result;
   };
@@ -143,7 +173,7 @@ function PrototypeDomainProvider({ children }) {
     setState((current) => ({ ...current, profiles: current.profiles.map((profile) => profile.id === tutorId ? {
       ...profile, name: draft.name.trim(), initials: draft.name.trim().split(/\s+/).slice(-2).map((s) => s[0]).join(''),
       subjects: draft.subjects.split(',').map((s) => s.trim()).filter(Boolean), levels: [...draft.levels],
-      location: draft.area.trim(), areas: [draft.area.trim()], price: Number(draft.fee), intro: draft.bio,
+      privateAddress: draft.area.trim(), price: Number(draft.fee), intro: draft.bio,
       sessionMinutes: normalizeSessionMinutes(draft.sessionMinutes),
     } : profile), settings: { ...current.settings, [tutorId]: { sessionMinutes: normalizeSessionMinutes(draft.sessionMinutes) } } }));
   };
@@ -193,7 +223,7 @@ function PrototypeDomainProvider({ children }) {
   const toggleLocationStatus = (id) => adminMutation('TOGGLE_LOCATION', id, state.locations.find(l => l.id === id)?.name, current => toggleDomainLocationStatus(current, id));
 
   const updateSystemSettings = (patch) => {
-    if (user?.role !== 'admin') return { error: 'Chỉ Admin được thay đổi cấu hình.' };
+    if (user?.role !== 'super_admin') return { error: 'Chỉ Super Admin được thay đổi cấu hình.' };
     const next = updateDomainSystemSettings(state, patch);
     if (next === state) return { error: 'Cấu hình không hợp lệ.' };
     setState(next); return { ok: true };
@@ -299,8 +329,14 @@ function PrototypeDomainProvider({ children }) {
     typeof idOrParams === 'string'
       ? applyResult(submitLessonReview(state, user, idOrParams, values || {}))
       : applyResult(submitLessonReview(state, user, idOrParams?.lessonId, idOrParams || {}));
-  const confirmSessionCompletion = (lessonId, options = {}) =>
-    applyResult(confirmLessonCompletionDomain(state, user, lessonId, options));
+  const confirmSessionCompletion = (lessonId, options = {}) => {
+    const result = confirmLessonCompletionDomain(state, user, lessonId, options);
+    if (!result.state) return result;
+    // Notes are saved before the confirmation action. Re-run against the latest
+    // state in case React has not rendered that note update yet.
+    setState((current) => confirmLessonCompletionDomain(current, user, lessonId, options).state || current);
+    return { ...result, ok: true };
+  };
   const confirmCourseCompletion = (targetId) =>
     applyResult(confirmCourseCompletionDomain(state, user, targetId));
   const reportSessionAbsence = (lessonId, payload = {}) =>
@@ -316,11 +352,15 @@ function PrototypeDomainProvider({ children }) {
     <Context.Provider
       value={{
         ...state,
+        profiles: state.profiles.map((profile) => user?.role === 'tutor' && profile.id === tutorId
+          ? profile
+          : withoutPrivateTutorData(profile)),
         proposals,
         tutorId,
         sessionMinutes: normalizeSessionMinutes(state.settings[tutorId]?.sessionMinutes ?? user?.duration),
         anonymousSaved,
         createRequest,
+        fundRequest,
         decide,
         updateLearnerRequests,
         setSaved,
@@ -406,7 +446,7 @@ function PrototypeDomainProvider({ children }) {
 export default function useDemoDomain() { if (isApiMode()) return useLiveDomain(); const value = useContext(Context); if (!value) throw new Error('DemoDomainProvider missing'); return value; }
 export function useTutorIncome(referenceDate = new Date(), options = {}) {
   const domain = useDemoDomain();
-  const { lessons, tutorId, incomeSummary } = domain;
+  const { lessons, tutorId, incomeSummary, escrowTransactions } = domain;
   if (isApiMode()) return adaptApiIncome(incomeSummary, lessons);
   if (options?.afterPlatformFee) {
     const tierInfo = selectTutorTier(domain, tutorId);
@@ -416,7 +456,7 @@ export function useTutorIncome(referenceDate = new Date(), options = {}) {
         : Number.isFinite(tierInfo.feePercent)
           ? tierInfo.feePercent
           : 10;
-    return { ...selectTutorIncome(lessons, tutorId, referenceDate, 6, feePercent), feePercent };
+    return { ...selectTutorIncome(lessons, tutorId, referenceDate, 6, feePercent, escrowTransactions), feePercent };
   }
   return selectTutorIncome(lessons, tutorId, referenceDate);
 }
@@ -434,7 +474,7 @@ export function useTutorProfile() {
     initials: profile?.initials || '',
     subjects: profile?.subjects.join(', ') || user?.subjects?.join(', ') || '',
     levels: profile?.levels || [],
-    area: profile?.location || user?.area || '',
+    area: profile?.privateAddress || profile?.location || user?.area || '',
     fee: profile?.price ?? user?.fee ?? '',
     bio: profile?.intro || '',
     rating: profile?.rating,

@@ -166,6 +166,12 @@ export default function TutorProfilePage() {
         scheduleSummary: selectedCurated.scheduleSummary,
         description: selectedCurated.intro,
         sessionMinutes: resolvedMinutes,
+        schedule: { timezone: 'Asia/Ho_Chi_Minh', weeklySlots: (selectedCurated.weeklySlots || []).map(slot => ({
+          id: selectedCurated.id + ':' + slot.dayOfWeek + ':' + slot.start,
+          weekday: slot.dayOfWeek || 7,
+          startsAt: String(Math.floor(slot.start / 60)).padStart(2, '0') + ':' + String(slot.start % 60).padStart(2, '0'),
+          sessionMinutes: resolvedMinutes,
+        })) },
       },
       otherClasses: curatedForTutor,
     };
@@ -242,7 +248,7 @@ function ProfileContent({
   const domain = useDemoDomain();
   const navigate = useNavigate();
   const offeringId = incomingTutor.selectedOffering?.id || '';
-  const selectedOffering = incomingTutor.offerings?.find((item) => item.id === offeringId);
+  const selectedOffering = incomingTutor.offerings?.find((item) => item.id === offeringId) || incomingTutor.selectedOffering;
   const tutor =
     isApiMode() && selectedOffering
       ? {

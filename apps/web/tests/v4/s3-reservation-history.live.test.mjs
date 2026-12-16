@@ -54,7 +54,7 @@ test('MAT-07 bound terms, price and both desktop schedules survive later source 
       await expect(event).toHaveCount(1);
       await event.click();
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByRole('link', { name: /Mở chi tiết lớp học/ })).toHaveAttribute('href', new RegExp(`${lesson.id}$`));
+      await expect(dialog.getByRole('link', { name: /Mở chi tiết lớp học/ })).toHaveAttribute('href', page === learner.page ? `/learner/classes/${id}?lesson=${lesson.id}&source=request` : `/tutor/classes/${lesson.id}`);
       await dialog.getByRole('button', { name: /Đóng/ }).click();
       if (index < 3) await page.getByRole('button', { name: 'Tuần sau' }).click();
     }

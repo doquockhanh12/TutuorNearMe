@@ -179,7 +179,7 @@ test('LRN-29 desktop Learner can follow a timetable event to the same Lesson and
   await page.goto(timetablePath.learner);
   await page.locator('.weekly-timeline').getByRole('button', { name: new RegExp(`${disciplineName}.*${lessonDay}`) }).click();
   const link = page.getByRole('dialog').getByRole('link', { name: /Mở chi tiết lớp học/ });
-  await expect(link).toHaveAttribute('href', new RegExp(`^/learner/classes/(${matchedClass.id}|${requestId})\\?lesson=${lesson.id}$`));
+  await expect(link).toHaveAttribute('href', `/learner/classes/${requestId}?lesson=${lesson.id}&source=request`);
   await link.click();
   await expect(page.locator('.session-scrubber-current-label')).toContainText('Buổi 2 / 4');
   await page.reload();

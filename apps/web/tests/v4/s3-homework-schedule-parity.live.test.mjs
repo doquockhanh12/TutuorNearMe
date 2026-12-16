@@ -39,7 +39,7 @@ test('native schedule homework mirrors learner and tutor lesson panels', { timeo
     await expect(event).toHaveCount(1); await event.click();
     const dialog = page.getByRole('dialog');
     const link = dialog.getByRole('link', { name: 'Mở chi tiết lớp học' });
-    await expect(link).toHaveAttribute('href', `/learner/classes/${id}?lesson=${lesson.id}`);
+    await expect(link).toHaveAttribute('href', `/learner/classes/${id}?lesson=${lesson.id}&source=request`);
     return { dialog, link };
   }
   try {
@@ -55,7 +55,8 @@ test('native schedule homework mirrors learner and tutor lesson panels', { timeo
     let { dialog, link } = await openSchedule();
     const read = lp.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname === base && r.ok());
     await link.click();
-    await expect(lp).toHaveURL(new RegExp(`lesson=${lesson.id}$`));
+    await expect(lp).toHaveURL(url => url.pathname === `/learner/classes/${id}` &&
+      url.searchParams.get('lesson') === lesson.id && url.searchParams.get('source') === 'request');
     await read;
     await expect(article(lp)).toContainText('Chưa có bài làm.');
     ({ dialog } = await openSchedule());
@@ -65,7 +66,7 @@ test('native schedule homework mirrors learner and tutor lesson panels', { timeo
     await expect(dialog.getByRole('heading', { name: 'De-bai.txt', exact: true })).toBeVisible();
     await expect(dialog).toContainText('Chưa có bài làm.');
     await dialog.getByRole('button', { name: /Đóng/ }).click();
-    await lp.goto(`/learner/classes/${id}?lesson=${lesson.id}`);
+    await lp.goto(`/learner/classes/${id}?lesson=${lesson.id}&source=request`);
     await article(lp).getByLabel('Chọn tệp nộp lần đầu').setInputFiles(file('Bai-lam.txt'));
     const submission = await (await action(lp, 'POST', subs, () => article(lp).getByRole('button', { name: 'Nộp bài', exact: true }).click(), 201)).json();
     await expect(article(lp)).toContainText('Đang chờ chấm');

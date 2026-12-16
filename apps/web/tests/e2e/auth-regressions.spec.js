@@ -1,13 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { resetDemo, login, logout } from './demoHelpers.js';
 import { demoReferenceData } from '../../src/data/demoReferenceData.js';
-test.beforeEach(async ({ page }) => resetDemo(page));
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resetDemo(page);
+});
 
 test('AUTH-001 protected navigation keeps redirect through shared login and registration', async ({ page }) => {
   await page.goto('/tutors/quoc-bao');
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Nhập username');
+  await expect(page.getByRole('alert')).toContainText('Nhập tên đăng nhập, email hoặc số điện thoại chính và mật khẩu.');
   await expect(page.getByRole('combobox')).toHaveCount(0);
   await page.getByRole('link', { name: 'Đăng ký người học', exact: true }).click();
   expect(new URL(page.url()).searchParams.get('redirect')).toBe('/tutors/quoc-bao');
@@ -25,18 +28,38 @@ test('AUTH-001 protected navigation keeps redirect through shared login and regi
 
 for (const route of ['/register','/tutor/register']) {
   for (const provider of ['google','facebook']) {
-    test(`AUTH-002 ${route} ${provider} prefill only available payload hides quick registration`, async ({ page }) => {
+    test(`AUTH-002 ${route} ${provider} follows the supported registration and linked-login flow`, async ({ page }) => {
       await page.goto(route);
-      await page.getByRole('button', { name: `Tiếp tục với ${provider === 'google' ? 'Google' : 'Facebook'}` }).click();
-      const payload = demoReferenceData.providerPayloads[provider];
-      await expect(page.getByLabel('Họ và tên *', { exact: true })).toHaveValue(payload.fullName);
-      await expect(page.getByLabel(/^Email \*/)).toHaveValue(payload.email || '');
-      await expect(page.getByLabel('Số điện thoại *', { exact: true })).toHaveValue(payload.phone || '');
-      await expect(page.getByRole('button', { name: /Tiếp tục với/ })).toHaveCount(0);
-      await expect(page.getByText('Hoặc điền thủ công', { exact: true })).toHaveCount(0);
-      await expect(page.getByLabel('Mật khẩu *', { exact: true })).toHaveAttribute('required', '');
-      await expect(page.getByLabel('Xác nhận mật khẩu *', { exact: true })).toHaveAttribute('required', '');
-      if (provider === 'google') {
+      if (route === '/tutor/register') {
+        await expect(page).toHaveURL(/\/register\/start\?role=tutor/);
+        await page.getByRole('button', { name: 'Tiếp tục đăng ký tài khoản mới' }).click();
+      }
+      if (provider === 'facebook') {
+        await expect(page.getByRole('button', { name: 'Tiếp tục với Facebook' })).toHaveCount(0);
+        await expect(page.getByText('Facebook chỉ dùng để đăng nhập cho tài khoản đã chủ động liên kết trong Cài đặt bảo mật.', { exact: true })).toBeVisible();
+
+        const linkedAccount = demoReferenceData.accounts.find(account => account.username === 'minhanh');
+        await page.addInitScript(account => {
+          localStorage.setItem('tutornearme.demo-auth.v1', JSON.stringify({
+            user: null,
+            accounts: [{ ...account, linkedProviders: ['facebook'] }],
+          }));
+        }, linkedAccount);
+        await page.goto('/login');
+        await page.getByRole('button', { name: 'Tiếp tục với Facebook', exact: true }).click();
+        await expect(page).toHaveURL(/\/auth\/select-role$/);
+        await page.getByTestId('role-select-submit').click();
+        await expect(page).toHaveURL(/\/learner\/search$/);
+      } else {
+        await page.getByRole('button', { name: 'Tiếp tục với Google', exact: true }).click();
+        const payload = demoReferenceData.providerPayloads.google;
+        await expect(page.getByLabel('Họ và tên đầy đủ *', { exact: true })).toHaveValue(payload.fullName);
+        await expect(page.getByLabel(/^Email \*/)).toHaveValue(payload.email || '');
+        await expect(page.getByLabel('Số điện thoại *', { exact: true })).toHaveValue(payload.phone || '');
+        await expect(page.getByRole('button', { name: /Tiếp tục với/ })).toHaveCount(0);
+        await expect(page.getByText('Hoặc điền thủ công', { exact: true })).toHaveCount(0);
+        await expect(page.getByLabel('Mật khẩu *', { exact: true })).toHaveAttribute('required', '');
+        await expect(page.getByLabel('Xác nhận mật khẩu *', { exact: true })).toHaveAttribute('required', '');
         await expect(page.getByText('Đã xác minh', { exact: true })).toBeVisible();
         await page.getByLabel(/^Email \*/).fill(demoReferenceData.accounts[0].email);
         await expect(page.getByText('Giá trị đã thay đổi — cần xác minh lại', { exact: true })).toBeVisible();
@@ -47,7 +70,8 @@ for (const route of ['/register','/tutor/register']) {
 
 test('AUTH-003 registration locks role to entry flow while learner keeps only Người học / Phụ huynh and redirects old tutor register', async ({ page }) => {
   await page.goto('/tutor/register');
-  await expect(page).toHaveURL(/\/register\?role=tutor/);
+  await expect(page).toHaveURL(/\/register\/start\?role=tutor/);
+  await page.getByRole('button', { name: 'Tiếp tục đăng ký tài khoản mới' }).click();
   const lockedRole = page.getByTestId('register-role-locked');
   await expect(lockedRole).toBeVisible();
   await expect(lockedRole.locator('input')).toHaveValue('Gia sư');
@@ -56,7 +80,8 @@ test('AUTH-003 registration locks role to entry flow while learner keeps only Ng
   await page.goto('/register');
   const accountTypeSelect = page.getByLabel('Bạn là *', { exact: true });
   await expect(accountTypeSelect).toBeVisible();
-  await expect(accountTypeSelect.locator('option')).toContainText(['Người học', 'Phụ huynh']);
+  await expect(accountTypeSelect.locator('option[value="learner"]')).toContainText('Người học');
+  await expect(accountTypeSelect.locator('option[value="parent"]')).toContainText('Phụ huynh');
   await expect(accountTypeSelect.locator('option[value="tutor"]')).toHaveCount(0);
 });
 
