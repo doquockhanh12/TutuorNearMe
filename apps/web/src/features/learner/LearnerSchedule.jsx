@@ -89,7 +89,7 @@ export default function LearnerSchedule() {
     : learnerLessons
         .filter(
           (lesson) =>
-            ['confirmed', 'upcoming'].includes(getEffectiveStatus(lesson)) &&
+            ['confirmed', 'upcoming', 'scheduled'].includes(getEffectiveStatus(lesson)) &&
             new Date(`${lesson.date}T00:00:00`).getTime() + lesson.start * 60000 >= Date.now()
         )
         .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
