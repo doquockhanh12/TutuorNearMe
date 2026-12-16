@@ -31,19 +31,27 @@ describe('Read APIs against configured DB (read-only integration)', () => {
   afterAll(async () => { if (prisma) await prisma.$disconnect(); });
 
   it('executes real profile projections and participant queries under READ ONLY', async () => {
+    // Keep the profile and role checks independent so network latency does not
+    // use up one transaction budget across all ten service calls.
+    const readOptions = { maxWait: 8000, timeout: 20000 };
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`;
       const adapter = tx as unknown as PrismaService;
       await expect(new UsersService(adapter).getOwnProfile(absentId)).rejects.toMatchObject({ status: 404 });
       await expect(new TutorsService(adapter, offlineHere()).getOwnProfile(absentId)).rejects.toMatchObject({ status: 404 });
-      for (const role of ['learner', 'tutor'] as const) {
+    }, readOptions);
+
+    for (const role of ['learner', 'tutor'] as const) {
+      await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+        const adapter = tx as unknown as PrismaService;
         expect((await new RequestsService(adapter).list(principal(role), new RequestsQueryDto())).data).toEqual([]);
         expect((await new LessonsService(adapter).list(principal(role), new LessonsQueryDto())).data).toEqual([]);
         await expect(new RequestsService(adapter).detail(principal(role), absentId)).rejects.toMatchObject({ status: 404 });
         await expect(new LessonsService(adapter).detail(principal(role), absentId)).rejects.toMatchObject({ status: 404 });
-      }
-    }, { timeout: 20000 });
-  }, 30000);
+      }, readOptions);
+    }
+  }, 90000);
 
   it('executes wallet and notification queries under READ ONLY without creating accounts or marking read', async () => {
     await prisma.$transaction(async (tx) => {
