@@ -17,7 +17,7 @@ const originalFinanceProfile = new Set([
   'v4/s4-profile-health.test.mjs',
   'v4/s4-wallet-guards.live.test.mjs',
 ]);
-const originalFinanceCases = 'disabled profile: sub-VND|S4 profile .original.: loopback health|blocks escrow settle and payout request';
+const originalFinanceCases = /disabled profile: sub-VND|S4 profile \[original\]: loopback health|blocks escrow settle and payout request/;
 const rewardsFile = 'v4/s4-rewards.live.test.mjs';
 const playwrightFiles = [
   'e2e/live-v4-e01.spec.js',
@@ -46,7 +46,14 @@ assert(/^[0-9]$/.test(args[0] ?? '') && (args.length === 1 || args.length === 2 
   'Usage: node .github/scripts/run-live.mjs <0..9> [--list]');
 const shard = Number(args[0]);
 const isPlaywright = shard === nodeShards;
-const files = isPlaywright ? playwrightFiles : nodeFiles.filter((_, index) => index % nodeShards === shard);
+const rewardsShard = 1;
+const otherShards = Array.from({ length: nodeShards }, (_, index) => index).filter(index => index !== rewardsShard);
+const regularFiles = nodeFiles.filter(file => file !== rewardsFile);
+assert.equal(regularFiles.length, nodeFiles.length - 1, 'The isolated Rewards suite must be in the live inventory');
+let files;
+if (isPlaywright) files = playwrightFiles;
+else if (shard === rewardsShard) files = [rewardsFile];
+else files = regularFiles.filter((_, index) => otherShards[index % otherShards.length] === shard);
 
 async function command(command, args, options) {
   const child = spawn(command, args, { stdio: 'inherit', ...options });
@@ -143,7 +150,7 @@ function safePlaywrightSuite(suite) {
       results: test.results.map(result => ({
         status: result.status,
         duration: result.duration,
-        errorLine: result.error?.location?.line,
+        errorLine: result.errorLocation?.line ?? result.error?.location?.line,
       })),
     })) })) };
 }
@@ -216,10 +223,22 @@ async function runNodeTests(env) {
       args.push('--import', './tests/v4/s4-profile-hook.mjs');
     }
     if (group.clock) args.push('--import', './tests/v4/s4-rewards-clock-hook.mjs');
-    if (group.namePattern) args.push('--test-name-pattern', group.namePattern);
+    if (group.namePattern) args.push('--test-name-pattern', group.namePattern.source);
+    const existingReports = group.namePattern ? new Set(readdirSync(env.TNM_REPORT_DIR)) : undefined;
     const started = performance.now();
     try {
       await command(process.execPath, [...args, ...group.files.map(file => 'tests/' + file)], { cwd: web, env: groupEnv });
+      if (existingReports) {
+        const observed = readdirSync(env.TNM_REPORT_DIR)
+          .filter(file => /^node-[a-f0-9-]+\.jsonl$/.test(file) && !existingReports.has(file))
+          .flatMap(file => readFileSync(join(env.TNM_REPORT_DIR, file), 'utf8').trim().split('\n'))
+          .filter(Boolean)
+          .map(line => JSON.parse(line))
+          .filter(row => row.status === 'passed' && group.namePattern.test(row.name))
+          .map(row => row.file);
+        assert.deepEqual(observed.sort(), group.files.map(file => 'apps/web/tests/' + file).sort(),
+          'Each finance policy check must pass once in the original profile');
+      }
     } catch (error) {
       errors.push(new Error(group.name + ' failed', { cause: error }));
     } finally {

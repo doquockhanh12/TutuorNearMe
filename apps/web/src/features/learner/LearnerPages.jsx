@@ -112,7 +112,7 @@ export function RequestDetail() {
   const { id } = useParams();
   const { user } = useDemoAuth();
   const [requests, setRequests] = useLearnerRequests();
-  const { cancelRequest, lessons = [], classPosts = [], tutorOfferings = [], requestLoadError, loading, refresh } = useDemoDomain();
+  const { cancelRequest, fundRequest, lessons = [], classPosts = [], tutorOfferings = [], requestLoadError, loading, refresh } = useDemoDomain();
 
   const request = requests.find((item) => item.id === id);
   const tutor = publicTutors.find((t) => t.id === request?.tutorId || t.tutorId === request?.tutorId);
@@ -158,7 +158,7 @@ export function RequestDetail() {
   );
   const classId = linkedPost?.id || (isApiMode() && request.status === 'accepted' && linkedLessons.length > 0 ? request.id : null);
   const lifecycleMeta = linkedPost ? resolveClassLifecycleMeta(linkedPost, request, linkedLessons) : null;
-  const statusLabel = lifecycleMeta ? lifecycleMeta.label : requestLabel(request);
+  const statusLabel = lifecycleMeta ? lifecycleMeta.label : !isApiMode() && request.status === 'pending' && request.funding?.consentStatus === 'approved' ? 'Chờ giữ học phí' : requestLabel(request);
   const statusTone = lifecycleMeta ? lifecycleMeta.tone : requestTone(request);
 
   const update = async (patch) => {
@@ -311,6 +311,16 @@ export function RequestDetail() {
 
             <RequestSelectionDetails request={request} />
             {isApiMode() && <RequestFunding key={request.id} request={request} />}
+            {!isApiMode() && request.status === 'pending' && request.funding?.consentStatus === 'approved' && request.funding?.fundingStatus === 'unfunded' && (
+              <div className="learner-class-notice" style={{ marginTop: 16 }}>
+                <p>Gia sư đã chấp thuận. Giữ toàn bộ học phí {money(request.sessionFee * request.totalSessions)} đ cho {request.totalSessions} buổi để hệ thống xếp lịch.</p>
+                <button type="button" className="button button--primary button--md" onClick={() => {
+                  const result = fundRequest?.(request.id);
+                  setActionError(result?.error || (result?.ok ? '' : 'Chưa thể giữ học phí.'));
+                }}>Xác nhận giữ học phí</button>
+              </div>
+            )}
+            {!isApiMode() && request.status === 'pending' && request.funding?.fundingStatus === 'reserved' && <p role="status">Đã giữ học phí. Hệ thống đang xếp lịch.</p>}
           </ScrollReveal>
 
           {linkedLessons.length > 0 && (
@@ -405,7 +415,9 @@ export function RequestDetail() {
                     : request.funding?.fundingStatus === 'unfunded'
                       ? 'Gia sư đã chấp thuận. Bạn có thể giữ học phí để hệ thống xếp lịch.'
                       : 'Hệ thống đang xử lý lịch học.'
-                  : 'Yêu cầu đang chờ gia sư phản hồi.'
+                  : request.funding?.consentStatus === 'approved'
+                    ? 'Gia sư đã chấp thuận. Bạn có thể giữ học phí để hệ thống xếp lịch.'
+                    : 'Yêu cầu đang chờ gia sư phản hồi.'
                 : request.status === 'accepted' && !request.completed
                   ? 'Lịch học đã được xác nhận. Bạn có thể xem chi tiết buổi học trong lớp học hoặc thời khóa biểu.'
                   : request.completed

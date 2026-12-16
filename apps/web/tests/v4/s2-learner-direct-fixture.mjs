@@ -107,6 +107,15 @@ async function openDetail(id, page = learner.page) {
   return page.getByRole('main');
 }
 
+async function expectCompletedScheduling(id, timeout = 30_000) {
+  await expect.poll(async () => {
+    const response = await learner.page.request.get(pathFor(id, 'scheduling'), { headers: learner.headers });
+    expect(response.status()).toBe(200);
+    const { status, errorCode } = await response.json();
+    return { status, errorCode };
+  }, { timeout, intervals: [250, 500, 1000, 2000] }).toEqual({ status: 'completed', errorCode: null });
+}
+
 async function expectBound(id) {
   await expect.poll(async () => (await booking(id)).lessons.length, { timeout: 25_000 }).toBe(4);
   const value = await booking(id);
@@ -174,6 +183,6 @@ after(async () => {
 
 export {
   available, approve, booking, cancelName, confirmName, create, db, deposit, detailFor, expectBound,
-  fundingName, hold, launchedOfferings, learner, live, openDetail, pathFor, post, refund, requestData,
+  expectCompletedScheduling, fundingName, hold, launchedOfferings, learner, live, openDetail, pathFor, post, refund, requestData,
   reserve, responseFor, total, tutor,
 };

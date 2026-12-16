@@ -53,13 +53,28 @@ export async function seedAccount(db, role, name, phoneSuffix) {
 }
 
 export async function signIn(page, account, role, target = '/learner/search') {
-  await page.goto(target);
+  const [guest] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'GET' &&
+      new URL(response.url()).pathname === '/api/auth/me'),
+    page.goto(target),
+  ]);
+  expect(guest.status(), 'A fresh browser context must be anonymous').toBe(401);
   await expect(page).toHaveURL(url => url.pathname === '/login');
   await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *').fill(account.email);
   await page.getByLabel('Mật khẩu *', { exact: true }).fill(account.password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  const [login] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/auth/login'),
+    page.getByRole('button', { name: 'Đăng nhập', exact: true }).click(),
+  ]);
+  expect(login.status(), 'Fixture POST /api/auth/login must succeed').toBe(200);
   await page.getByTestId(`role-card-${role}`).click();
-  await page.getByTestId('role-select-submit').click();
+  const [selection] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/auth/account/select'),
+    page.getByTestId('role-select-submit').click(),
+  ]);
+  expect(selection.status(), 'Fixture POST /api/auth/account/select must succeed').toBe(200);
   await expect(page).toHaveURL(url => url.pathname === target);
   const response = await page.request.get('/api/auth/me');
   expect(response.status()).toBe(200);

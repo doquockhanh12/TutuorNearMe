@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
-import { approve, booking, db, deposit, launchedOfferings, learner, pathFor, post, tutor } from './s2-learner-direct-fixture.mjs';
+import { approve, booking, db, deposit, expectCompletedScheduling, launchedOfferings, learner, pathFor, post, tutor } from './s2-learner-direct-fixture.mjs';
 
 const week = 7 * 86400000;
 const fee = '180000';
@@ -17,8 +17,9 @@ test('MAT-02 two weekly slots bind eight lessons and renewal is a separate contr
   await approve(original.id);
   await deposit(1440000);
   await post(learner, pathFor(original.id, 'fund'), { operationId: randomUUID() }, 200);
-  await expect.poll(async () => (await booking(original.id)).lessons.length, { timeout: 30000 }).toBe(8);
+  await expectCompletedScheduling(original.id);
   const before = await booking(original.id);
+  expect(before.lessons).toHaveLength(8);
   expect(before.reservations).toEqual([{ amount: '1440000', sessions: 8, status: 'bound' }]);
   expect(before.ledger).toEqual([{ type: 'escrow_hold', status: 'posted', currency: 'VND', entries: ['-1440000', '1440000'] }]);
   const locals = before.lessons.map(l => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(l.starts_at));

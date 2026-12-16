@@ -18,7 +18,10 @@ export default async function* report(events) {
   const output = join(dir, 'node-' + randomUUID() + '.jsonl');
   for await (const { type, data } of events) {
     if (!['test:pass', 'test:fail'].includes(type) || data.details?.type === 'suite') continue;
-    const file = relative(root, data.file || '').replaceAll('\\', '/');
+    const declaredIn = relative(root, data.file || '').replaceAll('\\', '/');
+    // Node attributes these cases to the definition, not the sole registering test.
+    const file = declaredIn === 'apps/web/tests/v4/s2-class-lifecycle.cases.mjs'
+      ? 'apps/web/tests/v4/s2-class-lifecycle.live.test.mjs' : declaredIn;
     const status = data.skip || data.todo ? 'skipped' : type === 'test:pass' ? 'passed' : 'failed';
     appendFileSync(output, JSON.stringify({ file, name: data.name, status, ms: data.details?.duration_ms || 0 }) + '\n');
   }

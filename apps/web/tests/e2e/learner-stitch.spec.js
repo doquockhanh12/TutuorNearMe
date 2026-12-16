@@ -3,16 +3,21 @@ import { createDemoState } from '../../src/features/domain/demoDomain.js';
 import { login, resetDemo, fixedTime } from './demoHelpers.js';
 
 test('Stitch search filters, empty state, keyboard dialog and blocked geography', async ({ page }) => {
-  await resetDemo(page); await login(page, 'minhanh', '/learner/search');
-  await expect(page.locator('.tutor-results-grid .tutor-card')).toHaveCount(6);
+  const seed = createDemoState(fixedTime);
+  const approved = new Set(seed.profiles.filter(p => (p.moderationStatus || 'approved') === 'approved').map(p => p.id));
+  const offerings = seed.tutorOfferings.filter(item => item.published !== false &&
+    (item.moderationStatus || 'approved') === 'approved' && approved.has(item.tutorId));
+  await resetDemo(page, {state:seed}); await login(page, 'minhanh', '/learner/search');
+  await expect(page.locator('.tutor-results-grid .tutor-card')).toHaveCount(offerings.length);
   await expect(page.getByLabel('Bán kính')).toBeDisabled();
   await expect(page.locator('.tutor-map')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Đã xác minh');
   await page.locator('#tutor-search').fill('Trần Gia Bảo');
-  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
-  await expect(page.locator('.tutor-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Tìm gia sư', exact: true }).click();
+  await expect(page.locator('.tutor-card')).toHaveCount(offerings.filter(item => item.name === 'Trần Gia Bảo').length);
+  for (const card of await page.locator('.tutor-card').all()) await expect(card).toContainText('Trần Gia Bảo');
   await page.locator('#tutor-search').fill('Thủ Đức');
-  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
+  await page.getByRole('button', { name: 'Tìm gia sư', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Chưa tìm thấy gia sư phù hợp' })).toBeVisible();
   await page.getByRole('button', { name: 'Đặt lại bộ lọc' }).click();
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();

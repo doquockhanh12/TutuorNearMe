@@ -48,16 +48,16 @@ for (const role of [
     const dialog=page.getByRole('dialog',{name:role.title});
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button',{name:'Mở chi tiết 18:00'}).click();
-    const mondayOverlap=dialog.getByRole('button',{name:'Thêm lịch rảnh 2026-11-02 18:15'});
-    const mondayAdjacent=dialog.getByRole('button',{name:'Thêm lịch rảnh 2026-11-02 18:45'});
-    const tuesdayFree=dialog.getByRole('button',{name:'Thêm lịch rảnh 2026-11-03 18:15'});
+    const mondayOverlap=dialog.getByRole('button',{name:'Thêm lịch rảnh T2 18:15',exact:true});
+    const mondayAdjacent=dialog.getByRole('button',{name:'Thêm lịch rảnh T2 18:45',exact:true});
+    const tuesdayFree=dialog.getByRole('button',{name:'Thêm lịch rảnh T3 18:15',exact:true});
     await expect(mondayOverlap).toBeDisabled();
     await expect(mondayAdjacent).toBeEnabled();
     await expect(tuesdayFree).toBeEnabled();
     await mondayAdjacent.click();
     await expect(dialog.locator('.learner-schedule-slot-pill').filter({hasText:'18:45 – 19:30'})).toHaveCount(1);
     // A session that intersects either neighbor is still rejected.
-    await expect(dialog.getByRole('button',{name:'Thêm lịch rảnh 2026-11-02 18:50'})).toBeDisabled();
+    await expect(dialog.getByRole('button',{name:'Thêm lịch rảnh T2 18:50',exact:true})).toBeDisabled();
     await dialog.locator('#modal-duration-input').fill('60');
     await expect(dialog.getByRole('alert')).toContainText('trùng nhau');
     await expect(dialog.locator('#modal-duration-input')).toHaveValue('45');

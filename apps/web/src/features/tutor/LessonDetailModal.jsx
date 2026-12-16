@@ -8,7 +8,7 @@ import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { shortDate, timeLabel } from '../../data/tutorSchedule.js';
 import { canCompleteLesson } from '../domain/demoDomain.js';
 import { sessionStatusMeta } from '../domain/statusMetadata.js';
-import { selectSessionReviews } from '../domain/learning.js';
+import { learnerCompletionWindow, selectSessionReviews } from '../domain/learning.js';
 import { isApiMode } from '../../api/mode.js';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import LessonLearningRecord from './LessonLearningRecord.jsx';
@@ -24,17 +24,25 @@ export default function LessonDetailModal({
   const ref = useDialogFocus(onClose);
   const [notes, setNotes] = useState(lesson.notes || '');
   const [message, setMessage] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const domain = useTutorWorkspace();
   const {
     lessons = [],
     twoWayReviews = [],
     loadLessonNotes,
     acknowledgeSessionAbsence,
+    confirmSessionCompletion,
   } = domain;
   const liveLesson = lessons.find((l) => l.id === lesson.id) || lesson;
   const [revision, setRevision] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isApiMode()) return undefined;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!isApiMode()) return;
@@ -54,9 +62,11 @@ export default function LessonDetailModal({
     };
   }, [liveLesson.id, loadLessonNotes]);
 
+  const completionWindow = isApiMode() ? null : learnerCompletionWindow({lessons}, liveLesson);
   const completable = isApiMode()
     ? liveLesson.status === 'confirmed' && new Date(liveLesson.endsAt) <= new Date()
-    : canCompleteLesson(liveLesson);
+    : canCompleteLesson(liveLesson) && !liveLesson.tutorConfirmedCompletedAt && completionWindow &&
+      nowMs >= completionWindow.opensAt && nowMs < completionWindow.deadline;
 
   const sessionStatus = sessionStatusMeta(
     liveLesson.status === 'absent' ? 'no_show' : liveLesson.status,
@@ -84,13 +94,15 @@ export default function LessonDetailModal({
     if (!completable || busy) return;
     if (notes !== (liveLesson.notes || '') && !(await saveNotes())) return;
     setBusy(true);
-    const result = await onComplete(liveLesson.id);
+    const result = !isApiMode() && confirmSessionCompletion
+      ? await confirmSessionCompletion(liveLesson.id, {role:'tutor'})
+      : await onComplete(liveLesson.id);
     setBusy(false);
     if (result?.error) {
       setError(result.error);
       return;
     }
-    setMessage('Đã đánh dấu hoàn tất buổi học. Học phí ký quỹ (nếu có) sẽ được đối soát theo quy định.');
+    setMessage('Đã ghi nhận xác nhận của gia sư. Học phí ký quỹ (nếu có) sẽ được đối soát theo quy định.');
   };
 
   const handleAcknowledgeAbsence = () => {

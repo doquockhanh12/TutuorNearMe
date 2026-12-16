@@ -2,9 +2,11 @@ import { test, expect } from '@playwright/test';
 import { resetDemo, login } from './demoHelpers.js';
 import { mkdirSync } from 'node:fs';
 
+const depositTrigger = page => page.locator('.wallet-card-actions').getByRole('button', { name: 'Nạp tiền', exact: true });
+
 test('UI-COMP-L15 wallet modal traps focus and restores trigger after Escape', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/wallet');
-  const trigger = page.getByRole('button', { name: 'Nạp tiền demo', exact: true });
+  const trigger = depositTrigger(page);
   await trigger.click();
   const dialog = page.getByRole('dialog');
   await expect.poll(() => dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
@@ -16,7 +18,7 @@ test('Learner manual demo demonstration credits chosen amount only after explici
   page.on('request', request => { if (/vietqr\.io|napas/i.test(request.url())) bankingRequests.push(request.url()); });
   await resetDemo(page); await login(page, 'minhanh', '/learner/wallet');
   const balance = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).wallets['demo-learner'].availableBalance);
-  await page.getByRole('button', { name: 'Nạp tiền demo', exact: true }).click();
+  await depositTrigger(page).click();
   await page.getByLabel('Số tiền nạp').fill('200000');
   await expect(page.getByRole('dialog')).toContainText('Không chuyển tiền thật');
   await page.clock.fastForward(3000);
@@ -33,7 +35,7 @@ test('Learner manual demo demonstration credits chosen amount only after explici
 test('Learner deposit demo rejects invalid amount and cancellation prevents a deposit', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/wallet');
   const balance = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).wallets['demo-learner'].availableBalance);
-  await page.getByRole('button', { name: 'Nạp tiền demo', exact: true }).click();
+  await depositTrigger(page).click();
   await page.getByLabel('Số tiền nạp').fill('-1');
   await page.clock.fastForward(4000); await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('50.000');
@@ -46,7 +48,7 @@ for (const width of [1440, 1024, 390]) test(`Learner manual demo modal remains r
   await page.setViewportSize({ width, height: 900 });
   await resetDemo(page); await login(page, 'minhanh', '/learner/wallet');
   const errors = []; page.on('pageerror', error => errors.push(error.message));
-  await page.getByRole('button', { name: 'Nạp tiền demo', exact: true }).click();
+  await depositTrigger(page).click();
   const dialog = page.getByRole('dialog');
   const box = await dialog.boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width + 1);

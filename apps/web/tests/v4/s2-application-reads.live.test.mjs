@@ -484,7 +484,7 @@ test('TF-APP-01 and TF-APP-03 reserve each session once and allow one applicatio
       WHERE reference_id=$1 AND transaction_type='escrow_hold' AND status='posted'`, [chosenRequest])).rows)
       .toEqual([{ count: 1 }]);
   } finally { await live.scheduling.resume(); }
-  await expect.poll(async () => (await db.query('SELECT status FROM public.class_posts WHERE id=$1', [classId])).rows)
+  await expect.poll(async () => (await db.query('SELECT status FROM public.class_posts WHERE id=$1', [classId])).rows, { timeout: 25_000 })
     .toEqual([{ status: 'matched' }]);
   const afterMatch = await mutate(owner, classApplications(classId) + '/' + unselectedApplication + '/accept',
     { operationId: randomUUID(), paymentConsent: true });

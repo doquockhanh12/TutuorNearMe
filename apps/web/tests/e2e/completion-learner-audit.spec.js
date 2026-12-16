@@ -216,7 +216,7 @@ test('UI-COMP-L14 mobile tutor profile CTA remains fully inside its card', async
   await expect(page.locator('.tutor-map')).toHaveCount(0);
   await page.evaluate(()=>document.fonts.ready);
   const card=page.getByRole('region',{name:'Kết quả tìm gia sư'}).getByRole('article')
-    .filter({has:page.getByRole('img',{name:'Ảnh minh họa hồ sơ Nguyễn Mai Anh'})});
+    .filter({has:page.getByRole('img',{name:'Ảnh minh họa hồ sơ Nguyễn Mai Anh'})}).first();
   const cardBox=await card.boundingBox();const linkBox=await card.getByRole('link',{name:'Xem chi tiết lớp'}).boundingBox();
   expect(linkBox.x,'Profile CTA must begin inside the card').toBeGreaterThanOrEqual(cardBox.x);
   expect(linkBox.x+linkBox.width,'Profile CTA must not clip inside narrow split-list').toBeLessThanOrEqual(cardBox.x+cardBox.width);

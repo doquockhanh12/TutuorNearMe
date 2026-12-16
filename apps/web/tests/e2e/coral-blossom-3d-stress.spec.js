@@ -14,7 +14,7 @@ async function assertCommonPageHealth(page, label) {
   await expect
     .poll(
       async () => {
-        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() => document.fonts.ready.then(() => true));
         return page.evaluate(() => (document.body.innerText || '').trim().length);
       },
       { timeout: 10_000, message: `${label}: body text should not be empty` }
@@ -47,7 +47,7 @@ test.describe('TutorNearMe — Coral Blossom 3D Multi-Viewport & Rapid Interacti
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
-    await resetDemo(page);
+    // Use the browser clock for the public landing transition.
 
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });

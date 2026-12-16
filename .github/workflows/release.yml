@@ -358,6 +358,27 @@ jobs:
         with:
           name: gotrue-v2.197.0
           path: ${{ github.workspace }}/tmp/s1-auth-portable/ci
+      - name: Locate the compatibility test in the current live inventory
+        if: startsWith(matrix.suite, 'live-')
+        id: compatibility
+        run: |
+          inventory=$(node .github/scripts/run-live.mjs "${SUITE#live-}" --list)
+          node -e 'const {files} = JSON.parse(process.argv[1]); console.log("required=" + files.includes("v4/s3-legacy-release-read.live.test.mjs"))' "$inventory" >> "$GITHUB_OUTPUT"
+      - name: Check out the last production client for the compatibility test
+        if: steps.compatibility.outputs.required == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: c451bd921cfbe5802664c619f9d4133d56754202
+          path: tmp/compatibility-client
+          persist-credentials: false
+      - name: Build the prior client independently
+        if: steps.compatibility.outputs.required == 'true'
+        working-directory: tmp/compatibility-client/apps/web
+        env:
+          VITE_DATA_MODE: API
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/vite build --outDir "$GITHUB_WORKSPACE/apps/web/tmp/s3-integrated/v12-web-dist"
       - name: Exercise isolated Web, Nest, PostgreSQL and GoTrue
         if: startsWith(matrix.suite, 'live-')
         run: |

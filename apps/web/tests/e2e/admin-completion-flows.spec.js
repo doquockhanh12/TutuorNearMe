@@ -78,23 +78,35 @@ test('ADMIN-MASTER account locking requires a reason and records the decision', 
   await expect(page.locator('tbody')).toContainText('Đã đối chiếu báo cáo demo');
 });
 
-test('ADMIN-MASTER approval preview uses uploaded student card images without inventing verified documents', async ({ page }) => {
+test('ADMIN-MASTER blind review previews uploaded card images as pending evidence', async ({ page }) => {
   const state = createDemoState(fixedTime);
   const profile = state.profiles.find(p => p.accountId === 'demo-tutor');
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
+  profile.moderationStatus = 'pending';
   profile.verificationDocuments = [
-    { side: 'front', name: 'uploaded-front.png', type: 'image/png', dataUrl: png },
-    { side: 'back', name: 'uploaded-back.png', type: 'image/png', dataUrl: png },
+    { side: 'front', name: 'uploaded-front.png', type: 'image/png', dataUrl: png, status: 'pending', verified: false },
+    { side: 'back', name: 'uploaded-back.png', type: 'image/png', dataUrl: png, status: 'pending', verified: false },
   ];
+  for (const other of state.profiles) {
+    if (other.accountId !== profile.accountId && other.moderationStatus === 'pending') {
+      other.moderationStatus = 'approved';
+    }
+  }
   await resetDemo(page, { state });
   await login(page, 'admin', '/admin/tutors');
-  await page.getByRole('tab', { name: 'Tất cả', exact: true }).click();
-  await page.getByRole('button', { name: 'Xem chi tiết hồ sơ Trần Gia Bảo', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('img', { name: 'Mặt trước thẻ sinh viên' })).toBeVisible();
-  await expect(dialog.getByRole('img', { name: 'Mặt sau thẻ sinh viên' })).toBeVisible();
-  await expect(dialog.locator('.admin-verification-docs')).not.toContainText('Đã kiểm tra');
-  await expect(dialog.locator('.admin-verification-docs')).toContainText('uploaded-front.png');
+  await expect(page.getByRole('tab', { name: /Hàng đợi duyệt ẩn danh/ })).toBeVisible();
+  await page.getByTestId('claim-next-blind-tutor-btn').first().click();
+  const dossier = page.getByTestId('blind-dossier-card');
+  await expect(dossier).toBeVisible();
+  await expect(dossier).toContainText('Thông tin cá nhân đã ẩn');
+  await expect(dossier).not.toContainText('Trần Gia Bảo');
+  const documents = dossier.locator('.admin-verification-docs');
+  await expect(documents.getByRole('img', { name: 'Mặt trước thẻ sinh viên' })).toBeVisible();
+  await expect(documents.getByRole('img', { name: 'Mặt sau thẻ sinh viên' })).toBeVisible();
+  await expect(documents).toContainText('uploaded-front.png');
+  await expect(documents).toContainText('uploaded-back.png');
+  await expect(documents).toContainText('Chờ đối chiếu');
+  await expect(dossier.getByRole('button', { name: 'Phê duyệt', exact: true })).toBeDisabled();
 });
 
 test('ADMIN-MASTER dashboard counts each SOS incident once and derives outstanding funds', async ({ page }) => {

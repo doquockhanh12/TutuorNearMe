@@ -246,7 +246,7 @@ test.describe('Tutor Class Session & Interactive Timeline Specs', () => {
     await expect(
       page
         .getByRole('status')
-        .filter({ hasText: 'Đã sao chép liên kết chia sẻ buổi dạy' }),
+        .filter({ hasText: 'Đã sao chép thông tin buổi dạy để chia sẻ cho người thân.' }),
     ).toBeVisible();
 
     // Check-out ra về

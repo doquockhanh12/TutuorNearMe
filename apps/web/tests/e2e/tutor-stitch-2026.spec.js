@@ -1,10 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { resetDemo, login, fixedTime } from './demoHelpers.js';
 import { createDemoState } from '../../src/features/domain/demoDomain.js';
 
-const artifacts = path.resolve('../../artifacts/tutor-stitch-2026-10-15/verified');
 const owned = createDemoState(fixedTime).lessons.filter(lesson => lesson.tutorId === 'quoc-bao');
 const routes = [
   ['dashboard', '/tutor/dashboard'], ['profile', '/tutor/profile'],
@@ -16,9 +13,8 @@ const routes = [
 ];
 
 for (const width of [1440, 1024, 390, 320]) {
-  test(`STITCH Tutor route matrix, readable content and screenshots at ${width}px`, async ({ page }) => {
+  test(`STITCH Tutor route matrix, readable content and screenshots at ${width}px`, async ({ page }, testInfo) => {
     test.setTimeout(180000);
-    await mkdir(artifacts, { recursive: true });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
@@ -39,8 +35,8 @@ for (const width of [1440, 1024, 390, 320]) {
       expect(state.font, `${route} reference font loaded`).toBeTruthy();
       expect(state.text, `${route} Vietnamese replacement glyphs`).not.toContain('�');
       expect(state.brokenImages, `${route} broken images`).toEqual([]);
-      await page.screenshot({ path: path.join(artifacts, `${name}-${width}.png`), fullPage: true });
-      await page.screenshot({ path: path.join(artifacts, `${name}-${width}-viewport.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${width}.png`), fullPage: true });
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${width}-viewport.png`) });
     }
     expect(errors).toEqual([]);
   });

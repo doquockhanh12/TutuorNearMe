@@ -2,23 +2,23 @@ import { test, expect } from '@playwright/test';
 import { resetDemo, login } from './demoHelpers.js';
 import path from 'node:path';
 
-const ARTIFACT_DIR = 'C:/Users/dquoc/.gemini/antigravity/brain/951e9464-7961-443e-8c90-40bfbcd390f2';
+const ARTIFACT_DIR = path.resolve('test-results', 'motion-checks');
 
 test.describe('TutorNearMe vNext — Normal 2D Layout, Coral Blossom & Regression Verification', () => {
-  test('MOTION-3D-01: Public Home renders normal 2D photo hero without 3D canvas, and #subjects stays crisp', async ({ page }) => {
+  test('MOTION-3D-01: Public Home renders 2D landscape without the legacy 3D canvas, and #portal stays crisp', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await resetDemo(page);
-    await page.goto('/');
+    await page.goto('/?skipIntro=1');
 
     await expect(page.locator('.tnm-route-enter').first()).toBeVisible();
     await expect(page.locator('.cinematic-hero-stage')).toHaveCount(0);
-    await expect(page.locator('.public-hero__visual .public-hero__photo-main')).toBeVisible();
+    await expect(page.locator('.public-hero .nl-scene--home .nl-scene__svg')).toBeVisible();
 
     await page.screenshot({ path: path.join(ARTIFACT_DIR, 'motion-01-home-hero-3d.png') });
 
-    await page.locator('#subjects').scrollIntoViewIfNeeded();
+    await page.locator('#portal').scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
-    const subjectOpacity = await page.locator('#subjects .public-subject-card').first().evaluate((el) => getComputedStyle(el).opacity);
+    const subjectOpacity = await page.locator('#portal .public-portal-card').first().evaluate((el) => getComputedStyle(el).opacity);
     expect(subjectOpacity).toBe('1');
 
     await page.screenshot({ path: path.join(ARTIFACT_DIR, 'motion-02-home-scroll-reveal.png') });

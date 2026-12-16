@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { resetDemo, login } from './demoHelpers.js';
+import { resetDemo, login, fixedTime } from './demoHelpers.js';
+import { createDemoState } from '../../src/features/domain/demoDomain.js';
 
 test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & Parity', () => {
   test('DF-01: Open class post (post-101) shows 0 sessions, no assigned tutor, and pending proposals', async ({ page }) => {
@@ -14,7 +15,13 @@ test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & P
   });
 
   test('DF-02 & DF-03: Learner can scrub post-104 (12 monotonic sessions), confirm completion, and rate a session', async ({ page }) => {
-    await resetDemo(page);
+    const state = createDemoState(fixedTime);
+    const lesson = state.lessons.find(item => item.classPostId === 'post-104' && item.sessionIndex === 8);
+    expect(lesson).toBeTruthy();
+    const midnight = new Date(`${lesson.date}T00:00:00+07:00`).getTime();
+    const beforeStart = new Date(midnight + (lesson.start - 1) * 60000);
+    const afterEnd = new Date(midnight + (lesson.end + 1) * 60000);
+    await resetDemo(page, {state, referenceTime:beforeStart});
     await login(page, 'minhanh', '/learner/classes/post-104');
 
     await expect(page.locator('h1')).toContainText('Tiếng Anh – IELTS 6.5+');
@@ -24,6 +31,11 @@ test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & P
     await expect(page.locator('.session-scrubber-badge')).toContainText('7 / 12 buổi hoàn tất');
 
     // Select the eighth session explicitly; the initial selection follows the current lesson.
+    await page.getByRole('button', { name: 'Buổi 8', exact: true }).click();
+    await expect(page.getByRole('heading', {name:'Buổi học này chưa mở'})).toBeVisible();
+    await expect(page.getByRole('button', {name:/Xác nhận hoàn thành buổi học/i})).toHaveCount(0);
+    await page.clock.setFixedTime(afterEnd);
+    await page.reload();
     await page.getByRole('button', { name: 'Buổi 8', exact: true }).click();
     await expect(page.locator('.session-lesson-title')).toContainText('Buổi 8 / 12');
     await expect(page.getByRole('heading', { name: 'Nội dung buổi học', exact: true })).toBeVisible();
@@ -62,11 +74,13 @@ test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & P
   });
 
   test('Learner can submit homework on post-108 Buổi 1 and see updated submission status', async ({ page }) => {
+    const expectedLessons = createDemoState(fixedTime).lessons.filter(item => item.classPostId === 'post-108').length;
+    expect(expectedLessons).toBeGreaterThan(0);
     await resetDemo(page);
     await login(page, 'minhanh', '/learner/classes/post-108');
 
     await page.getByRole('button', { name: 'Buổi 1', exact: true }).click();
-    await expect(page.locator('.session-lesson-title')).toContainText('Buổi 1 / 3');
+    await expect(page.locator('.session-lesson-title')).toContainText(`Buổi 1 / ${expectedLessons}`);
     await expect(page.getByText('Chưa nộp bài')).toBeVisible();
 
     const fileInput = page.getByLabel(/Chọn tệp nộp cho bài tập/);

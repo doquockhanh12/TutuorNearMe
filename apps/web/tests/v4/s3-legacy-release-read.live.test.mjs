@@ -11,6 +11,7 @@ delete process.env.TNM_S3_LESSON_WORKFLOW_FIXTURE;
 test('LES-27 prior and current Web builds read and update retained class data', { timeout: 150000 }, async () => {
   const { approve, booking, create, db, deposit, expectBound, launchedOfferings, learner, live, pathFor, post, total, tutor } = direct;
   const oldDist = resolve('tmp/s3-integrated/v12-web-dist');
+  expect((await stat(resolve(oldDist, 'index.html'))).isFile()).toBe(true);
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
   const oldBuild = async route => {
     const url = new URL(route.request().url());

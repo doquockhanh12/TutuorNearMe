@@ -51,27 +51,21 @@ test('Learner and Tutor screens avoid page overflow at mobile width', async ({ p
 
 test('Learner weekly calendar does not offer past dates as selectable sessions', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.setSystemTime(new Date('2026-10-05T18:00:00+07:00'));
   await login(page, 'minhanh', '/learner/search');
-  await page.goto('/tutors/mai-anh');
-  const sessionButtons = page.locator('.profile-session-table button');
-  const dates = await sessionButtons.evaluateAll((buttons) => buttons.map((button) => {
-    const match = button.getAttribute('aria-label')?.match(/(\d{2})\/(\d{2}) ·/);
-    return match ? `${match[2]}-${match[1]}` : null;
-  }).filter(Boolean));
+  await page.goto('/tutors/gia-huy');
+  await expect(page.getByRole('heading', { name: 'Lịch rảnh trong tuần' })).toBeVisible();
+  const endedToday = page.getByRole('button', { name: /06\/10.*19:00–20:30/ });
+  await expect(endedToday).toBeEnabled();
 
-  const today = await page.evaluate(() => {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    return now.getTime();
-  });
+  await page.clock.setSystemTime(new Date('2026-10-06T20:31:00+07:00'));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Lịch rảnh trong tuần' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /06\/10.*19:00–20:30/ })).toBeDisabled();
 
-  expect(dates.length).toBeGreaterThan(0);
-  for (const date of dates) {
-    const [month, day] = date.split('-').map(Number);
-    const candidate = await page.evaluate(({ month, day }) => {
-      const now = new Date();
-      return new Date(now.getFullYear(), month - 1, day).getTime();
-    }, { month, day });
-    expect(candidate, `past session date ${date} remains selectable`).toBeGreaterThanOrEqual(today);
-  }
+  await page.getByRole('button', { name: 'Tuần trước', exact: true }).click();
+  const pastWeekSessions = page.locator('.profile-session-table button');
+  const pastLabels = await pastWeekSessions.evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
+  expect(pastLabels.length).toBeGreaterThan(0);
+  for (const button of await pastWeekSessions.all()) await expect(button).toBeDisabled();
 });

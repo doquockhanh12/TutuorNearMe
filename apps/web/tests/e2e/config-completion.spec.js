@@ -9,7 +9,7 @@ for (const width of [1440, 390]) test(`Tutor registration redirect and profile s
   await resetDemo(page, { state }); await page.setViewportSize({ width, height: 900 });
   await page.goto('/tutor/register?redirect=%2Ftutor%2Fprofile');
   await expect(page).toHaveURL(/\/register\/start\?.*role=tutor/);
-  await expect(page.getByRole('link', { name: 'Đăng nhập ngay', exact: true })).toHaveAttribute('href', /redirect=%2Ftutor%2Fprofile/);
+  await expect(page.locator('.auth-card--register').getByRole('link', { name: 'Đăng nhập ngay', exact: true })).toHaveAttribute('href', /redirect=%2Ftutor%2Fprofile/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/config-completion/registration-${width}.png`, fullPage: true });
 });

@@ -26,7 +26,7 @@ import ApplicationListError from '../domain/ApplicationListError.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { learnerPage, mapApplication } from '../../api/learner.js';
 import * as demoDomain from '../domain/demoDomain.js';
-import { validLocalFile, selectSessionReviews } from '../domain/learning.js';
+import { validLocalFile, selectSessionReviews, learnerCompletionWindow } from '../domain/learning.js';
 
 const resolveEffectiveLessonStatus = (lesson, now = new Date()) =>
   typeof demoDomain.resolveEffectiveLessonStatus === 'function'
@@ -194,6 +194,12 @@ function SessionAbsenceBlock({
 }
 
 export default function LearnerClassDetail() {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (isApiMode()) return undefined;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const requestedLessonId = (searchParams.get('lesson') || searchParams.get('session') || '').trim();
@@ -394,12 +400,15 @@ export default function LearnerClassDetail() {
   const sessionsList = useMemo(() => {
     if (!linked.length) return [];
     return linked.map((l, idx) => {
-      const rawStatus = apiMode ? (l.status || 'confirmed') : resolveEffectiveLessonStatus(l);
+      const rawStatus = apiMode ? (l.status || 'confirmed') : resolveEffectiveLessonStatus(l, new Date(nowMs));
       const statusMeta = sessionStatusMeta(rawStatus);
       const isLocked = !apiMode && ['upcoming', 'scheduled', 'pending'].includes(rawStatus);
       const isCompleted = rawStatus === 'completed';
       const isActiveOrConfirmed = ['ongoing', 'in_progress', 'started', 'confirmed'].includes(rawStatus);
-      const canConfirmCompletion = !apiMode && (isActiveOrConfirmed || isCompleted);
+      const completionWindow = apiMode ? null : learnerCompletionWindow({lessons}, l);
+      const canConfirmCompletion = !apiMode && (Boolean(l.learnerConfirmedCompletedAt || l.learnerConfirmed) ||
+        (!isCompleted && rawStatus !== 'cancelled' && completionWindow &&
+          nowMs >= completionWindow.opensAt && nowMs < completionWindow.deadline));
       const canReportAbsence = !apiMode && (isActiveOrConfirmed || isLocked);
 
       const mappedHomework = (
@@ -471,7 +480,7 @@ export default function LearnerClassDetail() {
         homeworkList: apiMode ? [] : mappedHomework,
       };
     });
-  }, [apiMode, linked, post, user]);
+  }, [apiMode, linked, lessons, nowMs, post, user]);
 
   useEffect(() => {
     if (!post?.id || sessionsList.length === 0) return;

@@ -164,7 +164,10 @@ test('LRN-21 LRN-40 desktop post and competing Tutor selections bind one immutab
         await event.click();
         const dialog = tab.getByRole('dialog');
         const detail = dialog.getByRole('link', { name: /Mở chi tiết lớp học/ });
-        await expect(detail).toHaveAttribute('href', new RegExp(`${lesson.id}$`));
+        const expectedHref = tab === page
+          ? `/learner/classes/${requestId}?lesson=${lesson.id}&source=request`
+          : `/tutor/classes/${lesson.id}`;
+        await expect(detail).toHaveAttribute('href', expectedHref);
         await dialog.getByRole('button', { name: /Đóng/ }).click();
         if (index < 3) await tab.getByRole('button', { name: 'Tuần sau' }).click();
       }

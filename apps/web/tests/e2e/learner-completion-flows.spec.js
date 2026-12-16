@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { resetDemo, login, logout, confirmLearnerPost } from './demoHelpers.js';
 import { createDemoState } from '../../src/features/domain/demoDomain.js';
 import { fixedTime } from './demoHelpers.js';
+import { renewDomainLesson } from '../../src/features/domain/learning.js';
 import { acceptDomainOffer } from '../../src/features/domain/commerce.js';
 import { getBookableRanges } from '../../src/data/tutorSchedule.js';
 import { bookableSessions } from '../../src/features/learner/profileSelection.js';
@@ -20,17 +21,29 @@ test('Learner lesson downloads real attached content and can submit homework', a
   await expect(page.getByText('homework.txt', { exact: true })).toBeVisible();
 });
 
-test('Learner completed lesson supports review and a four-session renewal with concrete dates', async ({ page }) => {
+test('Learner reviews a completed lesson and renewal requires both parties to agree', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/schedule');
   await page.getByRole('button', { name: 'Tuần trước' }).click();
   await page.locator('.weekly-timeline-block.lesson').first().click();
   await page.getByLabel('Nhận xét', { exact: true }).fill('Buổi học rõ ràng, giải thích dễ hiểu.');
   await page.getByRole('button', { name: 'Gửi đánh giá buổi học' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã gửi đánh giá' })).toContainText('Đã gửi đánh giá');
-  await page.getByLabel(/Gia hạn với gia sư/).selectOption('4');
-  for (let index = 0; index < 4; index++) await page.locator('.offer-session-picker input').nth(index).check();
-  await page.getByRole('button', { name: 'Đặt cọc gia hạn' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã đặt cọc và gia hạn');
+  // The API class renewal panel tests proposal, counterparty consent and
+  // funding separately. Demo must not invent Tutor consent or reserve money.
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  await expect(page.getByText('Chưa thể gửi đề xuất gia hạn tại đây. Gia hạn cần sự đồng ý của cả hai bên trước khi giữ học phí.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đặt cọc gia hạn' })).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Mở chi tiết lớp', exact: true })).toHaveCount(0);
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+  expect(after.wallets).toEqual(before.wallets);
+  expect(after.escrowTransactions).toEqual(before.escrowTransactions);
+  expect(after.lessons).toEqual(before.lessons);
+  expect(after.messages).toEqual(before.messages);
+  const learner = before.users.find(item => item.id === 'demo-learner');
+  const completed = before.lessons.find(item => item.learnerId === learner.id && item.status === 'completed');
+  const blocked = renewDomainLesson(before, learner, completed.id, { sessionsCount: 4, proposals: [] });
+  expect(blocked.error).toMatch(/cả hai bên/);
+  expect(blocked.state).toBeUndefined();
 });
 
 test('Bound future lesson locks direct rescheduling and guides learner to class absence report', async ({ page }) => {

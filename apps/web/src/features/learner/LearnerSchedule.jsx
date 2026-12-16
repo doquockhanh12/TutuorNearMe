@@ -27,7 +27,6 @@ import { classOperation } from './learnerClassForm.js';
 import LearnerHeader from './LearnerHeader.jsx';
 import Badge from '../../components/Badge.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
-import OfferSessionPicker from '../chat/OfferSessionPicker.jsx';
 import { weekDates, localDateKey, timeLabel, shortDate, overlaps } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import { learnerLessonClassHref, learnerTimetableWeek } from '../scheduling/learnerTimetable.js';
@@ -436,13 +435,11 @@ function LearnerLessonDetailModal({
 }) {
   const selectedLessonId = selectedLesson.id;
   const navigate = useNavigate();
-  const { lessons, availability, settings, renewLesson, submitLearnerReview, submitLessonHomework } = useDemoDomain();
+  const { lessons, submitLearnerReview, submitLessonHomework } = useDemoDomain();
   const [uploadSuccess, setUploadSuccess] = useState('');
   const [cancelReason, setCancelReason] = useState('Bận việc gia đình đột xuất');
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const dialogRef = useDialogFocus(onClose);
-  const [renewCount, setRenewCount] = useState(4);
-  const [renewSessions, setRenewSessions] = useState([]);
   const [rating, setRating] = useState(5);
   const reviewOperation = useRef(null);
   const [comment, setComment] = useState('');
@@ -673,38 +670,8 @@ function LearnerLessonDetailModal({
             {isApiMode() ? (renewalHref ? (
               <Link className="button button--secondary" to={renewalHref}>Mở chi tiết lớp để gia hạn</Link>
             ) : <p>Không tìm thấy lớp liên kết để gia hạn.</p>) : <>
-            <label htmlFor="renew-count">Gia hạn với gia sư {tutor?.name}</label>
-            <select
-              id="renew-count"
-              value={renewCount}
-              onChange={event => {
-                setRenewCount(Number(event.target.value));
-                setRenewSessions([]);
-              }}
-            >
-              {[4, 8, 12].map(value => (
-                <option key={value} value={value}>{value} buổi</option>
-              ))}
-            </select>
-            <OfferSessionPicker
-              tutorId={lesson.tutorId}
-              availability={availability}
-              lessons={lessons}
-              duration={settings?.[lesson.tutorId]?.sessionMinutes}
-              selected={renewSessions}
-              onChange={setRenewSessions}
-              limit={renewCount}
-            />
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() => {
-                const result = renewLesson(lesson.id, { sessionsCount: renewCount, proposals: renewSessions });
-                setLessonFeedback(result.error || 'Đã giữ học phí và gia hạn các buổi học đã chọn.');
-              }}
-            >
-              Đặt cọc gia hạn
-            </button>
+              <p>Chưa thể gửi đề xuất gia hạn tại đây. Gia hạn cần sự đồng ý của cả hai bên trước khi giữ học phí.</p>
+              {classDetailHref && <Link className="button button--secondary" to={classDetailHref}>Mở chi tiết lớp</Link>}
             </>}
             {lessonFeedback && <p role="status">{lessonFeedback}</p>}
           </section>

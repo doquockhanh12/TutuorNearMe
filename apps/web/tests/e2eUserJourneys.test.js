@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { makeDemoSettledClass } from './demoCloseoutFixture.js';
 import assert from 'node:assert/strict';
 import {
   createDemoState,
@@ -193,21 +194,16 @@ test('E2E-J2: Multi-Account Journey 2 – Tutor Safety Shield Tracking, Lesson C
 
   // --- Step 2: Establish Escrow for session (300k) and Disburse upon completion ---
   state = depositToWallet(state, learnerId, 500000, 'vietqr');
-  const holdRes = holdEscrowDeposit(state, {
-    learnerId,
-    tutorId,
-    amount: 300000,
-    subject: 'Toán lớp 10',
-    sessionCount: 1,
-    feePerSession: 300000,
-  });
-  state = holdRes.state;
-  const escrowId = holdRes.escrowId;
+  const fixture = makeDemoSettledClass(state, 300000, 'journey-closeout');
+  state = fixture.heldState;
+  const escrowId = fixture.escrowId;
 
   const initialTutorBalance = state.wallets[tutorId]?.availableBalance || 0;
 
   // Disburse Escrow: 10% platform fee (30k), Tutor receives 90% (270k)
-  state = disburseEscrowLesson(state, escrowId);
+  assert.equal(disburseEscrowLesson(state, escrowId), state);
+  state = fixture.settledState;
+  assert.equal(disburseEscrowLesson(state, escrowId), state);
   const finalTutorBalance = state.wallets[tutorId].availableBalance;
   assert.equal(finalTutorBalance, initialTutorBalance + 270000, 'Tutor receives 270k net');
 

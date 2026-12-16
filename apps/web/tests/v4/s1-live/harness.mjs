@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
@@ -76,12 +76,15 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
   fs.unlinkSync(certificate);
   const trusted = tls.getCACertificates('default');
   tls.setDefaultCACertificates([...trusted, cert]);
-  let app, profile, backend;
+  let app, profile, backend, authDispatcher, fixtureFetch;
   let authHttpUrl;
-  const gateway = createHttpsServer({ key, cert }, (req, res) => {
+  const previousFetch = globalThis.fetch;
+  const serveAuth = (req, res) => {
     if (!req.url.startsWith('/auth/v1/')) return res.writeHead(404).end();
     proxy(req, res, authHttpUrl, req.url.slice('/auth/v1'.length));
-  });
+  };
+  const gateway = createHttpsServer({ key, cert }, serveAuth);
+  const localGateway = process.platform === 'win32' ? createHttpsServer({ key, cert }, serveAuth) : null;
   const website = createServer((req, res) => {
     if (req.url.startsWith('/api/')) return proxy(req, res, backend, req.url);
     const pathname = new URL(req.url, `http://${local}`).pathname;
@@ -95,9 +98,12 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
     try {
       await close(website);
       await app?.close();
+      await authDispatcher?.destroy();
+      if (localGateway) await close(localGateway);
       await close(gateway);
       await profile?.stop();
     } finally {
+      if (fixtureFetch && globalThis.fetch === fixtureFetch) globalThis.fetch = previousFetch;
       tls.setDefaultCACertificates(trusted);
       fs.rmdirSync(scratch);
     }
@@ -106,6 +112,25 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
   try {
     const origin = await listen(website, 'http');
     const authGatewayOrigin = await listen(gateway, 'https');
+    if (localGateway) {
+      // Keep the issuer URI and verify its loopback certificate over an isolated Windows IPC endpoint.
+      // A host TCP inspection agent may substitute a different certificate on 127.0.0.1.
+      const pipe = '\\\\.\\pipe\\tnm-live-auth-' + randomUUID();
+      await new Promise((resolve, reject) => {
+        localGateway.once('error', reject);
+        localGateway.listen(pipe, resolve);
+      });
+      const { Client } = require('undici');
+      authDispatcher = new Client(authGatewayOrigin, {
+        socketPath: pipe, tls: { ca: cert, rejectUnauthorized: true }, connectTimeout: 5000,
+      });
+      fixtureFetch = (input, options) => {
+        const url = new URL(input instanceof Request ? input.url : input);
+        if (url.origin !== authGatewayOrigin) return previousFetch(input, options);
+        return previousFetch(input, { ...options, dispatcher: authDispatcher });
+      };
+      globalThis.fetch = fixtureFetch;
+    }
     profile = await startProfile({ binaryPath, frontendOrigin: origin, authGatewayOrigin });
     authHttpUrl = profile.authUrl;
     const response = await fetch(`${authGatewayOrigin}/auth/v1/health`, { signal: AbortSignal.timeout(5000) });
