@@ -22,8 +22,20 @@ test('BUG-011 newly registered tutor owns the Offering and sees no canonical tut
   const source = demoReferenceData.tutorProfiles[0];
   const offeringTitle = 'Luyện đại số lớp 8 sáng thứ Hai';
   const createdClasses = '/tutor/classes?tab=created';
-  await resetDemo(page, { user: { ...demoReferenceData.accounts[1], id: 'registered-tutor-test', fullName: source.name,
-    area: source.location, subjects: source.subjects, fee: source.price, university: source.university, duration: '90' } });
+  await resetDemo(page, { user: {
+    ...demoReferenceData.accounts[1],
+    id: 'registered-tutor-test',
+    username: 'registered-tutor-test',
+    email: 'registered-tutor-test@example.invalid',
+    phone: '0900000001',
+    tutorProfileId: 'registered-tutor-test',
+    fullName: source.name,
+    area: source.location,
+    subjects: source.subjects,
+    fee: source.price,
+    university: source.university,
+    duration: '90',
+  } });
   await page.goto('/tutor/dashboard');
   await expect(page.locator('#tutor-profile-summary')).toContainText('Chưa có đánh giá');
   await page.goto('/tutor/profile');
@@ -70,6 +82,10 @@ test('BUG-011 newly registered tutor owns the Offering and sees no canonical tut
 
   await logout(page);
   await login(page, 'giabao', '/tutor/classes');
+  await expect.poll(() => page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('tutornearme.demo-auth.v1') || '{}');
+    return saved.user?.id ?? null;
+  })).toBe(demoReferenceData.accounts[1].id);
   await page.goto(createdClasses);
   await expect(page.getByRole('heading', { name: offeringTitle, exact: true })).toHaveCount(0);
   await logout(page);
