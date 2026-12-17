@@ -171,6 +171,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
   const discovery = path === '/learner/search' || path === '/learner/map';
   const catalog = discovery || /post-class|^\/tutors\//.test(path);
   if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
+  if (path === '/learner/profile') state.educationLevels = await learnerRead('/catalog/education-levels');
   if (path === '/learner/post-class') state.skillLevels = await learnerRead('/catalog/skill-levels');
   if (/dashboard|post-class|^\/learner\/profile$|^\/tutors\//.test(path)) state.learnerProfile = await learnerRead('/learners/me/profile');
   const list = async (key, endpoint, mapper, defaults = {}, options) => {

@@ -236,6 +236,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       ...('fullName' in changes ? { displayName: changes.fullName } : {}),
       ...('address' in changes ? { addressLine: changes.address } : {}),
       ...(user.role === 'learner' && 'accountType' in changes ? { accountType: changes.accountType } : {}),
+      ...(user.role === 'learner' && 'studentProfile' in changes ? { studentProfile: changes.studentProfile } : {}),
     };
     if (('email' in changes && changes.email !== user.email) || ('phone' in changes && changes.phone !== user.phone)) {
       return { ok: false, error: 'Đổi email/số điện thoại cần xác minh tại Cài đặt bảo mật.' };
@@ -244,6 +245,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
     if (result.code === 'LEARNER_ADDRESS_UNRESOLVED') {
       return { ...result, error: 'Không xác định được địa chỉ. Vui lòng kiểm tra số nhà, tên đường và khu vực.' };
     }
+    if ('studentProfile' in body && Object.keys(body).length === 1) return result;
     return result.ok ? loadUser() : result;
   };
 

@@ -445,8 +445,10 @@ jobs:
   staging:
     name: Deploy verified Staging preview to Vercel
     needs: [full]
+    # The report also depends on main-only jobs, which are skipped on staging.
+    # Use the explicit Full Staging verdict for this push.
     if: >-
-      success() && needs.full.result == 'success' && github.repository_id == '1406280434' &&
+      !cancelled() && needs.full.result == 'success' && github.repository_id == '1406280434' &&
       github.ref == 'refs/heads/staging' && github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
