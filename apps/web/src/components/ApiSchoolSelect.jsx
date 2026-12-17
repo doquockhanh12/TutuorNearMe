@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react';
 import { apiClient } from '../api/client.js';
 
 const SCHOOL_GROUPS = { PRIMARY: 'Tiểu học', LOWER_SECONDARY: 'THCS', UPPER_SECONDARY: 'THPT', UNIVERSITY: 'Đại học', COLLEGE: 'Cao đẳng' };
+export const STUDENT_SCHOOL_GROUPS = {
+  PRIMARY: ['PRIMARY'],
+  MIDDLE: ['LOWER_SECONDARY'],
+  HIGH: ['UPPER_SECONDARY'],
+  UNIVERSITY: ['UNIVERSITY', 'COLLEGE'],
+};
+export const schoolGroupFor = (level, levels) => levels.find(item => item.id === level?.parent_id)?.code;
 export const TUTOR_GROUPS = { student: ['UNIVERSITY', 'COLLEGE'], university_lecturer: ['UNIVERSITY'], school_teacher: ['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY'] };
 
 export default function ApiSchoolSelect({ groups, value, onChange, selectedName,
@@ -40,6 +47,7 @@ export default function ApiSchoolSelect({ groups, value, onChange, selectedName,
       </select></label>
     </div>
     {results && !results.ok && <p className="api-school-select__error">Chưa tải được danh mục trường. Hãy thử tìm lại.</p>}
+    {results?.ok && !schools.length && <p role="status">Không tìm thấy trường phù hợp. Hãy kiểm tra tên trường và bậc học.</p>}
     {(page > 1 || results?.data?.meta?.hasMore) && <div className="api-school-select__pager">
       {page > 1 && <button type="button" className="button button--secondary button--sm api-school-select__pager-btn" onClick={() => { setPage(page - 1); setResults(null); }}>Trang trước</button>}
       {results?.data?.meta?.hasMore && <button type="button" className="button button--secondary button--sm api-school-select__pager-btn" onClick={() => { setPage(page + 1); setResults(null); }}>Trang sau</button>}

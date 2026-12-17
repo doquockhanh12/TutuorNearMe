@@ -93,7 +93,7 @@ function getKycMeta(status) {
 
 export default function LearnerProfilePage() {
   const { user, updateProfile } = useDemoAuth();
-  const { learnerProfile, learnerProfiles = [], refresh } = useDemoDomain();
+  const { learnerProfile, learnerProfiles = [], educationLevels, refresh } = useDemoDomain();
 
   const matchedLearnerProfile =
     learnerProfile ||
@@ -667,7 +667,11 @@ export default function LearnerProfilePage() {
             </section>
 
             {/* Student Profile Card (API 4.19.1 — separated from eKYC Account Holder) */}
-            <LearnerStudentProfileCard />
+            <LearnerStudentProfileCard
+              key={user?.id}
+              profile={learnerProfile?.studentProfile}
+              educationLevels={educationLevels}
+            />
           </div>
 
           {/* RIGHT COLUMN: eKYC Status, Security Link, Quick Links */}

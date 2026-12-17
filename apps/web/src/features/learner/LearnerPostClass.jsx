@@ -20,7 +20,7 @@ import {
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import ComplianceBlockBanner from '../../components/ComplianceBlockBanner.jsx';
-import ApiSchoolSelect from '../../components/ApiSchoolSelect.jsx';
+import ApiSchoolSelect, { STUDENT_SCHOOL_GROUPS, schoolGroupFor } from '../../components/ApiSchoolSelect.jsx';
 import SchoolTreeSelect from '../../components/SchoolTreeSelect.jsx';
 import {
   GENERAL_SCHOOL_GROUPS,
@@ -53,13 +53,6 @@ const FORMAT_ICONS = {
   offline: Home,
   online: Laptop,
 };
-const STUDENT_SCHOOL_GROUPS = {
-  PRIMARY: ['PRIMARY'],
-  MIDDLE: ['LOWER_SECONDARY'],
-  HIGH: ['UPPER_SECONDARY'],
-  UNIVERSITY: ['UNIVERSITY', 'COLLEGE'],
-};
-const schoolGroupFor = (level, levels) => levels.find(item => item.id === level?.parent_id)?.code;
 
 const feeLabel = (amount) => Number(amount || 0).toLocaleString('vi-VN');
 

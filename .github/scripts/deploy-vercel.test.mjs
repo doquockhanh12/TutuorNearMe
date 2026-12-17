@@ -36,6 +36,11 @@ test('main requires verified staging results and live preflight before Vercel de
   const workflow = readFileSync(new URL('../workflows/release.yml', import.meta.url), 'utf8');
   assert.match(workflow, /production:\s+name:[^\n]+\s+needs: \[differences\]/);
   assert.match(workflow, /full:\s+name: Full Staging\s+needs: \[api, web, browser, integration, cloud, extended, report\]/);
+  const preview = workflow.slice(workflow.indexOf('\n  staging:'), workflow.indexOf('\n  promotion:'));
+  assert.match(preview, /needs: \[full\]/);
+  assert.match(preview, /!cancelled\(\) && needs\.full\.result == 'success' && github\.repository_id == '1406280434'/);
+  assert.match(preview, /github\.ref == 'refs\/heads\/staging' && github\.event_name == 'push'/);
+  assert.match(preview, /if: steps\.head\.outputs\.current == 'true'/);
   assert.match(workflow, /run: node \.github\/scripts\/release-gate\.mjs/);
   assert.match(workflow, /await smokeApi\(\)/);
   assert.match(workflow, /run: node \S*verify-sdd-lock\.mjs/);
