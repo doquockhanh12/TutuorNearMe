@@ -572,7 +572,7 @@ export default function TutorPostClass() {
 
             {/* Thông tin gia sư phụ trách */}
             <section className="learner-class-panel" aria-label="Thông tin gia sư phụ trách">
-              <div className="lgc-occ__profile-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <div className="lgc-occ__profile-row">
                 <div>
                   <span style={{ fontSize: 13, color: 'var(--muted, #64748b)', display: 'block' }}>Gia sư phụ trách</span>
                   {tutorProfileLoadError ? (
@@ -1078,7 +1078,7 @@ export default function TutorPostClass() {
                 />
               </div>
 
-              <div className="learner-schedule-modal-actions-top" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
+              <div className="learner-schedule-modal-actions-top">
                 <Button variant="secondary" size="sm" onClick={closeScheduleModal}>
                   Hủy bỏ
                 </Button>

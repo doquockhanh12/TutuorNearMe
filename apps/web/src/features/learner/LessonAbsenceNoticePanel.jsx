@@ -7,6 +7,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import './learner-classes.css';
 
 const WITHDRAWAL_LEAD_MS = 24 * 60 * 60 * 1000;
 const REASON_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -104,120 +105,6 @@ function absenceErrorMessage(result, fallback) {
   if (result.status === 409) return 'Trạng thái báo vắng hoặc buổi học đã thay đổi trên máy chủ. Đã tải lại dữ liệu mới nhất.';
   return fallback;
 }
-
-const panelStyle = {
-  marginTop: 16,
-  padding: 16,
-  borderRadius: 12,
-  border: '1px solid var(--border-default-color, #e2e8f0)',
-  background: 'var(--surface-card, #ffffff)',
-  minWidth: 0,
-  boxSizing: 'border-box',
-};
-
-const headerStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-};
-
-const cardStyle = {
-  marginTop: 12,
-  padding: 12,
-  borderRadius: 8,
-  border: '1px solid var(--border-default-color, #e2e8f0)',
-  background: 'var(--surface-warm, #fff9f5)',
-  minWidth: 0,
-  boxSizing: 'border-box',
-};
-
-const confirmBoxStyle = {
-  marginTop: 12,
-  padding: 12,
-  borderRadius: 8,
-  border: '1px solid #fde68a',
-  background: '#fffbeb',
-  color: '#78350f',
-};
-
-const errorStyle = {
-  marginTop: 12,
-  padding: '8px 12px',
-  borderRadius: 8,
-  border: '1px solid #fecaca',
-  background: '#fef2f2',
-  color: '#991b1b',
-};
-
-const statusStyle = {
-  marginTop: 12,
-  padding: '8px 12px',
-  borderRadius: 8,
-  border: '1px solid #bbf7d0',
-  background: '#f0fdf4',
-  color: '#166534',
-};
-
-const metaListStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(128px, max-content) minmax(0, 1fr)',
-  gap: '4px 12px',
-  margin: '8px 0 0',
-};
-
-const ddStyle = {
-  margin: 0,
-  minWidth: 0,
-  overflowWrap: 'anywhere',
-  fontVariantNumeric: 'tabular-nums',
-};
-
-const fieldStyle = {
-  display: 'grid',
-  gap: 4,
-  marginTop: 12,
-};
-
-const controlStyle = {
-  width: '100%',
-  minWidth: 0,
-  maxWidth: '100%',
-  boxSizing: 'border-box',
-  padding: '8px 12px',
-  borderRadius: 8,
-  border: '1px solid var(--border-strong, #cbd5e1)',
-  background: 'var(--surface-card, #ffffff)',
-  color: 'inherit',
-  font: 'inherit',
-};
-
-const checkboxLabelStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: 8,
-  marginTop: 12,
-  cursor: 'pointer',
-};
-
-const checkboxStyle = {
-  width: 16,
-  minWidth: 16,
-  maxWidth: 16,
-  height: 16,
-  minHeight: 16,
-  marginTop: 2,
-  flex: '0 0 16px',
-};
-
-const actionRowStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: 8,
-  marginTop: 12,
-};
 
 export default function LessonAbsenceNoticePanel({
   lessonId,
@@ -653,15 +540,15 @@ export default function LessonAbsenceNoticePanel({
   return (
     <section
       aria-label="Báo vắng buổi học"
-      style={panelStyle}
+      className="lesson-absence-panel"
       data-absence-panel="true"
       data-absence-role={resolvedRole}
       data-absence-lesson-status={state?.lessonStatus || ''}
       data-absence-cancellation-status={state?.cancellationStatus || ''}
     >
-      <div style={headerStyle}>
-        <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, lineHeight: 1.4 }}>Báo vắng buổi học</h3>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <div className="lesson-absence-panel__head">
+        <h3 className="lesson-absence-panel__title">Báo vắng buổi học</h3>
+        <div className="lesson-absence-panel__head-actions">
           {statusBadge && <Badge tone={statusBadge.tone}>{statusBadge.label}</Badge>}
           <Button
             type="button"
@@ -675,48 +562,52 @@ export default function LessonAbsenceNoticePanel({
         </div>
       </div>
 
-      <p style={{ margin: '8px 0 0', fontSize: '0.92rem' }}>
+      <p className="lesson-absence-panel__intro">
         Thao tác tại mục này chỉ áp dụng cho riêng buổi học đang chọn.
         {withdrawalDeadlineIso && (
           <>
-            {' '}Mốc thu hồi là <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{formatViDateTime(withdrawalDeadlineIso)}</strong> (24 giờ trước giờ bắt đầu).
+            {' '}Mốc thu hồi là <strong>{formatViDateTime(withdrawalDeadlineIso)}</strong> (24 giờ trước giờ bắt đầu).
           </>
         )}
       </p>
 
-      {loading && !state && <p role="status" style={{ marginTop: 12 }}>Đang tải trạng thái báo vắng từ máy chủ…</p>}
+      {loading && !state && (
+        <p role="status" className="lesson-absence-panel__status-copy">
+          Đang tải trạng thái báo vắng từ máy chủ…
+        </p>
+      )}
 
       {error && (
         <div
           role="alert"
-          style={errorStyle}
+          className="lesson-absence-panel__alert lesson-absence-panel__alert--error"
           data-error-status={error.status ?? ''}
           data-error-code={error.code || ''}
         >
-          <p style={{ margin: 0 }}>{error.text}</p>
+          <p>{error.text}</p>
         </div>
       )}
 
       {statusMessage && (
-        <div role="status" style={statusStyle}>
-          <p style={{ margin: 0 }}>{statusMessage}</p>
+        <div role="status" className="lesson-absence-panel__alert lesson-absence-panel__alert--success">
+          <p>{statusMessage}</p>
         </div>
       )}
 
       {lastWithdrawal?.quota && (
-        <div style={cardStyle} data-withdrawal-quota="true">
-          <p style={{ margin: 0, fontWeight: 600 }}>Thông tin hạn mức thu hồi gần nhất</p>
-          <dl style={metaListStyle}>
+        <div className="lesson-absence-card" data-withdrawal-quota="true">
+          <p className="lesson-absence-card__title">Thông tin hạn mức thu hồi gần nhất</p>
+          <dl className="lesson-absence-meta">
             <dt>Số lần đã dùng</dt>
-            <dd style={ddStyle}>{lastWithdrawal.quota.withdrawals}/{MAX_WITHDRAWALS_PER_WINDOW} lần trong 1 tháng lịch</dd>
+            <dd>{lastWithdrawal.quota.withdrawals}/{MAX_WITHDRAWALS_PER_WINDOW} lần trong 1 tháng lịch</dd>
             <dt>Mở cửa sổ</dt>
-            <dd style={ddStyle}>
+            <dd>
               <time dateTime={lastWithdrawal.quota.windowOpenedAt}>
                 {formatViDateTime(lastWithdrawal.quota.windowOpenedAt)}
               </time>
             </dd>
             <dt>Kết thúc cửa sổ</dt>
-            <dd style={ddStyle}>
+            <dd>
               <time dateTime={lastWithdrawal.quota.windowEndsAt}>
                 {formatViDateTime(lastWithdrawal.quota.windowEndsAt)}
               </time>
@@ -726,7 +617,7 @@ export default function LessonAbsenceNoticePanel({
       )}
 
       {state && orderedNotices.length === 0 && (
-        <p style={{ margin: '12px 0 0', fontSize: '0.92rem' }}>
+        <p className="lesson-absence-panel__status-copy">
           Chưa có thông báo báo vắng nào cho buổi học này.
         </p>
       )}
@@ -741,17 +632,17 @@ export default function LessonAbsenceNoticePanel({
         return (
           <article
             key={item.noticeId}
-            style={cardStyle}
+            className="lesson-absence-card"
             data-notice-id={item.noticeId}
             data-notice-role={item.actorRole}
             data-notice-status={item.status}
             data-notice-revision={item.revision}
           >
-            <div style={headerStyle}>
-              <p style={{ margin: 0, fontWeight: 600 }}>
+            <div className="lesson-absence-card__head">
+              <p className="lesson-absence-card__title">
                 Báo vắng: {noticeStatusText}
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <div className="lesson-absence-card__badges">
                 <Badge tone="neutral">{roleLabel(item.actorRole)}{isOwner ? ' (Bạn)' : ''}</Badge>
                 <Badge tone={item.status === 'withdrawn' ? 'neutral' : item.isTimely ? 'warning' : 'danger'}>
                   {item.status === 'withdrawn' ? 'Đã thu hồi' : item.isTimely ? 'Báo đúng hạn' : 'Báo sau mốc thu hồi'}
@@ -759,21 +650,21 @@ export default function LessonAbsenceNoticePanel({
               </div>
             </div>
 
-            <dl style={metaListStyle}>
+            <dl className="lesson-absence-meta">
               <dt>Phân loại lý do</dt>
-              <dd style={ddStyle}>{reasonLabel(item.reasonCode)}</dd>
+              <dd>{reasonLabel(item.reasonCode)}</dd>
               {item.note && (
                 <>
                   <dt>Chi tiết lý do</dt>
-                  <dd style={{ ...ddStyle, whiteSpace: 'pre-wrap' }}>{item.note}</dd>
+                  <dd className="is-pre">{item.note}</dd>
                 </>
               )}
               <dt>Thời điểm máy chủ ghi nhận</dt>
-              <dd style={ddStyle}>
+              <dd>
                 <time dateTime={item.serverReportedAt}>{formatViDateTime(item.serverReportedAt)}</time>
               </dd>
               <dt>Phản hồi bên còn lại</dt>
-              <dd style={ddStyle}>
+              <dd>
                 {item.response ? (
                   <>
                     {item.response.agreed ? 'Đồng ý nghỉ' : 'Không đồng ý'}
@@ -790,7 +681,7 @@ export default function LessonAbsenceNoticePanel({
               {item.withdrawnAt && (
                 <>
                   <dt>Thời điểm thu hồi</dt>
-                  <dd style={ddStyle}>
+                  <dd>
                     <time dateTime={item.withdrawnAt}>{formatViDateTime(item.withdrawnAt)}</time>
                   </dd>
                 </>
@@ -798,13 +689,13 @@ export default function LessonAbsenceNoticePanel({
               {Array.isArray(item.evidenceRefs) && item.evidenceRefs.length > 0 && (
                 <>
                   <dt>Minh chứng đính kèm</dt>
-                  <dd style={ddStyle}>{item.evidenceRefs.length} tệp đã liên kết</dd>
+                  <dd>{item.evidenceRefs.length} tệp đã liên kết</dd>
                 </>
               )}
             </dl>
 
             {item.status === 'reported' && !item.response && isLessonPendingCancel && isOwner && (
-              <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>
+              <p className="lesson-absence-card__note">
                 {withdrawalWindowOpen
                   ? 'Buổi học đang chờ hủy và giữ lịch của hai bên. Nếu bên còn lại đồng ý nghỉ, buổi sẽ hủy ngay; nếu không đồng ý hoặc chưa phản hồi, buổi sẽ tự hủy khi vượt mốc thu hồi.'
                   : 'Mốc thu hồi đã qua; bấm Tải lại trạng thái để đồng bộ kết quả cập nhật từ máy chủ.'}
@@ -812,13 +703,13 @@ export default function LessonAbsenceNoticePanel({
             )}
 
             {item.status === 'reported' && item.response?.agreed === false && isLessonPendingCancel && (
-              <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>
+              <p className="lesson-absence-card__note">
                 Bên còn lại đã không đồng ý. Buổi học tiếp tục chờ hủy tới mốc thu hồi và sẽ tự động hủy khi vượt mốc nếu báo vắng vẫn còn hiệu lực.
               </p>
             )}
 
             {canWithdraw && !isConfirmingThis && (
-              <div style={actionRowStyle}>
+              <div className="lesson-absence-actions">
                 <Button
                   type="button"
                   variant="secondary"
@@ -836,13 +727,13 @@ export default function LessonAbsenceNoticePanel({
             )}
 
             {canRespond && !isConfirmingThis && (
-              <div style={{ marginTop: 12 }}>
-                <p style={{ margin: 0, fontSize: '0.9rem' }}>
+              <div className="lesson-absence-respond">
+                <p className="lesson-absence-respond__copy">
                   {isLessonCancelled
                     ? `Buổi học đã bị hủy. Bạn vẫn có thể gửi phản hồi một lần duy nhất trước ${formatViDateTime(startsAt)} để làm căn cứ xét trách nhiệm, miễn trừ hoặc phạt.`
                     : `Bạn chỉ được phản hồi một lần duy nhất trước ${formatViDateTime(startsAt)}. Đồng ý nghỉ khi buổi đang chờ hủy sẽ hủy ngay buổi học này.`}
                 </p>
-                <div style={actionRowStyle}>
+                <div className="lesson-absence-actions">
                   <Button
                     type="button"
                     size="sm"
@@ -876,7 +767,7 @@ export default function LessonAbsenceNoticePanel({
               <div
                 ref={confirmBoxRef}
                 tabIndex={-1}
-                style={confirmBoxStyle}
+                className="lesson-absence-confirm"
                 onKeyDown={event => {
                   if (event.key === 'Escape' && !busy) {
                     event.preventDefault();
@@ -886,12 +777,12 @@ export default function LessonAbsenceNoticePanel({
               >
                 {pendingConfirm.type === 'withdraw' ? (
                   <>
-                    <p style={{ margin: 0, fontWeight: 600 }}>Xác nhận thu hồi báo vắng</p>
-                    <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>
+                    <p className="lesson-absence-confirm__title">Xác nhận thu hồi báo vắng</p>
+                    <p className="lesson-absence-confirm__copy">
                       Mỗi vai trò được thu hồi thành công tối đa 3 lần trong cửa sổ 1 tháng lịch. Nếu không còn báo vắng
                       hoặc căn cứ hủy nào khác, buổi học sẽ tiếp tục theo lịch đã giữ. Lịch sử báo vắng vẫn được lưu.
                     </p>
-                    <div style={actionRowStyle}>
+                    <div className="lesson-absence-actions">
                       <Button
                         type="button"
                         size="sm"
@@ -913,10 +804,10 @@ export default function LessonAbsenceNoticePanel({
                   </>
                 ) : (
                   <>
-                    <p style={{ margin: 0, fontWeight: 600 }}>
+                    <p className="lesson-absence-confirm__title">
                       {pendingConfirm.agreed ? 'Xác nhận đồng ý nghỉ' : 'Xác nhận không đồng ý'}
                     </p>
-                    <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>
+                    <p className="lesson-absence-confirm__copy">
                       {pendingConfirm.agreed && !isLessonCancelled
                         ? 'Quyết định này không thể hoàn tác. Buổi học sẽ bị hủy ngay trên máy chủ, không thể khôi phục hoặc đặt lại lịch, và bạn chỉ được phản hồi một lần.'
                         : pendingConfirm.agreed
@@ -925,7 +816,7 @@ export default function LessonAbsenceNoticePanel({
                             ? 'Bạn chỉ được phản hồi một lần duy nhất. Buổi học tiếp tục chờ hủy tới mốc thu hồi và sẽ tự động hủy khi vượt mốc nếu báo vắng vẫn còn hiệu lực.'
                             : 'Bạn chỉ được phản hồi một lần duy nhất. Phản hồi không đồng ý sẽ được ghi nhận trên báo vắng hiện có để làm căn cứ xét trách nhiệm, miễn trừ hoặc phạt.'}
                     </p>
-                    <div style={actionRowStyle}>
+                    <div className="lesson-absence-actions">
                       <Button
                         type="button"
                         size="sm"
@@ -959,23 +850,23 @@ export default function LessonAbsenceNoticePanel({
       })}
 
       {state && isLessonCancelled && (
-        <p style={{ margin: '12px 0 0', fontSize: '0.9rem' }}>
+        <p className="lesson-absence-panel__link-note">
           Buổi học đã bị hủy nên không còn tiếp nhận báo vắng mới hay thu hồi. Bạn vẫn có thể xem lịch sử hoặc gửi khiếu nại qua{' '}
           <Link to="/appeals">Hỗ trợ &amp; Kháng cáo</Link>.
         </p>
       )}
 
       {state && !isLessonCancelled && reportWindowClosed && !hasOwnActiveNotice && (
-        <p style={{ margin: '12px 0 0', fontSize: '0.9rem' }}>
+        <p className="lesson-absence-panel__link-note">
           Đã qua giờ kết thúc buổi học nên không thể gửi báo vắng mới. Nếu đủ điều kiện, bạn có thể gửi khiếu nại kèm minh chứng tại{' '}
           <Link to="/appeals">Hỗ trợ &amp; Kháng cáo</Link>.
         </p>
       )}
 
       {canReport && (
-        <div style={{ marginTop: 12 }}>
-          <p style={{ margin: 0 }}>Bạn có thể báo vắng cho buổi này. Website hiện chưa hỗ trợ đổi lịch đã chốt.</p>
-          <div style={actionRowStyle}>
+        <div className="lesson-absence-report-toggle">
+          <p>Bạn có thể báo vắng cho buổi này. Website hiện chưa hỗ trợ đổi lịch đã chốt.</p>
+          <div className="lesson-absence-actions">
             <Button
               type="button"
               variant="secondary"
@@ -995,25 +886,25 @@ export default function LessonAbsenceNoticePanel({
       )}
 
       {canReport && expanded && (
-        <form id={reportFormId} onSubmit={handleReportSubmit} style={cardStyle}>
+        <form id={reportFormId} onSubmit={handleReportSubmit} className="lesson-absence-card">
           {isLateReport ? (
-            <div style={{ ...confirmBoxStyle, marginTop: 0 }}>
-              <p style={{ margin: 0, fontWeight: 600 }}>Cảnh báo hủy ngay không thể thu hồi</p>
-              <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>
+            <div className="lesson-absence-confirm lesson-absence-confirm--flush">
+              <p className="lesson-absence-confirm__title">Cảnh báo hủy ngay không thể thu hồi</p>
+              <p className="lesson-absence-confirm__copy">
                 Đã qua mốc thu hồi 24 giờ trước giờ bắt đầu. Gửi báo vắng lúc này sẽ hủy ngay buổi học (kể cả khi đang diễn ra), không có quyền thu hồi và không thể khôi phục buổi học.
               </p>
             </div>
           ) : withdrawalDeadlineIso ? (
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
+            <p className="lesson-absence-confirm__copy">
               Báo vắng trước mốc <strong>{formatViDateTime(withdrawalDeadlineIso)}</strong> là đúng hạn: buổi học chuyển sang chờ hủy và giữ lịch của hai bên. Bạn có thể thu hồi trước mốc này (tối đa 3 lần thành công trong cửa sổ 1 tháng lịch).
             </p>
           ) : null}
 
-          <label htmlFor={reasonSelectId} style={fieldStyle}>
+          <label htmlFor={reasonSelectId} className="lesson-absence-field">
             <span>Phân loại lý do</span>
             <select
               id={reasonSelectId}
-              style={controlStyle}
+              className="lesson-absence-control"
               value={reasonCode}
               disabled={busy}
               onChange={event => setReasonCode(event.target.value)}
@@ -1026,13 +917,13 @@ export default function LessonAbsenceNoticePanel({
             </select>
           </label>
 
-          <label htmlFor={noteInputId} style={fieldStyle}>
+          <label htmlFor={noteInputId} className="lesson-absence-field">
             <span>Lý do báo vắng</span>
             <textarea
               id={noteInputId}
               rows={3}
               maxLength={2000}
-              style={{ ...controlStyle, resize: 'vertical' }}
+              className="lesson-absence-control lesson-absence-control--textarea"
               value={note}
               disabled={busy}
               onChange={event => setNote(event.target.value)}
@@ -1041,10 +932,9 @@ export default function LessonAbsenceNoticePanel({
           </label>
 
           {isLateReport && (
-            <label style={checkboxLabelStyle}>
+            <label className="lesson-absence-check">
               <input
                 type="checkbox"
-                style={checkboxStyle}
                 checked={confirmLateReport}
                 disabled={busy}
                 onChange={event => setConfirmLateReport(event.target.checked)}
@@ -1055,7 +945,7 @@ export default function LessonAbsenceNoticePanel({
             </label>
           )}
 
-          <div style={actionRowStyle}>
+          <div className="lesson-absence-actions">
             <Button
               type="submit"
               size="sm"

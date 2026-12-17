@@ -82,7 +82,7 @@ function RoleDeclaration({ role, onSave, busy }) {
     onSave(path, body);
   };
 
-  if (!prior) return error ? <p role="status">{error}</p> : <p role="status">Đang tải hồ sơ…</p>;
+  if (!prior) return error ? <p className="auth-message auth-message--error" role="status">{error}</p> : <p className="auth-message auth-message--info" role="status">Đang tải hồ sơ…</p>;
   return <form className="auth-form" onSubmit={submit}>
     {tutor ? <>
       <label className="auth-field">Nghề nghiệp<select value={kind} onChange={event => { setKind(event.target.value); setSchoolId(''); }}>
@@ -103,8 +103,8 @@ function RoleDeclaration({ role, onSave, busy }) {
         <option value="self">Tôi tự đăng ký</option><option value="guardian">Tôi là phụ huynh hoặc người đại diện hợp pháp</option>
       </select></label>
       <label className="auth-field">Họ và tên người học<input name="fullName" defaultValue={learner?.fullName} required minLength={2} maxLength={150} /></label>
-      {guardian && <label><input type="checkbox" checked={minor} onChange={event => setMinor(event.target.checked)} /> Người học chưa đủ 18 tuổi</label>}
-      <label><input type="checkbox" checked={enrolled} onChange={event => setEnrolled(event.target.checked)} /> Người học đang theo học tại trường</label>
+      {guardian && <label className="auth-check"><input type="checkbox" checked={minor} onChange={event => setMinor(event.target.checked)} /> Người học chưa đủ 18 tuổi</label>}
+      <label className="auth-check"><input type="checkbox" checked={enrolled} onChange={event => setEnrolled(event.target.checked)} /> Người học đang theo học tại trường</label>
       {enrolled && <>
         <label className="auth-field">Lớp hoặc bậc học<select required value={levelId} onChange={event => { setLevelId(event.target.value); setSchoolId(''); }}>
           <option value="">Chọn lớp hoặc bậc học</option>
@@ -112,9 +112,9 @@ function RoleDeclaration({ role, onSave, busy }) {
         </select></label>
         {LEARNER_GROUPS[schoolGroup] && <ApiSchoolSelect key={schoolGroup} groups={LEARNER_GROUPS[schoolGroup]} value={schoolId} onChange={setSchoolId} />}
       </>}
-      <label><input type="checkbox" name="authorized" required defaultChecked={learner?.authorizedToEnroll} /> Tôi có quyền đăng ký cho người học này.</label>
-      <label><input type="checkbox" name="voluntary" required defaultChecked={learner?.voluntaryParticipation} /> Người học tự nguyện tham gia.</label>
-      {guardian && minor && <label><input type="checkbox" name="guardianConsent" required defaultChecked={learner?.guardianConsent} /> Người giám hộ đồng ý cho người học tham gia.</label>}
+      <label className="auth-check"><input type="checkbox" name="authorized" required defaultChecked={learner?.authorizedToEnroll} /> Tôi có quyền đăng ký cho người học này.</label>
+      <label className="auth-check"><input type="checkbox" name="voluntary" required defaultChecked={learner?.voluntaryParticipation} /> Người học tự nguyện tham gia.</label>
+      {guardian && minor && <label className="auth-check"><input type="checkbox" name="guardianConsent" required defaultChecked={learner?.guardianConsent} /> Người giám hộ đồng ý cho người học tham gia.</label>}
     </>}
     {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
     <button className="auth-button auth-button--primary" disabled={busy}>Lưu hồ sơ và tiếp tục</button>
@@ -231,7 +231,7 @@ export default function ApiRoleOnboardingPage() {
       <AuthLucianStepper ariaLabel="Các bước thiết lập hồ sơ" steps={STEPS} currentStep={onboarding ? step : 0}
         onSelectStep={index => { if (onboarding && index === 1) { setStep(1); setError(''); } }} />
       {!onboarding && selection?.creatableRole && selection.creatableRole === role ? <form className="auth-form" onSubmit={create}>
-        <p>Thông tin chính đã xác minh và kết quả eKYC còn hiệu lực sẽ được dùng lại khi kích hoạt.</p>
+        <p className="auth-message auth-message--info">Thông tin chính đã xác minh và kết quả eKYC còn hiệu lực sẽ được dùng lại khi kích hoạt.</p>
         <label className="auth-field">Phương thức mở hồ sơ {label}<select name="method" required>
           {selection.availableMethods.map(method => <option key={method} value={method}>{METHODS[method]}</option>)}
         </select></label>
@@ -239,9 +239,9 @@ export default function ApiRoleOnboardingPage() {
         <button className="auth-button auth-button--primary" disabled={busy}>
           {selection.requiresPassword || selection.reauthenticated ? 'Xác nhận và tiếp tục' : 'Xác thực lại để tiếp tục'}
         </button>
-      </form> : !onboarding && (auth.loading || flowId && !error && !selection) ? <p role="status">Đang khôi phục phiên xác thực…</p> : null}
+      </form> : !onboarding && (auth.loading || flowId && !error && !selection) ? <p className="auth-message auth-message--info" role="status">Đang khôi phục phiên xác thực…</p> : null}
       {!onboarding && selection?.missingRole === role && !selection?.creatableRole && (
-        <p>Hãy mở hồ sơ đang có bằng phương thức đã được cấp và kiểm tra trạng thái hồ sơ trước khi tạo thêm vai trò.</p>
+        <p className="auth-message auth-message--info">Hãy mở hồ sơ đang có bằng phương thức đã được cấp và kiểm tra trạng thái hồ sơ trước khi tạo thêm vai trò.</p>
       )}
       {onboarding && step === 1 && <RoleDeclaration key={auth.user.id} role={role} busy={busy} onSave={(path, body) => run(async () => {
         const result = await apiClient(path, { method: 'PATCH', body });
@@ -249,14 +249,14 @@ export default function ApiRoleOnboardingPage() {
         return result;
       })} />}
       {onboarding && step === 2 && <form className="auth-form" onSubmit={activateRole}>
-        <p>{identity === 'verified' ? 'Đã xác minh danh tính.' : 'Hệ thống sẽ kiểm tra lại trạng thái eKYC và kết quả còn hiệu lực từ vai trò trước khi kích hoạt.'}</p>
-        <p><Link to="/policies">Trung tâm Pháp lý</Link></p>
-        {!documents && <p role="status">Đang tải tài liệu…</p>}
-        {documents && !completePolicies && <p>Chưa có đủ tài liệu để kích hoạt hồ sơ.</p>}
+        <p className="auth-message auth-message--info">{identity === 'verified' ? 'Đã xác minh danh tính.' : 'Hệ thống sẽ kiểm tra lại trạng thái eKYC và kết quả còn hiệu lực từ vai trò trước khi kích hoạt.'}</p>
+        <p className="auth-security-summary"><Link to="/policies">Trung tâm Pháp lý</Link></p>
+        {!documents && <p className="auth-message auth-message--info" role="status">Đang tải tài liệu…</p>}
+        {documents && !completePolicies && <p className="auth-message auth-message--info">Chưa có đủ tài liệu để kích hoạt hồ sơ.</p>}
         {completePolicies && (pendingPolicies.length ?
           <button className="auth-button auth-button--secondary" type="button" disabled={busy} onClick={() => setReviewing(true)}>
             Đọc và chấp thuận văn bản
-          </button> : <p>Đã lưu chấp thuận hai văn bản.</p>)}
+          </button> : <p className="auth-provider-state auth-provider-state--compact">Đã lưu chấp thuận hai văn bản.</p>)}
         <button className="auth-button auth-button--primary" disabled={busy || !completePolicies || pendingPolicies.length > 0}>Kích hoạt vai trò</button>
         {reviewing && pendingPolicies.length > 0 && <EffectivePolicyReview documents={pendingPolicies}
           onDecline={() => setReviewing(false)} onComplete={acceptPolicies} />}

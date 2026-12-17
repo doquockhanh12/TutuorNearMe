@@ -665,23 +665,197 @@
 .tutor-trip-page main { max-width: 800px; margin: auto; padding: 24px 16px; }
 .tutor-trip-page main p { overflow-wrap: anywhere; }
 
-.lesson-learning-record { margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 16px; display: grid; gap: 12px; }
-.lesson-learning-record label { display: grid; gap: 8px; font-weight: 700; font-size: 0.85rem; }
+.lesson-learning-record {
+  margin-top: 24px;
+  border-top: 1px solid var(--border-default-color, #e8e4dc);
+  padding-top: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.lesson-learning-record label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-primary, #18213b);
+}
+
+.lesson-learning-record label.lesson-learning-record__check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
 .lesson-learning-record textarea,
 .lesson-learning-record select,
-.lesson-learning-record input {
+.lesson-learning-record input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
   min-width: 0;
   width: 100%;
   font: inherit;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 8px 12px;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #18213b);
+  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+
+.lesson-learning-record input[type="checkbox"],
+.lesson-learning-record input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  max-width: 18px;
+  padding: 0;
+  margin: 2px 0 0;
+  flex: 0 0 18px;
+  accent-color: var(--brand-primary, #d83d2e);
+  cursor: pointer;
+}
+
+.lesson-learning-record input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong, #cbd5e1);
+  background: var(--surface-warm, #faf8f6);
+  color: var(--text-primary, #18213b);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.lesson-learning-record input[type="file"]::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #18213b);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.lesson-learning-record__section {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: var(--surface-warm, #faf8f6);
+  border: 1px solid var(--border-default-color, #e8e4dc);
+}
+
+.lesson-learning-record__section h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+}
+
+.lesson-learning-record__note {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #4b5874);
+}
+
+.lesson-learning-record__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lesson-learning-record ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.lesson-learning-record li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
   font-size: 0.85rem;
 }
 
-.lesson-learning-record ul { list-style: none; padding: 0; }
-.lesson-learning-record li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; }
-.lesson-learning-record li a { overflow-wrap: anywhere; color: #d83d2e; }
+.lesson-learning-record li a {
+  overflow-wrap: anywhere;
+  color: var(--brand-primary, #d83d2e);
+  font-weight: 600;
+}
+
+.lesson-learning-record__remove-btn {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 26, 26, 0.25);
+  background: var(--status-danger-bg, #fef2f2);
+  color: var(--status-danger, #dc2626);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:root[data-theme="dark"] .lesson-learning-record {
+  border-top-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .lesson-learning-record label,
+:root[data-theme="dark"] .lesson-learning-record__section h3 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .lesson-learning-record__note {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .lesson-learning-record__section {
+  background: #111827;
+  border-color: #334155;
+}
+
+:root[data-theme="dark"] .lesson-learning-record textarea,
+:root[data-theme="dark"] .lesson-learning-record select,
+:root[data-theme="dark"] .lesson-learning-record input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  background: #151d2e;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .lesson-learning-record input[type="file"] {
+  background: #151d2e;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .lesson-learning-record input[type="file"]::file-selector-button {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .lesson-learning-record li a {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .lesson-learning-record__remove-btn {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.36);
+}
 
 /* 6. Tutor Stitch Overrides & Responsive Containment */
 .tutor-stitch .teaching-timetable { min-width: 0; }

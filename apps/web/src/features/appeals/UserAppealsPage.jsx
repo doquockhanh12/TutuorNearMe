@@ -506,7 +506,7 @@ function CanonicalResponseForm({ appeal, canonical, lessonEvidence = [], detailL
       : 'Áp dụng trong 24 giờ kể từ khi công bố phán quyết ban đầu, tối đa một lần mở lại và bắt buộc có minh chứng mới liên quan trực tiếp.';
 
   return (
-    <form className="appeal-form" onSubmit={submit} noValidate style={{ marginTop: '12px' }}>
+    <form className="appeal-form appeal-form--nested" onSubmit={submit} noValidate>
       <div className="appeal-form-header">
         <h3>{heading}</h3>
         <p>{subtitle}</p>
@@ -515,7 +515,7 @@ function CanonicalResponseForm({ appeal, canonical, lessonEvidence = [], detailL
       {canUpload && (
         <fieldset className="appeal-fieldset" disabled={busy || uploading || detailLoading}>
           <legend>Thêm minh chứng liên quan trực tiếp</legend>
-          <label>
+          <label className="appeal-file-field">
             Chọn ảnh PNG (tối đa 5 MiB)
             <input type="file" accept="image/png,.png" onChange={chooseFile} />
           </label>
@@ -580,7 +580,7 @@ function CanonicalResponseForm({ appeal, canonical, lessonEvidence = [], detailL
 
       {error && <p className="appeal-error" role="alert">{error}</p>}
 
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      <div className="appeal-actions-row">
         <Button type="submit" disabled={busy || uploading || detailLoading || (actionMode === 'reconsider' && evidencePool.length === 0)}>
           {busy
             ? 'Đang gửi…'
@@ -1191,7 +1191,7 @@ export default function UserAppealsPage() {
           <AppealAccess />
         )
       ) : user.role === 'admin' ? (
-        <div style={{ padding: '32px 0' }}>
+        <div className="appeal-admin-redirect">
           <Link to="/admin/appeals" className="button button--primary">
             Mở trang xét duyệt kháng cáo
           </Link>
@@ -1261,7 +1261,7 @@ export default function UserAppealsPage() {
           <ScrollReveal variant="fade-up">
             {apiMode && apiState.loading && <p role="status">Đang tải kháng cáo…</p>}
             {apiMode && apiState.error && (
-              <div className="appeal-error" role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
+              <div className="appeal-error appeal-error-row appeal-error--spaced" role="alert">
                 <span>{apiState.error}</span>
                 <Button type="button" size="sm" variant="secondary" disabled={apiState.loading} onClick={() => refreshApi()}>
                   Thử lại
@@ -1567,7 +1567,7 @@ export default function UserAppealsPage() {
               <section className="appeal-history">
                 <div className="appeal-history-top">
                   <h2>Kháng cáo của tôi</h2>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div className="appeal-history-controls">
                     {apiMode && (
                       <Button
                         type="button"
@@ -1695,7 +1695,7 @@ export default function UserAppealsPage() {
                               <summary>Xem bằng chứng đã gửi</summary>
                               <AppealEvidence evidence={detail.evidence} />
                               {(detail.responses || []).map((r, index) => (
-                                <section key={r.id || index} style={{ marginTop: '12px' }}>
+                                <section key={r.id || index} className="appeal-response-entry">
                                   <p className="appeal-prose">{r.content}</p>
                                   <AppealEvidence evidence={r.evidence || []} />
                                 </section>
@@ -1718,19 +1718,19 @@ export default function UserAppealsPage() {
                                 {DECISION_OUTCOME_LABELS[canonical.activeDecision.outcome] || 'Đã công bố kết quả'}
                               </p>
                               {canonical.finalizedByAgreement && (
-                                <p style={{ marginTop: '4px' }}>Đã đóng sớm theo đồng thuận của cả hai bên.</p>
+                                <p className="appeal-admin-response__note">Đã đóng sớm theo đồng thuận của cả hai bên.</p>
                               )}
                               {!canonical.isFinalized && canonical.acceptedByCurrentUser && (
-                                <p style={{ marginTop: '4px' }}>Bạn đã xác nhận phán quyết hiện hành.</p>
+                                <p className="appeal-admin-response__note">Bạn đã xác nhận phán quyết hiện hành.</p>
                               )}
                               {!canonical.isFinalized && !canonical.acceptedByCurrentUser && canonical.otherPartyAccepted && canonical.otherRole && (
-                                <p style={{ marginTop: '4px' }}>{PARTY_ROLE_LABELS[canonical.otherRole]} đã xác nhận phán quyết hiện hành.</p>
+                                <p className="appeal-admin-response__note">{PARTY_ROLE_LABELS[canonical.otherRole]} đã xác nhận phán quyết hiện hành.</p>
                               )}
                             </div>
                           )}
 
                           {apiMode && (
-                            <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <div className="appeal-actions-row appeal-actions-row--spaced">
                               <Button
                                 type="button"
                                 size="sm"
@@ -1769,14 +1769,14 @@ export default function UserAppealsPage() {
                               )}
 
                               {!detail.isCanonical && detail.reviewedAt && (
-                                <p style={{ fontSize: '13px', marginBottom: '8px' }}>
+                                <p className="appeal-detail-reviewed">
                                   <strong>Thời điểm xét duyệt:</strong> {formatAppealDateTime(detail.reviewedAt)}
                                 </p>
                               )}
 
                               {canonical && (
                                 <>
-                                  <div style={{ display: 'grid', gap: '4px', marginBottom: '12px', fontSize: '13px' }}>
+                                  <div className="appeal-detail-timeline">
                                     {detail.queuedAt && (
                                       <span><strong>Tiếp nhận hồ sơ:</strong> {formatAppealDateTime(detail.queuedAt)}</span>
                                     )}
@@ -1801,21 +1801,21 @@ export default function UserAppealsPage() {
                                   </div>
 
                                   {canonical.activeDecision && (
-                                    <section className="appeal-admin-response" aria-label="Phán quyết hiện hành" style={{ marginBottom: '12px' }}>
+                                    <section className="appeal-admin-response appeal-admin-response--mb" aria-label="Phán quyết hiện hành">
                                       <p>
                                         <strong>{canonical.finalDecision ? 'Phán quyết cuối cùng:' : 'Phán quyết hiện hành:'}</strong>{' '}
                                         {DECISION_OUTCOME_LABELS[canonical.activeDecision.outcome] || 'Đã công bố kết quả'}
                                       </p>
                                       {canonical.activeDecision.reason && (
-                                        <p style={{ marginTop: '8px' }}>{canonical.activeDecision.reason}</p>
+                                        <p className="appeal-admin-response__reason">{canonical.activeDecision.reason}</p>
                                       )}
                                       {canonical.activeDecision.decidedAt && (
-                                        <p style={{ marginTop: '4px', fontSize: '12.5px' }}>
+                                        <p className="appeal-admin-response__meta">
                                           Thời điểm công bố: {formatAppealDateTime(canonical.activeDecision.decidedAt)}
                                         </p>
                                       )}
                                       {canonical.finalDecision && canonical.initialDecision && (
-                                        <p style={{ marginTop: '8px', fontSize: '12.5px' }}>
+                                        <p className="appeal-admin-response__initial">
                                           <strong>Phán quyết ban đầu trước khi xem xét lại:</strong>{' '}
                                           {DECISION_OUTCOME_LABELS[canonical.initialDecision.outcome] || 'Đã công bố'}
                                           {canonical.initialDecision.reason ? ` — ${canonical.initialDecision.reason}` : ''}
@@ -1825,43 +1825,43 @@ export default function UserAppealsPage() {
                                   )}
 
                                   {canonical.decisionAcceptance && (
-                                    <div style={{ display: 'grid', gap: '8px', marginBottom: '12px', fontSize: '13px' }}>
+                                    <div className="appeal-detail-acceptance">
                                       <div>
                                         <strong>Xác nhận phán quyết:</strong>{' '}
                                         {acceptedRolesText || 'Chưa có bên nào xác nhận'}
                                       </div>
 
                                       {canonical.finalizedByAgreement ? (
-                                        <p role="status" className="appeal-feedback-banner" style={{ margin: 0 }}>
+                                        <p role="status" className="appeal-feedback-banner appeal-feedback-banner--flush">
                                           Hồ sơ đã đóng sớm do cả Học viên và Gia sư cùng xác nhận phán quyết.
                                         </p>
                                       ) : canonical.isFinalized ? (
-                                        <p className="appeal-prose" style={{ margin: 0 }}>
+                                        <p className="appeal-prose appeal-prose--flush">
                                           {canonical.isReopened
                                             ? 'Hồ sơ đã chốt phán quyết cuối cùng sau lần xem xét lại.'
                                             : 'Hồ sơ đã chốt chung thẩm sau khi kết thúc thời hạn xem xét lại.'}
                                         </p>
                                       ) : canonical.isReopened ? (
-                                        <p className="appeal-field-hint" style={{ margin: 0 }}>
+                                        <p className="appeal-field-hint appeal-field-hint--flush">
                                           Hồ sơ đang được xem xét lại trong cửa sổ 24 giờ gốc. Phán quyết ban đầu không còn hiệu lực xác nhận đóng sớm.
                                         </p>
                                       ) : canonical.acceptedByCurrentUser ? (
-                                        <p role="status" className="appeal-feedback-banner" style={{ margin: 0 }}>
+                                        <p role="status" className="appeal-feedback-banner appeal-feedback-banner--flush">
                                           Bạn đã xác nhận phán quyết hiện hành.
                                           {!canonical.otherPartyAccepted && canonical.otherRole
                                             ? ` Hồ sơ sẽ đóng sớm khi ${PARTY_ROLE_LABELS[canonical.otherRole]} cũng xác nhận trước hạn, hoặc tự động chốt sau 24 giờ nếu không có yêu cầu xem xét lại hợp lệ.`
                                             : ''}
                                         </p>
                                       ) : canonical.hasPendingReconsideration ? (
-                                        <p className="appeal-field-hint" style={{ margin: 0 }}>
+                                        <p className="appeal-field-hint appeal-field-hint--flush">
                                           Đang có yêu cầu xem xét lại chờ Quản trị viên đánh giá nên chưa thể xác nhận đóng sớm phán quyết.
                                         </p>
                                       ) : !canonical.withinReconsiderationWindow && detail.reconsiderationDeadlineAt ? (
-                                        <p className="appeal-field-hint" style={{ margin: 0 }}>
+                                        <p className="appeal-field-hint appeal-field-hint--flush">
                                           Thời hạn 24 giờ xác nhận phán quyết đã kết thúc. Hồ sơ đang chờ hệ thống tự động chốt.
                                         </p>
                                       ) : canonical.otherPartyAccepted && canonical.otherRole ? (
-                                        <p className="appeal-prose" style={{ margin: 0 }}>
+                                        <p className="appeal-prose appeal-prose--flush">
                                           {PARTY_ROLE_LABELS[canonical.otherRole]} đã xác nhận phán quyết hiện hành.
                                         </p>
                                       ) : null}
@@ -1869,7 +1869,7 @@ export default function UserAppealsPage() {
                                   )}
 
                                   {canonical.canCurrentUserAccept && (
-                                    <div style={{ marginBottom: '12px' }}>
+                                    <div className="appeal-detail-accept-wrap">
                                       {acceptConfirmTarget !== a.id ? (
                                         <Button
                                           type="button"
@@ -1899,11 +1899,11 @@ export default function UserAppealsPage() {
                                             }
                                           }}
                                         >
-                                          <h3 style={{ marginTop: 0 }}>Xác nhận chấp nhận phán quyết</h3>
+                                          <h3 className="appeal-confirmation__title">Xác nhận chấp nhận phán quyết</h3>
                                           <p>
                                             Mỗi bên xác nhận riêng trên phán quyết hiện hành. Khi cả Học viên và Gia sư cùng xác nhận trước hạn và không còn yêu cầu xem xét lại chờ xử lý, hồ sơ sẽ đóng sớm.
                                           </p>
-                                          <label className="appeal-check" style={{ marginBottom: '12px' }}>
+                                          <label className="appeal-check appeal-check--mb">
                                             <input
                                               type="checkbox"
                                               checked={acceptChecked}
@@ -1916,9 +1916,9 @@ export default function UserAppealsPage() {
                                             Tôi đã xem kỹ phán quyết hiện hành và đồng ý xác nhận kết quả này.
                                           </label>
                                           {acceptError && (
-                                            <p className="appeal-error" role="alert" style={{ marginBottom: '12px' }}>{acceptError}</p>
+                                            <p className="appeal-error appeal-error--mb" role="alert">{acceptError}</p>
                                           )}
-                                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                          <div className="appeal-actions-row">
                                             <Button
                                               type="button"
                                               size="sm"
@@ -1947,24 +1947,24 @@ export default function UserAppealsPage() {
                                   )}
 
                                   {canonical.submissions.length > 0 && (
-                                    <details style={{ marginBottom: '12px' }}>
+                                    <details className="appeal-details--mb">
                                       <summary>Diễn biến giải trình & xem xét lại ({canonical.submissions.length})</summary>
-                                      <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
+                                      <div className="appeal-submissions-list">
                                         {canonical.submissions.map((sub, index) => (
-                                          <section key={sub.id || index} style={{ paddingTop: index > 0 ? '12px' : 0, borderTop: index > 0 ? '1px solid #e2e8f0' : 'none' }}>
-                                            <p style={{ margin: '0 0 4px', fontSize: '12.5px', fontWeight: 700 }}>
+                                          <section key={sub.id || index} className="appeal-submission-item">
+                                            <p className="appeal-submission-title">
                                               {SUBMISSION_KIND_LABELS[sub.kind] || 'Giải trình'}
                                               {sub.actorRole && PARTY_ROLE_LABELS[sub.actorRole] ? ` · ${PARTY_ROLE_LABELS[sub.actorRole]}` : ''}
                                               {sub.submittedAt ? ` · ${formatAppealDateTime(sub.submittedAt)}` : ''}
                                             </p>
-                                            <p className="appeal-prose" style={{ margin: '0 0 4px' }}>{sub.reason}</p>
+                                            <p className="appeal-prose appeal-submission-body">{sub.reason}</p>
                                             {sub.evidenceIds.length > 0 && (
-                                              <p style={{ margin: '0 0 4px', fontSize: '12px', color: '#64748b' }}>
+                                              <p className="appeal-submission-meta">
                                                 Đính kèm {sub.evidenceIds.length} minh chứng buổi học
                                               </p>
                                             )}
                                             {sub.kind === 'reconsideration' && (
-                                              <p style={{ margin: 0, fontSize: '12.5px', color: sub.reconsiderationReview ? '#334155' : '#92400e' }}>
+                                              <p className={`appeal-reconsideration-note${sub.reconsiderationReview ? '' : ' is-pending'}`}>
                                                 {sub.reconsiderationReview
                                                   ? `Đánh giá xem xét lại: ${sub.reconsiderationReview.qualifies ? 'Đủ điều kiện mở xem xét lại' : 'Không đủ điều kiện'}${sub.reconsiderationReview.reason ? ` — ${sub.reconsiderationReview.reason}` : ''}`
                                                   : 'Đang chờ Quản trị viên đánh giá yêu cầu xem xét lại.'}
@@ -2018,7 +2018,7 @@ export default function UserAppealsPage() {
                           )}
 
                           {showLegacyRespondBtn && (
-                            <div style={{ marginTop: '14px' }}>
+                            <div className="appeal-respond-action">
                               <Button
                                 variant="secondary"
                                 onClick={() => setResponseId(responseId === a.id ? null : a.id)}

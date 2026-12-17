@@ -104,36 +104,170 @@ const SCHEDULE_LABELS = {
   weekly: 'Hàng tuần',
 };
 
-const cardStyle = {
-  background: 'var(--trw-surface)',
-  border: '1px solid var(--trw-border)',
-  borderRadius: '20px',
-  padding: '20px',
-  display: 'grid',
-  gap: '16px',
-};
+function statusPillToneClass(status) {
+  const key = String(status || '').toLowerCase();
+  if (['paid', 'disbursed', 'settled', 'completed', 'approved', 'eligible', 'qualified'].includes(key)) {
+    return 'trw-rank-pill--success';
+  }
+  if (['blocked', 'reconciliation_required', 'reconciling', 'locked', 'failed', 'rejected'].includes(key)) {
+    return 'trw-rank-pill--warn';
+  }
+  return 'trw-rank-pill--neutral';
+}
 
-const subCardStyle = {
-  background: 'var(--trw-surface-2)',
-  border: '1px solid var(--trw-border)',
-  borderRadius: '14px',
-  padding: '14px 16px',
-  display: 'grid',
-  gap: '4px',
-};
+function CycleDetailsView({ cycle, heading, onClose }) {
+  const balance = computeBalanceCheck(cycle.result);
+  const reasonText = formatStatusReason(cycle.statusReason);
+  const pillToneClass = statusPillToneClass(cycle.status);
 
-const metricsGridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))',
-  gap: '12px',
-};
+  return (
+    <div className="trw-live-card" data-cycle-id={cycle.cycleId || ''}>
+      <div className="trw-live-head">
+        <div className="trw-live-head__title-group">
+          <h2 className="trw-live-head__title">{heading}</h2>
+          {cycle.cycleId && (
+            <span className="trw-mono trw-live-head__subtitle">
+              Mã chu kỳ: {cycle.cycleId}
+            </span>
+          )}
+        </div>
+        <div className="trw-live-head__actions">
+          <span
+            className={`trw-rank-pill ${pillToneClass}`}
+            data-cycle-status={cycle.status || ''}
+          >
+            {formatStatusLabel(cycle.status)}
+          </span>
+          {onClose && (
+            <button type="button" className="trw-btn trw-btn--secondary" onClick={onClose}>
+              Đóng chi tiết
+            </button>
+          )}
+        </div>
+      </div>
 
-const metaListStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))',
-  gap: '12px',
-  margin: 0,
-};
+      {reasonText && (
+        <div className="trw-live-subcard trw-live-subcard--compact">
+          <span className="trw-live-label">Ghi chú trạng thái</span>
+          <span className="trw-live-value trw-live-value--md">{reasonText}</span>
+        </div>
+      )}
+
+      <dl className="trw-live-meta">
+        <div className="trw-live-subcard">
+          <dt className="trw-live-label">Ngày đạt điều kiện</dt>
+          <dd className="trw-live-value trw-live-value--md">
+            {formatDateVn(cycle.qualifiedAt, 'Chưa đạt')}
+          </dd>
+        </div>
+        <div className="trw-live-subcard">
+          <dt className="trw-live-label">Kỳ xét duyệt kế tiếp</dt>
+          <dd className="trw-live-value trw-live-value--md">
+            {formatDateVn(cycle.nextReviewAt, 'Chưa lên lịch')}
+          </dd>
+        </div>
+        <div className="trw-live-subcard">
+          <dt className="trw-live-label">Ngày đóng chu kỳ</dt>
+          <dd className="trw-live-value trw-live-value--md">
+            {formatDateVn(cycle.closedAt, 'Chưa đóng')}
+          </dd>
+        </div>
+      </dl>
+
+      {cycle.result ? (
+        <div className="trw-live-section-grid">
+          <div className="trw-live-head">
+            <h3 className="trw-live-head__title" style={{ fontSize: '1rem' }}>
+              <Scale size={16} aria-hidden="true" />
+              <span>Phân bổ quyết toán chu kỳ</span>
+            </h3>
+            <span className="trw-live-rate-badge">
+              Tỷ lệ xét thưởng: <strong>{formatRatePercent(cycle.result.rateBps)}</strong>
+            </span>
+          </div>
+
+          <dl className="trw-live-metrics trw-live-metrics--4">
+            <div className="trw-live-subcard">
+              <dt className="trw-live-label">Phí nền tảng thực thu (F)</dt>
+              <dd className="trw-mono trw-live-value">
+                {financialHundredths(cycle.result.feeHundredths)}
+              </dd>
+            </div>
+            <div className="trw-live-subcard">
+              <dt className="trw-live-label">Thưởng gia sư (T)</dt>
+              <dd className="trw-mono trw-live-value">
+                {financialHundredths(cycle.result.rewardHundredths)}
+              </dd>
+            </div>
+            <div className="trw-live-subcard">
+              <dt className="trw-live-label">Đóng góp thiện nguyện chu kỳ (D)</dt>
+              <dd className="trw-mono trw-live-value">
+                {financialHundredths(cycle.result.donationHundredths)}
+              </dd>
+            </div>
+            <div className="trw-live-subcard">
+              <dt className="trw-live-label">Nền tảng giữ lại (P)</dt>
+              <dd className="trw-mono trw-live-value">
+                {financialHundredths(cycle.result.retainedHundredths)}
+              </dd>
+            </div>
+          </dl>
+
+          {balance && (
+            <div
+              className={`trw-live-subcard trw-live-balance ${balance.balanced ? 'is-balanced' : 'is-mismatch'}`}
+              data-balance-matched={balance.balanced ? 'true' : 'false'}
+            >
+              <span className="trw-live-balance__status">
+                {balance.balanced ? (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                ) : (
+                  <AlertTriangle size={16} aria-hidden="true" />
+                )}
+                <span>
+                  {balance.balanced
+                    ? 'Đối soát T + D + P khớp phí nền tảng thực thu F'
+                    : 'Chênh lệch đối soát giữa T + D + P và phí nền tảng thực thu F'}
+                </span>
+              </span>
+              <span className="trw-mono trw-live-balance__formula">
+                T + D + P = {financialHundredths(balance.totalString)} · F = {financialHundredths(balance.feeString)}
+                {!balance.balanced ? ` · Chênh lệch: ${formatSignedHundredths(balance.diffString)}` : ''}
+              </span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="trw-live-muted">
+          Chu kỳ này chưa có kết quả quyết toán tài chính.
+        </p>
+      )}
+
+      {cycle.reconciliation && (
+        <div className="trw-live-subcard trw-live-section-grid">
+          <h3 className="trw-live-head__title" style={{ fontSize: '0.96rem' }}>
+            <ShieldCheck size={16} aria-hidden="true" />
+            <span>Kết quả đối soát</span>
+          </h3>
+          <dl className="trw-live-meta">
+            <div>
+              <dt className="trw-live-label">Hướng xử lý</dt>
+              <dd className="trw-live-value trw-live-value--md">
+                {formatReconciliationResolution(cycle.reconciliation.resolution)}
+              </dd>
+            </div>
+            <div>
+              <dt className="trw-live-label">Giá trị ròng sau đối soát</dt>
+              <dd className="trw-mono trw-live-value trw-live-value--md">
+                {formatSignedHundredths(cycle.reconciliation.netHundredths)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function isFiniteCount(value) {
   return typeof value === 'number' && Number.isFinite(value);
@@ -254,192 +388,6 @@ function buildErrorMessage(res, fallback) {
   if (res?.status === 403) return 'Tài khoản hiện tại không có quyền xem dữ liệu xét thưởng này.';
   if (res?.status === 404) return 'Không tìm thấy dữ liệu xét thưởng tương ứng.';
   return res?.error || fallback;
-}
-
-function statusPillTone(status) {
-  const key = String(status || '').toLowerCase();
-  if (['paid', 'disbursed', 'settled', 'completed', 'approved', 'eligible', 'qualified'].includes(key)) {
-    return {
-      background: 'var(--trw-gold-bg)',
-      color: 'var(--trw-gold-ink)',
-      borderColor: 'var(--trw-gold-border)',
-    };
-  }
-  if (['blocked', 'reconciliation_required', 'reconciling', 'locked', 'failed', 'rejected'].includes(key)) {
-    return {
-      background: 'rgba(245, 158, 11, 0.14)',
-      color: 'var(--trw-ink)',
-      borderColor: 'rgba(245, 158, 11, 0.42)',
-    };
-  }
-  return {
-    background: 'var(--trw-surface-3)',
-    color: 'var(--trw-ink)',
-    borderColor: 'var(--trw-border)',
-  };
-}
-
-function CycleDetailsView({ cycle, heading, onClose }) {
-  const balance = computeBalanceCheck(cycle.result);
-  const reasonText = formatStatusReason(cycle.statusReason);
-  const pillStyle = statusPillTone(cycle.status);
-
-  return (
-    <div style={cardStyle} data-cycle-id={cycle.cycleId || ''}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-        <div style={{ display: 'grid', gap: '4px' }}>
-          <h2 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--trw-ink)' }}>{heading}</h2>
-          {cycle.cycleId && (
-            <span className="trw-mono" style={{ fontSize: '0.84rem', color: 'var(--trw-ink-muted)' }}>
-              Mã chu kỳ: {cycle.cycleId}
-            </span>
-          )}
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-          <span
-            className="trw-rank-pill"
-            style={pillStyle}
-            data-cycle-status={cycle.status || ''}
-          >
-            {formatStatusLabel(cycle.status)}
-          </span>
-          {onClose && (
-            <button type="button" className="trw-btn trw-btn--secondary" onClick={onClose}>
-              Đóng chi tiết
-            </button>
-          )}
-        </div>
-      </div>
-
-      {reasonText && (
-        <div style={{ ...subCardStyle, padding: '12px 14px' }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--trw-ink-muted)' }}>Ghi chú trạng thái</span>
-          <span style={{ fontSize: '0.92rem', color: 'var(--trw-ink)' }}>{reasonText}</span>
-        </div>
-      )}
-
-      <dl style={metaListStyle}>
-        <div style={subCardStyle}>
-          <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Ngày đạt điều kiện</dt>
-          <dd style={{ margin: 0, fontWeight: 700, color: 'var(--trw-ink)' }}>
-            {formatDateVn(cycle.qualifiedAt, 'Chưa đạt')}
-          </dd>
-        </div>
-        <div style={subCardStyle}>
-          <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Kỳ xét duyệt kế tiếp</dt>
-          <dd style={{ margin: 0, fontWeight: 700, color: 'var(--trw-ink)' }}>
-            {formatDateVn(cycle.nextReviewAt, 'Chưa lên lịch')}
-          </dd>
-        </div>
-        <div style={subCardStyle}>
-          <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Ngày đóng chu kỳ</dt>
-          <dd style={{ margin: 0, fontWeight: 700, color: 'var(--trw-ink)' }}>
-            {formatDateVn(cycle.closedAt, 'Chưa đóng')}
-          </dd>
-        </div>
-      </dl>
-
-      {cycle.result ? (
-        <div style={{ display: 'grid', gap: '12px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--trw-ink)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Scale size={16} aria-hidden="true" />
-              <span>Phân bổ quyết toán chu kỳ</span>
-            </h3>
-            <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--trw-ink-muted)' }}>
-              Tỷ lệ xét thưởng: <strong style={{ color: 'var(--trw-ink)' }}>{formatRatePercent(cycle.result.rateBps)}</strong>
-            </span>
-          </div>
-
-          <dl style={metricsGridStyle}>
-            <div style={subCardStyle}>
-              <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Phí nền tảng thực thu (F)</dt>
-              <dd className="trw-mono" style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
-                {financialHundredths(cycle.result.feeHundredths)}
-              </dd>
-            </div>
-            <div style={subCardStyle}>
-              <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Thưởng gia sư (T)</dt>
-              <dd className="trw-mono" style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
-                {financialHundredths(cycle.result.rewardHundredths)}
-              </dd>
-            </div>
-            <div style={subCardStyle}>
-              <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Đóng góp thiện nguyện chu kỳ (D)</dt>
-              <dd className="trw-mono" style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
-                {financialHundredths(cycle.result.donationHundredths)}
-              </dd>
-            </div>
-            <div style={subCardStyle}>
-              <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Nền tảng giữ lại (P)</dt>
-              <dd className="trw-mono" style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
-                {financialHundredths(cycle.result.retainedHundredths)}
-              </dd>
-            </div>
-          </dl>
-
-          {balance && (
-            <div
-              style={{
-                ...subCardStyle,
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '10px',
-                borderColor: balance.balanced ? 'rgba(16, 185, 129, 0.38)' : 'rgba(245, 158, 11, 0.5)',
-              }}
-              data-balance-matched={balance.balanced ? 'true' : 'false'}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--trw-ink)' }}>
-                {balance.balanced ? (
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                ) : (
-                  <AlertTriangle size={16} aria-hidden="true" />
-                )}
-                <span>
-                  {balance.balanced
-                    ? 'Đối soát T + D + P khớp phí nền tảng thực thu F'
-                    : 'Chênh lệch đối soát giữa T + D + P và phí nền tảng thực thu F'}
-                </span>
-              </span>
-              <span className="trw-mono" style={{ fontSize: '0.86rem', color: 'var(--trw-ink-muted)' }}>
-                T + D + P = {financialHundredths(balance.totalString)} · F = {financialHundredths(balance.feeString)}
-                {!balance.balanced ? ` · Chênh lệch: ${formatSignedHundredths(balance.diffString)}` : ''}
-              </span>
-            </div>
-          )}
-        </div>
-      ) : (
-        <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--trw-ink-muted)' }}>
-          Chu kỳ này chưa có kết quả quyết toán tài chính.
-        </p>
-      )}
-
-      {cycle.reconciliation && (
-        <div style={{ ...subCardStyle, gap: '8px' }}>
-          <h3 style={{ margin: 0, fontSize: '0.96rem', color: 'var(--trw-ink)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <ShieldCheck size={16} aria-hidden="true" />
-            <span>Kết quả đối soát</span>
-          </h3>
-          <dl style={metaListStyle}>
-            <div>
-              <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Hướng xử lý</dt>
-              <dd style={{ margin: 0, fontWeight: 700, color: 'var(--trw-ink)' }}>
-                {formatReconciliationResolution(cycle.reconciliation.resolution)}
-              </dd>
-            </div>
-            <div>
-              <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Giá trị ròng sau đối soát</dt>
-              <dd className="trw-mono" style={{ margin: 0, fontWeight: 700, color: 'var(--trw-ink)' }}>
-                {formatSignedHundredths(cycle.reconciliation.netHundredths)}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      )}
-    </div>
-  );
 }
 
 export default function TutorRewardsLive({ accountKey = '' }) {
@@ -594,22 +542,22 @@ export default function TutorRewardsLive({ accountKey = '' }) {
       </header>
 
       {statusLoading && (
-        <section style={cardStyle} role="status" aria-live="polite" aria-busy="true">
-          <p style={{ margin: 0, fontWeight: 600, color: 'var(--trw-ink)' }}>
+        <section className="trw-live-card" role="status" aria-live="polite" aria-busy="true">
+          <p className="trw-live-value trw-live-value--md">
             Đang tải dữ liệu xét thưởng...
           </p>
         </section>
       )}
 
       {!statusLoading && statusError && (
-        <section className="trw-alert trw-alert--warn" role="alert" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <div style={{ display: 'grid', gap: '4px' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+        <section className="trw-alert trw-alert--warn trw-live-alert" role="alert">
+          <div className="trw-live-alert__body">
+            <span className="trw-live-alert__title">
               <AlertTriangle size={18} aria-hidden="true" />
               <span>{statusError.message}</span>
             </span>
             {statusError.requestId && (
-              <span className="trw-mono" style={{ fontSize: '0.82rem', color: 'var(--trw-ink-muted)' }}>
+              <span className="trw-mono trw-live-alert__reqid">
                 Mã yêu cầu: {statusError.requestId}
               </span>
             )}
@@ -627,19 +575,19 @@ export default function TutorRewardsLive({ accountKey = '' }) {
 
       {!statusLoading && !statusError && statusData && (
         <>
-          <section style={cardStyle} aria-labelledby="trw-live-pool-heading">
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <h2 id="trw-live-pool-heading" style={{ margin: 0, fontSize: '1.15rem', color: 'var(--trw-ink)' }}>
+          <section className="trw-live-card" aria-labelledby="trw-live-pool-heading">
+            <div className="trw-live-head">
+              <h2 id="trw-live-pool-heading" className="trw-live-head__title">
                 Quỹ tuần dạy đạt chuẩn
               </h2>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.88rem', color: 'var(--trw-ink-muted)' }}>
+              <span className="trw-live-schedule-note">
                 <Calendar size={15} aria-hidden="true" />
                 <span>Lịch xét duyệt: {formatReviewSchedule(statusData.policy?.reviewSchedule)}</span>
               </span>
             </div>
 
             {progressRatio != null && (
-              <div className="trw-lock-progress" style={{ width: '100%' }}>
+              <div className="trw-lock-progress trw-live-progress">
                 <div className="trw-lock-progress__head">
                   <span>Tiến độ tuần khả dụng cho chu kỳ</span>
                   <strong>
@@ -652,34 +600,34 @@ export default function TutorRewardsLive({ accountKey = '' }) {
               </div>
             )}
 
-            <dl style={metricsGridStyle}>
-              <div style={subCardStyle}>
-                <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Tổng tuần đạt chuẩn</dt>
-                <dd style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
+            <dl className="trw-live-metrics">
+              <div className="trw-live-subcard">
+                <dt className="trw-live-label">Tổng tuần đạt chuẩn</dt>
+                <dd className="trw-live-value">
                   {formatWeeksCount(pool?.totalQualifiedWeeks)}
                 </dd>
               </div>
-              <div style={subCardStyle}>
-                <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Tuần đủ điều kiện</dt>
-                <dd style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
+              <div className="trw-live-subcard">
+                <dt className="trw-live-label">Tuần đủ điều kiện</dt>
+                <dd className="trw-live-value">
                   {formatWeeksCount(pool?.eligibleQualifiedWeeks)}
                 </dd>
               </div>
-              <div style={subCardStyle}>
-                <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Tuần khả dụng</dt>
-                <dd style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
+              <div className="trw-live-subcard">
+                <dt className="trw-live-label">Tuần khả dụng</dt>
+                <dd className="trw-live-value">
                   {formatWeeksCount(pool?.availableQualifiedWeeks)}
                 </dd>
               </div>
-              <div style={subCardStyle}>
-                <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Tuần đang giữ cho chu kỳ</dt>
-                <dd style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
+              <div className="trw-live-subcard">
+                <dt className="trw-live-label">Tuần đang giữ cho chu kỳ</dt>
+                <dd className="trw-live-value">
                   {formatWeeksCount(pool?.reservedQualifiedWeeks)}
                 </dd>
               </div>
-              <div style={subCardStyle}>
-                <dt style={{ fontSize: '0.8rem', color: 'var(--trw-ink-muted)' }}>Tuần đã sử dụng</dt>
-                <dd style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--trw-ink)' }}>
+              <div className="trw-live-subcard">
+                <dt className="trw-live-label">Tuần đã sử dụng</dt>
+                <dd className="trw-live-value">
                   {formatWeeksCount(pool?.consumedQualifiedWeeks)}
                 </dd>
               </div>
@@ -690,57 +638,49 @@ export default function TutorRewardsLive({ accountKey = '' }) {
             {currentCycle ? (
               <CycleDetailsView cycle={currentCycle} heading="Chu kỳ xét thưởng gần nhất" />
             ) : (
-              <div style={cardStyle}>
-                <h2 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--trw-ink)' }}>Chu kỳ xét thưởng gần nhất</h2>
-                <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--trw-ink-muted)' }}>
+              <div className="trw-live-card">
+                <h2 className="trw-live-head__title">Chu kỳ xét thưởng gần nhất</h2>
+                <p className="trw-live-muted">
                   Chưa có chu kỳ xét thưởng nào cho tài khoản của bạn.
                 </p>
               </div>
             )}
           </section>
 
-          <section style={cardStyle} aria-labelledby="trw-live-history-heading">
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <h2 id="trw-live-history-heading" style={{ margin: 0, fontSize: '1.15rem', color: 'var(--trw-ink)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <section className="trw-live-card" aria-labelledby="trw-live-history-heading">
+            <div className="trw-live-head">
+              <h2 id="trw-live-history-heading" className="trw-live-head__title">
                 <History size={18} aria-hidden="true" />
                 <span>Lịch sử các chu kỳ xét thưởng</span>
               </h2>
-              <span style={{ fontSize: '0.86rem', color: 'var(--trw-ink-muted)' }}>
+              <span className="trw-live-schedule-note">
                 {recentCycles.length} chu kỳ gần đây
               </span>
             </div>
 
             {recentCycles.length === 0 ? (
-              <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--trw-ink-muted)' }}>
+              <p className="trw-live-muted">
                 Chưa có lịch sử chu kỳ xét thưởng nào được ghi nhận.
               </p>
             ) : (
-              <div style={{ display: 'grid', gap: '10px' }}>
+              <div className="trw-live-cycles-list">
                 {recentCycles.map((item) => {
                   const isSelected = selectedCycleId === item.cycleId;
                   return (
                     <div
                       key={item.cycleId}
-                      style={{
-                        ...subCardStyle,
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '12px',
-                        borderColor: isSelected ? 'var(--brand-primary, #d83d2e)' : 'var(--trw-border)',
-                      }}
+                      className={`trw-live-subcard trw-live-cycle-row${isSelected ? ' is-selected' : ''}`}
                     >
-                      <div style={{ display: 'grid', gap: '4px' }}>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-                          <strong className="trw-mono" style={{ fontSize: '0.92rem', color: 'var(--trw-ink)' }}>
+                      <div className="trw-live-cycle-row__info">
+                        <div className="trw-live-cycle-row__top">
+                          <strong className="trw-mono trw-live-cycle-row__id">
                             {item.cycleId}
                           </strong>
-                          <span className="trw-rank-pill" style={{ ...statusPillTone(item.status), padding: '4px 10px', fontSize: '0.78rem' }}>
+                          <span className={`trw-rank-pill trw-rank-pill--compact ${statusPillToneClass(item.status)}`}>
                             {formatStatusLabel(item.status)}
                           </span>
                         </div>
-                        <span style={{ fontSize: '0.84rem', color: 'var(--trw-ink-muted)' }}>
+                        <span className="trw-live-cycle-row__dates">
                           Đạt điều kiện: {formatDateVn(item.qualifiedAt, 'Chưa đạt')} · Đóng chu kỳ: {formatDateVn(item.closedAt, 'Chưa đóng')}
                         </span>
                       </div>
@@ -760,22 +700,22 @@ export default function TutorRewardsLive({ accountKey = '' }) {
             )}
 
             {selectedCycleId && cycleLoading && (
-              <div style={subCardStyle} role="status" aria-live="polite" aria-busy="true">
-                <span style={{ fontWeight: 600, color: 'var(--trw-ink)' }}>
+              <div className="trw-live-subcard" role="status" aria-live="polite" aria-busy="true">
+                <span className="trw-live-value trw-live-value--md">
                   Đang tải chi tiết chu kỳ {selectedCycleId}...
                 </span>
               </div>
             )}
 
             {selectedCycleId && !cycleLoading && cycleError && (
-              <div className="trw-alert trw-alert--warn" role="alert" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                <div style={{ display: 'grid', gap: '4px' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <div className="trw-alert trw-alert--warn trw-live-alert" role="alert">
+                <div className="trw-live-alert__body">
+                  <span className="trw-live-alert__title">
                     <AlertTriangle size={18} aria-hidden="true" />
                     <span>{cycleError.message}</span>
                   </span>
                   {cycleError.requestId && (
-                    <span className="trw-mono" style={{ fontSize: '0.82rem', color: 'var(--trw-ink-muted)' }}>
+                    <span className="trw-mono trw-live-alert__reqid">
                       Mã yêu cầu: {cycleError.requestId}
                     </span>
                   )}
@@ -806,22 +746,15 @@ export default function TutorRewardsLive({ accountKey = '' }) {
           </section>
 
           <section
-            style={{
-              ...cardStyle,
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '14px',
-            }}
+            className="trw-live-card trw-live-charity"
             aria-labelledby="trw-live-charity-heading"
           >
-            <div style={{ display: 'grid', gap: '4px', maxWidth: '680px' }}>
-              <h2 id="trw-live-charity-heading" style={{ margin: 0, fontSize: '1.05rem', color: 'var(--trw-ink)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <div className="trw-live-charity__copy">
+              <h2 id="trw-live-charity-heading" className="trw-live-head__title" style={{ fontSize: '1.05rem' }}>
                 <Gift size={17} aria-hidden="true" />
                 <span>Quỹ từ thiện ròng (theo dõi tách biệt)</span>
               </h2>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--trw-ink-muted)' }}>
+              <p className="trw-live-muted">
                 Số dư Quỹ từ thiện ròng của hệ thống được công khai riêng biệt và không đồng nhất với khoản đóng góp của từng chu kỳ xét thưởng cá nhân.
               </p>
             </div>

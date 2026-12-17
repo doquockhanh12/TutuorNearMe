@@ -271,12 +271,14 @@ export default function AuthRoleSelectPage() {
   if (recovery) return (
     <AuthFrame kind="login">
       <section className="auth-card">
-        <h2>Chưa mở được hồ sơ</h2>
-        <p role="alert" className="auth-message auth-message--error">{recovery}</p>
-        <button type="button" className="auth-button auth-button--primary" disabled={busy} onClick={retryProfile}>
-          {busy ? 'Đang tải hồ sơ…' : 'Thử tải lại hồ sơ'}
-        </button>
-        <Link to={authPath('/login', redirect)}>Quay lại đăng nhập</Link>
+        <div className="afp-stack">
+          <header className="auth-card__head"><h2>Chưa mở được hồ sơ</h2></header>
+          <p role="alert" className="auth-message auth-message--error">{recovery}</p>
+          <button type="button" className="auth-button auth-button--primary" disabled={busy} onClick={retryProfile}>
+            {busy ? 'Đang tải hồ sơ…' : 'Thử tải lại hồ sơ'}
+          </button>
+          <p className="auth-form__foot"><Link to={authPath('/login', redirect)}>Quay lại đăng nhập</Link></p>
+        </div>
       </section>
     </AuthFrame>
   );
@@ -284,16 +286,21 @@ export default function AuthRoleSelectPage() {
   if (!currentOption) return (
     <AuthFrame kind="login">
       <section className="auth-card">
-        {flowId && unavailableFlow?.id !== flowId && !selection ? <p role="status">Đang tải vai trò…</p> :
-        flowId && unavailableFlow?.id === flowId && unavailableFlow.sourceError ? (
-          <>
-            <h2>Chưa tải được vai trò</h2>
-            <p role="alert" className="auth-message auth-message--error">{unavailableFlow.sourceError}</p>
-            <button type="button" className="auth-button auth-button--primary" onClick={() => navigate(0)}>Tải lại vai trò</button>
-          </>
-        ) : (
-          <><h2>Hãy xác thực lại</h2><Link to={authPath('/login', redirect)}>Quay lại đăng nhập</Link></>
-        )}
+        <div className="afp-stack">
+          {flowId && unavailableFlow?.id !== flowId && !selection ? <p className="auth-message auth-message--info" role="status">Đang tải vai trò…</p> :
+          flowId && unavailableFlow?.id === flowId && unavailableFlow.sourceError ? (
+            <>
+              <header className="auth-card__head"><h2>Chưa tải được vai trò</h2></header>
+              <p role="alert" className="auth-message auth-message--error">{unavailableFlow.sourceError}</p>
+              <button type="button" className="auth-button auth-button--primary" onClick={() => navigate(0)}>Tải lại vai trò</button>
+            </>
+          ) : (
+            <>
+              <header className="auth-card__head"><h2>Hãy xác thực lại</h2></header>
+              <p className="auth-form__foot"><Link to={authPath('/login', redirect)}>Quay lại đăng nhập</Link></p>
+            </>
+          )}
+        </div>
       </section>
     </AuthFrame>
   );

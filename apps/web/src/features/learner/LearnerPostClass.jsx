@@ -613,7 +613,7 @@ export default function LearnerPostClass() {
               )}
 
               {/* Thông tin người đăng ký & học viên thực tế */}
-              <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="learner-post-student-group">
                 <div className="learner-registrant-strip">
                   <div>
                     <span className="learner-registrant-strip__label">Người đăng ký</span>
@@ -734,7 +734,7 @@ export default function LearnerPostClass() {
                   </div>
                 )}
 
-                <label className="lgc-modal__checkbox-row" style={{ fontSize: 13 }}>
+                <label className="lgc-modal__checkbox-row">
                   <input
                     type="checkbox"
                     checked={guardianConsent}

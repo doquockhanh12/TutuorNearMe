@@ -59,9 +59,9 @@ export default function PublicCatalog({ id, resultsId, destination, accent = 'bl
     <section className="public-section" id={id} aria-label="Danh mục học tập">
       <div className="public-wrap">
         <div id={resultsId}><SectionHead title="Danh mục học tập" /></div>
-        {!catalog && <p role="status">Đang tải danh mục…</p>}
+        {!catalog && <p role="status" className="public-catalog__status">Đang tải danh mục…</p>}
         {failed && <CatalogError requestId={failed.requestId}>Không tải được danh mục.</CatalogError>}
-        {catalog && !failed && !disciplines.length && <p role="status">Danh mục chưa có môn học.</p>}
+        {catalog && !failed && !disciplines.length && <p role="status" className="public-catalog__status">Danh mục chưa có môn học.</p>}
         <div className="public-finder__fields public-catalog__fields">
           <label>
             <span id={`${label}-discipline`}>Môn học</span>
@@ -81,7 +81,7 @@ export default function PublicCatalog({ id, resultsId, destination, accent = 'bl
         </div>
         {skills.length > 0 && <div className="public-catalog__details">
           <h3>Trình độ kỹ năng</h3>
-          <ul aria-label="Trình độ kỹ năng">{skills.map(item => <li key={item.id}>{item.name}</li>)}</ul>
+          <ul className="public-catalog__skills" aria-label="Trình độ kỹ năng">{skills.map(item => <li key={item.id}>{item.name}</li>)}</ul>
         </div>}
         <div className="public-catalog__details">
           <h3>Tra cứu trường học</h3>
@@ -92,10 +92,10 @@ export default function PublicCatalog({ id, resultsId, destination, accent = 'bl
             <label>Tên trường<input type="search" value={schoolInput} onChange={event => setSchoolInput(event.target.value)} maxLength={120} /></label>
             <button type="submit" className={`public-btn public-btn--${accent}`}>Tìm trường</button>
           </form>
-          {!schools && <p role="status">Đang tải danh sách trường…</p>}
+          {!schools && <p role="status" className="public-catalog__status">Đang tải danh sách trường…</p>}
           {schools && !Array.isArray(schoolRows) && <CatalogError requestId={schools.requestId}>Không tải được danh sách trường.</CatalogError>}
-          {schoolRows?.length === 0 && <p role="status">Không tìm thấy trường.</p>}
-          {schoolRows?.length > 0 && <ul aria-label="Trường học">
+          {schoolRows?.length === 0 && <p role="status" className="public-catalog__status">Không tìm thấy trường.</p>}
+          {schoolRows?.length > 0 && <ul className="public-catalog__schools" aria-label="Trường học">
             {schoolRows.map(item => <li key={item.schoolId}>{item.schoolName}</li>)}
           </ul>}
           {(schoolQuery.page > 1 || schools?.data?.meta?.hasMore) && <div className="public-catalog__pagination">

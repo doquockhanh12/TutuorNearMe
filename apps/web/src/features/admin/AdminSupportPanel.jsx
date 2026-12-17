@@ -631,16 +631,16 @@ export default function AdminSupportPanel() {
     : '';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div className="admin-form-stack">
       <section className="admin-card" aria-label="Danh sách hồ sơ hỗ trợ sau quyết toán">
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        <div className="admin-actions-row admin-actions-row--between" style={{ alignItems: 'flex-start', marginBottom: '12px' }}>
           <div>
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Hỗ trợ &amp; quyết định pháp lý sau quyết toán</h2>
             <p className="admin-api-muted" style={{ margin: '4px 0 0' }}>
               Kiểm tra hồ sơ hỗ trợ gắn với lớp đã quyết toán cuối, xem chứng cứ theo yêu cầu và thực hiện đề xuất – thẩm định hai quản trị viên độc lập.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="admin-actions-row">
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 600 }}>
               <span>Sắp xếp</span>
               <select
@@ -751,7 +751,7 @@ export default function AdminSupportPanel() {
               </div>
             )}
 
-            <div className="admin-section__filter" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px', borderRadius: '12px' }}>
+            <div className="admin-pagination-bar" style={{ marginTop: '12px' }}>
               <Button
                 type="button"
                 size="sm"
@@ -780,9 +780,9 @@ export default function AdminSupportPanel() {
 
       {selectedCaseId && (
         <section className="admin-section" aria-label="Chi tiết hồ sơ hỗ trợ sau quyết toán" style={{ padding: '20px' }} data-selected-case-id={selectedCaseId}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: '14px' }}>
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Chi tiết hồ sơ hỗ trợ</h2>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div className="admin-actions-row">
               <Button
                 type="button"
                 size="sm"
@@ -810,8 +810,8 @@ export default function AdminSupportPanel() {
           )}
 
           {!detailLoading && !detailError && detail && detail.id === selectedCaseId && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', margin: 0 }}>
+            <div className="admin-form-stack">
+              <dl className="admin-detail-cards">
                 <div className="admin-api-detail-card">
                   <dt className="admin-api-detail-label">Mã hồ sơ hỗ trợ</dt>
                   <dd className="admin-api-detail-value">{detail.id}</dd>
@@ -841,7 +841,7 @@ export default function AdminSupportPanel() {
                 </div>
               </div>
 
-              <div style={{ paddingTop: '14px', borderTop: '1px solid var(--border-default-color, #e8e4dc)' }}>
+              <div className="admin-form-divider">
                 <h3 style={{ fontSize: '1rem', margin: '0 0 6px' }}>Chứng cứ nội bộ của hồ sơ ({evidenceList.length})</h3>
                 <p className="admin-api-muted" style={{ margin: '0 0 12px' }}>
                   Ảnh chứng cứ được lưu riêng tư trên máy chủ và chỉ tải xuống khi quản trị viên bấm xem.
@@ -852,21 +852,21 @@ export default function AdminSupportPanel() {
                     Hồ sơ này chưa có ảnh chứng cứ đính kèm.
                   </p>
                 ) : (
-                  <div style={{ display: 'grid', gap: '12px' }}>
+                  <div className="admin-form-stack">
                     {evidenceList.map((ev, idx) => {
                       const imgUrl = evidenceUrls[ev.id];
                       const isLoadingImg = Boolean(evidenceLoading[ev.id]);
                       const imgErr = evidenceErrors[ev.id];
                       return (
                         <div key={ev.id} className="admin-api-detail-card" data-evidence-id={ev.id} style={{ gap: '10px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                          <div className="admin-actions-row admin-actions-row--between">
                             <div>
                               <strong>Chứng cứ #{idx + 1}</strong>
                               <p className="admin-api-muted" style={{ margin: '2px 0 0' }}>
                                 Tiếp nhận lúc {formatDateTime(ev.receivedAt)} · {formatBytes(ev.sizeBytes)}
                               </p>
                             </div>
-                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <div className="admin-actions-row">
                               <Button
                                 type="button"
                                 size="sm"
@@ -894,14 +894,7 @@ export default function AdminSupportPanel() {
                             <img
                               src={imgUrl}
                               alt={`Ảnh chứng cứ số ${idx + 1} của hồ sơ hỗ trợ`}
-                              style={{
-                                maxWidth: '100%',
-                                maxHeight: '380px',
-                                objectFit: 'contain',
-                                borderRadius: '10px',
-                                border: '1px solid var(--border-default-color, #e8e4dc)',
-                                background: '#ffffff',
-                              }}
+                              className="admin-evidence-img"
                               onError={() => {
                                 handleHideEvidence(ev.id);
                                 setEvidenceErrors((prev) => ({
@@ -918,7 +911,7 @@ export default function AdminSupportPanel() {
                 )}
               </div>
 
-              <div style={{ paddingTop: '14px', borderTop: '1px solid var(--border-default-color, #e8e4dc)' }}>
+              <div className="admin-form-divider">
                 <h3 style={{ fontSize: '1rem', margin: '0 0 6px' }}>Đề xuất &amp; quyết định pháp lý ({legalInstructions.length})</h3>
                 <p className="admin-api-muted" style={{ margin: '0 0 12px' }}>
                   Mỗi đề xuất sau khi lập cần một quản trị viên đang hoạt động khác xác minh độc lập và chấp thuận hoặc từ chối.
@@ -929,7 +922,7 @@ export default function AdminSupportPanel() {
                     Chưa có đề xuất thi hành quyết định pháp lý nào cho hồ sơ này.
                   </p>
                 ) : (
-                  <div style={{ display: 'grid', gap: '12px' }}>
+                  <div className="admin-form-stack">
                     {legalInstructions.map((item) => {
                       const statusMeta = instructionStatusMeta(item.status);
                       const isReviewOpen = reviewTargetId === item.id;
@@ -938,7 +931,7 @@ export default function AdminSupportPanel() {
 
                       return (
                         <article key={item.id} className="admin-detail-group" data-instruction-id={item.id}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                          <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: '12px' }}>
                             <div>
                               <strong style={{ fontSize: '0.96rem' }}>
                                 {item.authority} · Số {item.decisionReference}
@@ -950,7 +943,7 @@ export default function AdminSupportPanel() {
                             <Badge tone={statusMeta.tone} dot>{statusMeta.label}</Badge>
                           </div>
 
-                          <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', margin: '0 0 12px' }}>
+                          <dl className="admin-detail-cards" style={{ marginBottom: '12px' }}>
                             <div className="admin-api-detail-card">
                               <dt className="admin-api-detail-label">Mã đề xuất</dt>
                               <dd className="admin-api-detail-value">{item.id}</dd>
@@ -1038,17 +1031,8 @@ export default function AdminSupportPanel() {
                               {isReviewOpen && (
                                 <form
                                   onSubmit={handlePrepareReview}
-                                  style={{
-                                    marginTop: '12px',
-                                    padding: '14px',
-                                    borderRadius: '12px',
-                                    border: '1px solid var(--border-default-color, #e8e4dc)',
-                                    background: 'var(--ux-surface-2, #faf6f3)',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '12px',
-                                    maxWidth: '640px',
-                                  }}
+                                  className="admin-detail-group admin-form-stack"
+                                  style={{ marginTop: '12px', maxWidth: '640px' }}
                                 >
                                   <p className="admin-api-muted" style={{ margin: 0 }}>
                                     Quyết định phê duyệt hoặc từ chối phải do một quản trị viên đang hoạt động khác với người đã lập đề xuất thực hiện; máy chủ sẽ xác minh độc lập.
@@ -1105,7 +1089,7 @@ export default function AdminSupportPanel() {
                                   )}
 
                                   {!reviewConfirming ? (
-                                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                    <div className="admin-actions-row">
                                       <Button type="submit" size="sm" disabled={reviewBusy || reviewReason.trim().length < 10}>
                                         Xem lại &amp; xác nhận
                                       </Button>
@@ -1171,7 +1155,7 @@ export default function AdminSupportPanel() {
                 )}
               </div>
 
-              <div style={{ paddingTop: '14px', borderTop: '1px solid var(--border-default-color, #e8e4dc)' }}>
+              <div className="admin-form-divider">
                 <h3 style={{ fontSize: '1rem', margin: '0 0 6px' }}>Lập đề xuất thi hành quyết định pháp lý</h3>
                 <p className="admin-api-muted" style={{ margin: '0 0 12px' }}>
                   Chọn chứng cứ thuộc chính hồ sơ này và nhập đầy đủ thông tin quyết định đã đến thời điểm có hiệu lực. Theo từng lớp, mỗi cặp cơ quan và số quyết định chỉ được thi hành một lần.
@@ -1182,7 +1166,7 @@ export default function AdminSupportPanel() {
                     Hồ sơ chưa có chứng cứ đính kèm nên chưa thể lập đề xuất thi hành quyết định pháp lý.
                   </p>
                 ) : (
-                  <form onSubmit={handlePreparePropose} style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '640px' }}>
+                  <form onSubmit={handlePreparePropose} className="admin-form-stack" style={{ maxWidth: '640px' }}>
                     <label className="admin-form-field" style={{ marginTop: 0 }}>
                       <span>Cơ quan ban hành quyết định (1–200 ký tự)</span>
                       <input
@@ -1315,7 +1299,7 @@ export default function AdminSupportPanel() {
                     )}
 
                     {!proposeConfirming ? (
-                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <div className="admin-actions-row">
                         <Button type="submit" disabled={proposeBusy}>
                           Tiếp tục xác nhận đề xuất
                         </Button>

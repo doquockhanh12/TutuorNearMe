@@ -40,8 +40,8 @@ function RenewalMessage({ result, fallback, retry }) {
     ? 'Trạng thái đề xuất đã thay đổi trên máy chủ. Đã tải lại đề xuất.'
     : fallback;
   return (
-    <div>
-      <p role="status">
+    <div className="class-renewal-panel__actions">
+      <p role="status" className="class-renewal-panel__status">
         {errors[result.code] || staleFallback}{result.requestId && ` Mã yêu cầu: ${result.requestId}`}
       </p>
       {retry && <button type="button" className="button button--secondary button--sm" onClick={retry}>Thử lại</button>}
@@ -230,7 +230,7 @@ function RenewalDetail({ proposal, role, onUpdated, onStale }) {
   return (
     <article className="class-renewal-panel__detail">
       <h3>Điều kiện gia hạn</h3>
-      <p role="status">{statusLabels[proposal.status] || 'Đang cập nhật'}</p>
+      <p role="status" className="class-renewal-panel__status">{statusLabels[proposal.status] || 'Đang cập nhật'}</p>
       <dl>
         <dt>Hình thức học</dt><dd>{formatLabel(terms.format)}</dd>
         <dt>Học phí mỗi buổi lớp cũ</dt><dd data-testid="renewal-original-fee">{asVnd(originalTerms.feePerSessionMinor)}</dd>
@@ -241,9 +241,9 @@ function RenewalDetail({ proposal, role, onUpdated, onStale }) {
         <summary>{terms.sessions.length} buổi học được đề xuất</summary>
         <ol>{terms.sessions.map(slot => <li key={slot.startsAt}>{dateTime.format(new Date(slot.startsAt))} – {dateTime.format(new Date(slot.endsAt))}</li>)}</ol>
       </details>
-      {needsAddress && (!address ? <p role="status">Đang tải địa chỉ của lớp cũ…</p> : address.value ? (
+      {needsAddress && (!address ? <p role="status" className="class-renewal-panel__status">Đang tải địa chỉ của lớp cũ…</p> : address.value ? (
         <label className="class-renewal-panel__check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />
-          Tôi xác nhận học tại địa chỉ của lớp cũ: {address.value}
+          <span>Tôi xác nhận học tại địa chỉ của lớp cũ: {address.value}</span>
         </label>
       ) : <RenewalMessage result={address} fallback="Không xác nhận được địa chỉ lớp cũ. Vui lòng mở lại đề xuất." />)}
       {error && (
@@ -276,9 +276,13 @@ function RenewalDetail({ proposal, role, onUpdated, onStale }) {
         <p>Đề xuất này đã bị từ chối. Nếu muốn đổi học phí, lịch học hoặc điều kiện khác, bạn có thể gửi đề xuất mới.</p>
       )}
       {proposal.requestId && proposal.fundingStatus === 'unfunded' && (
-        <div>
-          <p role="status">Hai bên đã chấp thuận. Học phí chưa được giữ và lịch học chưa được chốt.</p>
-          {role === 'learner' && <Link to={`/requests/${proposal.requestId}`} className="button button--secondary button--sm">Xem yêu cầu giữ học phí</Link>}
+        <div className="class-renewal-panel__box">
+          <p role="status" className="class-renewal-panel__status">Hai bên đã chấp thuận. Học phí chưa được giữ và lịch học chưa được chốt.</p>
+          {role === 'learner' && (
+            <div className="class-renewal-panel__actions">
+              <Link to={`/requests/${proposal.requestId}`} className="button button--secondary button--sm">Xem yêu cầu giữ học phí</Link>
+            </div>
+          )}
         </div>
       )}
     </article>

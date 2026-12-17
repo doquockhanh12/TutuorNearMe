@@ -698,8 +698,7 @@ function AdminTutorsPageDemo() {
                   Để bảo đảm công bằng, các hồ sơ chưa nhận phiên chỉ được mở trong Hàng đợi duyệt ẩn danh.{' '}
                   <button
                     type="button"
-                    className="admin-link-more"
-                    style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+                    className="admin-link-inline"
                     onClick={() => setSection('blind_queue')}
                   >
                     Mở hàng đợi duyệt ẩn danh

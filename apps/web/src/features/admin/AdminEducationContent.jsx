@@ -287,7 +287,7 @@ export default function AdminEducationContent({ accountKey = '' }) {
         </div>
       )}
 
-      <div className="admin-filter-bar" style={{ flexWrap: 'wrap', gap: 12 }}>
+      <div className="admin-filter-bar">
         <div className="admin-tabs" role="tablist" aria-label="Lọc theo phân loại nội dung giáo dục">
           {FILTER_OPTIONS.map((option) => (
             <button
@@ -330,10 +330,7 @@ export default function AdminEducationContent({ accountKey = '' }) {
         role="region"
         aria-label="Bảng phân loại nội dung giáo dục"
       >
-        <table
-          className="admin-table admin-table--subjects admin-table--api"
-          style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 760 }}
-        >
+        <table className="admin-table admin-table--subjects admin-table--api">
           <thead>
             <tr>
               <th>Môn học / Lĩnh vực</th>
@@ -387,7 +384,7 @@ export default function AdminEducationContent({ accountKey = '' }) {
                           href={item.sourceRef}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--brand-primary, #d83d2e)', fontWeight: 600 }}
+                          className="admin-link-inline"
                           title={item.sourceRef}
                         >
                           <span>{host}</span>
@@ -435,7 +432,7 @@ export default function AdminEducationContent({ accountKey = '' }) {
         }
       >
         {editingItem && (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} noValidate>
+          <form onSubmit={handleSubmit} className="admin-form-stack" noValidate>
             {formError && (
               <div className="admin-callout admin-callout--danger" role="alert" style={{ flexDirection: 'column', gap: 8 }}>
                 <span>{formError}</span>
@@ -472,7 +469,6 @@ export default function AdminEducationContent({ accountKey = '' }) {
               <select
                 id="edu-content-classification"
                 className="admin-select"
-                style={{ width: '100%' }}
                 value={formState.classification}
                 onChange={(e) => {
                   setFormState((prev) => ({ ...prev, classification: e.target.value }));
@@ -500,7 +496,6 @@ export default function AdminEducationContent({ accountKey = '' }) {
                 id="edu-content-source-ref"
                 type="url"
                 className="admin-input"
-                style={{ width: '100%' }}
                 value={formState.sourceRef}
                 onChange={(e) => {
                   setFormState((prev) => ({ ...prev, sourceRef: e.target.value }));
@@ -522,8 +517,8 @@ export default function AdminEducationContent({ accountKey = '' }) {
               </label>
               <textarea
                 id="edu-content-reason"
-                className="admin-input"
-                style={{ width: '100%', minHeight: 96, resize: 'vertical' }}
+                className="admin-textarea"
+                rows={4}
                 value={formState.reason}
                 onChange={(e) => {
                   setFormState((prev) => ({ ...prev, reason: e.target.value }));
@@ -540,7 +535,7 @@ export default function AdminEducationContent({ accountKey = '' }) {
               </small>
             </div>
 
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+            <div className="admin-actions-row admin-actions-row--end">
               <Button type="button" variant="secondary" disabled={busy} onClick={closeEditor}>
                 Hủy
               </Button>

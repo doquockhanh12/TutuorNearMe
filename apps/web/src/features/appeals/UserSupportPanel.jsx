@@ -56,35 +56,6 @@ const COUNTERPARTY_ROLE_LABELS = {
   tutor: 'Học viên',
 };
 
-const toolbarStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '10px',
-};
-
-const rowStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '8px',
-};
-
-const detailGridStyle = {
-  display: 'grid',
-  gap: '6px',
-  margin: '10px 0 0',
-};
-
-const detailRowStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '6px',
-  fontSize: '13.5px',
-  lineHeight: 1.5,
-};
-
 function summarizeText(text, maxLength = 180) {
   const clean = String(text || '').trim();
   if (clean.length <= maxLength) return clean;
@@ -801,13 +772,12 @@ export default function UserSupportPanel() {
 
   return (
     <section
-      className="appeal-form"
+      className="appeal-form appeal-support-panel"
       aria-labelledby={headingId}
       data-testid="user-support-panel"
-      style={{ marginTop: '24px' }}
     >
-      <div style={toolbarStyle}>
-        <div className="appeal-form-header__top" style={{ marginBottom: 0 }}>
+      <div className="appeal-support-toolbar">
+        <div className="appeal-form-header__top appeal-support-header-top">
           <LifeBuoy size={22} aria-hidden="true" />
           <h2 id={headingId}>Hỗ trợ sau quyết toán</h2>
         </div>
@@ -829,9 +799,9 @@ export default function UserSupportPanel() {
       </p>
 
       {expanded && (
-        <div id={bodyId} style={{ display: 'grid', gap: '24px', minWidth: 0 }}>
-          <form onSubmit={handleCreateSubmit} noValidate style={{ display: 'grid', gap: '14px', minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Tạo hồ sơ hỗ trợ mới</h3>
+        <div id={bodyId} className="appeal-support-body">
+          <form onSubmit={handleCreateSubmit} noValidate className="appeal-support-form">
+            <h3 className="appeal-support-heading">Tạo hồ sơ hỗ trợ mới</h3>
             <p className="appeal-field-hint">
               Chỉ các lớp học đã có quyết toán cuối được ghi nhận trên hệ thống mới đủ điều kiện tạo hồ sơ hỗ trợ.
             </p>
@@ -858,7 +828,7 @@ export default function UserSupportPanel() {
               </select>
             </label>
 
-            <nav aria-label="Phân trang danh sách lớp học" style={rowStyle}>
+            <nav aria-label="Phân trang danh sách lớp học" className="appeal-actions-row">
               <Button
                 type="button"
                 variant="secondary"
@@ -868,7 +838,7 @@ export default function UserSupportPanel() {
               >
                 Trang trước
               </Button>
-              <span style={{ fontSize: '13px', fontWeight: 600 }}>Trang {lessonsState.meta.page}</span>
+              <span className="appeal-support-page-label">Trang {lessonsState.meta.page}</span>
               <Button
                 type="button"
                 variant="secondary"
@@ -896,7 +866,7 @@ export default function UserSupportPanel() {
               <p className="appeal-error" role="alert">{lessonsState.error}</p>
             )}
             {!lessonsState.loading && !lessonsState.error && classOptions.length === 0 && (
-              <p className="appeal-history-empty" style={{ textAlign: 'left', padding: 0 }}>
+              <p className="appeal-history-empty appeal-history-empty--inline">
                 Chưa tìm thấy lớp học phù hợp trên trang này.
               </p>
             )}
@@ -924,18 +894,18 @@ export default function UserSupportPanel() {
             </div>
 
             {createError && <p className="appeal-error" role="alert">{createError}</p>}
-            {createNotice && <p className="appeal-feedback-banner" role="status" style={{ margin: 0 }}>{createNotice}</p>}
+            {createNotice && <p className="appeal-feedback-banner appeal-feedback-banner--flush" role="status">{createNotice}</p>}
 
-            <div style={rowStyle}>
+            <div className="appeal-actions-row">
               <Button type="submit" icon={Send} disabled={creating}>
                 {creating ? 'Đang gửi hồ sơ…' : 'Gửi hồ sơ hỗ trợ'}
               </Button>
             </div>
           </form>
 
-          <section aria-labelledby={listHeadingId} style={{ display: 'grid', gap: '14px', minWidth: 0 }}>
-            <div style={toolbarStyle}>
-              <h3 id={listHeadingId} style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+          <section aria-labelledby={listHeadingId} className="appeal-support-section">
+            <div className="appeal-support-toolbar">
+              <h3 id={listHeadingId} className="appeal-support-heading">
                 Hồ sơ hỗ trợ đã gửi
               </h3>
               <Button
@@ -979,7 +949,7 @@ export default function UserSupportPanel() {
                       <small className="appeal-record-time">
                         <Clock size={13} aria-hidden="true" /> Tiếp nhận lúc {formatSupportDateTime(item.receivedAt)}
                       </small>
-                      <div style={rowStyle}>
+                      <div className="appeal-actions-row">
                         <Button
                           type="button"
                           variant={isSelected ? 'primary' : 'secondary'}
@@ -996,7 +966,7 @@ export default function UserSupportPanel() {
               </div>
             )}
 
-            <nav aria-label="Phân trang hồ sơ hỗ trợ" style={rowStyle}>
+            <nav aria-label="Phân trang hồ sơ hỗ trợ" className="appeal-actions-row">
               <Button
                 type="button"
                 variant="secondary"
@@ -1006,7 +976,7 @@ export default function UserSupportPanel() {
               >
                 Trang trước
               </Button>
-              <span style={{ fontSize: '13px', fontWeight: 600 }}>Trang {casesState.meta.page}</span>
+              <span className="appeal-support-page-label">Trang {casesState.meta.page}</span>
               <Button
                 type="button"
                 variant="secondary"
@@ -1027,8 +997,8 @@ export default function UserSupportPanel() {
               data-support-case-id={selectedCaseId}
             >
               <header>
-                <div style={rowStyle}>
-                  <h3 id={detailHeadingId} style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                <div className="appeal-actions-row">
+                  <h3 id={detailHeadingId} className="appeal-support-heading">
                     Chi tiết hồ sơ hỗ trợ
                   </h3>
                   {activeDetail && (
@@ -1045,9 +1015,9 @@ export default function UserSupportPanel() {
               )}
 
               {detailState.error && (
-                <div style={{ display: 'grid', gap: '10px' }}>
+                <div className="appeal-support-stack">
                   <p className="appeal-error" role="alert">{detailState.error}</p>
-                  <div style={rowStyle}>
+                  <div className="appeal-actions-row">
                     <Button
                       type="button"
                       variant="secondary"
@@ -1063,9 +1033,9 @@ export default function UserSupportPanel() {
               )}
 
               {activeDetail && (
-                <div style={{ display: 'grid', gap: '18px', minWidth: 0 }}>
+                <div className="appeal-support-detail-body">
                   <div>
-                    <p style={{ margin: '0 0 6px', fontWeight: 700 }}>
+                    <p className="appeal-support-class-title">
                       {classLabels[activeDetail.requestId] || 'Lớp học đã quyết toán'}
                     </p>
                     <small className="appeal-record-time">
@@ -1074,8 +1044,8 @@ export default function UserSupportPanel() {
                     <p className="appeal-prose">{activeDetail.content}</p>
                   </div>
 
-                  <div style={{ display: 'grid', gap: '10px', minWidth: 0 }}>
-                    <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800 }}>
+                  <div className="appeal-support-stack">
+                    <h4 className="appeal-support-subheading">
                       Chứng cứ đã đính kèm ({activeEvidence.length})
                     </h4>
 
@@ -1107,7 +1077,7 @@ export default function UserSupportPanel() {
                               <p className="appeal-evidence-desc">
                                 Đã tiếp nhận lúc {formatSupportDateTime(item.receivedAt)}
                               </p>
-                              <div style={rowStyle}>
+                              <div className="appeal-actions-row">
                                 <Button
                                   type="button"
                                   variant="secondary"
@@ -1134,7 +1104,7 @@ export default function UserSupportPanel() {
                                 </Button>
                               </div>
                               {itemError && (
-                                <p className="appeal-error" role="alert" style={{ marginTop: '8px' }}>
+                                <p className="appeal-error appeal-error--top" role="alert">
                                   {itemError}
                                 </p>
                               )}
@@ -1168,8 +1138,7 @@ export default function UserSupportPanel() {
                     <form
                       onSubmit={handleEvidenceUpload}
                       noValidate
-                      className="appeal-fieldset"
-                      style={{ marginTop: '4px' }}
+                      className="appeal-fieldset appeal-fieldset--support"
                     >
                       <label htmlFor={evidenceInputId} className="appeal-file-field">
                         Bổ sung ảnh chứng cứ
@@ -1187,7 +1156,7 @@ export default function UserSupportPanel() {
                       </p>
 
                       {selectedFile && (
-                        <div style={rowStyle}>
+                        <div className="appeal-actions-row">
                           <span className="appeal-file-chip">
                             <span className="appeal-file-chip-name">{selectedFile.name}</span>
                             <span className="appeal-file-chip-size">
@@ -1211,12 +1180,12 @@ export default function UserSupportPanel() {
 
                       {uploadError && <p className="appeal-error" role="alert">{uploadError}</p>}
                       {uploadNotice && (
-                        <p className="appeal-feedback-banner" role="status" style={{ margin: 0 }}>
+                        <p className="appeal-feedback-banner appeal-feedback-banner--flush" role="status">
                           {uploadNotice}
                         </p>
                       )}
 
-                      <div style={rowStyle}>
+                      <div className="appeal-actions-row">
                         <Button
                           type="submit"
                           size="sm"
@@ -1229,10 +1198,10 @@ export default function UserSupportPanel() {
                     </form>
                   </div>
 
-                  <div style={{ display: 'grid', gap: '10px', minWidth: 0 }}>
-                    <div style={rowStyle}>
+                  <div className="appeal-support-stack">
+                    <div className="appeal-actions-row">
                       <Scale size={16} aria-hidden="true" />
-                      <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800 }}>
+                      <h4 className="appeal-support-subheading">
                         Quyết định pháp lý đã phê duyệt
                       </h4>
                     </div>
@@ -1242,32 +1211,31 @@ export default function UserSupportPanel() {
                         Chưa có quyết định pháp lý nào được phê duyệt cho hồ sơ này.
                       </p>
                     ) : (
-                      <div style={{ display: 'grid', gap: '10px' }}>
+                      <div className="appeal-support-stack">
                         {approvedDecisions.map((decision, index) => {
                           const isTransfer = decision.kind === 'wallet_transfer';
                           return (
                             <article
                               key={decision.id || index}
-                              className="appeal-admin-response"
+                              className="appeal-admin-response appeal-admin-response--flush"
                               data-support-decision-id={decision.id}
-                              style={{ marginTop: 0 }}
                             >
-                              <div style={toolbarStyle}>
+                              <div className="appeal-support-toolbar">
                                 <strong>{decision.authority || 'Cơ quan có thẩm quyền'}</strong>
                                 <Badge tone="success">Đã phê duyệt</Badge>
                               </div>
-                              <dl style={detailGridStyle}>
-                                <div style={detailRowStyle}>
-                                  <dt style={{ fontWeight: 700 }}>Số quyết định:</dt>
-                                  <dd style={{ margin: 0 }}>{decision.decisionReference || 'Chưa cập nhật'}</dd>
+                              <dl className="appeal-support-detail-grid">
+                                <div className="appeal-support-detail-row">
+                                  <dt>Số quyết định:</dt>
+                                  <dd>{decision.decisionReference || 'Chưa cập nhật'}</dd>
                                 </div>
-                                <div style={detailRowStyle}>
-                                  <dt style={{ fontWeight: 700 }}>Thời điểm có hiệu lực:</dt>
-                                  <dd style={{ margin: 0 }}>{formatSupportDateTime(decision.effectiveAt)}</dd>
+                                <div className="appeal-support-detail-row">
+                                  <dt>Thời điểm có hiệu lực:</dt>
+                                  <dd>{formatSupportDateTime(decision.effectiveAt)}</dd>
                                 </div>
-                                <div style={detailRowStyle}>
-                                  <dt style={{ fontWeight: 700 }}>Hình thức thi hành:</dt>
-                                  <dd style={{ margin: 0 }}>
+                                <div className="appeal-support-detail-row">
+                                  <dt>Hình thức thi hành:</dt>
+                                  <dd>
                                     {isTransfer
                                       ? 'Điều chuyển giữa hai ví của lớp học'
                                       : 'Ghi nhận quyết định pháp lý'}
@@ -1275,26 +1243,26 @@ export default function UserSupportPanel() {
                                 </div>
                                 {isTransfer && (
                                   <>
-                                    <div style={detailRowStyle}>
-                                      <dt style={{ fontWeight: 700 }}>Bên chi trả:</dt>
-                                      <dd style={{ margin: 0 }}>{ROLE_LABELS[decision.fromRole] || 'Chưa xác định'}</dd>
+                                    <div className="appeal-support-detail-row">
+                                      <dt>Bên chi trả:</dt>
+                                      <dd>{ROLE_LABELS[decision.fromRole] || 'Chưa xác định'}</dd>
                                     </div>
-                                    <div style={detailRowStyle}>
-                                      <dt style={{ fontWeight: 700 }}>Bên nhận:</dt>
-                                      <dd style={{ margin: 0 }}>
+                                    <div className="appeal-support-detail-row">
+                                      <dt>Bên nhận:</dt>
+                                      <dd>
                                         {COUNTERPARTY_ROLE_LABELS[decision.fromRole] || 'Chưa xác định'}
                                       </dd>
                                     </div>
-                                    <div style={detailRowStyle}>
-                                      <dt style={{ fontWeight: 700 }}>Số tiền điều chuyển:</dt>
-                                      <dd style={{ margin: 0 }}>{formatSupportMoney(decision.amountMinor)}</dd>
+                                    <div className="appeal-support-detail-row">
+                                      <dt>Số tiền điều chuyển:</dt>
+                                      <dd>{formatSupportMoney(decision.amountMinor)}</dd>
                                     </div>
                                   </>
                                 )}
                                 {decision.reviewedAt && (
-                                  <div style={detailRowStyle}>
-                                    <dt style={{ fontWeight: 700 }}>Thời điểm phê duyệt:</dt>
-                                    <dd style={{ margin: 0 }}>{formatSupportDateTime(decision.reviewedAt)}</dd>
+                                  <div className="appeal-support-detail-row">
+                                    <dt>Thời điểm phê duyệt:</dt>
+                                    <dd>{formatSupportDateTime(decision.reviewedAt)}</dd>
                                   </div>
                                 )}
                               </dl>

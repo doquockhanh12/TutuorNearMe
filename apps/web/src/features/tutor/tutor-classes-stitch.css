@@ -2889,3 +2889,234 @@
   background: #111827;
   color: #e2e8f0;
 }
+
+/* ==========================================================================
+   POST-REDESIGN-VNEXT TUTOR CLASSES, OFFERINGS & POST-CLASS RESTORATION
+   ========================================================================== */
+.tutor-stitch .tutor-offering-card {
+  border: 1px solid var(--surface-container-high, #e8e4dc);
+  border-radius: var(--radius-md, 16px);
+  padding: 1.25rem;
+  background: var(--surface-bright, #ffffff);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.04));
+  height: 100%;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.tutor-stitch .tutor-offering-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md, 0 8px 20px -6px rgba(24, 33, 59, 0.1));
+  border-color: rgba(216, 61, 46, 0.28);
+}
+
+.tutor-stitch .tutor-offering-card[data-published="false"] {
+  background: var(--surface-container-lowest, #faf8f6);
+  opacity: 0.85;
+}
+
+.tutor-stitch .tutor-offering-chips {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tutor-stitch .tutor-offering-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-container-lowest, #ffffff);
+  color: var(--on-surface, #18213b);
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--surface-container-high, #e8e4dc);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.tutor-stitch .tutor-offering-chip:hover {
+  border-color: var(--primary, #d83d2e);
+}
+
+.tutor-stitch .tutor-offering-chip.is-selected,
+.tutor-stitch .tutor-offering-chip:has(input:checked) {
+  background: var(--primary-fixed, #fff0ed);
+  border-color: var(--primary, #d83d2e);
+  color: var(--on-primary-fixed, #b82f22);
+}
+
+.tutor-stitch .tutor-offering-publish-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md, 14px);
+  background: var(--surface-container-low, #fff0ed);
+  border: 1px solid var(--surface-container-high, #f2dcd6);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--on-surface, #18213b);
+  cursor: pointer;
+}
+
+.tutor-stitch .tutor-offering-publish-check input[type="checkbox"] {
+  margin-top: 2px;
+}
+
+.tutor-stitch .tutor-offering-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(19, 27, 46, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.tutor-stitch .tutor-offering-modal {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface-bright, #ffffff);
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Meeting URL Editor inside TutorClassDetail */
+.tutor-stitch .tutor-meeting-editor {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: var(--surface-container-low, #fff0ed);
+  border: 1px solid var(--surface-container-high, #f2dcd6);
+}
+
+.tutor-stitch .tutor-meeting-editor__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.tutor-stitch .tutor-meeting-editor__label {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--on-surface, #18213b);
+}
+
+.tutor-stitch .tutor-meeting-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tutor-stitch .tutor-meeting-editor__feedback {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.tutor-stitch .tutor-meeting-editor__feedback--error {
+  color: var(--error, #ba1a1a);
+}
+
+.tutor-stitch .tutor-meeting-editor__feedback--success {
+  color: var(--tertiary, #2e7000);
+}
+
+/* Class Detail missing classes */
+.tutor-stitch .tutor-active-lesson-panel {
+  border-top: 4px solid var(--brand-primary, #d83d2e);
+}
+
+.tutor-stitch .tutor-homework-locked-note {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--on-surface-variant, #4b5874);
+  line-height: 1.45;
+}
+
+.tutor-stitch .tutor-grading-feedback-label {
+  min-width: 0;
+}
+
+.tutor-stitch .tutor-submissions-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* TutorPostClass helper classes & checkbox guard */
+.tutor-stitch .lgc-occ__profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tutor-stitch .learner-schedule-modal-actions-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tutor-stitch .learner-post-checkbox input[type="checkbox"] {
+  margin-top: 2px;
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-offering-card {
+  background: var(--surface-bright, #151d2e);
+  border-color: var(--outline-variant, #334155);
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-offering-card[data-published="false"] {
+  background: var(--surface-container-low, #111827);
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-offering-chip {
+  background: var(--surface-container, #1b253b);
+  border-color: var(--outline-variant, #334155);
+  color: var(--on-surface, #f8fafc);
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-offering-chip.is-selected,
+:root[data-theme='dark'] .tutor-stitch .tutor-offering-chip:has(input:checked) {
+  background: rgba(242, 100, 87, 0.2);
+  border-color: #f26457;
+  color: #ffb3a8;
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-offering-publish-check,
+:root[data-theme='dark'] .tutor-stitch .tutor-meeting-editor {
+  background: var(--surface-container-low, #111827);
+  border-color: var(--outline-variant, #334155);
+  color: var(--on-surface, #f8fafc);
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-homework-locked-note {
+  color: var(--on-surface-variant, #cbd5e1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-stitch .tutor-offering-card:hover {
+    transform: none !important;
+  }
+}

@@ -6,6 +6,7 @@ import {
   downloadHomeworkSubmission, fetchHomeworkSubmissions, fetchLessonMaterials,
   gradeHomeworkSubmission, replaceHomeworkSubmission, submitHomework, uploadLessonMaterial,
 } from '../../api/lessons.js';
+import './lesson-homework.css';
 
 const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
@@ -83,13 +84,18 @@ function useHomeworkWrite(refresh) {
 }
 
 function ReadStatus({ state }) {
-  if (state.error) return <p role="alert">{state.error} <button type="button" className="button button--secondary button--sm" onClick={state.refresh}>Tải lại</button></p>;
-  if (state.loading && !state.value) return <p role="status">Đang tải bài tập…</p>;
+  if (state.error) return (
+    <p role="alert" className="tnm-hw-alert">
+      <span>{state.error}</span>
+      <button type="button" className="button button--secondary button--sm" onClick={state.refresh}>Tải lại</button>
+    </p>
+  );
+  if (state.loading && !state.value) return <p role="status" className="tnm-hw-status">Đang tải bài tập…</p>;
   return null;
 }
 
 function WriteNotice({ notice }) {
-  return notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>;
+  return notice && <p role={notice.error ? 'alert' : 'status'} className={notice.error ? 'tnm-hw-alert' : 'tnm-hw-status'}>{notice.text}</p>;
 }
 
 function DownloadButton({ getFile, name, label, onFinished, disabled }) {
@@ -126,9 +132,9 @@ function DownloadButton({ getFile, name, label, onFinished, disabled }) {
     }
   }
 
-  return <div>
+  return <div className="tnm-hw-download">
     <button type="button" className="button button--secondary button--sm" disabled={busy || disabled} onClick={download}>{busy ? 'Đang tải tệp…' : label}</button>
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert" className="tnm-hw-alert">{error}</p>}
   </div>;
 }
 
@@ -148,14 +154,16 @@ function FileForm({ label, action, disabled, onSubmit, assignment = false }) {
     }
   }
 
-  return <form className={assignment ? 'tutor-homework-form' : 'session-submit-form'} onSubmit={submit}>
-    <label htmlFor={id}>{label}</label>
+  return <form className={assignment ? 'tutor-homework-form tnm-hw-form' : 'session-submit-form tnm-hw-form'} onSubmit={submit}>
+    <label className="tnm-hw-field" htmlFor={id}>{label}</label>
     <input id={id} type="file" className="session-file-input" required disabled={disabled} onChange={event => setFile(event.target.files[0] ?? null)} />
     {assignment && <>
-      <label htmlFor={`${id}-deadline`}>Hạn nộp lần đầu (giờ Việt Nam)</label>
+      <label className="tnm-hw-field" htmlFor={`${id}-deadline`}>Hạn nộp lần đầu (giờ Việt Nam)</label>
       <input id={`${id}-deadline`} type="datetime-local" required disabled={disabled} value={deadline} onChange={event => setDeadline(event.target.value)} />
     </>}
-    <button type="submit" className={assignment ? 'tutor-classes__primary' : 'button button--primary button--sm'} disabled={disabled || !file || (assignment && !deadline)}>{action}</button>
+    <div className="tnm-hw-actions">
+      <button type="submit" className={assignment ? 'tutor-classes__primary' : 'button button--primary button--sm'} disabled={disabled || !file || (assignment && !deadline)}>{action}</button>
+    </div>
   </form>;
 }
 
@@ -164,22 +172,28 @@ function GradeForm({ grade, disabled, onSubmit }) {
   const [editing, setEditing] = useState(false);
   const [score, setScore] = useState(grade?.score ?? '');
   const [feedback, setFeedback] = useState(grade?.feedback ?? '');
-  if (grade && !editing) return <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => setEditing(true)}>Sửa điểm và nhận xét</button>;
+  if (grade && !editing) return (
+    <div className="tnm-hw-actions">
+      <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => setEditing(true)}>Sửa điểm và nhận xét</button>
+    </div>
+  );
 
-  return <form className="tutor-homework-form" onSubmit={async event => {
+  return <form className="tutor-homework-form tnm-hw-form" onSubmit={async event => {
     event.preventDefault();
     if (!disabled && score !== '' && feedback.trim() && await onSubmit(Number(score), feedback.trim())) setEditing(false);
   }}>
-    <label htmlFor={`${id}-score`}>Điểm / 10</label>
+    <label className="tnm-hw-field" htmlFor={`${id}-score`}>Điểm / 10</label>
     <input id={`${id}-score`} type="number" min="0" max="10" step="0.01" required disabled={disabled} value={score} onChange={event => setScore(event.target.value)} />
-    <label htmlFor={`${id}-feedback`}>Nhận xét bài làm</label>
+    <label className="tnm-hw-field" htmlFor={`${id}-feedback`}>Nhận xét bài làm</label>
     <textarea id={`${id}-feedback`} required maxLength={2000} disabled={disabled} value={feedback} onChange={event => setFeedback(event.target.value)} />
-    <button type="submit" className="tutor-classes__primary" disabled={disabled}>Lưu điểm và nhận xét</button>
-    {grade && <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => {
-      setScore(grade.score);
-      setFeedback(grade.feedback);
-      setEditing(false);
-    }}>Hủy sửa</button>}
+    <div className="tnm-hw-actions">
+      <button type="submit" className="tutor-classes__primary" disabled={disabled}>Lưu điểm và nhận xét</button>
+      {grade && <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => {
+        setScore(grade.score);
+        setFeedback(grade.feedback);
+        setEditing(false);
+      }}>Hủy sửa</button>}
+    </div>
   </form>;
 }
 
@@ -187,11 +201,11 @@ function HomeworkRow({ lessonId, assignmentId, row, tutor, readOnly, write, refr
   const { id, contentRevision, grade, originalName } = row;
   const gradeRevision = grade?.revision ?? 0;
   const [confirmDelete, setConfirmDelete] = useState(false);
-  return <div className={tutor ? 'tutor-homework-card' : 'session-homework-card'}>
+  return <div className={`${tutor ? 'tutor-homework-card' : 'session-homework-card'} tnm-hw-subcard`}>
     <h5>{row.attemptKind === 'initial' ? 'Bài nộp lần đầu' : `Bài nộp lại · Lượt ${row.attemptNumber}`}</h5>
-    <p>{originalName} · Đã nộp lúc {dateLabel(row.submittedAt)}</p>
-    {row.tutorDownloadRequestedAt && <p>Gia sư đã yêu cầu tải lúc {dateLabel(row.tutorDownloadRequestedAt)}</p>}
-    {grade ? <><p>Điểm <strong>{grade.score}/10</strong></p><p>{grade.feedback}</p></> : <p className="session-grading-pending">Đang chờ chấm</p>}
+    <p className="tnm-hw-meta">{originalName} · Đã nộp lúc {dateLabel(row.submittedAt)}</p>
+    {row.tutorDownloadRequestedAt && <p className="tnm-hw-meta">Gia sư đã yêu cầu tải lúc {dateLabel(row.tutorDownloadRequestedAt)}</p>}
+    {grade ? <><p className="tnm-hw-grade-score">Điểm <strong>{grade.score}/10</strong></p><p className="tnm-hw-grade-feedback">{grade.feedback}</p></> : <p className="session-grading-pending">Đang chờ chấm</p>}
     {tutor && <DownloadButton label="Tải bài làm" name={originalName} disabled={disabled} onFinished={refresh}
       getFile={() => downloadHomeworkSubmission(lessonId, assignmentId, id)} />}
     {tutor && !readOnly && row.canGrade && <GradeForm key={gradeRevision} grade={grade} disabled={disabled} onSubmit={(score, feedback) =>
@@ -200,12 +214,16 @@ function HomeworkRow({ lessonId, assignmentId, row, tutor, readOnly, write, refr
     {!tutor && !readOnly && row.canEdit && <FileForm key={contentRevision} label="Chọn tệp thay thế" action="Lưu bài làm thay thế" disabled={disabled} onSubmit={file =>
       write.save(`replace-${id}`, [contentRevision, file], operationId =>
         replaceHomeworkSubmission(lessonId, assignmentId, id, file, contentRevision, operationId), 'Đã thay tệp bài làm.')} />}
-    {!tutor && !readOnly && row.canDelete && (confirmDelete ? <div>
+    {!tutor && !readOnly && row.canDelete && (confirmDelete ? <div className="tnm-hw-delete-confirm">
       <p>Xóa bài làm {originalName}?</p>
-      <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => write.save(`delete-${id}`, [contentRevision], operationId =>
-        deleteHomeworkSubmission(lessonId, assignmentId, id, contentRevision, operationId), 'Đã xóa bài làm.')}>Xác nhận xóa</button>
-      <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => setConfirmDelete(false)}>Hủy xóa</button>
-    </div> : <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => setConfirmDelete(true)}>Xóa bài làm</button>)}
+      <div className="tnm-hw-actions">
+        <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => write.save(`delete-${id}`, [contentRevision], operationId =>
+          deleteHomeworkSubmission(lessonId, assignmentId, id, contentRevision, operationId), 'Đã xóa bài làm.')}>Xác nhận xóa</button>
+        <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => setConfirmDelete(false)}>Hủy xóa</button>
+      </div>
+    </div> : <div className="tnm-hw-actions">
+      <button type="button" className="button button--secondary button--sm" disabled={disabled} onClick={() => setConfirmDelete(true)}>Xóa bài làm</button>
+    </div>)}
   </div>;
 }
 
@@ -220,16 +238,16 @@ function HomeworkAssignment({ lessonId, assignment, tutor, readOnly }) {
   const disabled = write.busy || state.loading || Boolean(state.error);
   const canSubmit = permission?.canSubmit && (permission.kind === 'initial' || permission.kind === 'resubmission');
 
-  return <article className={tutor ? 'tutor-homework-card' : 'session-homework-card'}>
+  return <article className={`${tutor ? 'tutor-homework-card' : 'session-homework-card'} tnm-hw-card`}>
     <h4>{assignment.originalName}</h4>
-    <p>Hạn nộp lần đầu {dateLabel(assignment.submissionDeadlineAt)} (giờ Việt Nam)</p>
+    <p className="tnm-hw-meta">Hạn nộp lần đầu {dateLabel(assignment.submissionDeadlineAt)} (giờ Việt Nam)</p>
     <DownloadButton label="Tải đề bài" name={assignment.originalName} getFile={() => downloadHomeworkAssignment(lessonId, assignmentId)} />
     <ReadStatus state={state} />
     {current?.items.map(row => <HomeworkRow key={`${row.id}-${row.contentRevision}`} lessonId={lessonId}
       assignmentId={assignmentId} row={row} tutor={tutor} readOnly={readOnly} write={write} refresh={state.refresh} disabled={disabled} />)}
     {current && <ApiPagination meta={current} onPageChange={setPage} disabled={disabled} label={`Bài nộp cho ${assignment.originalName}`} />}
     {current?.page === 1 && current.items.length === 0 && <p>Chưa có bài làm.</p>}
-    {!tutor && permission?.awaitingGrade && <p role="status">Đang chờ gia sư chấm bài.</p>}
+    {!tutor && permission?.awaitingGrade && <p role="status" className="tnm-hw-status">Đang chờ gia sư chấm bài.</p>}
     {!tutor && !readOnly && canSubmit && <FileForm key={permission.kind} label={permission.kind === 'initial' ? 'Chọn tệp nộp lần đầu' : 'Chọn tệp nộp lại'}
       action={permission.kind === 'initial' ? 'Nộp bài' : 'Nộp lại'} disabled={disabled} onSubmit={file =>
         write.save('submit', [permission.kind, file], operationId => submitHomework(lessonId, assignmentId, file, operationId), 'Đã nộp bài làm.')} />}
@@ -249,7 +267,7 @@ export default function LessonHomework({ lessonId, role, readOnly = false }) {
   const assignments = state.value?.items.filter(item => item.kind === 'homework');
   const materials = state.value?.items.filter(item => item.kind === 'lesson_material' || item.kind === 'reference');
 
-  return <section className={tutor ? 'tutor-class-detail__panel tutor-homework-panel' : 'session-block session-block--homework'}>
+  return <section className={`${tutor ? 'tutor-class-detail__panel tutor-homework-panel' : 'session-block session-block--homework'} tnm-hw-panel`}>
     {tutor ? <div className="tutor-class-detail__section-title">
       <span className="tutor-class-detail__icon is-amber"><BookOpen /></span>
       <div className="tutor-homework-header-split">
@@ -267,34 +285,36 @@ export default function LessonHomework({ lessonId, role, readOnly = false }) {
     <WriteNotice notice={write.notice} />
     <ReadStatus state={state} />
     {assignments?.length === 0 && <p>Chưa có bài tập về nhà cho buổi học này.</p>}
-    <div className={tutor ? 'tutor-homework-list' : 'session-homework-list'}>
+    <div className={`${tutor ? 'tutor-homework-list' : 'session-homework-list'} tnm-hw-list`}>
       {assignments?.map(assignment => <HomeworkAssignment key={assignment.id} lessonId={lessonId} assignment={assignment} tutor={tutor} readOnly={readOnly} />)}
     </div>
-    <section aria-label="Tài liệu buổi học">
-      <h3>Tài liệu buổi học</h3>
-      {tutor && !readOnly && <>
-        <button type="button" className="button button--secondary button--sm" disabled={write.busy} onClick={() => setShowMaterial(open => !open)}>
-          {showMaterial ? 'Đóng tải tài liệu' : 'Thêm tài liệu'}
-        </button>
-        {showMaterial && <>
-          <label htmlFor={materialKindId}>Loại tài liệu</label>
-          <select id={materialKindId} value={materialKind} disabled={write.busy} onChange={event => setMaterialKind(event.target.value)}>
-            <option value="lesson_material">Tài liệu chính</option>
-            <option value="reference">Tài liệu bổ sung</option>
-          </select>
-          <p>Tài liệu chính cần hoàn tất trước giờ bắt đầu buổi học. Tài liệu bổ sung cần hoàn tất trước buổi tiếp theo hoặc trong 24 giờ sau khi buổi cuối kết thúc. Tài liệu nộp muộn vẫn có thể sử dụng.</p>
-          <FileForm key={materialKind} label="Chọn tệp tài liệu" action="Tải tài liệu lên" disabled={write.busy} onSubmit={async file => {
-            const saved = await write.save('material', [materialKind, file], operationId => uploadLessonMaterial(lessonId, file, materialKind, operationId), 'Đã tải tài liệu lên.');
-            if (saved) setShowMaterial(false);
-            return saved;
-          }} />
-        </>}
-      </>}
+    <section aria-label="Tài liệu buổi học" className="tnm-hw-materials">
+      <div className="tnm-hw-header-row">
+        <h3>Tài liệu buổi học</h3>
+        {tutor && !readOnly && (
+          <button type="button" className="button button--secondary button--sm" disabled={write.busy} onClick={() => setShowMaterial(open => !open)}>
+            {showMaterial ? 'Đóng tải tài liệu' : 'Thêm tài liệu'}
+          </button>
+        )}
+      </div>
+      {tutor && !readOnly && showMaterial && <div className="tnm-hw-material-picker">
+        <label className="tnm-hw-field" htmlFor={materialKindId}>Loại tài liệu</label>
+        <select id={materialKindId} className="tnm-hw-select" value={materialKind} disabled={write.busy} onChange={event => setMaterialKind(event.target.value)}>
+          <option value="lesson_material">Tài liệu chính</option>
+          <option value="reference">Tài liệu bổ sung</option>
+        </select>
+        <p className="tnm-hw-meta">Tài liệu chính cần hoàn tất trước giờ bắt đầu buổi học. Tài liệu bổ sung cần hoàn tất trước buổi tiếp theo hoặc trong 24 giờ sau khi buổi cuối kết thúc. Tài liệu nộp muộn vẫn có thể sử dụng.</p>
+        <FileForm key={materialKind} label="Chọn tệp tài liệu" action="Tải tài liệu lên" disabled={write.busy} onSubmit={async file => {
+          const saved = await write.save('material', [materialKind, file], operationId => uploadLessonMaterial(lessonId, file, materialKind, operationId), 'Đã tải tài liệu lên.');
+          if (saved) setShowMaterial(false);
+          return saved;
+        }} />
+      </div>}
       {materials?.length === 0 && <p>Chưa có tài liệu cho buổi học này.</p>}
-      <div className={tutor ? 'tutor-homework-list' : 'session-homework-list'}>
-        {materials?.map(material => <article key={material.id} className={tutor ? 'tutor-homework-card' : 'session-homework-card'}>
+      <div className={`${tutor ? 'tutor-homework-list' : 'session-homework-list'} tnm-hw-list`}>
+        {materials?.map(material => <article key={material.id} className={`${tutor ? 'tutor-homework-card' : 'session-homework-card'} tnm-hw-card`}>
           <h4>{material.originalName}</h4>
-          <p>{material.kind === 'lesson_material' ? 'Tài liệu chính' : 'Tài liệu bổ sung'}{material.readyAt ? ` · Hoàn tất lúc ${dateLabel(material.readyAt)}` : ''}{material.onTime === true ? ' · Đúng hạn' : material.onTime === false ? ' · Nộp muộn' : ''}</p>
+          <p className="tnm-hw-meta">{material.kind === 'lesson_material' ? 'Tài liệu chính' : 'Tài liệu bổ sung'}{material.readyAt ? ` · Hoàn tất lúc ${dateLabel(material.readyAt)}` : ''}{material.onTime === true ? ' · Đúng hạn' : material.onTime === false ? ' · Nộp muộn' : ''}</p>
           <DownloadButton label="Tải tài liệu" name={material.originalName} getFile={() => downloadLessonMaterial(lessonId, material.id)} />
         </article>)}
       </div>

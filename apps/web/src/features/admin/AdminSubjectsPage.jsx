@@ -372,7 +372,7 @@ function SchoolCatalogTab() {
         </div>
       )}
 
-      <div className="admin-filter-bar" style={{ flexWrap: 'wrap', gap: 12 }}>
+      <div className="admin-filter-bar">
         <div className="admin-tabs" role="tablist" aria-label="Trạng thái cơ sở giáo dục">
           {SCHOOL_STATUS_TABS.map((tab) => (
             <button
@@ -423,7 +423,7 @@ function SchoolCatalogTab() {
       </div>
 
       <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng cây danh mục trường học">
-        <table className="admin-table admin-table--schools admin-table--api" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 860 }}>
+        <table className="admin-table admin-table--schools admin-table--api">
           <thead>
             <tr>
               <th>Tên trường / Cơ sở</th>
@@ -633,7 +633,7 @@ function SchoolCatalogTab() {
         onClose={() => setEditorOpen(false)}
         title={editingSchoolId ? 'Chỉnh sửa cơ sở giáo dục' : 'Thêm cơ sở giáo dục mới'}
       >
-        <form onSubmit={handleSaveSchool} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSaveSchool} className="admin-form-stack">
           {editorError && (
             <div className="admin-callout admin-callout--danger" role="alert">
               {editorError}
@@ -647,7 +647,6 @@ function SchoolCatalogTab() {
             <input
               id="school-name-input"
               className="admin-input"
-              style={{ width: '100%' }}
               value={schoolForm.schoolName}
               onChange={(e) => setSchoolForm((f) => ({ ...f, schoolName: e.target.value }))}
               placeholder="Ví dụ: Trường THPT Thực Hành Sài Gòn"
@@ -662,7 +661,6 @@ function SchoolCatalogTab() {
             <input
               id="school-code-input"
               className="admin-input"
-              style={{ width: '100%' }}
               value={schoolForm.schoolCode}
               onChange={(e) => setSchoolForm((f) => ({ ...f, schoolCode: e.target.value }))}
               placeholder="Ví dụ: HCM-THPT-009"
@@ -719,7 +717,6 @@ function SchoolCatalogTab() {
             <input
               id="school-levels-input"
               className="admin-input"
-              style={{ width: '100%' }}
               value={schoolForm.schoolLevelsText}
               onChange={(e) => setSchoolForm((f) => ({ ...f, schoolLevelsText: e.target.value }))}
               placeholder="Ví dụ: THPT"
@@ -733,7 +730,6 @@ function SchoolCatalogTab() {
             <input
               id="school-area-input"
               className="admin-input"
-              style={{ width: '100%' }}
               value={schoolForm.administrativeArea}
               onChange={(e) => setSchoolForm((f) => ({ ...f, administrativeArea: e.target.value }))}
               placeholder="Ví dụ: Quận 5, TP. Hồ Chí Minh"
@@ -748,14 +744,13 @@ function SchoolCatalogTab() {
             <input
               id="school-aliases-input"
               className="admin-input"
-              style={{ width: '100%' }}
               value={schoolForm.aliasesText}
               onChange={(e) => setSchoolForm((f) => ({ ...f, aliasesText: e.target.value }))}
               placeholder="Ví dụ: THPT Thực Hành ĐHSP"
             />
           </div>
 
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+          <div className="admin-actions-row admin-actions-row--end">
             <Button type="button" variant="secondary" onClick={() => setEditorOpen(false)}>
               Hủy
             </Button>
@@ -773,7 +768,7 @@ function SchoolCatalogTab() {
         subtitle={mergeSource?.schoolName}
       >
         {mergeSource && (
-          <form onSubmit={handleConfirmMerge} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <form onSubmit={handleConfirmMerge} className="admin-form-stack">
             {mergeError && (
               <div className="admin-callout admin-callout--danger" role="alert">
                 {mergeError}
@@ -802,7 +797,7 @@ function SchoolCatalogTab() {
                 ))}
               </select>
             </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+            <div className="admin-actions-row admin-actions-row--end">
               <Button type="button" variant="secondary" onClick={() => setMergeSourceId(null)}>
                 Hủy
               </Button>
@@ -1488,7 +1483,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
         </div>
       )}
 
-      <div className="admin-filter-bar" style={{ flexWrap: 'wrap', gap: 12 }}>
+      <div className="admin-filter-bar">
         <div className="admin-tabs" role="tablist" aria-label="Trạng thái cơ sở giáo dục">
           {SCHOOL_STATUS_OPTIONS.map((tab) => (
             <button
@@ -1533,7 +1528,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
       <form
         className="admin-filter-bar"
         onSubmit={handleApplySearch}
-        style={{ flexWrap: 'wrap', gap: 10, marginTop: 8 }}
+        style={{ marginTop: 8 }}
         aria-label="Tìm kiếm và lọc cây danh mục trường học"
       >
         <label className="admin-filter-bar__search" style={{ flex: '1 1 260px' }}>
@@ -1574,7 +1569,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
         </Button>
       </form>
 
-      <div className="admin-record-counter" role="status" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+      <div className="admin-record-counter admin-actions-row admin-actions-row--between" role="status">
         <span>
           {loading
             ? 'Đang tải cây danh mục trường học từ máy chủ…'
@@ -1605,10 +1600,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
         role="region"
         aria-label="Bảng cây danh mục trường học từ máy chủ"
       >
-        <table
-          className="admin-table admin-table--schools admin-table--api"
-          style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 920 }}
-        >
+        <table className="admin-table admin-table--schools admin-table--api">
           <thead>
             <tr>
               <th>Tên trường / Cơ sở</th>
@@ -1737,8 +1729,8 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
       </div>
 
       <div
-        className="admin-section__filter"
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 4px', marginTop: 8 }}
+        className="admin-pagination-bar"
+        role="navigation"
         aria-label="Phân trang cây danh mục trường học"
       >
         <Button
@@ -1863,7 +1855,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
                         href={selectedSchool.sourceRef}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--brand-primary, #d83d2e)', fontWeight: 600 }}
+                        className="admin-link-inline"
                         title={selectedSchool.sourceRef}
                       >
                         <span>{safeHttpsHostname(selectedSchool.sourceRef)}</span>
@@ -1906,7 +1898,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
         title={editingSchool ? 'Chỉnh sửa cơ sở giáo dục' : 'Thêm cơ sở giáo dục mới'}
         subtitle={editingSchool ? `${editingSchool.schoolName} · Phiên bản ${editingSchool.revision}` : undefined}
       >
-        <form onSubmit={handleSaveSchool} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} noValidate>
+        <form onSubmit={handleSaveSchool} className="admin-form-stack" noValidate>
           {editorError && (
             <div className="admin-callout admin-callout--danger" role="alert" style={{ flexDirection: 'column', gap: 8 }}>
               <span>{editorError}</span>
@@ -1934,7 +1926,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               id="api-school-name"
               type="text"
               className="admin-input"
-              style={{ width: '100%' }}
               value={editorForm.schoolName}
               onChange={(e) => {
                 setEditorForm((prev) => ({ ...prev, schoolName: e.target.value }));
@@ -1955,7 +1946,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               id="api-school-code"
               type="text"
               className="admin-input"
-              style={{ width: '100%' }}
               value={editorForm.schoolCode}
               onChange={(e) => {
                 setEditorForm((prev) => ({ ...prev, schoolCode: e.target.value }));
@@ -1967,26 +1957,23 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
             />
           </div>
 
-          <fieldset style={{ border: '1px solid var(--border-default-color, #e8e4dc)', borderRadius: 12, padding: '10px 12px', margin: 0 }}>
-            <legend style={{ fontWeight: 600, fontSize: '0.875rem', padding: '0 6px' }}>
-              Cấp học / Loại cơ sở * (chọn 1–3 mục)
-            </legend>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8 }}>
+          <fieldset className="admin-fieldset">
+            <legend>Cấp học / Loại cơ sở * (chọn 1–3 mục)</legend>
+            <div className="admin-check-grid">
               {SCHOOL_LEVEL_OPTIONS.map((option) => {
                 const checked = editorForm.schoolLevels.includes(option.id);
                 const disableUnchecked = !checked && editorForm.schoolLevels.length >= 3;
+                const rowClass = [
+                  'admin-check-row',
+                  'admin-check-row--center',
+                  'admin-check-row--chip',
+                  checked ? 'is-selected' : '',
+                  busy || disableUnchecked ? 'is-disabled' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
                 return (
-                  <label
-                    key={option.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      fontSize: '0.85rem',
-                      cursor: busy || disableUnchecked ? 'not-allowed' : 'pointer',
-                      opacity: disableUnchecked ? 0.6 : 1,
-                    }}
-                  >
+                  <label key={option.id} className={rowClass}>
                     <input
                       type="checkbox"
                       checked={checked}
@@ -2010,7 +1997,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
             <select
               id="api-school-type"
               className="admin-select"
-              style={{ width: '100%' }}
               value={editorForm.schoolType}
               onChange={(e) => {
                 setEditorForm((prev) => ({ ...prev, schoolType: e.target.value }));
@@ -2035,7 +2021,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               id="api-school-area"
               type="text"
               className="admin-input"
-              style={{ width: '100%' }}
               value={editorForm.administrativeArea}
               onChange={(e) => {
                 setEditorForm((prev) => ({ ...prev, administrativeArea: e.target.value }));
@@ -2056,7 +2041,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               id="api-school-source-ref"
               type="url"
               className="admin-input"
-              style={{ width: '100%' }}
               value={editorForm.sourceRef}
               onChange={(e) => {
                 setEditorForm((prev) => ({ ...prev, sourceRef: e.target.value }));
@@ -2081,8 +2065,8 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
             </label>
             <textarea
               id="api-school-reason"
-              className="admin-input"
-              style={{ width: '100%', minHeight: 88, resize: 'vertical' }}
+              className="admin-textarea"
+              rows={4}
               value={editorForm.reason}
               onChange={(e) => {
                 setEditorForm((prev) => ({ ...prev, reason: e.target.value }));
@@ -2099,7 +2083,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
             </small>
           </div>
 
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+          <div className="admin-actions-row admin-actions-row--end">
             <Button type="button" variant="secondary" disabled={busy} onClick={closeEditorDrawer}>
               Hủy
             </Button>
@@ -2117,7 +2101,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
         subtitle={archiveTarget ? `${archiveTarget.schoolName} · Phiên bản ${archiveTarget.revision}` : undefined}
       >
         {archiveTarget && (
-          <form onSubmit={handleConfirmArchiveOrMerge} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} noValidate>
+          <form onSubmit={handleConfirmArchiveOrMerge} className="admin-form-stack" noValidate>
             {archiveError && (
               <div className="admin-callout admin-callout--danger" role="alert" style={{ flexDirection: 'column', gap: 8 }}>
                 <span>{archiveError}</span>
@@ -2141,12 +2125,10 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               Hệ thống không xóa vật lý bản ghi đã tham chiếu. Cơ sở <strong>{archiveTarget.schoolName}</strong> sẽ ngừng chọn mới nhưng các hồ sơ và hợp đồng cũ vẫn giữ nguyên bản lưu.
             </p>
 
-            <fieldset style={{ border: '1px solid var(--border-default-color, #e8e4dc)', borderRadius: 12, padding: '10px 12px', margin: 0 }}>
-              <legend style={{ fontWeight: 600, fontSize: '0.875rem', padding: '0 6px' }}>
-                Hình thức xử lý
-              </legend>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer' }}>
+            <fieldset className="admin-fieldset">
+              <legend>Hình thức xử lý</legend>
+              <div className="admin-choice-group">
+                <label className={`admin-choice-card${archiveMode === 'archive' ? ' is-selected' : ''}${busy ? ' is-disabled' : ''}`}>
                   <input
                     type="radio"
                     name="school-archive-mode"
@@ -2160,7 +2142,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
                   />
                   <span>Chỉ lưu trữ (ngừng sử dụng, không gộp sang trường khác)</span>
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer' }}>
+                <label className={`admin-choice-card${archiveMode === 'merge' ? ' is-selected' : ''}${busy ? ' is-disabled' : ''}`}>
                   <input
                     type="radio"
                     name="school-archive-mode"
@@ -2178,11 +2160,11 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
             </fieldset>
 
             {archiveMode === 'merge' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="admin-form-stack">
                 <label htmlFor="api-merge-candidate-search" style={{ fontWeight: 600, fontSize: '0.875rem' }}>
                   Tìm cơ sở kế thừa đang hoạt động
                 </label>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div className="admin-actions-row">
                   <input
                     id="api-merge-candidate-search"
                     type="search"
@@ -2217,7 +2199,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
                 <select
                   id="api-merge-successor-select"
                   className="admin-select"
-                  style={{ width: '100%' }}
                   value={archiveSuccessorId}
                   onChange={(e) => {
                     setArchiveSuccessorId(e.target.value);
@@ -2253,7 +2234,6 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
                 id="api-archive-source-ref"
                 type="url"
                 className="admin-input"
-                style={{ width: '100%' }}
                 value={archiveSourceRef}
                 onChange={(e) => {
                   setArchiveSourceRef(e.target.value);
@@ -2271,8 +2251,8 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               </label>
               <textarea
                 id="api-archive-reason"
-                className="admin-input"
-                style={{ width: '100%', minHeight: 88, resize: 'vertical' }}
+                className="admin-textarea"
+                rows={4}
                 value={archiveReason}
                 onChange={(e) => {
                   setArchiveReason(e.target.value);
@@ -2289,7 +2269,7 @@ function AdminSchoolCatalogApiTab({ accountKey = '' }) {
               </small>
             </div>
 
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+            <div className="admin-actions-row admin-actions-row--end">
               <Button type="button" variant="secondary" disabled={busy} onClick={closeArchiveDrawer}>
                 Hủy
               </Button>
@@ -2472,7 +2452,7 @@ function AdminSubjectsPageApi() {
                 </div>
 
                 <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng môn học từ máy chủ">
-                  <table className="admin-table admin-table--subjects" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 620 }}>
+                  <table className="admin-table admin-table--subjects">
                     <thead>
                       <tr>
                         <th>Môn học / Lĩnh vực</th>
@@ -2512,7 +2492,7 @@ function AdminSubjectsPageApi() {
                     {educationLevels.length === 0 ? (
                       <p className="admin-empty-text">Chưa có dữ liệu cấp học.</p>
                     ) : (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      <div className="admin-actions-row">
                         {educationLevels.map((lvl) => (
                           <Badge key={lvl.id} tone={lvl.is_selectable ? 'info' : 'neutral'}>
                             {lvl.name}
@@ -2526,7 +2506,7 @@ function AdminSubjectsPageApi() {
                     {skillLevels.length === 0 ? (
                       <p className="admin-empty-text">Chưa có dữ liệu trình độ kỹ năng.</p>
                     ) : (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      <div className="admin-actions-row">
                         {skillLevels.map((sk) => (
                           <Badge key={sk.id} tone="success">
                             {sk.name}
@@ -2729,7 +2709,7 @@ function AdminSubjectsPageDemo() {
             </div>
 
             <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng môn học">
-              <table className="admin-table admin-table--subjects" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 780 }}>
+              <table className="admin-table admin-table--subjects">
                 <thead>
                   <tr>
                     <th>Môn học</th>
@@ -2810,7 +2790,7 @@ function AdminSubjectsPageDemo() {
               onClose={() => setDrawerOpen(false)}
               title={editingSubject ? 'Chỉnh sửa Môn học' : 'Thêm Môn học Mới'}
             >
-              <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <form onSubmit={handleSave} className="admin-form-stack">
                 {formError && (
                   <div className="admin-callout admin-callout--danger" role="alert">
                     {formError}
@@ -2828,7 +2808,6 @@ function AdminSubjectsPageDemo() {
                     placeholder="Ví dụ: Toán nâng cao, Piano (Năng khiếu)..."
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    style={{ width: '100%' }}
                   />
                 </div>
 
@@ -2869,7 +2848,7 @@ function AdminSubjectsPageDemo() {
                 </div>
 
                 <div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}>
+                  <label className="admin-check-row admin-check-row--center">
                     <input
                       type="checkbox"
                       checked={formData.isActive}
@@ -2882,7 +2861,7 @@ function AdminSubjectsPageDemo() {
                   </small>
                 </div>
 
-                <div style={{ marginTop: '1.5rem', display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+                <div className="admin-actions-row admin-actions-row--end" style={{ marginTop: '0.5rem' }}>
                   <Button type="button" variant="secondary" onClick={() => setDrawerOpen(false)}>
                     Hủy bỏ
                   </Button>

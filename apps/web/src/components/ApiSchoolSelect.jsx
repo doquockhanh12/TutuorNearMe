@@ -27,26 +27,30 @@ export default function ApiSchoolSelect({ groups, value, onChange, selectedName,
     return () => ctrl.abort();
   }, [group, query, page]);
   const schools = results?.data?.data || [];
-  return <fieldset>
-    <legend>Trường đang theo học hoặc công tác</legend>
-    {groups.length > 1 && <label className="auth-field">Bậc trường<select value={group} onChange={event => {
-      setGroup(event.target.value); setPage(1); setResults(null); onChange('');
-    }}>{groups.map(id => <option key={id} value={id}>{SCHOOL_GROUPS[id]}</option>)}</select></label>}
-    <label className="auth-field">Tìm trường<input type="search" value={query} maxLength={120} onChange={event => {
-      setQuery(event.target.value); setPage(1); setResults(null);
-    }} /></label>
-    <label className="auth-field">{selectionLabel}<select required={required} value={value} onChange={event => {
-      const next = event.target.value;
-      onChange(next);
-      onSelect?.(schools.find(school => school.schoolId === next));
-    }}>
-      <option value="">Chọn từ danh mục</option>
-      {selectedName && value && !schools.some(school => school.schoolId === value) && <option value={value}>{selectedName}</option>}
-      {schools.map(school => <option key={school.schoolId} value={school.schoolId}>{school.schoolName} · {school.administrativeArea}</option>)}
-    </select></label>
-    {results && !results.ok && <p>Chưa tải được danh mục trường. Hãy thử tìm lại.</p>}
+  return <fieldset className="api-school-select">
+    <legend className="api-school-select__legend">Trường đang theo học hoặc công tác</legend>
+    <div className="api-school-select__fields">
+      {groups.length > 1 && <label className="auth-field api-school-select__field">Bậc trường<select value={group} onChange={event => {
+        setGroup(event.target.value); setPage(1); setResults(null); onChange('');
+      }}>{groups.map(id => <option key={id} value={id}>{SCHOOL_GROUPS[id]}</option>)}</select></label>}
+      <label className="auth-field api-school-select__field">Tìm trường<input type="search" value={query} maxLength={120} onChange={event => {
+        setQuery(event.target.value); setPage(1); setResults(null);
+      }} /></label>
+      <label className="auth-field api-school-select__field api-school-select__field--full">{selectionLabel}<select required={required} value={value} onChange={event => {
+        const next = event.target.value;
+        onChange(next);
+        onSelect?.(schools.find(school => school.schoolId === next));
+      }}>
+        <option value="">Chọn từ danh mục</option>
+        {selectedName && value && !schools.some(school => school.schoolId === value) && <option value={value}>{selectedName}</option>}
+        {schools.map(school => <option key={school.schoolId} value={school.schoolId}>{school.schoolName} · {school.administrativeArea}</option>)}
+      </select></label>
+    </div>
+    {results && !results.ok && <p className="api-school-select__error">Chưa tải được danh mục trường. Hãy thử tìm lại.</p>}
     {results?.ok && !schools.length && <p role="status">Không tìm thấy trường phù hợp. Hãy kiểm tra tên trường và bậc học.</p>}
-    {page > 1 && <button type="button" onClick={() => { setPage(page - 1); setResults(null); }}>Trang trước</button>}
-    {results?.data?.meta?.hasMore && <button type="button" onClick={() => { setPage(page + 1); setResults(null); }}>Trang sau</button>}
+    {(page > 1 || results?.data?.meta?.hasMore) && <div className="api-school-select__pager">
+      {page > 1 && <button type="button" className="button button--secondary button--sm api-school-select__pager-btn" onClick={() => { setPage(page - 1); setResults(null); }}>Trang trước</button>}
+      {results?.data?.meta?.hasMore && <button type="button" className="button button--secondary button--sm api-school-select__pager-btn" onClick={() => { setPage(page + 1); setResults(null); }}>Trang sau</button>}
+    </div>}
   </fieldset>;
 }

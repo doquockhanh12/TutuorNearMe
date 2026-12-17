@@ -12,6 +12,7 @@ import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { Camera, CheckCircle2, Clock, MapPin, RefreshCw, ShieldAlert } from 'lucide-react';
 import { attendanceAnomalyLabel } from './attendanceCopy.js';
+import './wallet-sandbox.css';
 
 const gpsOutcomeLabel = {
   measured: 'Đã đo GPS',
@@ -300,15 +301,6 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
     }
   }
 
-  const cardStyle = {
-    border: '1px solid var(--coral-200, #fed7d7)',
-    borderRadius: '18px',
-    padding: '20px',
-    background: 'var(--surface-warm, #fff9f5)',
-    margin: '14px 0',
-    color: 'var(--text-primary, #18213b)',
-  };
-
   const stepLabels = [
     ['1. Phiên chụp', activeStep > 1 || Boolean(capture)],
     ['2. Ảnh PNG', activeStep > 2 || uploaded],
@@ -317,59 +309,36 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
   ];
 
   return (
-    <form onSubmit={submit} aria-label="Điểm danh buổi học" style={cardStyle}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+    <form onSubmit={submit} aria-label="Điểm danh buổi học" className="wallet-attendance-card">
+      <div className="wallet-attendance-card__header">
+        <div className="wallet-attendance-card__title-group">
           <TNMIcon
             name={eventType === 'check_in' ? 'attendance_checkin' : 'attendance_checkout'}
             size={38}
             confirmed={true}
           />
           <div>
-            <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary, #18213b)' }}>
-              Check-in / Check-out (4 bước xác thực)
-            </h4>
-            <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: 'var(--text-muted, #5e6d8a)' }}>
+            <h4>Check-in / Check-out (4 bước xác thực)</h4>
+            <p>
               Phiên chụp 5 phút · Ảnh đóng dấu thời gian máy chủ{gpsRequired ? ' · Tối đa 3 lượt GPS khi cần' : ' · Không cần GPS'}
             </p>
           </div>
         </div>
         {capture && (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '5px 10px',
-              borderRadius: '999px',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              background: isExpired ? 'var(--status-danger-bg, #fef2f2)' : 'var(--coral-100, #fff0ed)',
-              color: isExpired ? 'var(--status-danger, #dc2626)' : 'var(--coral-700, #bd2e20)',
-              border: `1px solid ${isExpired ? 'var(--status-danger-border, #fecaca)' : 'var(--coral-300, #feb2b2)'}`,
-            }}
-          >
+          <span className={`wallet-attendance-card__ttl${isExpired ? ' is-expired' : ''}`}>
             <Clock size={13} aria-hidden="true" />
             {isExpired ? 'Phiên đã hết hạn' : `TTL: ${formatRemaining(ttlMs)}`}
           </span>
         )}
       </div>
 
-      <ol style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px', listStyle: 'none', padding: 0, margin: '0 0 14px' }}>
+      <ol className="wallet-attendance-card__steps">
         {stepLabels.map(([label, done], index) => {
           const current = activeStep === index + 1 && !done;
           return (
             <li
               key={label}
-              style={{
-                padding: '7px 10px',
-                borderRadius: '10px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                background: done ? 'var(--status-success-bg, #ecfdf5)' : current ? 'var(--coral-100, #fff0ed)' : 'var(--surface-white, #ffffff)',
-                color: done ? 'var(--status-success, #059669)' : current ? 'var(--coral-700, #bd2e20)' : 'var(--text-secondary, #4b5874)',
-                border: `1px solid ${done ? 'var(--status-success-border, #a7f3d0)' : current ? 'var(--coral-300, #feb2b2)' : 'var(--border-default-color, #e8e4dc)'}`,
-              }}
+              className={`wallet-attendance-card__step${done ? ' is-done' : current ? ' is-current' : ''}`}
             >
               {label}
             </li>
@@ -377,11 +346,11 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
         })}
       </ol>
 
-      {gpsRequired && <div style={{ padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-white, #ffffff)', border: '1px solid var(--border-default-color, #e8e4dc)', fontSize: '0.82rem', color: 'var(--text-secondary, #4b5874)', marginBottom: '12px', lineHeight: 1.5 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: 'var(--text-primary, #18213b)', marginBottom: '4px' }}>
+      {gpsRequired && <div className="wallet-attendance-card__info">
+        <div className="wallet-attendance-card__info-title">
           <MapPin size={14} aria-hidden="true" /> Điều kiện xác minh tự động
         </div>
-        <ul style={{ margin: 0, paddingLeft: '18px' }}>
+        <ul className="wallet-sandbox__list-compact">
           <li>Khoảng cách tới điểm học <strong>≤ 50 m</strong>, sai số GPS <strong>≤ 20 m</strong> và tổng <strong>khoảng cách + sai số ≤ 50 m</strong>.</li>
           <li>Từ chối cấp quyền vị trí không trừ lượt thử; tối đa 3 lượt GPS (nếu cả 3 lượt không đạt sẽ chuyển trạng thái chờ Admin xem xét).</li>
           {eventType === 'check_out' && (
@@ -394,30 +363,31 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
       </div>}
 
       {eventType === 'check_out' && !hasNonRejectedCheckIn && (
-        <p role="status" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '10px', background: 'var(--status-warning-bg, #fffbeb)', color: 'var(--status-warning, #d97706)', border: '1px solid var(--status-warning-border, #fde68a)', fontSize: '0.84rem', fontWeight: 600, margin: '8px 0' }}>
+        <p role="status" className="wallet-sandbox__warning-banner">
           <ShieldAlert size={15} aria-hidden="true" />
-          Chưa ghi nhận check-in hợp lệ trước đó; check-out yêu cầu đã check-in không bị từ chối.
+          <span>Chưa ghi nhận check-in hợp lệ trước đó; check-out yêu cầu đã check-in không bị từ chối.</span>
         </p>
       )}
 
-      <label style={{ display: 'grid', gap: '6px', margin: '10px 0', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary, #18213b)' }}>
+      <label className="wallet-sandbox__field">
         Thao tác
         <select
+          className="wallet-sandbox__control"
           value={eventType}
           disabled={busy || disabled || Boolean(capture)}
           onChange={e => { setEventType(e.target.value); setMessage(''); setError(''); }}
-          style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }}
         >
           {canCheckIn && <option value="check_in">Check-in khi đến lớp</option>}
           {canCheckOut && <option value="check_out">Check-out khi kết thúc</option>}
         </select>
       </label>
 
-      <label style={{ display: 'grid', gap: '6px', margin: '10px 0', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary, #18213b)' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      <label className="wallet-sandbox__field">
+        <span className="wallet-sandbox__field-icon-label">
           <Camera size={14} aria-hidden="true" /> Ảnh minh chứng (chụp mới, PNG/JPEG/WebP ≤ 5 MiB)
         </span>
         <input
+          className="wallet-sandbox__file"
           type="file"
           accept="image/png,image/jpeg,image/webp"
           capture="environment"
@@ -429,30 +399,29 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
             setError('');
             setMessage('');
           }}
-          style={{ padding: '8px', borderRadius: '10px', border: '1px dashed var(--coral-300, #feb2b2)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }}
         />
       </label>
 
       {capture?.gpsAttempts?.length > 0 && (
-        <div style={{ margin: '10px 0', padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)' }}>
-          <strong style={{ display: 'block', fontSize: '0.82rem', marginBottom: '6px' }}>
+        <div className="wallet-sandbox__subcard">
+          <strong>
             Lịch sử đo GPS trong phiên ({attemptsUsed}/{maxAttempts})
           </strong>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.8rem', color: 'var(--text-secondary, #4b5874)', display: 'grid', gap: '4px' }}>
+          <ul className="wallet-sandbox__list-compact">
             {capture.gpsAttempts.map(item => (
               <li key={item.attemptNumber}>
                 Lần {item.attemptNumber}: {gpsOutcomeLabel[item.outcome] || item.outcome}
                 {item.distanceM != null ? ` · Khoảng cách ${Number(item.distanceM).toFixed(1)} m` : ''}
                 {item.accuracyM != null ? ` · Sai số ${Number(item.accuracyM).toFixed(1)} m` : ''}
                 {' · '}
-                <strong style={{ color: item.passed ? 'var(--status-success, #059669)' : 'var(--status-warning, #d97706)' }}>
+                <strong className={`wallet-attendance-card__gps-flag${item.passed ? ' is-passed' : ''}`}>
                   {item.passed ? 'Đạt yêu cầu vị trí' : 'Chưa đạt'}
                 </strong>
               </li>
             ))}
           </ul>
           {latestGps && !capture.geofencePassed && capture.gpsReady && (
-            <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--status-warning, #d97706)', fontWeight: 600 }}>
+            <p className="wallet-attendance-card__gps-note">
               Đã dùng đủ {maxAttempts} lượt GPS. Khi chốt điểm danh, hồ sơ sẽ được gửi để xem xét.
             </p>
           )}
@@ -460,18 +429,20 @@ export default function AttendanceCapture({ lessonId, attendance, attendanceGrou
       )}
 
       {error && (
-        <p role="alert" style={{ color: 'var(--status-danger, #dc2626)', background: 'var(--status-danger-bg, #fef2f2)', padding: '8px 12px', borderRadius: '10px', fontSize: '0.875rem', fontWeight: 600, margin: '8px 0' }}>
+        <p role="alert" className="wallet-sandbox__alert">
           {error}
         </p>
       )}
       {message && (
-        <p role="status" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--status-success, #059669)', background: 'var(--status-success-bg, #ecfdf5)', padding: '8px 12px', borderRadius: '10px', fontSize: '0.875rem', margin: '8px 0', fontWeight: 600 }}>
-          <CheckCircle2 size={15} aria-hidden="true" />
-          <span>{message}</span>
+        <p role="status" className="wallet-sandbox__status">
+          <span className="wallet-sandbox__field-icon-label">
+            <CheckCircle2 size={15} aria-hidden="true" />
+            <span>{message}</span>
+          </span>
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '14px', flexWrap: 'wrap' }}>
+      <div className="wallet-sandbox__action-row">
         {!isExpired && (
           <Button type="submit" disabled={busy || disabled || (!file && !uploaded && !capture)}>
             {busy

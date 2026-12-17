@@ -99,7 +99,7 @@ export function AdminLogsContent({ scope = 'operational' } = {}) {
       )}
 
       <div className="admin-filter-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="admin-actions-row">
           <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-secondary)' }}>Lọc theo hành động:</span>
           <select
             className="admin-select"
@@ -130,7 +130,7 @@ export function AdminLogsContent({ scope = 'operational' } = {}) {
       </div>
 
       <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng nhật ký hoạt động">
-        <table className="admin-table admin-table--logs" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: 780 }}>
+        <table className="admin-table admin-table--logs admin-table--api">
           <thead>
             <tr>
               <th>Thời gian</th>

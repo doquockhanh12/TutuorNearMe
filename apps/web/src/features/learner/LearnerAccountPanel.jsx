@@ -195,9 +195,9 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
                 <input
                   readOnly
                   value={user.fullName || ''}
-                  style={{ background: 'var(--surface-warm, #f8fafc)', cursor: 'not-allowed', color: 'var(--text-muted, #64748b)' }}
+                  className="learner-account-input--readonly"
                 />
-                <small style={{ color: 'var(--text-muted)' }}>
+                <small className="learner-account-readonly-hint">
                   Muốn thay đổi họ tên cần gửi yêu cầu đối chiếu CCCD/giấy tờ cho Admin; không sửa trực tiếp trong hồ sơ.
                 </small>
               </label>
@@ -223,7 +223,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
                   onChange={(e) => change('email', e.target.value)}
                 />
                 {draft.email !== user.email && (
-                  <small style={{ color: '#4f46e5' }}>
+                  <small className="learner-account-otp-hint">
                     Email mới sẽ cần xác thực mã OTP trước khi cập nhật.
                   </small>
                 )}
@@ -239,7 +239,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
                   onChange={(e) => change('phone', e.target.value)}
                 />
                 {draft.phone !== user.phone && (
-                  <small style={{ color: '#4f46e5' }}>
+                  <small className="learner-account-otp-hint">
                     Số điện thoại mới sẽ cần xác thực mã OTP trước khi cập nhật.
                   </small>
                 )}
@@ -361,15 +361,7 @@ function IdentityVerificationBadge({ verified, testId }) {
   return (
     <small
       data-testid={testId}
-      className={`learner-dashboard-verification${verified ? ' is-verified' : ''}`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '4px',
-        marginLeft: '8px',
-        color: verified ? '#16a34a' : '#d97706',
-        fontWeight: 600,
-      }}
+      className={`learner-dashboard-verification learner-dashboard-verification--inline learner-dashboard-verification--ekyc${verified ? ' is-verified' : ''}`}
     >
       {verified ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
       {verified ? 'Đã xác minh eKYC' : 'Chưa xác minh'}
@@ -379,43 +371,23 @@ function IdentityVerificationBadge({ verified, testId }) {
 
 function Verification({ verified, onVerify }) {
   if (verified) {
-    const isIdentityVerified =
-    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
-
-  return (
-      <small
-        className="learner-dashboard-verification is-verified"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#16a34a', fontWeight: 600 }}
-      >
+    return (
+      <small className="learner-dashboard-verification learner-dashboard-verification--inline is-verified">
         <CheckCircle2 size={13} /> Đã xác thực
       </small>
     );
   }
-  const isIdentityVerified =
-    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
 
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-      <small
-        className="learner-dashboard-verification"
-        style={{ color: '#d97706', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
-      >
+    <span className="learner-account-verify-row">
+      <small className="learner-dashboard-verification learner-dashboard-verification--inline">
         <AlertCircle size={13} /> Chưa xác thực
       </small>
       {onVerify && (
         <button
           type="button"
           onClick={onVerify}
-          style={{
-            fontSize: '11px',
-            padding: '2px 8px',
-            borderRadius: '999px',
-            border: '1px solid #d97706',
-            background: '#fffbeb',
-            color: '#b45309',
-            cursor: 'pointer',
-            fontWeight: 700,
-          }}
+          className="learner-account-verify-btn"
         >
           Xác thực ngay
         </button>
@@ -469,10 +441,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
     if (!open || seconds <= 0) return undefined;
     if (otpStatus === 'checking' || otpStatus === 'ok' || otpStatus === 'bad') return undefined;
     const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    const isIdentityVerified =
-    user?.identityVerificationStatus === 'verified' || Boolean(user?.verified?.identity);
-
-  return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [open, seconds, otpStatus]);
 
   if (!open) return null;
@@ -544,14 +513,13 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
   return createPortal(
     <div className="wallet-modal-overlay learner-stitch stitch-workspace-modal" onClick={onClose}>
       <div
-        className="wallet-modal"
+        className="wallet-modal learner-account-modal"
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="contact-verify-title"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: '460px', padding: '32px 28px' }}
       >
         <button
           type="button"
@@ -562,45 +530,31 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           <X size={20} />
         </button>
 
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <div style={{ margin: '0 auto 12px', display: 'grid', placeItems: 'center' }}>
+        <div className="learner-account-modal__head">
+          <div className="learner-account-modal__icon">
             <TNMIcon name="otp_verification" size={48} animated decorative />
           </div>
           <span className="learner-dashboard-kicker">XÁC THỰC BẢO MẬT</span>
-          <h2
-            id="contact-verify-title"
-            style={{ justifyContent: 'center', margin: '4px 0 8px', fontSize: '20px' }}
-          >
+          <h2 id="contact-verify-title" className="learner-account-modal__title">
             Xác thực thông tin liên hệ
           </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '13px', lineHeight: 1.6, margin: 0 }}>
+          <p className="learner-account-modal__desc">
             Để bảo vệ an toàn tài khoản, bạn cần nhập mã OTP xác thực trước khi cập nhật thông tin liên hệ mới.
           </p>
         </div>
 
-        <div
-          style={{
-            background: 'var(--surface-warm, #f8fafc)',
-            border: '1px solid var(--border-default-color, #e2e8f0)',
-            borderRadius: '12px',
-            padding: '12px 16px',
-            marginBottom: '20px',
-            fontSize: '13px',
-            display: 'grid',
-            gap: '8px',
-          }}
-        >
+        <div className="learner-account-modal__summary">
           {emailTarget && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Mail size={16} color="var(--text-muted, #64748b)" />
+            <div className="learner-account-modal__summary-row">
+              <Mail size={16} />
               <span>
                 Email mới: <strong>{emailTarget}</strong>
               </span>
             </div>
           )}
           {phoneTarget && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Phone size={16} color="var(--text-muted, #64748b)" />
+            <div className="learner-account-modal__summary-row">
+              <Phone size={16} />
               <span>
                 Số điện thoại mới: <strong>{phoneTarget}</strong>
               </span>
@@ -608,11 +562,8 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           )}
         </div>
 
-        <div style={{ marginBottom: '20px' }}>
-          <label
-            htmlFor="verify-otp-input"
-            style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '10px', textAlign: 'center' }}
-          >
+        <div className="learner-account-modal__otp">
+          <label htmlFor="verify-otp-input" className="learner-account-modal__otp-label">
             Mã OTP 6 chữ số
           </label>
           <OtpCodeInput
@@ -633,26 +584,25 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
             }
             inputRef={otpInputRef}
           />
-          <small style={{ color: 'var(--text-muted, #64748b)', display: 'block', marginTop: '8px', textAlign: 'center' }}>
+          <small className="learner-account-modal__otp-hint">
             Mã xác thực thử nghiệm: <strong>123456</strong>
           </small>
         </div>
 
         {error && (
           <p
-            className="learner-dashboard-error"
+            className="learner-dashboard-error learner-account-modal__error"
             role="alert"
-            style={{ textAlign: 'center', margin: '-10px 0 16px' }}
           >
             {error}
           </p>
         )}
 
-        <div style={{ display: 'grid', gap: '10px' }}>
+        <div className="learner-account-modal__actions">
           <Button
             type="button"
             onClick={handleVerify}
-            style={{ width: '100%', minHeight: '46px', borderRadius: '999px' }}
+            className="learner-account-modal__submit"
           >
             Xác thực & Lưu thay đổi
           </Button>
@@ -661,15 +611,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
             type="button"
             disabled={seconds > 0}
             onClick={() => setSeconds(30)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: seconds > 0 ? '#94a3b8' : '#4f46e5',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: seconds > 0 ? 'default' : 'pointer',
-              padding: '6px',
-            }}
+            className="learner-account-modal__resend"
           >
             {seconds > 0 ? `Gửi lại mã sau ${seconds}s` : 'Gửi lại mã xác thực'}
           </button>

@@ -213,7 +213,7 @@
   border: 2px solid #0d131f;
 }
 
-:root[data-theme="dark"] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+:root[data-theme="dark"] input:where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset'])),
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea {
   background-color: #111827;
@@ -1583,7 +1583,7 @@
 html[data-theme="dark"][data-theme="dark"] :is(
   select,
   textarea,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"])
+  input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]))
 ) {
   background-color: #111827;
   color: #f8fafc;
@@ -1601,9 +1601,9 @@ html[data-theme="dark"][data-theme="dark"] select optgroup {
 }
 
 /* Form controls with extra specificity from learner-stitch / learner-post-form / tutor-find / appeals / public */
-html[data-theme="dark"][data-theme="dark"] .learner-stitch :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
-html[data-theme="dark"][data-theme="dark"] .learner-post-form :is(input:not([type=checkbox]), select, textarea),
-html[data-theme="dark"][data-theme="dark"] .tutor-stitch :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+html[data-theme="dark"][data-theme="dark"] .learner-stitch :is(input:where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file'])), select, textarea),
+html[data-theme="dark"][data-theme="dark"] .learner-post-form :is(input:where(:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])), select, textarea),
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch :is(input:where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file'])), select, textarea),
 html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__address-field input,
 html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__distance-field select,
 html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__result-heading select,
@@ -1612,18 +1612,18 @@ html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar se
 html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar .search-input input,
 html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar input.stitch-price-input,
 html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-sort select,
-html[data-theme="dark"][data-theme="dark"] .appeal-form input:not([type=checkbox]),
+html[data-theme="dark"][data-theme="dark"] .appeal-form input:where(:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])),
 html[data-theme="dark"][data-theme="dark"] .appeal-form textarea,
 html[data-theme="dark"][data-theme="dark"] .appeal-form select,
 html[data-theme="dark"][data-theme="dark"] .public-page select,
-html[data-theme="dark"][data-theme="dark"] .public-page input:not([type=range]):not([type=checkbox]):not([type=radio]),
+html[data-theme="dark"][data-theme="dark"] .public-page input:where(:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file])),
 html[data-theme="dark"][data-theme="dark"] .public-page textarea,
 html[data-theme="dark"][data-theme="dark"] .help-search-box input,
-html[data-theme="dark"][data-theme="dark"] .flow-form input,
+html[data-theme="dark"][data-theme="dark"] .flow-form input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])),
 html[data-theme="dark"][data-theme="dark"] .flow-form select,
 html[data-theme="dark"][data-theme="dark"] .flow-form textarea,
 html[data-theme="dark"][data-theme="dark"] .flow-search input,
-html[data-theme="dark"][data-theme="dark"] .auth-field input,
+html[data-theme="dark"][data-theme="dark"] .auth-field input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])),
 html[data-theme="dark"][data-theme="dark"] .auth-field select,
 html[data-theme="dark"][data-theme="dark"] .lesson-detail-notes textarea,
 html[data-theme="dark"][data-theme="dark"] .tutor-notes-textarea {
@@ -2148,7 +2148,7 @@ html[data-theme="dark"][data-theme="dark"] .learner-post-preview-heading > span 
   color: #fde68a;
 }
 
-html[data-theme="dark"][data-theme="dark"] .learner-post-form label:not(.learner-post-checkbox) > span {
+html[data-theme="dark"][data-theme="dark"] .learner-post-form label:not(.learner-post-checkbox):not(.lgc-modal__checkbox-row) > span {
   color: #ff8a7a;
 }
 
@@ -2157,6 +2157,8 @@ html[data-theme="dark"][data-theme="dark"] .learner-post-actions > a,
 html[data-theme="dark"][data-theme="dark"] .learner-post-checkbox,
 html[data-theme="dark"][data-theme="dark"] .learner-post-checkbox span,
 html[data-theme="dark"][data-theme="dark"] .learner-class-page .learner-post-checkbox > span,
+html[data-theme="dark"][data-theme="dark"] .learner-class-page .lgc-modal__checkbox-row,
+html[data-theme="dark"][data-theme="dark"] .learner-class-page .lgc-modal__checkbox-row > span,
 html[data-theme="dark"][data-theme="dark"] .learner-post-preview-body li,
 html[data-theme="dark"][data-theme="dark"] .learner-post-preview-fee > span,
 html[data-theme="dark"][data-theme="dark"] .learner-post-process span,

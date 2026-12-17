@@ -5,6 +5,7 @@ import { isApiMode } from '../../api/mode.js';
 import { financialError } from '../../api/payments.js';
 import { retryOperation } from '../../api/tutor.js';
 import { attendanceAnomalyLabel } from './attendanceCopy.js';
+import './wallet-sandbox.css';
 import {
   appealAttendance,
   appealNoShow,
@@ -23,14 +24,6 @@ import {
 const decisionLabel = value => ({ verified: 'Đã xác minh', rejected: 'Không xác nhận', review_required: 'Chờ xem xét' })[value] || 'Chờ xem xét';
 const gpsOutcomeLabel = value => ({ measured: 'Đã đo GPS', timeout: 'Hết thời gian', unavailable: 'Không có tín hiệu' })[value] || value;
 const latestRevision = records => Math.max(0, ...(records || []).map(record => Number(record.revision) || 0));
-const fieldStyle = { display: 'grid', gap: 6, marginBlock: 12 };
-const panelCardStyle = {
-  padding: '12px 14px',
-  borderRadius: '14px',
-  background: 'var(--surface-warm, #fff9f5)',
-  border: '1px solid var(--coral-200, #fed7d7)',
-  marginBlock: '12px',
-};
 const adjudicationErrors = {
   400: 'Nội dung hoặc minh chứng chưa hợp lệ. Kiểm tra lý do, ảnh và hồ sơ được chọn.',
   403: 'Tài khoản chưa có quyền xem hoặc xử lý hồ sơ này.',
@@ -166,21 +159,21 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
 
   return (
     <section className="lesson-section-box" aria-label="Điểm danh, vắng mặt và phản hồi">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '0 0 8px' }}>
+      <div className="wallet-sandbox__panel-heading">
         <TNMIcon name="dispute_evidence" size={32} />
-        <h3 style={{ margin: 0 }}>Điểm danh & phản hồi vắng mặt</h3>
+        <h3>Điểm danh & phản hồi vắng mặt</h3>
       </div>
       <p>Quyết định dựa trên hồ sơ của máy chủ. Gửi phản hồi hoặc tải ảnh không tự xác nhận vắng mặt, điểm danh hay thanh toán.</p>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      {!record ? <p role="status">{error ? 'Chưa tải được hồ sơ xem xét.' : 'Đang tải hồ sơ xem xét…'}</p> : (
+      {error && <p role="alert" className="wallet-sandbox__alert">{error}</p>}
+      {message && <p role="status" className="wallet-sandbox__status">{message}</p>}
+      {!record ? <p role="status" className="wallet-sandbox__status">{error ? 'Chưa tải được hồ sơ xem xét.' : 'Đang tải hồ sơ xem xét…'}</p> : (
         <>
-          {!scopedAttendance && <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '16px 0 8px' }}>
+          {!scopedAttendance && <div className="wallet-sandbox__panel-heading">
             <TNMIcon name="finance_dispute" size={22} />
-            <h4 style={{ margin: 0 }}>Kết quả xem xét vắng mặt</h4>
+            <h4>Kết quả xem xét vắng mặt</h4>
           </div>}
           {!scopedAttendance && (!decisions.length ? <p>Chưa có quyết định xác nhận vắng mặt.</p> : (
-            <ul>
+            <ul className="wallet-sandbox__list-compact">
               {decisions.map(row => (
                 <li key={row.id}>
                   {decisionLabel(row.decision)} · Lần {row.revision}
@@ -192,45 +185,47 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
           {!scopedAttendance && appeals.length > 0 && (
             <>
               <h4>Phản hồi đã gửi</h4>
-              <ul>
+              <ul className="wallet-sandbox__list-compact">
                 {appeals.map(row => <li key={row.id}>{row.reason} · {new Date(row.createdAt).toLocaleString('vi-VN')}</li>)}
               </ul>
               <p>Phản hồi cần được quản trị viên xem xét; không tự ghi đè kết quả.</p>
             </>
           )}
           {role === 'learner' && (
-            <div style={panelCardStyle}>
-              <label style={fieldStyle}>
+            <div className="wallet-sandbox__panel-box">
+              <label className="wallet-sandbox__field">
                 Ảnh phản ánh gia sư vắng mặt
-                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy || !!uploadAttempt.current} onChange={e => setFile(e.target.files?.[0] || null)} />
+                <input className="wallet-sandbox__file" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy || !!uploadAttempt.current} onChange={e => setFile(e.target.files?.[0] || null)} />
               </label>
               <p>Chỉ gửi sau giờ kết thúc buổi học. Tối đa 5 MiB; ảnh được loại bỏ EXIF. Không cần chụp khuôn mặt hay giấy tờ.</p>
-              <Button disabled={busy || (!file && !uploadAttempt.current)} onClick={upload}>
-                {uploadAttempt.current ? 'Thử gửi lại cùng ảnh' : 'Gửi ảnh để xem xét'}
-              </Button>
+              <div className="wallet-sandbox__action-row">
+                <Button disabled={busy || (!file && !uploadAttempt.current)} onClick={upload}>
+                  {uploadAttempt.current ? 'Thử gửi lại cùng ảnh' : 'Gửi ảnh để xem xét'}
+                </Button>
+              </div>
             </div>
           )}
           {admin && !scopedAttendance && (record.noShowEvidence || []).filter(row => row.status === 'ready').map(row => (
-            <div key={row.id} style={panelCardStyle}>
-              <label>
+            <div key={row.id} className="wallet-sandbox__panel-box">
+              <label className="wallet-sandbox__check">
                 <input
                   type="checkbox"
                   checked={evidenceIds.includes(row.id)}
                   disabled={busy || (evidenceIds.length >= 5 && !evidenceIds.includes(row.id))}
                   onChange={e => setEvidenceIds(ids => e.target.checked ? [...ids, row.id] : ids.filter(id => id !== row.id))}
-                />{' '}
-                Chọn ảnh cho quyết định vắng mặt
+                />
+                <span>Chọn ảnh cho quyết định vắng mặt</span>
               </label>
-              <div style={{ marginTop: 8 }}>
+              <div className="wallet-sandbox__action-row">
                 <Button variant="secondary" disabled={busy} onClick={() => showEvidence(row.id, () => fetchNoShowEvidence(lessonId, row.id))}>
                   Xem ảnh phản ánh
                 </Button>
               </div>
               {images[row.id] && (
                 <img
+                  className="wallet-sandbox__media-img"
                   src={images[row.id]}
                   alt="Ảnh phản ánh vắng mặt được cấp quyền riêng tư"
-                  style={{ maxWidth: '100%', maxHeight: 320, objectFit: 'contain', marginTop: 8 }}
                   onError={() => {
                     setImages(previous => ({ ...previous, [row.id]: null }));
                     setError('Quyền xem ảnh đã hết hạn. Bấm xem ảnh để lấy quyền mới.');
@@ -240,10 +235,10 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
             </div>
           ))}
           {(admin || decisions.length > 0 || events.length > 0) && (
-            <form onSubmit={submit} style={panelCardStyle}>
-              <label style={fieldStyle}>
+            <form onSubmit={submit} className="wallet-sandbox__panel-box">
+              <label className="wallet-sandbox__field">
                 Hồ sơ cần {admin ? 'xem xét' : 'khiếu nại / phản hồi'}
-                <select value={selectedEvent} disabled={busy || scopedAttendance} onChange={e => { setSelectedEvent(e.target.value); setDecision(''); }}>
+                <select className="wallet-sandbox__control" value={selectedEvent} disabled={busy || scopedAttendance} onChange={e => { setSelectedEvent(e.target.value); setDecision(''); }}>
                   {!scopedAttendance && <option value="">Vắng mặt của gia sư</option>}
                   {events.filter(row => !scopedAttendance || (row.id || row.attendanceId) === attendanceEventId).map(row => (
                     <option key={row.id || row.attendanceId} value={row.id || row.attendanceId}>
@@ -252,28 +247,28 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                   ))}
                 </select>
               </label>
-              {scopedAttendance && !event && <p role="status">Sự kiện điểm danh không còn trong hồ sơ. Hãy tải lại danh sách.</p>}
+              {scopedAttendance && !event && <p role="status" className="wallet-sandbox__status">Sự kiện điểm danh không còn trong hồ sơ. Hãy tải lại danh sách.</p>}
 
               {!admin && event && (
-                <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
-                  <p style={{ margin: '0 0 6px', fontSize: '0.85rem' }}>
+                <div className="wallet-sandbox__subcard">
+                  <p>
                     <strong>Sự kiện bất biến:</strong> {event.eventType === 'check_in' ? 'Check-in' : 'Check-out'} lúc {new Date(event.recordedAt).toLocaleString('vi-VN')} · Kết quả: {decisionLabel(event.verificationResult || event.capturedResult)}
                     {event.distanceM != null ? ` · Khoảng cách: ${Number(event.distanceM).toFixed(1)} m` : ''}
                   </p>
                   {(event.anomalyFlags || []).length > 0 && (
-                    <p style={{ margin: '0 0 4px', fontSize: '0.82rem', color: 'var(--status-warning, #d97706)' }}>
+                    <p className="wallet-sandbox__warning-banner">
                       {event.anomalyFlags.map(attendanceAnomalyLabel).join(' · ')}
                     </p>
                   )}
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted, #5e6d8a)' }}>
+                  <p className="wallet-sandbox__dispute-meta">
                     Khiếu nại không cho phép chụp lại sự kiện điểm danh trùng lặp và không sửa dữ liệu ảnh gốc.
                   </p>
                 </div>
               )}
 
               {admin && event && (
-                <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
-                  <dl style={{ margin: 0 }}>
+                <div className="wallet-sandbox__subcard">
+                  <dl>
                     <dt>Thời gian máy chủ ghi nhận</dt>
                     <dd>{new Date(event.recordedAt).toLocaleString('vi-VN')}</dd>
                     <dt>GPS minh chứng</dt>
@@ -281,18 +276,18 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                     <dt>Khoảng cách được ghi nhận</dt>
                     <dd>{event.distanceM == null ? 'Chưa có kết quả' : `${event.distanceM} m`}</dd>
                   </dl>
-                  {event.anomalyFlags?.length > 0 && <p>{event.anomalyFlags.map(attendanceAnomalyLabel).join(' · ')}</p>}
+                  {event.anomalyFlags?.length > 0 && <p className="wallet-sandbox__warning-banner">{event.anomalyFlags.map(attendanceAnomalyLabel).join(' · ')}</p>}
 
                   {event.capture && (
-                    <div style={{ margin: '10px 0', padding: '10px', borderRadius: '10px', background: 'var(--surface-warm, #fff9f5)', border: '1px solid var(--coral-200, #fed7d7)' }}>
-                      <strong style={{ display: 'block', fontSize: '0.85rem', marginBottom: 6 }}>
+                    <div className="wallet-sandbox__detail-box">
+                      <strong>
                         Lịch sử phiên chụp & đo GPS ({event.capture.attemptCount}/3 lượt · {event.capture.processingStatus})
                       </strong>
-                      <p style={{ margin: '0 0 6px', fontSize: '0.78rem', color: 'var(--text-secondary, #4b5874)', overflowWrap: 'anywhere' }}>
+                      <p className="wallet-sandbox__dispute-meta">
                         Watermark v{event.capture.watermarkVersion} · Ảnh gốc SHA-256: {event.capture.originalSha256?.slice(0, 12)}… ({event.capture.originalSizeBytes} B) · Watermark SHA-256: {event.capture.watermarkSha256?.slice(0, 12)}… ({event.capture.watermarkSizeBytes} B)
                       </p>
                       {(event.capture.gpsAttempts || []).length > 0 ? (
-                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.8rem', display: 'grid', gap: 4 }}>
+                        <ul className="wallet-sandbox__list-compact">
                           {event.capture.gpsAttempts.map(attempt => (
                             <li key={attempt.attemptNumber}>
                               Lần {attempt.attemptNumber}: {gpsOutcomeLabel(attempt.outcome)}
@@ -307,7 +302,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                           ))}
                         </ul>
                       ) : (
-                        <p style={{ margin: 0, fontSize: '0.8rem' }}>Chưa có bản ghi GPS nào.</p>
+                        <p className="wallet-sandbox__dispute-meta">Chưa có bản ghi GPS nào.</p>
                       )}
                     </div>
                   )}
@@ -317,7 +312,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                   ))}
                   {(event.appeals || []).map(row => <p key={row.id}>Phản hồi: {row.reason}</p>)}
 
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                  <div className="wallet-sandbox__action-row">
                     <Button
                       type="button"
                       variant="secondary"
@@ -328,7 +323,9 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                     </Button>
                     <Button
                       type="button"
-                      variant="quiet"
+                      variant="secondary"
+                      size="sm"
+                      className="wallet-sandbox__outline-btn"
                       disabled={busy}
                       onClick={() => showEvidence(`${selectedEvent}:original`, () => fetchAttendanceEvidence(lessonId, selectedEvent, 'original'))}
                     >
@@ -337,12 +334,12 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                   </div>
 
                   {images[`${selectedEvent}:watermark`] && (
-                    <div style={{ marginTop: 10 }}>
-                      <small style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Bản đóng dấu watermark (60 giây)</small>
+                    <div>
+                      <small className="wallet-sandbox__media-caption">Bản đóng dấu watermark (60 giây)</small>
                       <img
+                        className="wallet-sandbox__media-img"
                         src={images[`${selectedEvent}:watermark`]}
                         alt="Minh chứng điểm danh có đóng dấu watermark"
-                        style={{ maxWidth: '100%', maxHeight: 320, objectFit: 'contain' }}
                         onError={() => {
                           setImages(previous => ({ ...previous, [`${selectedEvent}:watermark`]: null }));
                           setError('Quyền xem ảnh đóng dấu đã hết hạn. Bấm xem lại để lấy quyền mới.');
@@ -352,12 +349,12 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                   )}
 
                   {images[`${selectedEvent}:original`] && (
-                    <div style={{ marginTop: 10 }}>
-                      <small style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Bản ảnh gốc (60 giây)</small>
+                    <div>
+                      <small className="wallet-sandbox__media-caption">Bản ảnh gốc (60 giây)</small>
                       <img
+                        className="wallet-sandbox__media-img"
                         src={images[`${selectedEvent}:original`]}
                         alt="Minh chứng điểm danh gốc"
-                        style={{ maxWidth: '100%', maxHeight: 320, objectFit: 'contain' }}
                         onError={() => {
                           setImages(previous => ({ ...previous, [`${selectedEvent}:original`]: null }));
                           setError('Quyền xem ảnh gốc đã hết hạn. Bấm xem lại để lấy quyền mới.');
@@ -369,32 +366,36 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
               )}
 
               {admin && (
-                <label style={fieldStyle}>
+                <label className="wallet-sandbox__field">
                   Kết quả
-                  <select aria-label="Kết quả xem xét" required value={decision} disabled={busy} onChange={e => setDecision(e.target.value)}>
+                  <select className="wallet-sandbox__control" aria-label="Kết quả xem xét" required value={decision} disabled={busy} onChange={e => setDecision(e.target.value)}>
                     <option value="">Chọn sau khi xem minh chứng</option>
                     <option value="verified">{event ? 'Xác minh điểm danh' : 'Xác minh gia sư vắng mặt'}</option>
                     <option value="rejected">Không xác nhận</option>
                   </select>
                 </label>
               )}
-              <label style={fieldStyle}>
+              <label className="wallet-sandbox__field">
                 {admin ? 'Lý do quyết định' : 'Nội dung phản hồi / khiếu nại'}
-                <textarea required minLength={10} maxLength={2000} disabled={busy} value={reason} onChange={e => setReason(e.target.value)} />
+                <textarea className="wallet-sandbox__control" required minLength={10} maxLength={2000} disabled={busy} value={reason} onChange={e => setReason(e.target.value)} />
               </label>
-              <Button type="submit" disabled={busy || !canSubmit}>
-                {busy ? 'Đang gửi…' : admin ? 'Ghi nhận quyết định xem xét' : 'Gửi phản hồi để xem xét'}
-              </Button>
+              <div className="wallet-sandbox__action-row">
+                <Button type="submit" disabled={busy || !canSubmit}>
+                  {busy ? 'Đang gửi…' : admin ? 'Ghi nhận quyết định xem xét' : 'Gửi phản hồi để xem xét'}
+                </Button>
+              </div>
             </form>
           )}
           {!scopedAttendance && ['tutor', 'admin'].includes(role) && (
             <>
               <h4>Đánh giá toàn bộ lớp</h4>
-              <Button variant="secondary" disabled={busy} onClick={loadEvaluation}>
-                {admin ? 'Tính và lưu đánh giá lớp' : 'Xem đánh giá lớp'}
-              </Button>
+              <div className="wallet-sandbox__action-row">
+                <Button variant="secondary" disabled={busy} onClick={loadEvaluation}>
+                  {admin ? 'Tính và lưu đánh giá lớp' : 'Xem đánh giá lớp'}
+                </Button>
+              </div>
               {evaluation && (
-                <>
+                <div className="wallet-sandbox__subcard">
                   <p>{evaluation.teachingEnded ? 'Lớp đã kết thúc hợp lệ.' : 'Lớp chưa kết thúc; kết quả hiện tại chưa phải đánh giá cuối lớp.'}</p>
                   <dl>
                     <dt>Tổng số buổi</dt><dd>{evaluation.totalLessons}</dd>
@@ -403,7 +404,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                     <dt>Điểm tài liệu</dt><dd>{evaluation.materialsPoints} / {evaluation.materialsMaxPoints}</dd>
                     <dt>Điểm chất lượng</dt><dd>{evaluation.averageRating == null ? 'Chưa có đánh giá được duyệt' : `${Number(evaluation.averageRating).toLocaleString('vi-VN')} / 10`}</dd>
                   </dl>
-                  {evaluation.newClassAllowed === false && <p role="status">Gia sư đang bị hạn chế nhận nghĩa vụ dạy mới theo kết quả vắng mặt đã được xác minh.</p>}
+                  {evaluation.newClassAllowed === false && <p role="status" className="wallet-sandbox__status">Gia sư đang bị hạn chế nhận nghĩa vụ dạy mới theo kết quả vắng mặt đã được xác minh.</p>}
                   {evaluation.teachingEnded && (
                     <p>
                       Danh hiệu của lớp: {[
@@ -419,7 +420,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                       <p>
                         Xếp hạng đã lưu: {({ standard: 'Chưa có danh hiệu nâng cao', elite: 'Gia sư ưu tú', inspiring: 'Gia sư truyền lửa', tutor_of_the_year: 'Gia sư của năm' })[evaluation.rankProjection.rankCode] || 'Chưa xác định'} · {evaluation.rankProjection.qualifyingWeeks} tuần chuỗi.
                       </p>
-                      {evaluation.rankProjection.reconciliationRequired && <p role="status">Dữ liệu đánh giá đã thay đổi. Cần đối soát lịch sử trước khi cập nhật danh hiệu.</p>}
+                      {evaluation.rankProjection.reconciliationRequired && <p role="status" className="wallet-sandbox__status">Dữ liệu đánh giá đã thay đổi. Cần đối soát lịch sử trước khi cập nhật danh hiệu.</p>}
                       {evaluation.rankProjection.periods?.some(period => period.status === 'pending') && <p>Còn kỳ chờ đủ 4 tuần hoặc chờ tổng kết đầy đủ các lớp; chưa được cộng chuỗi.</p>}
                       {evaluation.rankProjection.annualReward?.status === 'blocked' && <p>Chưa đủ điều kiện thực hiện chi thưởng; chưa tạo giao dịch thưởng.</p>}
                     </>
@@ -428,14 +429,14 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
                   {evaluation.annualRewardPolicy?.incomePeriod === 'qualified_48_teaching_weeks' && <p>Thưởng bằng 20% thu nhập đủ điều kiện của 48 tuần giảng dạy, chỉ tính các khóa 4 tuần đã hoàn tất; khóa chưa hoàn tất không được tính. Thu nhập được chốt trước khi trao danh hiệu. Hồ sơ chờ xét vào đợt gần nhất ngày 1/1, 1/3, 1/6 hoặc 1/9; sau khi nhận thưởng cần tích lũy thêm 48 tuần giảng dạy mới.</p>}
                   {evaluation.noShowPenaltyBeneficiaryUserId && <p>Người thụ hưởng tiền phạt là học viên của lớp này. {evaluation.noShowPenaltyExactAmountMinor == null ? 'Khoản tính toán có phần lẻ, chưa được hạch toán hoặc làm tròn.' : 'Số tiền được tính chính xác từ thu nhập giảng dạy đã ghi sổ.'}</p>}
                   {(evaluation.evaluationComplete === false || evaluation.unresolvedPolicies?.length > 0) && <p>Đánh giá còn phần chưa hoàn tất. Chưa xác nhận đã chi thưởng hoặc chuyển tiền phạt.</p>}
-                </>
+                </div>
               )}
             </>
           )}
         </>
       )}
-      <div style={{ marginTop: 12 }}>
-        <Button variant="quiet" disabled={busy} onClick={() => setVersion(v => v + 1)}>Tải lại hồ sơ xem xét</Button>
+      <div className="wallet-sandbox__action-row">
+        <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={busy} onClick={() => setVersion(v => v + 1)}>Tải lại hồ sơ xem xét</Button>
       </div>
     </section>
   );

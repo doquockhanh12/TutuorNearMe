@@ -66,12 +66,12 @@ function ApiTutorVerification({ profile }) {
         </span>
       </div>
 
-      <div style={{ display: 'grid', gap: '0.4rem', fontSize: '0.84rem', marginBottom: '0.75rem' }}>
-        <p style={{ margin: 0 }}>
+      <div className="tutor-verification__meta">
+        <p>
           Trạng thái danh tính: <strong data-testid="account-identity-status">{accountStatusLabel}</strong>
           {ekyc?.verifiedAt ? ` · Xác minh lúc ${new Date(ekyc.verifiedAt).toLocaleString('vi-VN')}` : ''}
         </p>
-        <p style={{ margin: 0 }}>
+        <p>
           Phiên eKYC: <strong>{identityStatusLabel(caseStatus)}</strong> · Hồ sơ Tutor:{' '}
           <strong>{MODERATION_LABELS[profile?.moderationStatus] || profile?.moderationStatus || 'Chưa có thông tin'}</strong>
         </p>
@@ -89,7 +89,7 @@ function ApiTutorVerification({ profile }) {
             <span>
               2. Đọc chip NFC độc lập
               {session.chipChecks && (
-                <small style={{ display: 'block', color: 'var(--on-surface-variant)' }}>
+                <small className="tutor-ekyc-step__sub">
                   PA: {CHIP_CHECK_LABELS[session.chipChecks.pa] || session.chipChecks.pa} · AA: {CHIP_CHECK_LABELS[session.chipChecks.aa] || session.chipChecks.aa} · CA: {CHIP_CHECK_LABELS[session.chipChecks.ca] || session.chipChecks.ca}
                 </small>
               )}
@@ -105,23 +105,23 @@ function ApiTutorVerification({ profile }) {
             </span>
           </div>
           {session.expiresAt && (
-            <small style={{ color: 'var(--on-surface-variant)', fontSize: '0.76rem' }}>
+            <small className="tutor-ekyc-expiry">
               Hạn phiên hiện tại: {new Date(session.expiresAt).toLocaleString('vi-VN')}
             </small>
           )}
         </div>
       )}
 
-      <p style={{ fontSize: '0.8rem', color: 'var(--on-surface-variant)', margin: '0 0 0.9rem' }}>
+      <p className="tutor-verification__note">
         Dùng ứng dụng di động TutorNearMe để xác minh danh tính. Trạng thái trên Web được lấy từ máy chủ.
       </p>
 
       {error && (
-        <p role="alert" style={{ color: 'var(--error)', fontSize: '0.84rem', fontWeight: 600, margin: '0 0 0.75rem' }}>
+        <p role="alert" style={{ color: 'var(--error)', fontSize: '0.84rem', fontWeight: 600, margin: 0 }}>
           {error}
         </p>
       )}
-      <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+      <div className="tutor-verification__actions">
         <button
           type="button"
           className="tutor-stitch-btn tutor-stitch-btn--secondary"
@@ -183,11 +183,11 @@ export default function TutorVerification() {
           </div>
         </div>
       </div>
-      <p style={{ fontSize: '0.82rem', color: 'var(--on-surface-variant)', margin: '0 0 1rem' }}>
+      <p className="tutor-verification__note">
         Hai mặt thẻ được lưu trong trình duyệt này để Admin xét duyệt demo. Không phải dịch vụ xác minh danh tính thật.
       </p>
 
-      <div className="tutor-verification__images" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+      <div className="tutor-verification__images">
         {[
           ['front', 'trước'],
           ['back', 'sau'],
@@ -196,35 +196,22 @@ export default function TutorVerification() {
           return (
             <label
               key={side}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-                fontSize: '0.85rem',
-                fontWeight: 700,
-                color: 'var(--on-surface)',
-                background: 'var(--surface-container-low)',
-                padding: '1rem',
-                borderRadius: 'var(--radius-md)',
-                border: '1px dashed var(--surface-container-high)',
-                cursor: 'pointer',
-              }}
+              className="tutor-verification__upload-card"
             >
-              Ảnh mặt {label} thẻ sinh viên
+              <span>Ảnh mặt {label} thẻ sinh viên</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(event) => select(side, event.target.files[0])}
-                style={{ fontSize: '0.8rem' }}
               />
               {document && (
-                <div style={{ marginTop: '0.5rem', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid var(--surface-container-high)' }}>
+                <div className="tutor-verification__preview">
                   <img
                     src={document.dataUrl}
                     alt={`Mặt ${label} thẻ sinh viên`}
-                    style={{ width: '100%', maxHeight: '140px', objectFit: 'contain', background: '#000000', display: 'block' }}
+                    className="tutor-verification__preview-img"
                   />
-                  <small style={{ display: 'block', padding: '0.35rem 0.5rem', fontSize: '0.75rem', color: 'var(--on-surface-variant)', background: 'var(--surface-bright, #ffffff)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <small className="tutor-verification__preview-name">
                     {document.name}
                   </small>
                 </div>

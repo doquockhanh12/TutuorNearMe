@@ -287,7 +287,26 @@
   font-weight: 800;
 }
 
-.flow-form input,
+.flow-form label:where(:has(> input[type="checkbox"]), :has(> input[type="radio"])) {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flow-form :where(input[type="checkbox"], input[type="radio"]):not(.sr-only) {
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 2px 0 0;
+  flex: 0 0 18px;
+  accent-color: var(--brand-primary);
+}
+
+.flow-form input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"])),
 .flow-form select,
 .flow-form textarea,
 .flow-search input {

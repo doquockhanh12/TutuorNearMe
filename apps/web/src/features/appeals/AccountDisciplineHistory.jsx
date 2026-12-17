@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../api/client.js';
+import Button from '../../components/Button.jsx';
 
 const restrictionLabels = {
   cannot_accept_classes: 'Hạn chế nhận lớp',
@@ -34,30 +35,36 @@ export default function AccountDisciplineHistory() {
   }, [attempt]);
 
   return (
-    <section className="appeal-form" aria-labelledby="account-discipline-heading">
+    <section className="appeal-form appeal-discipline-panel" aria-labelledby="account-discipline-heading">
       <h2 id="account-discipline-heading">Lịch sử vi phạm</h2>
       {!history ? <p role="status">Đang tải lịch sử vi phạm…</p> : history.error ? (
-        <>
-          <p role="alert" className="appeal-error">{history.error}</p>
-          <button type="button" onClick={() => { setHistory(null); setAttempt(value => value + 1); }}>Tải lại</button>
-        </>
+        <div className="appeal-error appeal-error-row" role="alert">
+          <span>{history.error}</span>
+          <Button type="button" size="sm" variant="secondary" onClick={() => { setHistory(null); setAttempt(value => value + 1); }}>
+            Tải lại
+          </Button>
+        </div>
       ) : history.restrictions.length || history.warnings.length ? (
-        <ul>
+        <ul className="appeal-discipline-list">
           {history.restrictions.map(({ id, type, reason, startsAt, endsAt, liftedAt }) => (
-            <li key={id}>
-              <strong>{restrictionLabels[type] || 'Hạn chế tài khoản'}</strong>
-              <p>{reason}</p>
-              <time dateTime={startsAt}>{formatWhen(startsAt)}</time>
-              {liftedAt ? <p>Đã gỡ hạn chế vào {formatWhen(liftedAt)}.</p> :
-                endsAt && <p>Thời hạn đến {formatWhen(endsAt)}.</p>}
+            <li key={id} className="appeal-discipline-item">
+              <div className="appeal-discipline-item__head">
+                <strong>{restrictionLabels[type] || 'Hạn chế tài khoản'}</strong>
+                <time className="appeal-discipline-meta" dateTime={startsAt}>{formatWhen(startsAt)}</time>
+              </div>
+              <p className="appeal-prose appeal-prose--flush">{reason}</p>
+              {liftedAt ? <p className="appeal-discipline-meta">Đã gỡ hạn chế vào {formatWhen(liftedAt)}.</p> :
+                endsAt && <p className="appeal-discipline-meta">Thời hạn đến {formatWhen(endsAt)}.</p>}
             </li>
           ))}
           {history.warnings.map(({ id, reason, issuedAt, revokedAt }) => (
-            <li key={id}>
-              <strong>Cảnh cáo</strong>
-              <p>{reason}</p>
-              <time dateTime={issuedAt}>{formatWhen(issuedAt)}</time>
-              {revokedAt && <p>Đã thu hồi cảnh cáo vào {formatWhen(revokedAt)}.</p>}
+            <li key={id} className="appeal-discipline-item">
+              <div className="appeal-discipline-item__head">
+                <strong>Cảnh cáo</strong>
+                <time className="appeal-discipline-meta" dateTime={issuedAt}>{formatWhen(issuedAt)}</time>
+              </div>
+              <p className="appeal-prose appeal-prose--flush">{reason}</p>
+              {revokedAt && <p className="appeal-discipline-meta">Đã thu hồi cảnh cáo vào {formatWhen(revokedAt)}.</p>}
             </li>
           ))}
         </ul>

@@ -173,7 +173,7 @@ export default function AppealForm({
       </div>
 
       {!response && initialTargetId && (
-        <div className="appeal-notice" role="status" data-testid="appeal-target-context" style={{ marginBottom: '16px' }}>
+        <div className="appeal-notice appeal-notice--context" role="status" data-testid="appeal-target-context">
           <div>
             <strong>Đối tượng liên quan:</strong>{' '}
             <span>

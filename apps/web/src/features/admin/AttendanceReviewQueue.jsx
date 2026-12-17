@@ -36,11 +36,13 @@ export default function AttendanceReviewQueue() {
     {loading && <p role="status">Đang tải danh sách điểm danh…</p>}
     {error && <p role="alert">{error} <Button type="button" variant="secondary" onClick={refresh}>Thử lại</Button></p>}
     {result && !result.data.length && <p>Không có điểm danh đang chờ xem xét.</p>}
-    {result && result.data.length > 0 && <ul>
-      {result.data.map(row => <li key={row.eventId}>
-        <strong>{row.title}</strong>{' · '}{row.eventType === 'check_in' ? 'Check-in' : 'Check-out'}{' · '}
-        {new Date(row.recordedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}{' '}
-        <Button type="button" variant="secondary" onClick={() => setSelected(row)}>Mở hồ sơ</Button>
+    {result && result.data.length > 0 && <ul className="admin-attendance-list">
+      {result.data.map(row => <li key={row.eventId} className="admin-attendance-list__item">
+        <span>
+          <strong>{row.title}</strong>{' · '}{row.eventType === 'check_in' ? 'Check-in' : 'Check-out'}{' · '}
+          {new Date(row.recordedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+        </span>
+        <Button type="button" size="sm" variant="secondary" onClick={() => setSelected(row)}>Mở hồ sơ</Button>
       </li>)}
     </ul>}
     {result && <ApiPagination meta={result.meta} onPageChange={next => { setSelected(null); setPage(next); }} label="Phân trang điểm danh" disabled={loading} />}

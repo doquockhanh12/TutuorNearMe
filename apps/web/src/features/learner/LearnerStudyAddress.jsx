@@ -6,8 +6,8 @@ export default function LearnerStudyAddress() {
   const address = learnerProfile?.user_addresses?.find(row => row.id === learnerProfile.default_address_id);
 
   return address ? (
-    <p>Địa chỉ học mặc định <strong>{address.address_line}</strong></p>
+    <p className="learner-study-address">Địa chỉ học mặc định <strong>{address.address_line}</strong></p>
   ) : (
-    <p><Link to="/learner/profile">Thêm địa chỉ học trong hồ sơ</Link> để chọn học tại nhà.</p>
+    <p className="learner-study-address"><Link to="/learner/profile">Thêm địa chỉ học trong hồ sơ</Link> để chọn học tại nhà.</p>
   );
 }

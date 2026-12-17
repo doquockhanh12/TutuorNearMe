@@ -22,6 +22,7 @@ import AttendanceCapture from './AttendanceCapture.jsx';
 import LessonAdjudicationPanel from './LessonAdjudicationPanel.jsx';
 import LessonRatingPanel from './LessonRatingPanel.jsx';
 import { attendanceAnomalyLabel } from './attendanceCopy.js';
+import './wallet-sandbox.css';
 
 const labels = {
   scheduled: 'Chưa có thông tin về thời hạn phản hồi',
@@ -205,32 +206,12 @@ async function readAttendanceGroup(lessonId, completion, signal) {
   return { group, attendance: { ...completion.attendance, events: [...checkIn.events, ...checkOut.events] } };
 }
 
-const disputeCardStyle = {
-  marginTop: 12,
-  padding: '12px 16px',
-  borderRadius: '12px',
-  border: '1px solid var(--border-default-color, #e8e4dc)',
-  background: 'var(--surface-warm, #fff9f5)',
-  display: 'grid',
-  gap: 12,
-};
-
-const fieldStyle = {
-  display: 'grid',
-  gap: 8,
-};
-
-const controlStyle = {
-  width: '100%',
-  maxWidth: '100%',
-  boxSizing: 'border-box',
-};
-
 function DisputePhotoUpload({ busy, label, onSelect }) {
   return (
-    <label style={fieldStyle}>
+    <label className="wallet-sandbox__field">
       {label}
       <input
+        className="wallet-sandbox__file"
         type="file"
         accept="image/png,image/jpeg,image/webp"
         disabled={busy}
@@ -247,10 +228,10 @@ function DisputePhotoUpload({ busy, label, onSelect }) {
 function DisputeEvidenceCheckboxes({ items, selectedIds, busy, onToggle, legend }) {
   if (!items.length) return null;
   return (
-    <fieldset style={{ display: 'grid', gap: 8, margin: 0 }}>
+    <fieldset className="wallet-sandbox__evidence-fieldset">
       <legend>{legend}</legend>
       {items.map((item, idx) => (
-        <label key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <label key={item.id} className="wallet-sandbox__check">
           <input
             type="checkbox"
             disabled={busy || (selectedIds.length >= 10 && !selectedIds.includes(item.id))}
@@ -704,26 +685,26 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
   return (
     <>
       <section className="lesson-section-box" aria-label="Xác nhận hoàn thành và minh chứng">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '0 0 12px' }}>
+        <div className="wallet-sandbox__panel-heading">
           <TNMIcon name="completion_review" size={32} confirmed={true} />
-          <h3 style={{ margin: 0 }}>Xác nhận hoàn thành &amp; minh chứng</h3>
+          <h3>Xác nhận hoàn thành &amp; minh chứng</h3>
         </div>
-        {error && <p role="alert">{error}</p>}
-        {disputeNotice && <p role="status">{disputeNotice}</p>}
+        {error && <p role="alert" className="wallet-sandbox__alert">{error}</p>}
+        {disputeNotice && <p role="status" className="wallet-sandbox__status">{disputeNotice}</p>}
         {!data ? (
-          <p role="status">{error ? 'Chưa tải được trạng thái. Bạn có thể bấm tải lại bên dưới.' : 'Đang tải trạng thái xác nhận…'}</p>
+          <p role="status" className="wallet-sandbox__status">{error ? 'Chưa tải được trạng thái. Bạn có thể bấm tải lại bên dưới.' : 'Đang tải trạng thái xác nhận…'}</p>
         ) : (
           <>
-            <p role="status">{completionStatus}</p>
+            <p role="status" className="wallet-sandbox__status">{completionStatus}</p>
             {!outcome && data.status === 'scheduled' && hasValidCompletionWindow && (
               <p>Thời gian xác nhận: {formatViDateTime(completionWindow.opensAt)} – {formatViDateTime(completionWindow.deadlineAt)} (giờ Việt Nam).</p>
             )}
 
-            {attendanceState?.error && <p role="status">{attendanceState.error}</p>}
+            {attendanceState?.error && <p role="status" className="wallet-sandbox__status">{attendanceState.error}</p>}
             {['in_person', 'online'].includes(attendanceState?.attendance?.format) && (
               <>
                 <h4>Điểm danh buổi học</h4>
-                <ul>
+                <ul className="wallet-sandbox__list-compact">
                   {(attendanceState.attendance.events || []).map(event => (
                     <li key={event.attendanceId}>
                       {event.eventType === 'check_in' ? 'Check-in' : 'Check-out'} · {new Date(event.recordedAt).toLocaleString('vi-VN')} · {attendanceStatusLabel[event.verificationResult] || 'Chờ xem xét'}
@@ -752,7 +733,7 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
 
             {data.escrow && (
-              <p style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <p className="wallet-sandbox__escrow-line">
                 <TNMIcon name="escrow_held" size={20} />
                 <span>Escrow: {financialMoney(data.escrow.amount_minor)}</span> · {escrowStatusLabel[data.escrow.status] || 'Đang cập nhật'}
               </p>
@@ -761,32 +742,32 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             {data.report && (
               <>
                 <h4>Báo cáo Tutor</h4>
-                <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{data.report}</p>
+                <p className="wallet-sandbox__prewrap">{data.report}</p>
               </>
             )}
 
-            <ul>
+            <ul className="wallet-sandbox__evidence-list">
               {Array.from(readyEvidence.values(), e => {
                 const isAttendance = e.purpose === 'attendance' && !adminDisputeId;
                 const defaultKey = isAttendance ? `${e.id}:watermark` : e.id;
                 const originalKey = `${e.id}:original`;
                 return (
-                  <li key={e.id} style={{ marginBottom: 8 }}>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <li key={e.id}>
+                    <div className="wallet-sandbox__action-row">
                       <Button variant="secondary" onClick={() => showImage(e.id, isAttendance ? 'watermark' : undefined, e.lessonId)}>
                         {isAttendance ? `Xem ảnh điểm danh đóng dấu ${e.id.slice(0, 8)}` : `Xem ảnh minh chứng ${e.id.slice(0, 8)}`}
                       </Button>
                       {isAttendance && (
-                        <Button variant="quiet" onClick={() => showImage(e.id, 'original', e.lessonId)}>
+                        <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" onClick={() => showImage(e.id, 'original', e.lessonId)}>
                           Xem ảnh gốc {e.id.slice(0, 8)}
                         </Button>
                       )}
                     </div>
                     {images[defaultKey] && (
                       <img
+                        className="wallet-sandbox__media-img"
                         src={images[defaultKey]}
                         alt={isAttendance ? 'Minh chứng điểm danh có đóng dấu' : 'Minh chứng kết quả buổi học'}
-                        style={{ maxWidth: '100%', maxHeight: 360, objectFit: 'contain', marginTop: 8 }}
                         onError={() => {
                           setImages(p => ({ ...p, [defaultKey]: null }));
                           setError('Quyền xem ảnh đã hết hạn. Bấm xem ảnh để lấy quyền mới.');
@@ -795,9 +776,9 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                     )}
                     {isAttendance && images[originalKey] && (
                       <img
+                        className="wallet-sandbox__media-img"
                         src={images[originalKey]}
                         alt="Minh chứng điểm danh gốc"
-                        style={{ maxWidth: '100%', maxHeight: 360, objectFit: 'contain', marginTop: 8 }}
                         onError={() => {
                           setImages(p => ({ ...p, [originalKey]: null }));
                           setError('Quyền xem ảnh gốc đã hết hạn. Bấm xem ảnh để lấy quyền mới.');
@@ -810,80 +791,92 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             </ul>
 
             {role === 'tutor' && data.status === 'scheduled' && (
-              <form onSubmit={e => {
-                e.preventDefault();
-                mutate('completion-submit', {
-                  report,
-                  evidenceIds: readyCompletionEvidence.slice(0, 5).map(item => item.id),
-                });
-              }}>
-                <label style={fieldStyle}>
+              <form
+                className="wallet-sandbox__form-stack"
+                onSubmit={e => {
+                  e.preventDefault();
+                  mutate('completion-submit', {
+                    report,
+                    evidenceIds: readyCompletionEvidence.slice(0, 5).map(item => item.id),
+                  });
+                }}
+              >
+                <label className="wallet-sandbox__field">
                   Báo cáo kết quả buổi học
-                  <textarea style={controlStyle} required minLength={20} maxLength={5000} disabled={busy} value={report} onChange={e => setReport(e.target.value)} />
+                  <textarea className="wallet-sandbox__control" required minLength={20} maxLength={5000} disabled={busy} value={report} onChange={e => setReport(e.target.value)} />
                 </label>
-                <label style={fieldStyle}>
+                <label className="wallet-sandbox__field">
                   Ảnh minh chứng cuối buổi
-                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => {
+                  <input className="wallet-sandbox__file" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => {
                     const nextFile = e.target.files?.[0];
                     e.target.value = '';
                     void upload(nextFile);
                   }} />
                 </label>
                 <p>Ít nhất 1, tối đa 5 ảnh. Không yêu cầu ảnh khuôn mặt hoặc giấy tờ cá nhân. Thời gian nhận ảnh do máy chủ ghi nhận; không xác nhận giờ chụp bằng EXIF.</p>
-                <Button type="submit" disabled={busy || !readyCompletionEvidence.length}>
-                  Gửi Learner xác nhận
-                </Button>
+                <div className="wallet-sandbox__action-row">
+                  <Button type="submit" disabled={busy || !readyCompletionEvidence.length}>
+                    Gửi Learner xác nhận
+                  </Button>
+                </div>
               </form>
             )}
 
             {canConfirm && (
-              <form onSubmit={e => {
-                e.preventDefault();
-                if (confirmed && attendanceAnswered && assessment.trim().length >= 10) submitTeachingReview('approve');
-              }}>
-                <label style={fieldStyle}>
+              <form
+                className="wallet-sandbox__form-stack"
+                onSubmit={e => {
+                  e.preventDefault();
+                  if (confirmed && attendanceAnswered && assessment.trim().length >= 10) submitTeachingReview('approve');
+                }}
+              >
+                <label className="wallet-sandbox__field">
                   Đánh giá việc hoàn thành
-                  <textarea style={controlStyle} required minLength={10} maxLength={2000} disabled={busy} value={assessment} onChange={e => setAssessment(e.target.value)} />
+                  <textarea className="wallet-sandbox__control" required minLength={10} maxLength={2000} disabled={busy} value={assessment} onChange={e => setAssessment(e.target.value)} />
                 </label>
-                <label style={{ display: 'grid', gap: '4px' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <label className="wallet-sandbox__field">
+                  <span className="wallet-sandbox__field-icon-label">
                     <TNMIcon name="lesson_rating" size={18} /> Điểm chất lượng (không bắt buộc)
                   </span>
-                  <select style={controlStyle} disabled={busy} value={rating} onChange={e => setRating(e.target.value)}>
+                  <select className="wallet-sandbox__control" disabled={busy} value={rating} onChange={e => setRating(e.target.value)}>
                     <option value="">Chưa chấm điểm</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => <option key={n} value={n}>{n} / 10</option>)}
                   </select>
                 </label>
-                <label>
+                <label className="wallet-sandbox__check">
                   <input type="checkbox" disabled={busy} checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
-                  {completionWindow ? 'Tôi xác nhận buổi học đã hoàn thành.' : 'Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.'}
+                  <span>{completionWindow ? 'Tôi xác nhận buổi học đã hoàn thành.' : 'Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.'}</span>
                 </label>
                 {attendanceRequired && [
                   ['Gia sư có đi dạy đúng giờ không?', 'punctual', punctual, setPunctual],
                   ['Gia sư có dạy đủ thời lượng buổi học không?', 'full-duration', fullDuration, setFullDuration],
                 ].map(([question, name, value, setValue]) => (
-                  <fieldset key={name}>
+                  <fieldset key={name} className="wallet-sandbox__radio-group">
                     <legend>{question}</legend>
-                    {[['yes', 'Có'], ['no', 'Không']].map(([answer, label]) => (
-                      <label key={answer}>
-                        <input type="radio" disabled={busy} name={`${lessonId}-${name}`} value={answer} checked={value === answer} onChange={() => setValue(answer)} />
-                        {label}
-                      </label>
-                    ))}
+                    <div className="wallet-sandbox__radio-options">
+                      {[['yes', 'Có'], ['no', 'Không']].map(([answer, label]) => (
+                        <label key={answer} className="wallet-sandbox__radio">
+                          <input type="radio" disabled={busy} name={`${lessonId}-${name}`} value={answer} checked={value === answer} onChange={() => setValue(answer)} />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
                   </fieldset>
                 ))}
-                <Button type="submit" disabled={busy || !confirmed || !attendanceAnswered || assessment.trim().length < 10}>
-                  Xác nhận hoàn thành
-                </Button>
-                <Button type="button" variant="secondary" disabled={busy || assessment.trim().length < 10}
-                  onClick={() => submitTeachingReview(completionWindow ? 'decline' : 'dispute')}>
-                  {completionWindow ? 'Xác nhận chưa hoàn thành' : 'Phản đối · Khóa escrow'}
-                </Button>
+                <div className="wallet-sandbox__action-row">
+                  <Button type="submit" disabled={busy || !confirmed || !attendanceAnswered || assessment.trim().length < 10}>
+                    Xác nhận hoàn thành
+                  </Button>
+                  <Button type="button" variant="secondary" disabled={busy || assessment.trim().length < 10}
+                    onClick={() => submitTeachingReview(completionWindow ? 'decline' : 'dispute')}>
+                    {completionWindow ? 'Xác nhận chưa hoàn thành' : 'Phản đối · Khóa escrow'}
+                  </Button>
+                </div>
               </form>
             )}
 
             {displayedAssessment?.assessment && (
-              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              <p className="wallet-sandbox__prewrap">
                 Đánh giá hoàn thành: {displayedAssessment.assessment}{displayedAssessment.rating ? ` · ${displayedAssessment.rating} / 10` : ''}
               </p>
             )}
@@ -902,20 +895,20 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
 
             {(hasExistingDispute || canDispute) && (
-              <div style={disputeCardStyle} aria-label="Tranh chấp và khiếu nại buổi học">
+              <div className="wallet-sandbox__dispute-card" aria-label="Tranh chấp và khiếu nại buổi học">
                 {hasExistingDispute && (
                   <>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <div className="wallet-sandbox__dispute-head">
                       <div>
                         <strong>Trạng thái tranh chấp: {canonicalStatusCopy || legacyDisputeStatusCopy}</strong>
                         {canonical?.queuedAt && (
-                          <span style={{ display: 'block', fontSize: '0.85rem' }}>
+                          <span className="wallet-sandbox__dispute-meta">
                             Tiếp nhận lúc: {formatViDateTime(canonical.queuedAt)}
                           </span>
                         )}
                       </div>
                       {isParticipant && !adminDisputeId && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        <div className="wallet-sandbox__action-row">
                           <Button
                             type="button"
                             size="sm"
@@ -937,7 +930,8 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                             <Button
                               type="button"
                               size="sm"
-                              variant="quiet"
+                              variant="secondary"
+                              className="wallet-sandbox__outline-btn"
                               disabled={busy || disputeLoading}
                               onClick={() => void readDisputeState({ openPanel: true })}
                             >
@@ -948,39 +942,39 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                       )}
                     </div>
 
-                    {disputeLoading && <p role="status" style={{ margin: 0 }}>Đang tải chi tiết hồ sơ tranh chấp…</p>}
+                    {disputeLoading && <p role="status" className="wallet-sandbox__status">Đang tải chi tiết hồ sơ tranh chấp…</p>}
 
                     {(disputeDetailOpen || adminDisputeId) && (
-                      <div id={disputeDetailId} style={{ display: 'grid', gap: 8 }}>
+                      <div id={disputeDetailId} className="wallet-sandbox__dispute-detail">
                         {(canonical?.initialReason || data.dispute?.reason) && (
-                          <p style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                          <p className="wallet-sandbox__prewrap">
                             <strong>Nội dung khiếu nại ban đầu:</strong> {canonical?.initialReason || data.dispute?.reason}
                           </p>
                         )}
                         {canonical?.reviewDeadlineAt && (
-                          <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                          <p>
                             <strong>Hạn xem xét dự kiến:</strong> {formatViDateTime(canonical.reviewDeadlineAt)}
                           </p>
                         )}
                         {canonical?.reopenedAt && (
-                          <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                          <p>
                             <strong>Đã mở xem xét lại lúc:</strong> {formatViDateTime(canonical.reopenedAt)}
                           </p>
                         )}
                         {canonical?.closedAt && (
-                          <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                          <p>
                             <strong>Đã đóng hồ sơ lúc:</strong> {formatViDateTime(canonical.closedAt)}
                           </p>
                         )}
                         {canonical?.responses?.length > 0 && (
-                          <div style={{ display: 'grid', gap: 8 }}>
+                          <div className="wallet-sandbox__dispute-detail">
                             <strong>Giải trình đã ghi nhận ({canonical.responses.length})</strong>
-                            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
+                            <ul className="wallet-sandbox__list-compact">
                               {canonical.responses.map((item, index) => (
-                                <li key={item.id || index} style={{ overflowWrap: 'anywhere' }}>
+                                <li key={item.id || index}>
                                   <span>{item.reason || item.content || 'Đã ghi nhận giải trình'}</span>
                                   {(item.createdAt || item.submittedAt) && (
-                                    <small style={{ display: 'block' }}>
+                                    <small className="wallet-sandbox__dispute-meta">
                                       {formatViDateTime(item.createdAt || item.submittedAt)}
                                     </small>
                                   )}
@@ -990,7 +984,7 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                           </div>
                         )}
                         {canonical?.hasPublishedDecision && (
-                          <p style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                          <p className="wallet-sandbox__prewrap">
                             <strong>Phán quyết hiện hành:</strong>{' '}
                             {decisionOutcomeLabels[canonical.decisionOutcome] || 'Đã công bố kết quả'}
                             {canonical.decisionReason ? ` — ${canonical.decisionReason}` : ''}
@@ -1011,13 +1005,13 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                 )}
 
                 {!completionWindow && role === 'tutor' && data.status === 'disputed' && (
-                  <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                  <p>
                     Hồ sơ đang được Admin đối soát từ báo cáo và minh chứng đã nộp.
                   </p>
                 )}
 
                 {canDispute && (
-                  <form onSubmit={submitOpenDispute} style={{ display: 'grid', gap: 12 }}>
+                  <form onSubmit={submitOpenDispute} className="wallet-sandbox__form-stack">
                     {canUploadDisputePhoto && (
                       <DisputePhotoUpload
                         busy={busy}
@@ -1034,10 +1028,10 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                         legend="Minh chứng buổi học đính kèm (tối đa 10 ảnh)"
                       />
                     )}
-                    <label style={fieldStyle}>
+                    <label className="wallet-sandbox__field">
                       {completionWindow ? 'Lý do tranh chấp / khiếu nại buổi học' : 'Lý do tranh chấp trong thời hạn 24 giờ'}
                       <textarea
-                        style={controlStyle}
+                        className="wallet-sandbox__control"
                         required
                         minLength={10}
                         maxLength={2000}
@@ -1046,24 +1040,26 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                         onChange={e => setDisputeReason(e.target.value)}
                       />
                     </label>
-                    <Button type="submit" disabled={busy || disputeReason.trim().length < 10}>
-                      Mở tranh chấp · Khóa escrow
-                    </Button>
+                    <div className="wallet-sandbox__action-row">
+                      <Button type="submit" disabled={busy || disputeReason.trim().length < 10}>
+                        Mở tranh chấp · Khóa escrow
+                      </Button>
+                    </div>
                   </form>
                 )}
 
                 {canCanonicalMutate && (
                   canonical.revision === null ? (
-                    <p role="status" style={{ margin: 0 }}>
+                    <p role="status" className="wallet-sandbox__status">
                       Chưa có phiên bản hồ sơ tranh chấp hiện tại. Hãy bấm tải lại chi tiết tranh chấp trước khi gửi phản hồi.
                     </p>
                   ) : (
-                    <form onSubmit={submitCanonicalResponse} style={{ display: 'grid', gap: 12 }}>
+                    <form onSubmit={submitCanonicalResponse} className="wallet-sandbox__form-stack">
                       {canCanonicalRespond && canCanonicalReconsider && (
-                        <label style={fieldStyle}>
+                        <label className="wallet-sandbox__field">
                           Hình thức gửi
                           <select
-                            style={controlStyle}
+                            className="wallet-sandbox__control"
                             disabled={busy}
                             value={disputeResponseAction}
                             onChange={e => setDisputeResponseAction(e.target.value)}
@@ -1087,10 +1083,10 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                         onToggle={toggleEvidenceId}
                         legend="Chọn minh chứng đính kèm (tối đa 10 ảnh)"
                       />
-                      <label style={fieldStyle}>
+                      <label className="wallet-sandbox__field">
                         {effectiveResponseAction === 'reconsider' ? 'Lý do yêu cầu xem xét lại' : 'Nội dung giải trình bổ sung'}
                         <textarea
-                          style={controlStyle}
+                          className="wallet-sandbox__control"
                           required
                           minLength={10}
                           maxLength={2000}
@@ -1099,9 +1095,11 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
                           onChange={e => setDisputeResponseReason(e.target.value)}
                         />
                       </label>
-                      <Button type="submit" disabled={busy || disputeResponseReason.trim().length < 10}>
-                        {effectiveResponseAction === 'reconsider' ? 'Gửi yêu cầu xem xét lại' : 'Gửi giải trình bổ sung'}
-                      </Button>
+                      <div className="wallet-sandbox__action-row">
+                        <Button type="submit" disabled={busy || disputeResponseReason.trim().length < 10}>
+                          {effectiveResponseAction === 'reconsider' ? 'Gửi yêu cầu xem xét lại' : 'Gửi giải trình bổ sung'}
+                        </Button>
+                      </div>
                     </form>
                   )
                 )}
@@ -1109,7 +1107,7 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
 
             {data.dispute?.decision && (
-              <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              <p className="wallet-sandbox__prewrap">
                 Quyết định Admin: {decisionOutcomeLabels[data.dispute.decision.outcome] || 'Đã có kết quả'} — {data.dispute.decision.reason}
               </p>
             )}
@@ -1119,7 +1117,9 @@ export default function LessonCompletionPanel({ lessonId, role = 'learner', admi
             )}
           </>
         )}
-        <Button variant="quiet" disabled={busy} onClick={() => setVersion(v => v + 1)}>Tải lại xác nhận</Button>
+        <div className="wallet-sandbox__action-row">
+          <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={busy} onClick={() => setVersion(v => v + 1)}>Tải lại xác nhận</Button>
+        </div>
       </section>
       <LessonAdjudicationPanel
         key={lessonId}

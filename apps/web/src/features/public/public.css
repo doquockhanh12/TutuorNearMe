@@ -361,6 +361,13 @@
   transform: translateY(0);
 }
 
+.public-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .public-btn--yellow {
   background: #feda75;
   color: #18213b;
@@ -724,24 +731,81 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+.public-catalog__fields .public-btn,
+.public-catalog__school-form .public-btn {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
 .public-catalog__details {
   margin-top: 24px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.public-catalog__details h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.public-catalog__details .public-catalog__school-form {
+  margin-top: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: none;
+  background: #f8fafc;
+}
+
+.public-catalog__status {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #64748b;
 }
 
 .public-catalog__details ul {
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
-  padding-left: 22px;
+  gap: 10px;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.public-catalog__details ul.public-catalog__schools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.public-catalog__details li {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.public-catalog__details ul.public-catalog__schools li {
+  border-radius: 12px;
+  padding: 10px 14px;
 }
 
 .public-catalog__pagination {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  margin-top: 16px;
 }
 
 .public-page select,
-.public-page input:not([type=range]),
+.public-page input:where(:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset])),
 .public-page textarea {
   width: 100%;
   min-height: 48px;
@@ -756,7 +820,7 @@
 }
 
 .public-page select:focus,
-.public-page input:not([type=range]):focus,
+.public-page input:where(:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset])):focus,
 .public-page textarea:focus {
   outline: none;
   border-color: var(--brand-primary);
@@ -3641,6 +3705,12 @@
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
 }
 
+.public-availability--matrix-card > h3 {
+  margin: 0 0 18px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
 .public-availability__head {
   display: flex;
   justify-content: space-between;
@@ -4352,8 +4422,20 @@
   }
   .public-finder__fields,
   .public-finder__fields--four,
+  .public-catalog__fields,
+  .public-catalog__school-form,
   .public-tutor-setup__fields,
   .public-tutor-setup__fields--enhanced {
+    grid-template-columns: 1fr;
+  }
+  .public-catalog__fields .public-btn,
+  .public-catalog__school-form .public-btn {
+    width: 100%;
+  }
+  .public-catalog__details {
+    padding: 18px 16px;
+  }
+  .public-catalog__details ul.public-catalog__schools {
     grid-template-columns: 1fr;
   }
   .public-tutor-setup__fields--enhanced {

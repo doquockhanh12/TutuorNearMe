@@ -5,6 +5,7 @@ import { tutorTransactionLabel } from '../../api/tutor.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import './wallet-sandbox.css';
 
 const CLASS_SETTLEMENT_TYPES = new Set(['class_settlement', 'class_financial_closeout', 'class']);
 
@@ -140,33 +141,21 @@ export default function TutorEarningsPanel() {
   const rows = Array.isArray(data?.data) ? data.data : [];
 
   return (
-    <div
-      className="tutor-income"
-      style={{
-        padding: '24px',
-        borderRadius: '20px',
-        background: 'var(--surface-white, #ffffff)',
-        border: '1px solid var(--border-default-color, #e8e4dc)',
-        boxShadow: 'var(--shadow-sm, 0 4px 16px rgba(24, 33, 59, 0.04))',
-        margin: '16px 0',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+    <div className="tutor-income tutor-earnings-panel">
+      <div className="tutor-earnings-panel__header">
         <TNMIcon name="earnings_wallet" size={40} />
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>
-            Thu nhập từ buổi học đã xác nhận và quyết toán
-          </h2>
-          <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--text-muted, #5e6d8a)' }}>
+          <h2>Thu nhập từ buổi học đã xác nhận và quyết toán</h2>
+          <p>
             Tiền nạp và các khoản quyết toán chưa có xác nhận hợp lệ không được tính vào thu nhập đủ điều kiện rút.
           </p>
         </div>
       </div>
 
-      {error && <p role="alert" style={{ color: 'var(--status-danger, #dc2626)', margin: '12px 0', fontWeight: 600 }}>{error}</p>}
+      {error && <p role="alert" className="wallet-sandbox__alert">{error}</p>}
 
       {!data ? (
-        <p role="status" style={{ padding: '20px', color: 'var(--text-muted, #5e6d8a)', textAlign: 'center' }}>
+        <p role="status" className="wallet-sandbox__status">
           {!actorId
             ? 'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại để xem thu nhập.'
             : !isTutor
@@ -186,12 +175,12 @@ export default function TutorEarningsPanel() {
               ['payoutPendingMinor', 'Đang chờ chi', 'secure_payment'],
               ['paidEarningsMinor', 'Đã rút', 'tutor_payout'],
             ].map(([key, label, iconName]) => (
-              <section key={key} style={{ padding: '16px', borderRadius: '14px', background: 'var(--surface-warm, #fff9f5)', border: '1px solid var(--coral-200, #fed7d7)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary, #4b5874)' }}>{label}</h3>
+              <section key={key}>
+                <div className="tutor-earnings-panel__kpi-head">
+                  <h3>{label}</h3>
                   <TNMIcon name={iconName} size={22} confirmed={iconName === 'tutor_payout'} />
                 </div>
-                <strong style={{ fontSize: '1.25rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary, #18213b)' }}>
+                <strong className="tutor-earnings-panel__kpi-value">
                   {financialMoney(data[key])}
                 </strong>
               </section>
@@ -199,12 +188,13 @@ export default function TutorEarningsPanel() {
           </div>
 
           {data.unattributedBalanceMinor != null && (
-            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--text-secondary, #4b5874)' }}>
-              Số dư nạp / chưa gắn nguồn thu nhập hợp lệ: <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{financialMoney(data.unattributedBalanceMinor)}</strong> (không được rút).
+            <p className="tutor-earnings-panel__unattributed">
+              Số dư nạp / chưa gắn nguồn thu nhập hợp lệ: <strong className="wallet-sandbox__amount-cell">{financialMoney(data.unattributedBalanceMinor)}</strong> (không được rút).
             </p>
           )}
 
           <form
+            className="tutor-earnings-panel__filter"
             onSubmit={e => {
               e.preventDefault();
               setPage(1);
@@ -213,15 +203,14 @@ export default function TutorEarningsPanel() {
                 ...(to ? { to: new Date(`${to}T23:59:59`).toISOString() } : {}),
               });
             }}
-            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '12px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', border: '1px solid var(--border-default-color, #e8e4dc)', borderRadius: '14px', margin: '16px 0' }}
           >
-            <label style={{ display: 'grid', gap: '4px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary, #18213b)' }}>
+            <label>
               Từ ngày quyết toán
-              <input type="date" value={from} onChange={e => setFrom(e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }} />
+              <input type="date" value={from} onChange={e => setFrom(e.target.value)} />
             </label>
-            <label style={{ display: 'grid', gap: '4px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary, #18213b)' }}>
+            <label>
               Đến ngày quyết toán
-              <input type="date" value={to} onChange={e => setTo(e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }} />
+              <input type="date" value={to} onChange={e => setTo(e.target.value)} />
             </label>
             <Button type="submit">Lọc thu nhập</Button>
           </form>
@@ -231,16 +220,15 @@ export default function TutorEarningsPanel() {
             tabIndex={0}
             role="region"
             aria-label="Bảng thu nhập đã quyết toán"
-            style={{ overflowX: 'auto', margin: '16px 0', borderRadius: '14px', border: '1px solid var(--border-default-color, #e8e4dc)' }}
           >
-            <table className="income-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '560px', marginTop: 0 }}>
+            <table className="income-table">
               <caption className="sr-only">Thu nhập từ buổi học và lớp học đã quyết toán</caption>
               <thead>
-                <tr style={{ background: 'var(--surface-warm, #fff9f5)', borderBottom: '1px solid var(--coral-200, #fed7d7)' }}>
-                  <th scope="col" style={{ padding: '12px 16px', fontSize: '0.85rem', color: 'var(--text-secondary, #4b5874)' }}>Buổi học</th>
-                  <th scope="col" style={{ padding: '12px 16px', fontSize: '0.85rem', color: 'var(--text-secondary, #4b5874)' }}>Quyết toán</th>
-                  <th scope="col" style={{ padding: '12px 16px', fontSize: '0.85rem', textAlign: 'right', color: 'var(--text-secondary, #4b5874)' }}>Thu nhập</th>
-                  <th scope="col" style={{ padding: '12px 16px', fontSize: '0.85rem', color: 'var(--text-secondary, #4b5874)' }}>Xác nhận</th>
+                <tr>
+                  <th scope="col">Buổi học</th>
+                  <th scope="col">Quyết toán</th>
+                  <th scope="col">Thu nhập</th>
+                  <th scope="col">Xác nhận</th>
                 </tr>
               </thead>
               <tbody>
@@ -253,22 +241,22 @@ export default function TutorEarningsPanel() {
                   const postedDateText = postedDate.text || 'Chưa có thời điểm quyết toán';
                   const lessonStartText = parseDateTime(row.lesson_starts_at).text;
                   const amountDetail = formatEarningAmountDetail(row);
-                  const amountColor =
+                  const amountClass =
                     amountDetail.polarity === 'positive'
-                      ? 'var(--status-success, #2e7000)'
+                      ? 'tutor-earnings-panel__amount-cell is-positive'
                       : amountDetail.polarity === 'negative'
-                        ? 'var(--status-danger, #dc2626)'
-                        : 'var(--text-primary, #18213b)';
+                        ? 'tutor-earnings-panel__amount-cell is-negative'
+                        : 'tutor-earnings-panel__amount-cell';
 
                   return (
-                    <tr key={row.id || fallbackRef || index} style={{ borderBottom: '1px solid var(--border-subtle, #f2eee6)' }}>
-                      <td data-label="Buổi học" style={{ padding: '12px 16px', overflowWrap: 'anywhere' }}>
+                    <tr key={row.id || fallbackRef || index}>
+                      <td data-label="Buổi học">
                         {classRow ? (
                           <>
                             <strong>{subject || 'Lớp học đã quyết toán'}</strong>
                             <span className="sr-only"> </span>
                             <br />
-                            <small style={{ color: 'var(--text-muted, #5e6d8a)' }}>
+                            <small>
                               {subject
                                 ? 'Lớp học đã quyết toán'
                                 : requestRef
@@ -283,32 +271,22 @@ export default function TutorEarningsPanel() {
                             <strong>{subject || row.lesson_id || 'Buổi học đã quyết toán'}</strong>
                             <span className="sr-only"> </span>
                             <br />
-                            <small style={{ color: 'var(--text-muted, #5e6d8a)' }}>
+                            <small>
                               {lessonStartText || 'Chưa có thời gian buổi học'}
                             </small>
                           </>
                         )}
                         <span className="sr-only"> </span>
                       </td>
-                      <td data-label="Quyết toán" style={{ padding: '12px 16px', fontSize: '0.875rem', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      <td data-label="Quyết toán" className="tutor-earnings-panel__date-cell">
                         {postedDate.iso ? <time dateTime={postedDate.iso}>{postedDateText}</time> : postedDateText}
                         <span className="sr-only"> </span>
                       </td>
-                      <td
-                        data-label="Thu nhập"
-                        style={{
-                          padding: '12px 16px',
-                          fontWeight: 700,
-                          whiteSpace: 'nowrap',
-                          fontVariantNumeric: 'tabular-nums',
-                          textAlign: 'right',
-                          color: amountColor,
-                        }}
-                      >
+                      <td data-label="Thu nhập" className={amountClass}>
                         {amountDetail.text}
                         <span className="sr-only"> </span>
                       </td>
-                      <td data-label="Xác nhận" style={{ padding: '12px 16px', fontSize: '0.875rem' }}>
+                      <td data-label="Xác nhận">
                         {earningConfirmationLabel(row)}
                       </td>
                     </tr>
@@ -318,18 +296,18 @@ export default function TutorEarningsPanel() {
             </table>
           </div>
 
-          {!rows.length && <p style={{ padding: '12px', color: 'var(--text-muted, #5e6d8a)' }}>Chưa có thu nhập đủ điều kiện trong khoảng này.</p>}
+          {!rows.length && <p className="tutor-earnings-panel__empty">Chưa có thu nhập đủ điều kiện trong khoảng này.</p>}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
-            <Button disabled={page === 1} onClick={() => setPage(p => p - 1)}>Trang trước</Button>
-            <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary, #4b5874)', fontWeight: 600 }}>Trang {page}</span>
-            <Button disabled={!data.meta?.hasMore} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
+          <div className="wallet-sandbox__action-row wallet-sandbox__pager">
+            <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Trang trước</Button>
+            <span className="wallet-sandbox__page-label">Trang {page}</span>
+            <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={!data.meta?.hasMore} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
           </div>
         </>
       )}
 
-      <div style={{ marginTop: '16px' }}>
-        <Button disabled={!actorId || !isTutor} onClick={() => setVersion(v => v + 1)}>Tải lại thu nhập</Button>
+      <div className="wallet-sandbox__action-row">
+        <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={!actorId || !isTutor} onClick={() => setVersion(v => v + 1)}>Tải lại thu nhập</Button>
       </div>
     </div>
   );

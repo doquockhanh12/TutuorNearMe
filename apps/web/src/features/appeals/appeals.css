@@ -243,7 +243,7 @@
   color: var(--color-text, #1e293b);
 }
 
-.appeal-form input:not([type=checkbox]),
+.appeal-form input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])),
 .appeal-form textarea,
 .appeal-form select {
   width: 100%;
@@ -259,12 +259,48 @@
   box-sizing: border-box;
 }
 
-.appeal-form input:not([type=checkbox]):focus,
+.appeal-form input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])):focus,
 .appeal-form textarea:focus,
 .appeal-form select:focus {
   outline: none;
   border-color: var(--brand-primary, #FF6B5B);
   box-shadow: 0 0 0 3px rgba(255, 107, 91, 0.18);
+}
+
+.appeal-form input[type="file"],
+.appeal-file-field input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px dashed var(--color-border, #cbd5e1);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--color-text, #0f172a);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.appeal-form input[type="file"]::file-selector-button,
+.appeal-file-field input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid #FBD5CC;
+  border-radius: 8px;
+  background: var(--brand-tint, #FFF2EE);
+  color: var(--brand-primary, #d83d2e);
+  font: 700 12.5px var(--font-ui, inherit);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.appeal-form input[type="file"]::file-selector-button:hover,
+.appeal-file-field input[type="file"]::file-selector-button:hover {
+  background: #ffe3dc;
+  border-color: #f9a89d;
 }
 
 .appeal-form textarea {
@@ -381,12 +417,20 @@
   background: #f1f5f9;
 }
 
-.appeal-check input {
-  flex-shrink: 0;
+.appeal-check input,
+.appeal-check input[type="checkbox"],
+.appeal-form input[type="checkbox"],
+.appeal-form input[type="radio"] {
   width: 18px;
+  min-width: 18px;
+  max-width: 18px;
   height: 18px;
-  margin-top: 2px;
+  min-height: 18px;
+  padding: 0;
+  margin: 2px 0 0;
+  flex: 0 0 18px;
   accent-color: var(--brand-primary, #FF6B5B);
+  cursor: pointer;
 }
 
 /* Errors */
@@ -917,4 +961,527 @@
   .admin-slideover__panel--wide {
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   Scoped Layout Helpers, Discipline History, Support Panel & Dark Mode Parity
+   ========================================================================== */
+.appeal-form--nested {
+  margin-top: 12px;
+}
+
+.appeal-notice--context {
+  margin-bottom: 16px;
+}
+
+.appeal-error-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.appeal-error--spaced {
+  margin-bottom: 16px;
+}
+
+.appeal-error--top {
+  margin-top: 8px;
+}
+
+.appeal-error--mb {
+  margin-bottom: 12px;
+}
+
+.appeal-feedback-banner--flush {
+  margin: 0;
+}
+
+.appeal-field-hint--flush {
+  margin: 0;
+}
+
+.appeal-prose--flush {
+  margin: 0;
+}
+
+.appeal-actions-row,
+.appeal-history-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.appeal-actions-row--spaced {
+  margin-top: 12px;
+}
+
+.appeal-respond-action {
+  margin-top: 14px;
+}
+
+.appeal-admin-redirect {
+  padding: 32px 0;
+}
+
+.appeal-admin-response--flush {
+  margin-top: 0;
+}
+
+.appeal-admin-response--mb {
+  margin-bottom: 12px;
+}
+
+.appeal-admin-response__note {
+  margin-top: 4px;
+}
+
+.appeal-admin-response__reason {
+  margin-top: 8px;
+}
+
+.appeal-admin-response__meta {
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.appeal-admin-response__initial {
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.appeal-response-entry {
+  margin-top: 12px;
+}
+
+.appeal-detail-reviewed {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.appeal-detail-timeline {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--color-text, #334155);
+}
+
+.appeal-detail-acceptance {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--color-text, #334155);
+}
+
+.appeal-detail-accept-wrap {
+  margin-bottom: 12px;
+}
+
+.appeal-confirmation__title {
+  margin: 0 0 8px;
+  color: var(--color-text, #0f172a);
+}
+
+.appeal-check--mb {
+  margin-bottom: 12px;
+}
+
+.appeal-details--mb {
+  margin-bottom: 12px;
+}
+
+.appeal-submissions-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.appeal-submission-item {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border, #e2e8f0);
+}
+
+.appeal-submission-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.appeal-submission-title {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+}
+
+.appeal-submission-body {
+  margin: 0 0 4px;
+}
+
+.appeal-submission-meta {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.appeal-reconsideration-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-text, #334155);
+}
+
+.appeal-reconsideration-note.is-pending {
+  color: #92400e;
+}
+
+/* Account Discipline History */
+.appeal-discipline-panel {
+  margin-bottom: 24px;
+}
+
+.appeal-discipline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.appeal-discipline-item {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: #f8fafc;
+}
+
+.appeal-discipline-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.appeal-discipline-item__head strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
+}
+
+.appeal-discipline-meta {
+  font-size: 12.5px;
+  color: var(--color-text-secondary, #64748b);
+}
+
+/* User Support Panel */
+.appeal-support-panel {
+  margin-top: 24px;
+}
+
+.appeal-support-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.appeal-support-header-top {
+  margin-bottom: 0;
+}
+
+.appeal-support-body {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.appeal-support-form,
+.appeal-support-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.appeal-support-stack {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.appeal-support-detail-body {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.appeal-support-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
+}
+
+.appeal-support-subheading {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
+}
+
+.appeal-support-class-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+}
+
+.appeal-support-page-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.appeal-history-empty--inline {
+  text-align: left;
+  padding: 0;
+}
+
+.appeal-evidence-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.appeal-fieldset--support {
+  margin-top: 4px;
+}
+
+.appeal-support-detail-grid {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.appeal-support-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.appeal-support-detail-row dt {
+  font-weight: 700;
+}
+
+.appeal-support-detail-row dd {
+  margin: 0;
+}
+
+/* Dark Mode Parity (Scoped for both Learner & Tutor shells) */
+:root[data-theme="dark"] .appeal-page-wrapper {
+  background-color: #0d131f;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .appeal-stat-card,
+:root[data-theme="dark"] .appeal-form,
+:root[data-theme="dark"] .appeal-history,
+:root[data-theme="dark"] .appeal-record,
+:root[data-theme="dark"] .appeal-access-form {
+  background: #131c2e;
+  border-color: rgba(225, 231, 239, 0.16);
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .appeal-stat-icon-wrap {
+  background: #1b253b;
+  border-color: rgba(225, 231, 239, 0.14);
+}
+
+:root[data-theme="dark"] .appeal-hero-header h1,
+:root[data-theme="dark"] .appeal-page h1,
+:root[data-theme="dark"] .appeal-form-header h2,
+:root[data-theme="dark"] .appeal-form-header h3,
+:root[data-theme="dark"] .appeal-history-header h2,
+:root[data-theme="dark"] .appeal-history-top h2,
+:root[data-theme="dark"] .appeal-attendance-history h3,
+:root[data-theme="dark"] .appeal-record > header strong,
+:root[data-theme="dark"] .appeal-stat-value,
+:root[data-theme="dark"] .appeal-evidence-title-group strong,
+:root[data-theme="dark"] .appeal-confirmation__title,
+:root[data-theme="dark"] .appeal-submission-title,
+:root[data-theme="dark"] .appeal-discipline-item__head strong,
+:root[data-theme="dark"] .appeal-support-heading,
+:root[data-theme="dark"] .appeal-support-subheading,
+:root[data-theme="dark"] .appeal-support-class-title {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .appeal-hero-desc,
+:root[data-theme="dark"] .appeal-page > header > p,
+:root[data-theme="dark"] .appeal-form-header p,
+:root[data-theme="dark"] .appeal-form p,
+:root[data-theme="dark"] .appeal-form label:not(.appeal-check):not(.appeal-file-field),
+:root[data-theme="dark"] .appeal-file-field,
+:root[data-theme="dark"] .appeal-fieldset > p,
+:root[data-theme="dark"] .appeal-stat-label,
+:root[data-theme="dark"] .appeal-stat-desc,
+:root[data-theme="dark"] .appeal-prose,
+:root[data-theme="dark"] .appeal-record p,
+:root[data-theme="dark"] .appeal-detail-timeline,
+:root[data-theme="dark"] .appeal-detail-acceptance,
+:root[data-theme="dark"] .appeal-evidence-desc,
+:root[data-theme="dark"] .appeal-discipline-meta,
+:root[data-theme="dark"] .appeal-submission-meta,
+:root[data-theme="dark"] .appeal-reconsideration-note,
+:root[data-theme="dark"] .appeal-support-page-label,
+:root[data-theme="dark"] .appeal-evidence-empty,
+:root[data-theme="dark"] .appeal-history-empty {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .appeal-reconsideration-note.is-pending {
+  color: #fde68a;
+}
+
+:root[data-theme="dark"] .appeal-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+:root[data-theme="dark"] .appeal-form textarea,
+:root[data-theme="dark"] .appeal-form select {
+  background: #0f172a;
+  border-color: rgba(225, 231, 239, 0.22);
+  color: #f8fafc;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .appeal-form input[type="file"],
+:root[data-theme="dark"] .appeal-file-field input[type="file"] {
+  background: #0f172a;
+  border-color: rgba(225, 231, 239, 0.24);
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .appeal-form input[type="file"]::file-selector-button,
+:root[data-theme="dark"] .appeal-file-field input[type="file"]::file-selector-button {
+  background: rgba(242, 100, 87, 0.2);
+  border-color: rgba(242, 100, 87, 0.42);
+  color: #ffb4a8;
+}
+
+:root[data-theme="dark"] .appeal-form input[type="file"]::file-selector-button:hover,
+:root[data-theme="dark"] .appeal-file-field input[type="file"]::file-selector-button:hover {
+  background: rgba(242, 100, 87, 0.3);
+  border-color: rgba(242, 100, 87, 0.6);
+}
+
+:root[data-theme="dark"] .appeal-check input[type="checkbox"],
+:root[data-theme="dark"] .appeal-form input[type="checkbox"],
+:root[data-theme="dark"] .appeal-form input[type="radio"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .appeal-form fieldset,
+:root[data-theme="dark"] .appeal-fieldset,
+:root[data-theme="dark"] .appeal-check,
+:root[data-theme="dark"] .appeal-history-empty-wrap,
+:root[data-theme="dark"] .appeal-mode-tabs,
+:root[data-theme="dark"] .appeal-history-filter-tabs,
+:root[data-theme="dark"] .appeal-stepper,
+:root[data-theme="dark"] .appeal-record details,
+:root[data-theme="dark"] .appeal-evidence-item,
+:root[data-theme="dark"] .appeal-discipline-item {
+  background: #1b253b;
+  border-color: rgba(225, 231, 239, 0.16);
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .appeal-check:hover {
+  background: #23304c;
+}
+
+:root[data-theme="dark"] .appeal-filter-btn {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .appeal-filter-btn.is-active {
+  background: #111b29;
+  color: #ff9c92;
+}
+
+:root[data-theme="dark"] .appeal-record > header,
+:root[data-theme="dark"] .appeal-submission-item,
+:root[data-theme="dark"] .appeal-response-form-wrap,
+:root[data-theme="dark"] .appeal-attendance-history {
+  border-color: rgba(225, 231, 239, 0.14);
+}
+
+:root[data-theme="dark"] .appeal-step-line {
+  background: rgba(225, 231, 239, 0.18);
+}
+
+:root[data-theme="dark"] .appeal-step-line.is-completed {
+  background: rgba(52, 211, 153, 0.55);
+}
+
+:root[data-theme="dark"] .appeal-evidence-icon-wrap,
+:root[data-theme="dark"] .appeal-evidence-badge {
+  background: #111b29;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .appeal-evidence-image {
+  border-color: rgba(225, 231, 239, 0.2);
+}
+
+:root[data-theme="dark"] .appeal-evidence-btn--link {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+:root[data-theme="dark"] .appeal-evidence-btn--link:hover {
+  background: rgba(242, 100, 87, 0.26);
+}
+
+:root[data-theme="dark"] .appeal-evidence-btn--pdf {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+:root[data-theme="dark"] .appeal-confirmation {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(251, 191, 36, 0.34);
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .appeal-admin-response,
+:root[data-theme="dark"] .appeal-feedback-banner {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #a7f3d0;
+}
+
+:root[data-theme="dark"] .appeal-admin-response p,
+:root[data-theme="dark"] .appeal-admin-response strong,
+:root[data-theme="dark"] .appeal-admin-response dt,
+:root[data-theme="dark"] .appeal-admin-response dd {
+  color: #d1fae5;
+}
+
+:root[data-theme="dark"] .appeal-field-hint {
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+}
+
+:root[data-theme="dark"] .appeal-error {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca !important;
 }

@@ -549,8 +549,7 @@ export default function AdminModerationQueues({
 
           <nav
             aria-label="Phân trang hàng chờ kiểm duyệt"
-            className="admin-section__filter"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderBottom: 0 }}
+            className="admin-pagination-bar"
           >
             <Button
               type="button"
@@ -653,7 +652,7 @@ export default function AdminModerationQueues({
                 </p>
               </div>
 
-              <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, margin: 0 }}>
+              <dl className="admin-detail-cards">
                 <div className="admin-api-detail-card">
                   <dt className="admin-api-detail-label">Môn học</dt>
                   <dd className="admin-api-detail-value" style={{ margin: 0 }}>{disciplineName(detail.discipline_id)}</dd>
@@ -699,54 +698,45 @@ export default function AdminModerationQueues({
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  style={{ display: 'grid', gap: 14, paddingTop: 14, borderTop: '1px solid var(--border-default-color, #e8e4dc)' }}
+                  className="admin-form-stack admin-form-divider"
                   aria-labelledby="admin-moderation-decision-heading"
                 >
                   <h4 id="admin-moderation-decision-heading" style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600 }}>
                     Xác nhận quyết định kiểm duyệt
                   </h4>
 
-                  <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 8 }}>
-                    <legend style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 6 }}>
+                  <fieldset className="admin-fieldset--plain">
+                    <legend>
                       Chọn hướng xử lý *
                     </legend>
-                    {DECISION_OPTIONS.map(option => {
-                      const selected = action === option.value;
-                      return (
-                        <label
-                          key={option.value}
-                          className="admin-api-detail-card"
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'flex-start',
-                            gap: 10,
-                            cursor: submitting ? 'not-allowed' : 'pointer',
-                            borderColor: selected
-                              ? (option.value === 'reject' ? 'var(--status-danger, #dc2626)' : 'var(--brand-primary, #d83d2e)')
-                              : undefined,
-                          }}
-                        >
-                          <input
-                            type="radio"
-                            name="moderation-action"
-                            value={option.value}
-                            checked={selected}
-                            disabled={submitting}
-                            style={{ marginTop: 3 }}
-                            onChange={() => {
-                              setAction(option.value);
-                              setConfirmed(false);
-                              setDecisionError('');
-                            }}
-                          />
-                          <span style={{ display: 'grid', gap: 2 }}>
-                            <strong className="admin-api-detail-value" style={{ fontSize: '0.9rem', fontWeight: 600 }}>{option.label}</strong>
-                            <small className="admin-api-muted">{option.description}</small>
-                          </span>
-                        </label>
-                      );
-                    })}
+                    <div className="admin-choice-group">
+                      {DECISION_OPTIONS.map(option => {
+                        const selected = action === option.value;
+                        return (
+                          <label
+                            key={option.value}
+                            className={`admin-choice-card ${selected ? 'is-selected' : ''} ${selected && option.value === 'reject' ? 'is-danger' : ''}`}
+                          >
+                            <input
+                              type="radio"
+                              name="moderation-action"
+                              value={option.value}
+                              checked={selected}
+                              disabled={submitting}
+                              onChange={() => {
+                                setAction(option.value);
+                                setConfirmed(false);
+                                setDecisionError('');
+                              }}
+                            />
+                            <span>
+                              <strong>{option.label}</strong>
+                              <small>{option.description}</small>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </fieldset>
 
                   <div>
@@ -784,15 +774,7 @@ export default function AdminModerationQueues({
                   </div>
 
                   <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: 8,
-                      fontSize: '0.86rem',
-                      lineHeight: 1.45,
-                      color: 'var(--color-ink, var(--text-primary, #18213b))',
-                      cursor: submitting ? 'not-allowed' : 'pointer',
-                    }}
+                    className={`admin-check-row${submitting ? ' is-disabled' : ''}`}
                   >
                     <input
                       type="checkbox"
@@ -814,7 +796,7 @@ export default function AdminModerationQueues({
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="admin-actions-row">
                     <Button
                       type="submit"
                       variant="primary"

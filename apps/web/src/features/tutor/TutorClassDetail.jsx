@@ -147,16 +147,51 @@ function MeetingUrlEditor({ lesson, save }) {
     }
   }
 
-  return <div>
-    {!editing ? <button type="button" onClick={() => { setUrl(lesson.meetingUrl || ''); setError(''); setMessage(''); setEditing(true); }}>Cập nhật liên kết phòng học</button> :
-      <form onSubmit={submit}>
-        <label>Liên kết phòng học <input type="url" value={url} onChange={event => setUrl(event.target.value)} required maxLength={2048} disabled={busy} /></label>
-        <button type="submit" disabled={busy}>Lưu liên kết</button>
-        <button type="button" disabled={busy} onClick={() => { setEditing(false); setError(''); }}>Hủy</button>
-      </form>}
-    {error && <p role="alert">{error}</p>}
-    {message && <p role="status">{message}</p>}
-  </div>;
+  return (
+    <div className="tutor-meeting-editor">
+      {!editing ? (
+        <div className="tutor-meeting-editor__actions">
+          <button
+            type="button"
+            className="tutor-stitch-btn tutor-stitch-btn--secondary"
+            onClick={() => { setUrl(lesson.meetingUrl || ''); setError(''); setMessage(''); setEditing(true); }}
+          >
+            Cập nhật liên kết phòng học
+          </button>
+        </div>
+      ) : (
+        <form className="tutor-meeting-editor__form" onSubmit={submit}>
+          <label className="tutor-meeting-editor__label">
+            <span>Liên kết phòng học</span>
+            <input
+              type="url"
+              className="tutor-stitch-input"
+              value={url}
+              onChange={event => setUrl(event.target.value)}
+              required
+              maxLength={2048}
+              disabled={busy}
+            />
+          </label>
+          <div className="tutor-meeting-editor__actions">
+            <button type="submit" className="tutor-stitch-btn tutor-stitch-btn--primary" disabled={busy}>
+              Lưu liên kết
+            </button>
+            <button
+              type="button"
+              className="tutor-stitch-btn tutor-stitch-btn--secondary"
+              disabled={busy}
+              onClick={() => { setEditing(false); setError(''); }}
+            >
+              Hủy
+            </button>
+          </div>
+        </form>
+      )}
+      {error && <p role="alert" className="tutor-meeting-editor__feedback tutor-meeting-editor__feedback--error">{error}</p>}
+      {message && <p role="status" className="tutor-meeting-editor__feedback tutor-meeting-editor__feedback--success">{message}</p>}
+    </div>
+  );
 }
 
 function noteFailure(result, fallback) {
@@ -2006,14 +2041,7 @@ export default function TutorClassDetail() {
                           </button>
                         )}
                         {!isDraft && (
-                          <span
-                            className="tutor-homework-locked-note"
-                            style={{
-                              fontSize: '0.8rem',
-                              color: 'var(--on-surface-variant, #464555)',
-                              fontWeight: 600,
-                            }}
-                          >
+                          <span className="tutor-homework-locked-note">
                             Đã giao — nội dung, tệp và hạn nộp được khóa. Tạo bài tập mới nếu cần điều chỉnh.
                           </span>
                         )}

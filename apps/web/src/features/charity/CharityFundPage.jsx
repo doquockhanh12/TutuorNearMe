@@ -48,8 +48,8 @@ function LedgerBalance() {
   const balance = result?.ok ? formatLedgerBalance(result.data) : null;
   return <div className="chf-total-crown">
     <span className="chf-total-kicker">SỐ DƯ QUỸ TRẺ EM ĐÃ GHI SỔ</span>
-    {!result && <p role="status">Đang tải số dư quỹ…</p>}
-    {result && balance === null && <p role="status">Không tải được số dư quỹ.
+    {!result && <p className="chf-status-msg" role="status">Đang tải số dư quỹ…</p>}
+    {result && balance === null && <p className="chf-status-msg chf-status-msg--error" role="status">Không tải được số dư quỹ.
       {result.requestId && <> Mã yêu cầu {result.requestId}.</>}
     </p>}
     {balance !== null && <strong className="chf-total-amount" data-testid="charity-total-allocated">{balance}</strong>}
@@ -119,8 +119,7 @@ function CharityFundContent({ role = 'guest' }) {
           </p>
 
           <div
-            className="chf-principle-grid"
-            style={{ width: '100%', textAlign: 'left', marginTop: 6 }}
+            className="chf-principle-grid chf-principle-grid--crown"
             data-testid="charity-accounting-breakdown"
           >
             <div className="chf-principle-card">
