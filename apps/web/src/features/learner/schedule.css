@@ -339,7 +339,30 @@
 .lesson-material-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lesson-material-row strong { min-width: 0; overflow-wrap: anywhere; }
 .lesson-homework-label { display: grid; gap: 8px; }
-.lesson-homework-label input { width: 100%; min-width: 0; }
+.lesson-homework-label input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { width: 100%; min-width: 0; }
+.lesson-homework-label input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default-color, #e2e8f0);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #18213b);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.lesson-homework-label input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  background: var(--surface-warm, #faf8f6);
+  color: var(--text-primary, #18213b);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
 .lesson-section-box > label { display: block; margin-block: 12px 6px; }
 .lesson-section-box > select, .lesson-section-box > textarea { width: 100%; margin-bottom: 12px; }
 
@@ -627,6 +650,28 @@
 :root[data-theme="dark"] .learner-schedule-page a.four-week-course-card.is-clickable:hover {
   border-color: #ff8a7a;
   background: #1b253b;
+}
+
+:root[data-theme="dark"] .lesson-homework-label input[type="file"] {
+  background: #111827;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .lesson-homework-label input[type="file"]::file-selector-button {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .one-click-refund-btn {
+  background: #3b1219;
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+:root[data-theme="dark"] .one-click-refund-btn:hover {
+  background: #4c1720;
 }
 
 @media (max-width: 767px) {

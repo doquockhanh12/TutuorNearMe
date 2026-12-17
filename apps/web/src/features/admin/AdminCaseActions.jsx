@@ -998,7 +998,7 @@ export default function AdminCaseActions() {
         </div>
       )}
 
-      <form onSubmit={prepareConfirmation} noValidate style={{ display: 'grid', gap: 14 }}>
+      <form onSubmit={prepareConfirmation} noValidate className="admin-form-stack">
         {activeTab === 'absence' ? (
           <>
             <div className="admin-detail-group">
@@ -1029,7 +1029,7 @@ export default function AdminCaseActions() {
                   <span>Mã buổi học</span>
                   <input
                     type="text"
-                    className="admin-select"
+                    className="admin-input"
                     value={lessonIdInput}
                     disabled={busy}
                     placeholder="Dán mã buổi học định dạng UUID từ hồ sơ"
@@ -1081,7 +1081,7 @@ export default function AdminCaseActions() {
 
             <div className="admin-detail-group">
               <h3 className="admin-detail-group__title">2. Nội dung quyết định vắng mặt</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+              <div className="admin-form-grid--3">
                 <label className="admin-form-field" style={{ marginTop: 0 }}>
                   <span>Vai trò bị xem xét</span>
                   <select
@@ -1118,7 +1118,7 @@ export default function AdminCaseActions() {
                     min="0"
                     max="999999999"
                     step="1"
-                    className="admin-select"
+                    className="admin-input"
                     value={expectedRevision}
                     disabled={busy}
                     placeholder="Nhập số nguyên từ hồ sơ"
@@ -1176,7 +1176,7 @@ export default function AdminCaseActions() {
                 <span>Mã yêu cầu lớp</span>
                 <input
                   type="text"
-                  className="admin-select"
+                  className="admin-input"
                   value={requestIdInput}
                   disabled={busy}
                   placeholder="Dán mã yêu cầu lớp định dạng UUID"
@@ -1188,12 +1188,12 @@ export default function AdminCaseActions() {
             {activeTab === 'audit' ? (
               <div className="admin-detail-group">
                 <h3 className="admin-detail-group__title">2. Kết luận kiểm toán chấm dứt lớp đơn phương</h3>
-                <fieldset style={{ border: 0, padding: 0, margin: '6px 0 12px' }}>
-                  <legend style={{ fontSize: '0.84rem', fontWeight: 700, marginBottom: 8 }}>
+                <fieldset className="admin-fieldset--plain" style={{ margin: '6px 0 12px' }}>
+                  <legend>
                     Mức độ miễn trừ trách nhiệm
                   </legend>
-                  <div className="admin-blind-decision-options">
-                    <label className={`admin-blind-choice ${exemptChoice === 'true' ? 'is-selected' : ''}`}>
+                  <div className="admin-choice-group">
+                    <label className={`admin-choice-card ${exemptChoice === 'true' ? 'is-selected' : ''}`}>
                       <input
                         type="radio"
                         name="termination-exempt"
@@ -1207,7 +1207,7 @@ export default function AdminCaseActions() {
                         <small>Hủy ngang có lý do chính đáng, không ghi nhận vi phạm hoặc áp phạt.</small>
                       </span>
                     </label>
-                    <label className={`admin-blind-choice ${exemptChoice === 'false' ? 'is-selected is-danger' : ''}`}>
+                    <label className={`admin-choice-card ${exemptChoice === 'false' ? 'is-selected is-danger' : ''}`}>
                       <input
                         type="radio"
                         name="termination-exempt"
@@ -1241,12 +1241,12 @@ export default function AdminCaseActions() {
             ) : (
               <div className="admin-detail-group">
                 <h3 className="admin-detail-group__title">2. Thông tin quyết định pháp lý có hiệu lực</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                <div className="admin-form-grid">
                   <label className="admin-form-field" style={{ marginTop: 0 }}>
                     <span>Số / ký hiệu quyết định</span>
                     <input
                       type="text"
-                      className="admin-select"
+                      className="admin-input"
                       maxLength={160}
                       disabled={busy}
                       value={decisionReference}
@@ -1258,7 +1258,7 @@ export default function AdminCaseActions() {
                     <span>Cơ quan ban hành</span>
                     <input
                       type="text"
-                      className="admin-select"
+                      className="admin-input"
                       maxLength={300}
                       disabled={busy}
                       value={issuingAuthority}
@@ -1297,8 +1297,8 @@ export default function AdminCaseActions() {
                 const disableNew = !checked && selectedEvidenceIds.length >= 10;
                 return (
                   <div key={item.id} className="admin-api-detail-card" style={{ gap: 8 }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, margin: 0, cursor: 'pointer' }}>
+                    <div className="admin-actions-row admin-actions-row--between">
+                      <label className={`admin-check-row admin-check-row--center${busy || disableNew ? ' is-disabled' : ''}`}>
                         <input
                           type="checkbox"
                           checked={checked}
@@ -1325,7 +1325,7 @@ export default function AdminCaseActions() {
                       <img
                         src={evidenceImages[item.id]}
                         alt={item.label}
-                        style={{ maxWidth: '100%', maxHeight: 280, objectFit: 'contain', borderRadius: 8 }}
+                        className="admin-evidence-img"
                         onError={() => {
                           setEvidenceImages(prev => ({ ...prev, [item.id]: null }));
                           setDetailError('Liên kết xem ảnh tạm thời đã hết hạn. Hãy bấm xem lại để lấy quyền mới.');
@@ -1364,7 +1364,7 @@ export default function AdminCaseActions() {
         )}
 
         {!confirmation ? (
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="admin-actions-row">
             <Button type="submit" disabled={busy}>
               Xem lại &amp; xác nhận quyết định
             </Button>
@@ -1380,7 +1380,7 @@ export default function AdminCaseActions() {
                 </div>
               ))}
             </dl>
-            <label className="admin-blind-confirm" style={{ marginBottom: 12 }}>
+            <label className="admin-check-row admin-blind-confirm" style={{ marginBottom: 12 }}>
               <input
                 type="checkbox"
                 checked={confirmedChecked}

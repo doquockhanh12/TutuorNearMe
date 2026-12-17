@@ -7,6 +7,7 @@ import { canCompleteLesson } from '../domain/demoDomain.js';
 import { isApiMode } from '../../api/mode.js';
 import { linkedEscrow } from '../domain/commerce.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import './timetable.css';
 
 export default function LessonLearningRecord({
   lesson,
@@ -188,6 +189,7 @@ export default function LessonLearningRecord({
             </a>
             <button
               type="button"
+              className="lesson-learning-record__remove-btn"
               aria-label={`Bỏ tài liệu ${file.name}`}
               onClick={() =>
                 setMaterials((current) => current.filter((_, i) => i !== index))
@@ -198,37 +200,41 @@ export default function LessonLearningRecord({
           </li>
         ))}
       </ul>
-      <Button variant="secondary" onClick={save}>
-        Lưu tiến độ và tài liệu
-      </Button>
+      <div className="lesson-learning-record__actions">
+        <Button variant="secondary" onClick={save}>
+          Lưu tiến độ và tài liệu
+        </Button>
+      </div>
       {active && Number.isFinite(hours) && (
-        <section aria-label="Hủy buổi dạy và chuyên cần">
+        <section className="lesson-learning-record__section" aria-label="Hủy buổi dạy và chuyên cần">
           <h3>Hủy buổi dạy và chuyên cần</h3>
-          {hours >= 0 && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setLessonAction('cancel');
-                setActionConfirmed(false);
-              }}
-            >
-              Hủy buổi dạy
-            </Button>
-          )}
-          {hours <= 0 && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setLessonAction('no_show');
-                setActionConfirmed(false);
-              }}
-            >
-              Ghi nhận người học vắng mặt
-            </Button>
-          )}
+          <div className="lesson-learning-record__actions">
+            {hours >= 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setLessonAction('cancel');
+                  setActionConfirmed(false);
+                }}
+              >
+                Hủy buổi dạy
+              </Button>
+            )}
+            {hours <= 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setLessonAction('no_show');
+                  setActionConfirmed(false);
+                }}
+              >
+                Ghi nhận người học vắng mặt
+              </Button>
+            )}
+          </div>
           {lessonAction && (
             <>
-              <p>
+              <p className="lesson-learning-record__note">
                 {lessonAction === 'no_show'
                   ? 'Xác nhận người học vắng mặt sau giờ bắt đầu. Hệ thống chuyển 100% ký quỹ của riêng buổi học cho gia sư; không tính buổi hoàn tất vào Thu nhập.'
                   : hours >= 24
@@ -238,7 +244,7 @@ export default function LessonLearningRecord({
                       : 'Hủy dưới 2 giờ: hoàn 100% ký quỹ cho người học và tạm khóa tài khoản gia sư để đối soát.'}
               </p>
               {!funded && (
-                <p>
+                <p className="lesson-learning-record__note">
                   Chưa có ký quỹ liên kết hợp lệ. Không tạo tiền hoàn hoặc đền
                   bù.
                 </p>
@@ -251,57 +257,60 @@ export default function LessonLearningRecord({
                   onChange={(e) => setActionReason(e.target.value)}
                 />
               </label>
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+              <label className="lesson-learning-record__check">
                 <input
                   type="checkbox"
-                  style={{ width: 'auto', marginTop: 5 }}
                   checked={actionConfirmed}
                   onChange={(e) => setActionConfirmed(e.target.checked)}
                 />
-                Tôi xác nhận xử lý buổi học này
+                <span>Tôi xác nhận xử lý buổi học này</span>
               </label>
-              <Button
-                variant="secondary"
-                disabled={!actionConfirmed}
-                onClick={resolveLesson}
-              >
-                {lessonAction === 'no_show' ? 'Xác nhận ghi nhận vắng mặt' : 'Xác nhận hủy buổi dạy'}
-              </Button>
-              <Button
-                variant="quiet"
-                onClick={() => {
-                  setLessonAction('');
-                  setActionConfirmed(false);
-                }}
-              >
-                Quay lại buổi dạy
-              </Button>
+              <div className="lesson-learning-record__actions">
+                <Button
+                  variant="secondary"
+                  disabled={!actionConfirmed}
+                  onClick={resolveLesson}
+                >
+                  {lessonAction === 'no_show' ? 'Xác nhận ghi nhận vắng mặt' : 'Xác nhận hủy buổi dạy'}
+                </Button>
+                <Button
+                  variant="quiet"
+                  onClick={() => {
+                    setLessonAction('');
+                    setActionConfirmed(false);
+                  }}
+                >
+                  Quay lại buổi dạy
+                </Button>
+              </div>
             </>
           )}
         </section>
       )}
       {lesson.status === 'completed' && lesson.learnerId && (
-        <section aria-label="Đánh giá hai chiều">
+        <section className="lesson-learning-record__section" aria-label="Đánh giá hai chiều">
           <h3>Đánh giá hai chiều</h3>
           {reviewed ? (
-            <p>Đã lưu đánh giá người học.</p>
+            <p className="lesson-learning-record__note">Đã lưu đánh giá người học.</p>
           ) : (
             <>
-              <label htmlFor="lesson-learner-rating">Đánh giá người học</label>
-              <select
-                id="lesson-learner-rating"
-                value={rating}
-                onChange={(e) => setRating(e.target.value)}
-              >
-                {(isApiMode()
-                  ? [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
-                  : [5, 4, 3, 2, 1]
-                ).map((v) => (
-                  <option key={v} value={v}>
-                    {v} / {isApiMode() ? 10 : 5}
-                  </option>
-                ))}
-              </select>
+              <label htmlFor="lesson-learner-rating">
+                Đánh giá người học
+                <select
+                  id="lesson-learner-rating"
+                  value={rating}
+                  onChange={(e) => setRating(e.target.value)}
+                >
+                  {(isApiMode()
+                    ? [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+                    : [5, 4, 3, 2, 1]
+                  ).map((v) => (
+                    <option key={v} value={v}>
+                      {v} / {isApiMode() ? 10 : 5}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 Nhận xét về người học
                 <textarea
@@ -310,13 +319,15 @@ export default function LessonLearningRecord({
                   onChange={(e) => setComment(e.target.value)}
                 />
               </label>
-              <Button
-                variant="secondary"
-                onClick={review}
-                disabled={!comment.trim()}
-              >
-                Gửi đánh giá người học
-              </Button>
+              <div className="lesson-learning-record__actions">
+                <Button
+                  variant="secondary"
+                  onClick={review}
+                  disabled={!comment.trim()}
+                >
+                  Gửi đánh giá người học
+                </Button>
+              </div>
             </>
           )}
         </section>

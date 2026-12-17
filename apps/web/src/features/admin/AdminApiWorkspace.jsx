@@ -1154,7 +1154,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                   <p className="admin-empty-text">Không có hồ sơ phù hợp.</p>
                 </div>
               )}
-              <nav aria-label={`Phân trang ${screen.title.toLowerCase()}`} className="admin-section__filter" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px' }}>
+              <nav aria-label={`Phân trang ${screen.title.toLowerCase()}`} className="admin-pagination-bar">
                 <Button type="button" size="sm" variant="secondary" disabled={page <= 1 || loading} onClick={() => setPage(p => Math.max(1, p - 1))}>Trang trước</Button>
                 {filteredTotal !== null && (
                   <span className="admin-api-muted" style={{ fontSize: '0.875rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
@@ -1172,7 +1172,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
           {detail && (
             <section className="admin-section" aria-labelledby="admin-detail-title" style={{ marginBlock: '16px', padding: '20px' }}>
               <h2 id="admin-detail-title" ref={detailHeadingRef} tabIndex={-1} style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Chi tiết hồ sơ</h2>
-              <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '16px', alignItems: 'start' }}>
+              <dl className="admin-detail-cards" style={{ marginBottom: '16px', alignItems: 'start' }}>
                 {detailEntries.map(entry => (
                   <div key={entry.key} className="admin-api-detail-card">
                     <dt className="admin-api-detail-label">{entry.label}</dt>
@@ -1182,7 +1182,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                   </div>
                 ))}
               </dl>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="admin-actions-row">
                 {canShowHistory && !detail._inlineOnly && (
                   <Button type="button" size="sm" variant="secondary" disabled={historyLoading} onClick={() => showHistory()}>
                     {historyLoading ? 'Đang tải…' : finance ? 'Xem bút toán' : 'Xem lịch sử thay đổi'}
@@ -1219,7 +1219,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                     );
                   })}
                   {(!Array.isArray(history.data) || !history.data.length) && <p className="admin-api-muted">Chưa có bản ghi.</p>}
-                  <nav aria-label={finance ? 'Phân trang bút toán' : 'Phân trang lịch sử thay đổi'} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
+                  <nav aria-label={finance ? 'Phân trang bút toán' : 'Phân trang lịch sử thay đổi'} className="admin-actions-row" style={{ marginTop: '12px' }}>
                     <Button type="button" size="sm" variant="secondary" disabled={(history.meta?.page ?? 1) <= 1 || historyLoading} onClick={() => showHistory((history.meta?.page ?? 1) - 1)}>Trang trước</Button>
                     <span className="admin-api-muted" style={{ fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>Trang {history.meta?.page ?? 1}</span>
                     <Button type="button" size="sm" variant="secondary" disabled={!history.meta?.hasMore || historyLoading} onClick={() => showHistory((history.meta?.page ?? 1) + 1)}>Trang sau</Button>
@@ -1238,7 +1238,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                 Hồ sơ mục tiêu: <strong>{decision.row.id}</strong>
                 {decision.summary ? ` — ${decision.summary}` : ''}
               </p>
-              <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '600px' }}>
+              <form onSubmit={submit} className="admin-form-stack" style={{ maxWidth: '600px' }}>
                 <label className="admin-form-field">
                   Lý do (10–500 ký tự)
                   <textarea
@@ -1261,7 +1261,7 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
                   </span>
                   <span>{trimmedReasonLength}/500</span>
                 </div>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div className="admin-actions-row">
                   <Button type="submit" disabled={busy || trimmedReasonLength < 10 || trimmedReasonLength > 500}>{busy ? 'Đang xử lý…' : 'Xác nhận'}</Button>
                   <Button type="button" variant="secondary" disabled={busy} onClick={() => { setDecision(null); setReason(''); operation.current = null; }}>Hủy</Button>
                 </div>

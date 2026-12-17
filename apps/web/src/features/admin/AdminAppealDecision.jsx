@@ -645,7 +645,7 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
           )}
 
           {canAssign && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-default-color, #e8e4dc)', background: 'var(--surface-card, #ffffff)' }}>
+            <div className="admin-detail-group admin-actions-row admin-actions-row--between">
               <span className="admin-api-muted">
                 Hồ sơ chưa có người thụ lý. Bạn có thể nhận thụ lý trước khi ra phán quyết ban đầu.
               </span>
@@ -656,15 +656,15 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
           )}
 
           {(canReviewReconsideration || phaseDecisionAction) && readyEvidence.length > 0 && (
-            <fieldset style={{ display: 'grid', gap: 8, margin: 0, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-default-color, #e8e4dc)' }}>
-              <legend style={{ fontWeight: 700, fontSize: '0.86rem', paddingInline: 4 }}>
+            <fieldset className="admin-fieldset">
+              <legend>
                 Minh chứng tham chiếu đính kèm theo quyết định (tùy chọn, tối đa 10)
               </legend>
               {readyEvidence.map(item => {
                 const checked = selectedEvidenceIds.includes(item.id);
                 const disableMore = !checked && selectedEvidenceIds.length >= 10;
                 return (
-                  <label key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, cursor: 'pointer', fontSize: '0.86rem' }}>
+                  <label key={item.id} className={`admin-check-row admin-check-row--center${busy || disableMore ? ' is-disabled' : ''}`}>
                     <input
                       type="checkbox"
                       checked={checked}
@@ -683,7 +683,7 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
           )}
 
           {canReviewReconsideration && (
-            <form onSubmit={prepareReconsiderationReview} noValidate style={{ display: 'grid', gap: 12 }}>
+            <form onSubmit={prepareReconsiderationReview} noValidate className="admin-form-stack">
               <strong style={{ fontSize: '0.94rem' }}>Đánh giá yêu cầu xem xét lại</strong>
               {pendingReconsiderations.length > 1 && (
                 <label className="admin-form-field" style={{ marginTop: 0 }}>
@@ -734,7 +734,7 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
                   {trimmedReasonLen}/2.000 ký tự
                 </span>
               </label>
-              <div className="finance-dispute-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="finance-dispute-actions admin-actions-row">
                 <Button type="submit" variant="primary" disabled={busy}>
                   Xem lại &amp; xác nhận đánh giá
                 </Button>
@@ -748,7 +748,7 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
           )}
 
           {phaseDecisionAction && (
-            <form onSubmit={e => prepareDecision(e, phaseDecisionAction)} noValidate style={{ display: 'grid', gap: 12 }}>
+            <form onSubmit={e => prepareDecision(e, phaseDecisionAction)} noValidate className="admin-form-stack">
               <strong style={{ fontSize: '0.94rem' }}>
                 {phaseDecisionAction === 'final' ? 'Ra phán quyết cuối cùng (sau xem xét lại)' : 'Ra phán quyết ban đầu'}
               </strong>
@@ -784,7 +784,7 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
                   {trimmedReasonLen}/2.000 ký tự
                 </span>
               </label>
-              <div className="finance-dispute-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="finance-dispute-actions admin-actions-row">
                 <Button type="submit" variant="primary" disabled={busy}>
                   {phaseDecisionAction === 'final' ? 'Xem lại phán quyết cuối cùng' : 'Xem lại phán quyết ban đầu'}
                 </Button>
@@ -833,7 +833,7 @@ export default function AdminAppealDecision({ disputeId, detail, onMutated, onCl
                   </div>
                 ))}
               </dl>
-              <label className="admin-blind-confirm" style={{ margin: 0 }}>
+              <label className="admin-check-row admin-blind-confirm" style={{ margin: 0 }}>
                 <input
                   type="checkbox"
                   checked={confirmedChecked}

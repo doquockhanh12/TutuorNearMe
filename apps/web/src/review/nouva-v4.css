@@ -104,7 +104,7 @@
 :root[data-theme] .nl-v4 .public-section-head--light p{color:#f5f3ee;}
 :root[data-theme] .nl-v4 .public-finder__note{background:#55393c;}
 :root[data-theme] .nl-v4 .public-finder__fields{border:1px solid var(--nl-rule);background:var(--nl-surface);box-shadow:0 13px 35px #00000020;}
-:root[data-theme] .nl-v4.public-page select, :root[data-theme] .nl-v4.public-page input:not([type=range]), :root[data-theme] .nl-v4.public-page textarea{border:1px solid var(--nl-rule);background:var(--nl-surface);}
+:root[data-theme] .nl-v4.public-page select, :root[data-theme] .nl-v4.public-page input:where(:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset])), :root[data-theme] .nl-v4.public-page textarea{border:1px solid var(--nl-rule);background:var(--nl-surface);}
 :root[data-theme] .nl-v4 .public-needs{background:var(--nl-surface);}
 :root[data-theme] .nl-v4 .public-need-card{background:var(--nl-bg3);}
 :root[data-theme] .nl-v4 .public-need-card span, :root[data-theme] .nl-v4 .public-stories article span, :root[data-theme] .nl-v4 .public-learner-stories article span{color:var(--v4-accent);}
@@ -346,7 +346,7 @@
 :root[data-theme] .nl-v4 .role-modal__footer a{color:var(--v4-accent);}
 :root[data-theme] .nl-v4 .auth-trust > div > span{background:var(--nl-bg3);}
 :root[data-theme] .nl-v4 .auth-card{border:1px solid var(--nl-rule);background:var(--nl-surface);}
-:root[data-theme] .nl-v4 .auth-field input, :root[data-theme] .nl-v4 .auth-field select{border:1px solid var(--nl-rule);background:var(--nl-surface);}
+:root[data-theme] .nl-v4 .auth-field input:where(:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])), :root[data-theme] .nl-v4 .auth-field select{border:1px solid var(--nl-rule);background:var(--nl-surface);}
 :root[data-theme] .nl-v4 .auth-field input::placeholder{color:var(--nl-muted);}
 :root[data-theme] .nl-v4 .auth-password button{color:var(--nl-muted);}
 :root[data-theme] .nl-v4 .auth-password button:hover{background:var(--nl-bg3);}
@@ -435,9 +435,9 @@
 :root[data-theme] .nl-v4 .public-btn--outline-blue{background:transparent;color:var(--nl-text);border:1px solid var(--nl-rule)}
 :root[data-theme] .nl-v4 :is(.public-btn,.auth-button):not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 22px #0002}
 :root[data-theme] .nl-v4 :is(.public-btn,.auth-button):not(:disabled):active{transform:scale(.98)}
-:root[data-theme] .nl-v4 :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea){background:var(--nl-surface);color:var(--nl-text);border:1px solid var(--nl-rule);border-radius:12px;transition:border-color .25s,box-shadow .25s,background-color .25s}
+:root[data-theme] .nl-v4 :is(input:where(:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset])),select,textarea){background:var(--nl-surface);color:var(--nl-text);border:1px solid var(--nl-rule);border-radius:12px;transition:border-color .25s,box-shadow .25s,background-color .25s}
 :root[data-theme] .nl-v4 :is(input,textarea)::placeholder{color:var(--nl-soft)}
-:root[data-theme] .nl-v4 :is(input,select,textarea):focus{border-color:var(--nl-coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--nl-coral) 18%,transparent)}
+:root[data-theme] .nl-v4 :is(input:where(:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset])),select,textarea):focus{border-color:var(--nl-coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--nl-coral) 18%,transparent)}
 .nl-v4 input:is([type=range],[type=checkbox],[type=radio]){accent-color:var(--nl-coral-strong)}
 :root[data-theme] .nl-v4 :is(.public-finder__fields,.public-tutor-setup__fields,.public-consult__form,.public-calculator--highlighted,.public-availability--matrix-card,.public-portal-card,.public-feature-card,.public-benefit-step,.public-tutor-card,.public-request-card--enhanced,.public-privacy-card,.public-learner-stories article,.public-stories article,.public-step-item){background:var(--nl-surface);color:var(--nl-text);border:1px solid var(--nl-rule);border-radius:20px;box-shadow:none}
 :root[data-theme] .nl-v4 :is(.public-portal-card,.public-feature-card,.public-tutor-card,.public-request-card--enhanced){transition:transform .3s var(--nl-ease),border-color .3s,box-shadow .3s}
@@ -840,9 +840,32 @@
 :root[data-theme] .nl-v4 :is(.public-learner-stories p,.public-stories p,.public-consult__form p,.public-consult__form small){
   color:var(--nl-muted);
 }
-:root[data-theme] .nl-v4 :is(.public-consult__form label,.public-consult__form label > span){
+:root[data-theme] .nl-v4 :is(.public-consult__form label,.public-consult__form label > span,.public-finder__fields label,.public-finder__fields label > span,.public-tutor-setup__fields label,.public-tutor-setup__fields label > span){
   color:var(--nl-text);
   font-weight:700;
+}
+:root[data-theme] .nl-v4 .public-catalog__details{
+  background:var(--nl-surface);
+  border-color:var(--nl-rule);
+  color:var(--nl-text);
+}
+:root[data-theme] .nl-v4 .public-catalog__details h3{
+  color:var(--nl-text);
+}
+:root[data-theme] .nl-v4 .public-catalog__status{
+  color:var(--nl-muted);
+}
+:root[data-theme] .nl-v4 .public-catalog__details .public-catalog__school-form{
+  background:var(--nl-bg2);
+  border-color:var(--nl-rule);
+}
+:root[data-theme] .nl-v4 .public-catalog__details li{
+  background:var(--nl-bg2);
+  border-color:var(--nl-rule);
+  color:var(--nl-text);
+}
+:root[data-theme] .nl-v4 .public-availability--matrix-card > h3{
+  color:var(--nl-text);
 }
 :root[data-theme] .nl-v4 .public-consult__photo span{
   background:#e9cda2;

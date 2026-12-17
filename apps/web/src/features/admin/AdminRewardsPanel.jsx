@@ -450,9 +450,9 @@ export default function AdminRewardsPanel() {
     : [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div className="admin-form-stack">
       <section className="admin-card" aria-label="Số dư Quỹ Trẻ Em ròng đã ghi sổ">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: '12px' }}>
           <div>
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Quỹ Trẻ Em (số dư ròng đã ghi sổ)</h2>
             <p className="admin-api-muted" style={{ margin: '4px 0 0', fontSize: '0.85rem' }}>
@@ -472,7 +472,7 @@ export default function AdminRewardsPanel() {
 
         {charityLoading && <p role="status">Đang tải số dư Quỹ Trẻ Em…</p>}
         {charityError && (
-          <div className="auth-message auth-message--error" role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="auth-message auth-message--error admin-actions-row admin-actions-row--between" role="alert">
             <span>{charityError}</span>
             <Button type="button" size="sm" variant="secondary" onClick={() => setCharityVersion((v) => v + 1)}>
               Thử lại
@@ -490,7 +490,7 @@ export default function AdminRewardsPanel() {
       </section>
 
       <section className="admin-card" aria-label="Hàng chờ xét thưởng gia sư">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: '12px' }}>
           <div>
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Hàng chờ xét thưởng gia sư</h2>
             <p className="admin-api-muted" style={{ margin: '4px 0 0', fontSize: '0.85rem' }}>
@@ -510,7 +510,7 @@ export default function AdminRewardsPanel() {
 
         {queueLoading && <p role="status">Đang tải danh sách xét thưởng…</p>}
         {queueError && (
-          <div className="auth-message auth-message--error" role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="auth-message auth-message--error admin-actions-row admin-actions-row--between" role="alert">
             <span>{queueError}</span>
             <Button type="button" size="sm" variant="secondary" onClick={() => setQueueVersion((v) => v + 1)}>
               Thử lại
@@ -579,7 +579,7 @@ export default function AdminRewardsPanel() {
               <p className="admin-empty-text">Chưa có chu kỳ xét thưởng nào trong hàng chờ.</p>
             )}
 
-            <div className="admin-section__filter" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0 0' }}>
+            <div className="admin-pagination-bar">
               <Button
                 type="button"
                 size="sm"
@@ -614,11 +614,11 @@ export default function AdminRewardsPanel() {
 
       {selectedRow && (
         <section className="admin-section" aria-label="Chi tiết xét thưởng gia sư" style={{ padding: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: '14px' }}>
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>
               Chi tiết xét thưởng gia sư <code>{selectedRow.tutorAccountId}</code>
             </h2>
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div className="admin-actions-row">
               <Button
                 type="button"
                 size="sm"
@@ -644,7 +644,7 @@ export default function AdminRewardsPanel() {
             </div>
           )}
           {detailError && (
-            <div className="auth-message auth-message--error" role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+            <div className="auth-message auth-message--error admin-actions-row admin-actions-row--between" role="alert">
               <span>{detailError}</span>
               <Button type="button" size="sm" variant="secondary" onClick={() => loadTutorDetail(selectedRow)}>
                 Thử lại
@@ -653,8 +653,8 @@ export default function AdminRewardsPanel() {
           )}
 
           {!detailLoading && !detailError && detail && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', margin: 0 }}>
+            <div className="admin-form-stack">
+              <dl className="admin-detail-cards">
                 <div className="admin-api-detail-card">
                   <dt className="admin-api-detail-label">Mã gia sư</dt>
                   <dd className="admin-api-detail-value"><code>{detail.tutorAccountId || '—'}</code></dd>
@@ -688,7 +688,7 @@ export default function AdminRewardsPanel() {
               {cycleResultInfo ? (
                 <div>
                   <h3 style={{ fontSize: '1rem', marginBottom: '10px' }}>Kết quả phân bổ chu kỳ hiện tại</h3>
-                  <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px', margin: 0 }}>
+                  <dl className="admin-detail-cards">
                     <div className="admin-api-detail-card">
                       <dt className="admin-api-detail-label">Phí đủ điều kiện (F)</dt>
                       <dd className="admin-api-detail-value">{financialHundredths(cycleResultInfo.feeHundredths)}</dd>
@@ -731,7 +731,7 @@ export default function AdminRewardsPanel() {
               {policyEntries.length > 0 && (
                 <div>
                   <h3 style={{ fontSize: '1rem', marginBottom: '10px' }}>Chính sách áp dụng</h3>
-                  <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px', margin: 0 }}>
+                  <dl className="admin-detail-cards">
                     {policyEntries.map((item) => (
                       <div key={item.key} className="admin-api-detail-card">
                         <dt className="admin-api-detail-label">{item.label}</dt>
@@ -755,14 +755,14 @@ export default function AdminRewardsPanel() {
               )}
 
               {canShowDecisionForm && (
-                <div style={{ paddingTop: '14px', borderTop: '1px solid var(--color-border, #E2E8F0)' }}>
+                <div className="admin-form-divider">
                   <h3 style={{ fontSize: '1rem', marginBottom: '8px' }}>Ghi nhận quyết định theo lớp học</h3>
                   <p className="admin-api-muted" style={{ margin: '0 0 12px', fontSize: '0.85rem' }}>
                     Chỉ ghi nhận trạng thái rà soát cho lớp học thuộc chu kỳ hiện tại; hệ thống tự xử lý phân bổ và không nhập số tiền thủ công.
                   </p>
 
                   {decisionError && (
-                    <div className="auth-message auth-message--error" role="alert" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+                    <div className="auth-message auth-message--error admin-actions-row admin-actions-row--between" role="alert" style={{ marginBottom: '12px' }}>
                       <span>{decisionError}</span>
                       <Button
                         type="button"
@@ -776,7 +776,7 @@ export default function AdminRewardsPanel() {
                     </div>
                   )}
 
-                  <form onSubmit={submitDecision} style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '620px' }}>
+                  <form onSubmit={submitDecision} className="admin-form-stack" style={{ maxWidth: '620px' }}>
                     <label className="admin-form-field">
                       Mã lớp học trong chu kỳ
                       <select
@@ -837,7 +837,7 @@ export default function AdminRewardsPanel() {
                       />
                     </label>
 
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <div className="admin-actions-row">
                       <Button type="submit" disabled={submitting || !isFormInputValid}>
                         {submitting ? 'Đang gửi quyết định…' : 'Gửi quyết định'}
                       </Button>
@@ -847,7 +847,7 @@ export default function AdminRewardsPanel() {
               )}
 
               {Array.isArray(detail.recentCycles) && detail.recentCycles.length > 0 && (
-                <div style={{ paddingTop: '14px', borderTop: '1px solid var(--color-border, #E2E8F0)' }}>
+                <div className="admin-form-divider">
                   <h3 style={{ fontSize: '1rem', marginBottom: '10px' }}>Các chu kỳ gần đây</h3>
                   <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng các chu kỳ xét thưởng gần đây">
                     <table className="admin-table admin-table--api">

@@ -159,8 +159,8 @@ function PayosTopupView({ action, onClose, transactionId, onCloseTransaction }) 
       <div className="wallet-sandbox-header">
         <TNMIcon name="wallet_deposit" size={38} />
         <div>
-          <h2 id="payos-topup-title" style={{ margin: 0 }}>Nạp tiền qua payOS</h2>
-          <p style={{ margin: '4px 0 0' }}>
+          <h2 id="payos-topup-title">Nạp tiền qua payOS</h2>
+          <p>
             Tối thiểu 10.000 VNĐ. Không thu phí nạp. Chỉ ghi có khi máy chủ xác minh thanh toán; quay lại từ payOS chưa có nghĩa ví đã được cộng tiền.
           </p>
         </div>
@@ -184,7 +184,7 @@ function PayosTopupView({ action, onClose, transactionId, onCloseTransaction }) 
               onChange={e => setAmount(e.target.value)}
             />
           </label>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <div className="wallet-sandbox__action-row">
             <Button disabled={busy} type="submit">
               {busy ? 'Đang xử lý…' : operation.current ? 'Thử lại cùng lệnh nạp' : 'Tạo thanh toán payOS'}
             </Button>
@@ -197,7 +197,7 @@ function PayosTopupView({ action, onClose, transactionId, onCloseTransaction }) 
 
       {checkout?.checkoutUrl && checkout.status !== 'succeeded' && isValidPayosCheckoutUrl(checkout.checkoutUrl) && (
         <p role="status">
-          <a href={checkout.checkoutUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--coral-700, #bd2e20)', fontWeight: 700 }}>
+          <a href={checkout.checkoutUrl} target="_blank" rel="noopener noreferrer" className="wallet-sandbox__link">
             Mở trang thanh toán payOS
           </a>
         </p>
@@ -220,7 +220,7 @@ function PayosTopupView({ action, onClose, transactionId, onCloseTransaction }) 
                 {rows.data.map(row => (
                   <tr key={row.id}>
                     <td>{row.id}</td>
-                    <td style={{ fontWeight: 700 }}>{financialMoney(row.amountMinor)}</td>
+                    <td className="wallet-sandbox__amount-cell">{financialMoney(row.amountMinor)}</td>
                     <td>
                       {row.reviewCode
                         ? (row.status === 'succeeded' ? 'Lệnh đã ghi có · Chênh lệch chờ đối soát' : 'Chờ đối soát thanh toán')
@@ -236,7 +236,7 @@ function PayosTopupView({ action, onClose, transactionId, onCloseTransaction }) 
                             href={row.checkoutUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ marginRight: '8px', color: 'var(--coral-600, #d83d2e)', fontWeight: 700 }}
+                            className="wallet-sandbox__link wallet-sandbox__link--spaced"
                           >
                             Thanh toán
                           </a>
@@ -250,28 +250,30 @@ function PayosTopupView({ action, onClose, transactionId, onCloseTransaction }) 
               </tbody>
             </table>
           </div>
-          <div className="wallet-sandbox__actions" style={{ alignItems: 'center' }}>
-            <Button disabled={page === 1 || busy} onClick={() => setPage(p => p - 1)}>Trang trước</Button>
-            <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Trang {page}</span>
-            <Button disabled={!rows.meta.hasMore || busy} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
+          <div className="wallet-sandbox__actions wallet-sandbox__actions--centered wallet-sandbox__pager">
+            <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={page === 1 || busy} onClick={() => setPage(p => p - 1)}>Trang trước</Button>
+            <span className="wallet-sandbox__page-label">Trang {page}</span>
+            <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={!rows.meta.hasMore || busy} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
           </div>
         </>
       )}
 
       {transactionId && (
-        <section role="region" aria-label="Chi tiết giao dịch ví" style={{ marginTop: '20px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', borderRadius: '16px', border: '1px solid var(--coral-200, #fed7d7)' }}>
-          <h3 style={{ margin: '0 0 12px' }}>Chi tiết giao dịch</h3>
+        <section role="region" aria-label="Chi tiết giao dịch ví" className="wallet-sandbox__detail-box">
+          <h3>Chi tiết giao dịch</h3>
           {!detail ? (
             <p>Đang tải…</p>
           ) : (
-            <dl style={{ margin: '0 0 16px' }}>
+            <dl>
               <dt>Mã</dt><dd>{detail.id}</dd>
               <dt>Loại</dt><dd>{detail.transaction_type}</dd>
-              <dt>Biến động</dt><dd style={{ fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>{financialMoney(detail.amount_minor)}</dd>
+              <dt>Biến động</dt><dd className="wallet-sandbox__amount-cell">{financialMoney(detail.amount_minor)}</dd>
               <dt>Ghi sổ</dt><dd>{new Date(detail.posted_at).toLocaleString('vi-VN')}</dd>
             </dl>
           )}
-          <Button onClick={onCloseTransaction}>Đóng chi tiết</Button>
+          <div className="wallet-sandbox__action-row">
+            <Button onClick={onCloseTransaction}>Đóng chi tiết</Button>
+          </div>
         </section>
       )}
     </section>
@@ -679,8 +681,8 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
       <div className="wallet-sandbox-header">
         <TNMIcon name="secure_payment" size={38} />
         <div>
-          <h2 id="wallet-sandbox-title" style={{ margin: 0 }}>Giao dịch sandbox</h2>
-          <p style={{ margin: '4px 0 0' }}>
+          <h2 id="wallet-sandbox-title">Giao dịch sandbox</h2>
+          <p>
             Không kết nối ngân hàng. Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Các khoản giữ dưới đây do máy chủ xác nhận.
           </p>
         </div>
@@ -701,7 +703,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
             variant={tab === key ? 'primary' : 'secondary'}
             onClick={() => { setTab(key); setPage(1); setStatus(''); }}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span className="wallet-sandbox__tab-label">
               <TNMIcon name={iconName} size={18} confirmed={iconName === 'tutor_payout'} />
               {label}
             </span>
@@ -734,7 +736,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         <Button type="submit">Lọc lịch sử ví</Button>
       </form>
 
-      <label style={{ display: 'grid', gap: '6px', maxWidth: '240px', margin: '14px 0' }}>
+      <label className="wallet-sandbox__filter-field">
         Lọc trạng thái
         <select
           value={status}
@@ -770,7 +772,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
                 {rows.data.map(row => (
                   <tr key={row.id}>
                     <td>{row.id}</td>
-                    <td style={{ fontWeight: 700 }}>{safeMoney(row.amountMinor)}</td>
+                    <td className="wallet-sandbox__amount-cell">{safeMoney(row.amountMinor)}</td>
                     <td>{statusName[row.status] || 'Chưa xác định'}</td>
                     <td>
                       {tab === 'payments' && row.kind === 'deposit' && (
@@ -821,12 +823,12 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
 
           {!rows.data.length && <p>Chưa có giao dịch phù hợp.</p>}
 
-          <div className="wallet-sandbox__actions" style={{ alignItems: 'center' }}>
-            <Button disabled={page === 1 || loading} onClick={() => setPage(p => p - 1)}>
+          <div className="wallet-sandbox__actions wallet-sandbox__actions--centered wallet-sandbox__pager">
+            <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={page === 1 || loading} onClick={() => setPage(p => p - 1)}>
               Trang trước
             </Button>
-            <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Trang {page}</span>
-            <Button disabled={!rows.meta.hasMore || loading} onClick={() => setPage(p => p + 1)}>
+            <span className="wallet-sandbox__page-label">Trang {page}</span>
+            <Button variant="secondary" size="sm" className="wallet-sandbox__outline-btn" disabled={!rows.meta.hasMore || loading} onClick={() => setPage(p => p + 1)}>
               Trang sau
             </Button>
           </div>
@@ -835,13 +837,13 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
 
       {kind && (
         <form ref={formRef} className="wallet-sandbox__form" onSubmit={submit} aria-label={names[kind]}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="wallet-sandbox__panel-heading">
             <TNMIcon
               name={kind === 'deposit' ? 'wallet_deposit' : kind === 'payout' ? 'tutor_payout' : 'finance_dispute'}
               size={28}
               confirmed={kind === 'payout'}
             />
-            <h3 style={{ margin: 0 }}>{names[kind]}</h3>
+            <h3>{names[kind]}</h3>
           </div>
           {kind === 'refund' ? (
             <label>
@@ -870,24 +872,18 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
             <div
               role="region"
               aria-label="Xác nhận phần tiền lẻ"
-              style={{
-                marginTop: '12px',
-                padding: '12px 14px',
-                borderRadius: '12px',
-                background: 'var(--surface-warm, #fff9f5)',
-                border: '1px solid var(--coral-200, #fed7d7)',
-              }}
+              className="wallet-sandbox__subcard"
             >
-              <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
-                Số tiền rút có phần lẻ dưới 1 VND. Vui lòng chọn cách xử lý phần lẻ:
+              <p>
+                <strong>Số tiền rút có phần lẻ dưới 1 VND. Vui lòng chọn cách xử lý phần lẻ:</strong>
               </p>
-              <p style={{ margin: '0 0 4px' }}>
+              <p>
                 Phần nguyên rút ra: <strong>{formatWholeVnd(activeRemainderQuote.wholeVnd)} VND</strong>
               </p>
-              <p style={{ margin: '0 0 10px' }}>
+              <p>
                 Phần tiền lẻ: <strong>{formatRemainderVnd(activeRemainderQuote.remainderVnd)} VND</strong>
               </p>
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="wallet-sandbox__action-row">
                 <Button type="button" disabled={busy} onClick={() => submitRemainderChoice(false)}>
                   Giữ lại trong ví
                 </Button>
@@ -897,7 +893,7 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
               </div>
             </div>
           )}
-          <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
+          <div className="wallet-sandbox__action-row">
             <Button type="submit" disabled={busy}>
               {busy ? 'Đang xử lý…' : 'Gửi yêu cầu sandbox'}
             </Button>
@@ -912,22 +908,22 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         <section
           role="region"
           aria-label="Chi tiết lệnh nạp"
-          style={{ marginTop: '20px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', borderRadius: '16px', border: '1px solid var(--coral-200, #fed7d7)' }}
+          className="wallet-sandbox__detail-box"
         >
-          <h3 style={{ margin: '0 0 12px' }}>Chi tiết lệnh nạp</h3>
+          <h3>Chi tiết lệnh nạp</h3>
           {paymentDetail.loading ? (
             <p>Đang tải…</p>
           ) : paymentDetail.error ? (
             <p role="alert">{paymentDetail.error}</p>
           ) : paymentDetail.data ? (
-            <dl style={{ margin: '0 0 16px' }}>
+            <dl>
               <dt>Mã</dt><dd>{paymentDetail.data.id}</dd>
               {paymentDetail.data.kind && (
                 <>
                   <dt>Loại</dt><dd>{names[paymentDetail.data.kind] || 'Giao dịch'}</dd>
                 </>
               )}
-              <dt>Số tiền</dt><dd style={{ fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>{safeMoney(paymentDetail.data.amountMinor)}</dd>
+              <dt>Số tiền</dt><dd className="wallet-sandbox__amount-cell">{safeMoney(paymentDetail.data.amountMinor)}</dd>
               <dt>Trạng thái</dt><dd>{statusName[paymentDetail.data.status] || 'Chưa xác định'}</dd>
               {paymentDetail.data.currency && (
                 <>
@@ -936,7 +932,9 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
               )}
             </dl>
           ) : null}
-          <Button type="button" onClick={resetPaymentDetail}>Đóng chi tiết</Button>
+          <div className="wallet-sandbox__action-row">
+            <Button type="button" onClick={resetPaymentDetail}>Đóng chi tiết</Button>
+          </div>
         </section>
       )}
 
@@ -946,21 +944,23 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
         const txError = txMatches ? txDetail.error : '';
         const txData = txMatches ? txDetail.data : null;
         return (
-          <section role="region" aria-label="Chi tiết giao dịch ví" style={{ marginTop: '20px', padding: '16px', background: 'var(--surface-warm, #fff9f5)', borderRadius: '16px', border: '1px solid var(--coral-200, #fed7d7)' }}>
-            <h3 style={{ margin: '0 0 12px' }}>Chi tiết giao dịch</h3>
+          <section role="region" aria-label="Chi tiết giao dịch ví" className="wallet-sandbox__detail-box">
+            <h3>Chi tiết giao dịch</h3>
             {txLoading ? (
               <p>Đang tải…</p>
             ) : txError ? (
               <p role="alert">{txError}</p>
             ) : txData ? (
-              <dl style={{ margin: '0 0 16px' }}>
+              <dl>
                 <dt>Mã</dt><dd>{txData.id}</dd>
                 <dt>Loại</dt><dd>{txData.transaction_type}</dd>
-                <dt>Biến động</dt><dd style={{ fontWeight: 700, color: 'var(--text-primary, #18213b)' }}>{safeMoney(txData.amount_minor)}</dd>
+                <dt>Biến động</dt><dd className="wallet-sandbox__amount-cell">{safeMoney(txData.amount_minor)}</dd>
                 <dt>Ghi sổ</dt><dd>{new Date(txData.posted_at).toLocaleString('vi-VN')}</dd>
               </dl>
             ) : null}
-            <Button type="button" onClick={closeTransactionDetail}>Đóng chi tiết</Button>
+            <div className="wallet-sandbox__action-row">
+              <Button type="button" onClick={closeTransactionDetail}>Đóng chi tiết</Button>
+            </div>
           </section>
         );
       })()}

@@ -47,7 +47,7 @@ export default function OfferingReport({ tutorId, offering, onUnavailable }) {
 
   return (
     <>
-      {reported ? <p role="status">Đã gửi báo cáo đến bộ phận kiểm duyệt.</p> : (
+      {reported ? <p role="status" className="profile-report-status">Đã gửi báo cáo đến bộ phận kiểm duyệt.</p> : (
         <button className="button button--secondary button--sm" type="button" onClick={() => dialog.current.showModal()}>
           Báo cáo lớp gia sư
         </button>
@@ -58,10 +58,10 @@ export default function OfferingReport({ tutorId, offering, onUnavailable }) {
         aria-labelledby={titleId}
         onCancel={event => { if (inFlight.current) event.preventDefault(); }}
       >
-        <h2 id={titleId}>Báo cáo lớp gia sư</h2>
-        <p><strong>{offering.title}</strong></p>
-        <p>Nội dung đang hiển thị sẽ được gửi đến bộ phận kiểm duyệt.</p>
-        {error && <p role="alert">{error}</p>}
+        <h2 id={titleId} className="profile-report-dialog__title">Báo cáo lớp gia sư</h2>
+        <p className="profile-report-dialog__target"><strong>{offering.title}</strong></p>
+        <p className="profile-report-dialog__copy">Nội dung đang hiển thị sẽ được gửi đến bộ phận kiểm duyệt.</p>
+        {error && <p role="alert" className="profile-report-dialog__error">{error}</p>}
         <form className="profile-report-dialog__actions" onSubmit={send}>
           <button className="button button--secondary button--sm" type="button" disabled={submitting} onClick={() => dialog.current.close()}>
             Đóng

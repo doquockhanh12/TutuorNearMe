@@ -420,10 +420,11 @@ export default function FinanceDisputesPanel({ onResolved }) {
                 />
               ) : isLegacyCase ? (
                 canLegacyResolve ? (
-                  <form onSubmit={prepareLegacyResolve} noValidate className="finance-dispute-resolve-form admin-detail-group" style={{ marginTop: 14, display: 'grid', gap: 12 }}>
-                    <label>
+                  <form onSubmit={prepareLegacyResolve} noValidate className="finance-dispute-resolve-form admin-detail-group" style={{ marginTop: 14 }}>
+                    <label className="admin-form-field">
                       <span>Kết quả giải quyết *</span>
                       <select
+                        className="admin-select"
                         required
                         disabled={busy}
                         value={outcome}
@@ -434,9 +435,10 @@ export default function FinanceDisputesPanel({ onResolved }) {
                         <option value="release">{LEGACY_OUTCOMES.release}</option>
                       </select>
                     </label>
-                    <label>
+                    <label className="admin-form-field">
                       <span>Lý do quyết định (10–2.000 ký tự) *</span>
                       <textarea
+                        className="admin-textarea"
                         required
                         minLength={10}
                         maxLength={2000}
@@ -457,7 +459,7 @@ export default function FinanceDisputesPanel({ onResolved }) {
                       </p>
                     )}
 
-                    <div className="finance-dispute-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <div className="finance-dispute-actions admin-actions-row">
                       <Button type="submit" variant="primary" disabled={busy}>
                         Xem lại quyết định tài chính
                       </Button>
@@ -479,7 +481,7 @@ export default function FinanceDisputesPanel({ onResolved }) {
                             <dd style={{ overflowWrap: 'anywhere' }}>{legacyConfirm.reason}</dd>
                           </div>
                         </dl>
-                        <label className="admin-blind-confirm" style={{ margin: 0 }}>
+                        <label className="admin-check-row admin-blind-confirm" style={{ margin: 0 }}>
                           <input
                             type="checkbox"
                             checked={legacyConfirmChecked}

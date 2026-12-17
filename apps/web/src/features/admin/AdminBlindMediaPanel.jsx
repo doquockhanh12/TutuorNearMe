@@ -1071,7 +1071,7 @@ export default function AdminBlindMediaPanel({ kind = 'credentials' }) {
               <span className="admin-blind-charcount">{reason.trim().length}/{maxReasonLength} ký tự</span>
             </label>
 
-            <label className="admin-blind-confirm">
+            <label className="admin-check-row admin-blind-confirm">
               <input
                 type="checkbox"
                 checked={evidenceConfirmed}

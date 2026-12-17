@@ -73,6 +73,25 @@
   font-weight: 700;
 }
 
+.lgc-banner__checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.lgc-banner__checkbox input[type="checkbox"] {
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 2px 0 0;
+  flex: 0 0 18px;
+  accent-color: var(--brand-primary, #d83d2e);
+  cursor: pointer;
+}
+
 .lgc-banner__detail {
   margin: 0;
   font-size: 13px;
@@ -815,9 +834,13 @@
 
 .lgc-modal__checkbox-row input {
   width: 18px;
+  min-width: 18px;
   height: 18px;
-  margin-top: 2px;
-  flex-shrink: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 2px 0 0;
+  flex: 0 0 18px;
+  accent-color: var(--brand-primary, #2563eb);
 }
 
 .lgc-modal__actions {

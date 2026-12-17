@@ -505,7 +505,7 @@ export default function LearnerSearch({ mapView = false }) {
         )}
 
         {apiMode && submittedQuery && (
-          <nav aria-label="Phân trang gia sư">
+          <nav className="learner-search-pagination" aria-label="Phân trang gia sư">
             <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>
               Trang trước
             </Button>

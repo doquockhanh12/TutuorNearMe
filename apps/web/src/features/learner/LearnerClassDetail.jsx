@@ -1256,10 +1256,10 @@ export default function LearnerClassDetail() {
                                             </div>
 
                                             <div className="session-submission-file-row">
-                                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                                              <div className="session-submission-file-heading">
                                                 <FileText
                                                   size={20}
-                                                  style={{ color: isResubmission ? '#0369a1' : '#15803d', flexShrink: 0 }}
+                                                  className={`session-submission-file-icon${isResubmission ? ' is-resubmission' : ''}`}
                                                 />
                                                 <div className="session-submission-file-meta">
                                                   <strong>{submission.fileName}</strong>

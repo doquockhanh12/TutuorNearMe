@@ -26,7 +26,7 @@ const visibilityLabel = post =>
       : post.status === 'closed'
         ? 'Đã khóa nhận hồ sơ'
         : 'Đăng trực tiếp';
-const cellStyle = { padding: '0.9rem 1rem', verticalAlign: 'top' };
+const cellStyle = { verticalAlign: 'top', whiteSpace: 'normal' };
 
 export default function AdminClassesPage() {
   return isApiMode() ? <AdminClassesApiPage /> : <AdminClassesPageDemo />;
@@ -100,11 +100,11 @@ function AdminClassesApiPage() {
                     : 'Chọn loại nội dung cần rà soát.'}
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div className="admin-actions-row">
               <div
                 role="group"
                 aria-label="Chọn hàng chờ kiểm duyệt"
-                style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+                className="admin-actions-row"
               >
                 <Button
                   ref={classesButtonRef}
@@ -269,7 +269,7 @@ function AdminClassesPageDemo() {
     setSelectedPostId(null);
   };
 
-  const actions = post => <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+  const actions = post => <div className="admin-actions-row admin-actions-row--end">
     <Button variant="secondary" size="xs" onClick={() => setSelectedPostId(post.id)}><Eye size={15} /> Chi tiết</Button>
     {isExceptionPost(post) ? (
       <>
@@ -332,10 +332,10 @@ function AdminClassesPageDemo() {
         <p className="admin-record-counter">{formatRecordCount(filtered.length, classPosts.length)}</p>
 
         <div className="admin-table-container admin-table-scroll" tabIndex="0" role="region" aria-label="Bảng lớp học">
-          <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', minWidth: 790 }}>
+          <table className="admin-table admin-table--api" style={{ minWidth: 790 }}>
             <thead>
-              <tr><th style={cellStyle}>Lớp học</th><th style={cellStyle}>Người đăng</th><th style={cellStyle}>Hình thức / Địa chỉ</th>
-                <th style={cellStyle}>Trạng thái hiển thị</th><th style={{ ...cellStyle, textAlign: 'right' }}>Xử lý khi có rủi ro</th></tr>
+              <tr><th>Lớp học</th><th>Người đăng</th><th>Hình thức / Địa chỉ</th>
+                <th>Trạng thái hiển thị</th><th style={{ textAlign: 'right' }}>Xử lý khi có rủi ro</th></tr>
             </thead>
             <tbody>
               {filtered.map(post => <tr key={post.id}>
@@ -344,9 +344,9 @@ function AdminClassesPageDemo() {
                 <td style={cellStyle}><Badge tone={post.format === 'online' ? 'info' : 'neutral'}>{post.format === 'online' ? 'Trực tuyến' : 'Tại nhà'}</Badge>
                   <div style={{ marginTop: 5, color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>{post.format === 'online' ? 'Không cần địa chỉ' : post.address || post.location || 'Chưa có địa chỉ cụ thể'}</div></td>
                 <td style={cellStyle}><Badge tone={isHidden(post) ? 'danger' : isExceptionPost(post) ? 'warning' : post.status === 'closed' ? 'neutral' : 'success'}>{visibilityLabel(post)}</Badge></td>
-                <td style={{ ...cellStyle, textAlign: 'right' }}>{actions(post)}</td>
+                <td className="admin-table__actions-cell" style={{ textAlign: 'right' }}>{actions(post)}</td>
               </tr>)}
-              {!filtered.length && <tr><td colSpan={5} style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>
+              {!filtered.length && <tr><td colSpan={5} className="admin-table__empty">
                 <div className="admin-empty-wrap">
                   <TNMIcon name="empty_classes" size={48} />
                   <p>Không có lớp học phù hợp.</p>
@@ -364,7 +364,7 @@ function AdminClassesPageDemo() {
           </p>
           {isApiMode() ? <p>Chưa có API quản trị gói dạy trên backend.</p>
             : offeringsError ? <p role="alert" className="admin-form-error">{offeringsError}</p>
-              : <div style={{ display: 'grid', gap: 12 }}>
+              : <div className="admin-form-stack">
                 {tutorOfferings.map(offering => <div key={offering.id} className="admin-history-record" style={{ marginBottom: 0, padding: 14, display: 'flex', gap: 12, justifyContent: 'space-between', flexWrap: 'wrap', alignItems: 'center' }}>
                   <div><strong>{offering.title || offering.subjectName || 'Gói dạy gia sư'}</strong>
                     <p style={{ margin: '5px 0 0', color: 'var(--color-text-muted)' }}>{offering.tutorName || 'Gia sư'} · {offering.adminHidden ? 'Admin đã ẩn' : offering.published === false ? 'Bản nháp hoặc đã lưu trữ' : 'Đang công khai'}</p></div>
@@ -379,21 +379,20 @@ function AdminClassesPageDemo() {
         </section>
 
         <AdminSlideOver open={Boolean(selectedPost)} onClose={() => setSelectedPostId(null)} title={selectedPost ? `Lớp ${selectedPost.subject} ${selectedPost.grade}` : 'Chi tiết lớp'}>
-          {selectedPost && <div style={{ display: 'grid', gap: 15 }}>
+          {selectedPost && <div className="admin-form-stack">
             <Badge tone={isHidden(selectedPost) ? 'danger' : isExceptionPost(selectedPost) ? 'warning' : 'success'}>{visibilityLabel(selectedPost)}</Badge>
             <div className="admin-card"><strong>Người đăng</strong><p>{selectedPost.learnerName}</p><strong>Hình thức / địa chỉ</strong>
               <p>{selectedPost.format === 'online' ? 'Trực tuyến' : selectedPost.address || selectedPost.location || 'Chưa cung cấp'}</p>
               <strong>Mục tiêu học tập</strong><p>{selectedPost.learningGoal || 'Chưa cung cấp'}</p>
               <strong>Lịch mong muốn</strong><p>{selectedPost.scheduleDesc || 'Chưa cung cấp'}</p></div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{actions(selectedPost)}</div>
+            <div className="admin-actions-row">{actions(selectedPost)}</div>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>Ẩn tin hoặc khóa tiếp nhận không tự động hủy các buổi học đã xác nhận.</p>
           </div>}
         </AdminSlideOver>
 
-        {action && target && <div className="admin-modal-backdrop" style={{ position: 'fixed', inset: 0, zIndex: 1500, background: 'rgba(15,23,42,.55)', display: 'grid', placeItems: 'center', padding: 20 }}>
+        {action && target && <div className="admin-modal-backdrop">
           <form onSubmit={confirmAction} role="dialog" aria-modal="true" aria-labelledby="admin-class-confirm-title"
-            className="admin-card modal-card"
-            style={{ width: 'min(100%, 520px)', boxShadow: '0 20px 56px rgba(15,23,42,.2)' }}>
+            className="admin-card admin-modal-card">
             <h2 id="admin-class-confirm-title" style={{ marginTop: 0, display: 'flex', gap: 9, alignItems: 'center' }}>
               <AlertTriangle color="#B45309" size={22} />
               {['hide', 'hide-offering'].includes(action.kind)
@@ -414,7 +413,7 @@ function AdminClassesPageDemo() {
                 onChange={event => { setReason(event.target.value); setError(''); }}
                 placeholder="Ví dụ: Nhận được báo cáo lừa đảo hoặc nội dung gây nguy hiểm..." /></>}
             {error && <p role="alert" className="admin-form-error">{error}</p>}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
+            <div className="admin-actions-row admin-actions-row--end" style={{ marginTop: 16 }}>
               <Button type="button" variant="secondary" onClick={() => setAction(null)}>Hủy</Button>
               <Button type="submit" variant="primary">
                 {action.kind === 'restore' ? 'Khôi phục' : action.kind === 'approve-exception' ? 'Phê duyệt công bố' : 'Xác nhận xử lý'}

@@ -970,7 +970,7 @@ export function TutorProfile() {
                 </div>
               </div>
               {(earnedBadges.length > 0 || (projectedRank && projectedRank !== 'standard')) ? (
-                <div className="tutor-profile-badges-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', margin: '1rem 0' }}>
+                <div className="tutor-profile-badges-row">
                   {earnedBadges.map((b) => (
                     <div key={b.key} className="coral-badge-3d coral-badge-3d--verified" style={{ padding: '8px 14px' }}>
                       <TNMIcon name={b.icon} confirmed={true} size={34} motion="lift" />
@@ -1246,16 +1246,16 @@ export function TutorProfile() {
                 </datalist>
               </div>
 
-              <fieldset disabled={!profileReady || profileSaving} className="tutor-level-options" style={{ border: '1px solid var(--surface-container-high)', padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--surface-container-low)' }}>
-                <legend style={{ fontWeight: 700, fontSize: '0.875rem', padding: '0 0.5rem', color: 'var(--on-surface)' }}>
+              <fieldset disabled={!profileReady || profileSaving} className="tutor-level-options">
+                <legend>
                   Cấp độ có thể dạy
                 </legend>
-                <p style={{ margin: '0 0 0.5rem', fontSize: '0.78rem', color: 'var(--on-surface-variant)' }}>
+                <p>
                   Chọn một hoặc nhiều cấp độ phù hợp.
                 </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div className="tutor-stitch-chip-row">
                   {(isApiMode() ? educationLevels.map(item => item.name) : teachingLevels).map((level) => (
-                    <label key={level} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                    <label key={level}>
                       <input
                         type="checkbox"
                         checked={draft.levels.includes(level)}
@@ -1288,15 +1288,18 @@ export function TutorProfile() {
               </div>
 
               {apiMode && <>
-                <fieldset className="tutor-stitch-form-group" disabled={!profileReady || profileSaving}>
+                <fieldset className="tutor-level-options tutor-format-options" disabled={!profileReady || profileSaving}>
                   <legend>Hình thức giảng dạy</legend>
-                  {[['online', 'Trực tuyến'], ['in_person', 'Tại nhà']].map(([format, label]) => (
-                    <label key={format}>
-                      <input type="checkbox" checked={draft.formatIds?.includes(format) || false} onChange={event => change(
-                        'formatIds', event.target.checked ? [...draft.formatIds, format] : draft.formatIds.filter(value => value !== format)
-                      )} /> {label}
-                    </label>
-                  ))}
+                  <div className="tutor-stitch-chip-row">
+                    {[['online', 'Trực tuyến'], ['in_person', 'Tại nhà']].map(([format, label]) => (
+                      <label key={format}>
+                        <input type="checkbox" checked={draft.formatIds?.includes(format) || false} onChange={event => change(
+                          'formatIds', event.target.checked ? [...draft.formatIds, format] : draft.formatIds.filter(value => value !== format)
+                        )} />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
                 </fieldset>
                 <div className="tutor-stitch-form-group">
                   <label htmlFor="tutor-travel-radius">Bán kính di chuyển (km)</label>
@@ -1529,7 +1532,7 @@ export function TutorRequests() {
         <ScrollReveal variant="fade-up">
         <div className="tutor-stitch-card" style={{ padding: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-            <div className="tutor-requests-tabs" style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', paddingBottom: '2px' }}>
+            <div className="tutor-requests-tabs">
               {[
                 ['all', 'Tất cả'],
                 ['pending', 'Chờ phản hồi'],
@@ -1539,20 +1542,9 @@ export function TutorRequests() {
                 <button
                   key={val}
                   type="button"
+                  className={`tutor-requests-tab${status === val ? ' is-active' : ''}`}
                   aria-pressed={status === val}
                   onClick={() => setStatus(val)}
-                  style={{
-                    padding: '0.45rem 1rem',
-                    borderRadius: 'var(--radius-full)',
-                    border: 'none',
-                    background: status === val ? 'var(--primary)' : 'var(--surface-container-low)',
-                    color: status === val ? '#ffffff' : 'var(--on-surface-variant)',
-                    fontWeight: 700,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                    transition: 'all 180ms ease',
-                    whiteSpace: 'nowrap',
-                  }}
                 >
                   {label}
                 </button>
@@ -1581,32 +1573,24 @@ export function TutorRequests() {
             <Link
               to={`/tutor/requests/${item.id}`}
               aria-label={`Xem yêu cầu ${item.subject || 'học'} của ${item.learner || 'người học chưa cập nhật tên'}`}
-              style={{
-                textDecoration: 'none',
-                color: 'inherit',
-                display: 'block',
-              }}
+              className="tutor-request-row__link"
             >
               <article
                 data-3d-surface="true"
                 className="tutor-stitch-card tutor-request-row"
-                style={{
-                  padding: '1.25rem',
-                  transition: 'all 180ms ease',
-                }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', width: '100%' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', minWidth: 0, flex: 1 }}>
+                <div className="tutor-request-row__inner">
+                  <div className="tutor-request-row__main">
                     <div className="tutor-stitch-card__icon-wrap">
                       <CalendarDays size={20} />
                     </div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.2rem' }}>
-                        <strong style={{ fontSize: '1.05rem', color: 'var(--on-surface)' }}>{item.subject}</strong>
+                    <div className="tutor-request-row__body">
+                      <div className="tutor-request-row__title-line">
+                        <strong>{item.subject}</strong>
                         <span>•</span>
-                        <span style={{ fontWeight: 600, color: 'var(--on-surface)' }}>{item.learner || 'Chưa cập nhật người học'}</span>
+                        <span className="tutor-request-row__learner">{item.learner || 'Chưa cập nhật người học'}</span>
                       </div>
-                      <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--on-surface-variant)' }}>
+                      <p className="tutor-request-row__meta">
                         {item.schedule ? `${item.schedule} · Khóa 4 tuần` : 'Khóa 4 tuần theo đề xuất'}
                         {item.received ? ` • ${item.received}` : ''}
                         {Number.isFinite(item.sessionFee) ? ` • ${formatFee(item.sessionFee)} / buổi` : ''}
@@ -1614,7 +1598,7 @@ export function TutorRequests() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0, marginLeft: 'auto' }}>
+                  <div className="tutor-request-row__aside">
                     <Badge tone={requestTone(item)}>{requestLabel(item, 'tutor')}</Badge>
                     <ArrowRight size={18} color="var(--outline)" />
                   </div>

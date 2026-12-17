@@ -300,18 +300,7 @@ export default function TutorOfferingsSection() {
                 as="div"
                 key={offering.id}
                 className="tutor-offering-card"
-                style={{
-                  border: '1px solid var(--surface-container-high, var(--surface-container))',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '1.25rem',
-                  background: offering.published ? 'var(--surface-bright, #ffffff)' : 'var(--surface-container-lowest)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.03))',
-                  opacity: offering.published ? 1 : 0.78,
-                  height: '100%',
-                }}
+                data-published={String(Boolean(offering.published))}
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
@@ -545,17 +534,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 100,
-        background: 'rgba(19, 27, 46, 0.65)',
-        backdropFilter: 'blur(4px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem',
-      }}
+      className="tutor-offering-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -565,15 +544,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
         role="dialog"
         aria-modal="true"
         aria-labelledby="offering-modal-title"
-        className="tutor-stitch tutor-stitch-card"
-        style={{
-          width: '100%',
-          maxWidth: '560px',
-          background: 'var(--surface-bright, #ffffff)',
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          position: 'relative',
-        }}
+        className="tutor-stitch tutor-stitch-card tutor-offering-modal"
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
           <h2 id="offering-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -652,29 +623,19 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
           </div>
 
           <div className="tutor-stitch-form-group">
-            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700 }}>Hình thức giảng dạy *</label>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <label>Hình thức giảng dạy *</label>
+            <div className="tutor-offering-chips">
               {formatOptions.map((fmt) => (
                 <label
                   key={fmt.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    fontSize: '0.85rem',
-                    cursor: 'pointer',
-                    background: teachingFormats.includes(fmt.id) ? 'var(--surface-container-high)' : 'var(--surface-container-lowest)',
-                    padding: '0.35rem 0.65rem',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--surface-container)',
-                  }}
+                  className={`tutor-offering-chip${teachingFormats.includes(fmt.id) ? ' is-selected' : ''}`}
                 >
                   <input
                     type="checkbox"
                     checked={teachingFormats.includes(fmt.id)}
                     onChange={() => toggleFormat(fmt.id)}
                   />
-                  {fmt.label}
+                  <span>{fmt.label}</span>
                 </label>
               ))}
             </div>
@@ -682,29 +643,19 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
 
           {showEducationLevels && (
             <div className="tutor-stitch-form-group">
-              <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700 }}>Cấp độ học sinh nhận dạy</label>
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <label>Cấp độ học sinh nhận dạy</label>
+              <div className="tutor-offering-chips">
                 {levels.map((lvl) => (
                   <label
                     key={lvl.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                      background: educationLevelIds.includes(lvl.id) ? 'var(--surface-container-high)' : 'var(--surface-container-lowest)',
-                      padding: '0.35rem 0.65rem',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--surface-container)',
-                    }}
+                    className={`tutor-offering-chip${educationLevelIds.includes(lvl.id) ? ' is-selected' : ''}`}
                   >
                     <input
                       type="checkbox"
                       checked={educationLevelIds.includes(lvl.id)}
                       onChange={() => toggleLevel(lvl.id)}
                     />
-                    {lvl.name}
+                    <span>{lvl.name}</span>
                   </label>
                 ))}
               </div>
@@ -747,9 +698,9 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
           </div>
 
           {!offering && isApiMode() && (
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+            <label className="tutor-offering-publish-check">
               <input type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} />
-              Công bố gói môn ngay sau khi tạo (cần hồ sơ Tutor và eKYC đã duyệt)
+              <span>Công bố gói môn ngay sau khi tạo (cần hồ sơ Tutor và eKYC đã duyệt)</span>
             </label>
           )}
 

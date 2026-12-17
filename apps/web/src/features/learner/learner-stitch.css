@@ -187,7 +187,7 @@
   font-weight: 800;
 }
 
-.learner-stitch :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+.learner-stitch :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), select, textarea) {
   min-width: 0;
   max-width: 100%;
   border: 1px solid #e8e4dc;
@@ -1426,12 +1426,21 @@
 .learner-registrant-strip {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 10px 14px;
+  padding: 12px 14px;
   border-radius: 12px;
   background: var(--surface-soft, #f8fafc);
   border: 1px solid var(--border, #e2e8f0);
+}
+
+.learner-registrant-strip > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
 }
 
 .learner-registrant-strip__label {
@@ -1452,4 +1461,8 @@
   font-weight: 700;
   margin-right: 4px;
   color: #334155;
+}
+
+:root[data-theme="dark"] .schedule-modal-selected-label {
+  color: #cbd5e1;
 }

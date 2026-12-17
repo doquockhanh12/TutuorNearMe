@@ -373,6 +373,30 @@
   gap: 16px;
 }
 
+.chf-principle-grid--crown {
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+}
+
+.chf-status-msg {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--chf-surface-soft);
+  border: 1px solid var(--chf-border);
+  color: var(--chf-ink-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.chf-status-msg--error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
 .chf-principle-card,
 .chf-article-card {
   display: grid;
@@ -544,4 +568,112 @@
     animation: none;
     transform: none;
   }
+}
+
+/* Dark Mode Parity (Scoped overrides protecting Light/Dark contrast across Public, Learner, and Tutor shells) */
+:root[data-theme="dark"] .chf-page {
+  color: var(--chf-ink, #f8f5ef);
+}
+
+:root[data-theme="dark"] .chf-header .chf-eyebrow {
+  background: var(--chf-accent-rose-bg, rgba(244, 63, 94, 0.2));
+  color: var(--chf-accent-rose, #fda4af);
+  border-color: var(--chf-border-strong, rgba(251, 113, 133, 0.34));
+}
+
+:root[data-theme="dark"] .chf-header .chf-header__main h1 {
+  color: var(--chf-ink, #f8f5ef);
+}
+
+:root[data-theme="dark"] .chf-header .chf-subtitle {
+  color: var(--chf-ink-muted, rgba(248, 245, 239, 0.8));
+}
+
+:root[data-theme="dark"] .chf-page .chf-gift-stage {
+  background: var(--chf-stage-bg);
+  border-color: var(--chf-border-strong, rgba(251, 113, 133, 0.34));
+  box-shadow: var(--chf-shadow);
+}
+
+:root[data-theme="dark"] .chf-page .chf-total-crown {
+  background: var(--chf-surface, #151824);
+  border-color: var(--chf-border, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+:root[data-theme="dark"] .chf-page .chf-total-kicker,
+:root[data-theme="dark"] .chf-page .chf-section-kicker,
+:root[data-theme="dark"] .chf-page .chf-inline-link {
+  color: var(--chf-accent-rose, #fda4af);
+}
+
+:root[data-theme="dark"] .chf-page .chf-total-meta {
+  color: var(--chf-ink-muted, rgba(248, 245, 239, 0.8));
+}
+
+:root[data-theme="dark"] .chf-page .chf-total-meta strong {
+  color: var(--chf-ink, #f8f5ef);
+}
+
+:root[data-theme="dark"] .chf-page .chf-principle-card {
+  background: var(--chf-surface-soft, #1b1f2e);
+  border-color: var(--chf-border, rgba(255, 255, 255, 0.12));
+}
+
+:root[data-theme="dark"] .chf-page .chf-principle-card h3,
+:root[data-theme="dark"] .chf-page .chf-principle-card strong {
+  color: var(--chf-ink, #f8f5ef);
+}
+
+:root[data-theme="dark"] .chf-page .chf-principle-card p {
+  color: var(--chf-ink-muted, rgba(248, 245, 239, 0.8));
+}
+
+:root[data-theme="dark"] .chf-page .chf-gratitude-card {
+  background: linear-gradient(135deg, var(--chf-surface-soft, #1b1f2e) 0%, var(--chf-surface, #151824) 100%);
+  border-color: var(--chf-border-strong, rgba(251, 113, 133, 0.34));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .chf-page .chf-gratitude-card__icon {
+  background: var(--chf-accent-rose-bg, rgba(244, 63, 94, 0.2));
+  color: var(--chf-accent-rose, #fda4af);
+  border-color: var(--chf-border-strong, rgba(251, 113, 133, 0.34));
+}
+
+:root[data-theme="dark"] .chf-page .chf-gratitude-card__body h2,
+:root[data-theme="dark"] .chf-page .chf-policy-section .chf-section-head h2 {
+  color: var(--chf-ink, #f8f5ef);
+}
+
+:root[data-theme="dark"] .chf-page .chf-gratitude-card__body p,
+:root[data-theme="dark"] .chf-page .chf-policy-section .chf-section-head p {
+  color: var(--chf-ink-muted, rgba(248, 245, 239, 0.8));
+}
+
+:root[data-theme="dark"] .chf-page .chf-policy-section {
+  background: var(--chf-surface, #151824);
+  border-color: var(--chf-border, rgba(255, 255, 255, 0.12));
+}
+
+:root[data-theme="dark"] .chf-page .chf-status-msg {
+  background: var(--chf-surface-soft, #1b1f2e);
+  border-color: var(--chf-border, rgba(255, 255, 255, 0.14));
+  color: var(--chf-ink-muted, rgba(248, 245, 239, 0.84));
+}
+
+:root[data-theme="dark"] .chf-page .chf-status-msg--error {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+
+:root[data-theme="dark"] .chf-page .chf-btn--secondary {
+  background: var(--chf-surface-soft, #1b1f2e);
+  color: var(--chf-ink, #f8f5ef);
+  border-color: var(--chf-border, rgba(255, 255, 255, 0.16));
+}
+
+:root[data-theme="dark"] .chf-page .chf-btn--secondary:hover {
+  background: var(--chf-surface-muted, #222738);
 }

@@ -303,11 +303,20 @@
   cursor: pointer;
 }
 
-.tutor-stitch .tutor-find__advanced input[type='checkbox'] {
+.tutor-stitch.tutor-stitch .tutor-find__advanced input[type='checkbox'] {
   width: 16px;
   height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  max-width: 16px;
+  padding: 0;
+  margin: 0;
   accent-color: #d83d2e;
-  flex-shrink: 0;
+  flex: 0 0 16px;
+}
+
+:root[data-theme='dark'] .tutor-stitch.tutor-stitch .tutor-find__advanced input[type='checkbox'] {
+  accent-color: #f26457;
 }
 
 .tutor-stitch .tutor-find__advanced-extra {
@@ -922,6 +931,34 @@
   border: 1px solid #e8e4dc;
   border-radius: 24px;
   box-shadow: 0 16px 48px rgba(24, 33, 59, 0.24);
+}
+
+.tutor-stitch .tutor-find__report-dialog {
+  display: grid;
+  gap: 14px;
+  color: var(--on-surface, #18213b);
+}
+
+:root[data-theme='dark'] .tutor-stitch .bidding-modal-panel,
+:root[data-theme='dark'] .tutor-stitch .tutor-find__report-dialog {
+  background: var(--surface-bright, #151d2e);
+  border-color: var(--outline-variant, #334155);
+  color: var(--on-surface, #f8fafc);
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-find__report-heading h2,
+:root[data-theme='dark'] .tutor-stitch .bidding-modal-panel form label {
+  color: var(--on-surface, #f8fafc);
+}
+
+:root[data-theme='dark'] .tutor-stitch .bidding-modal-panel p {
+  color: var(--on-surface-variant, #cbd5e1);
+}
+
+:root[data-theme='dark'] .tutor-stitch .bidding-modal-panel textarea {
+  background: var(--surface-container-low, #111827);
+  border-color: var(--outline-variant, #334155);
+  color: var(--on-surface, #f8fafc);
 }
 
 .tutor-stitch .tutor-find__report-heading {

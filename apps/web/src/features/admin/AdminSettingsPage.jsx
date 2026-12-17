@@ -89,7 +89,7 @@ export function AdminSettingsContent({ allowSystemConfig = true } = {}) {
   };
 
   return (
-    <div className="admin-page-container" style={{ maxWidth: 940, margin: '0 auto' }}>
+    <div className="admin-page-container admin-page-container--narrow">
       <div className="admin-page-header">
         <div className="admin-page-head__title-group">
           <div className="admin-header-icon-box">
@@ -119,11 +119,11 @@ export function AdminSettingsContent({ allowSystemConfig = true } = {}) {
       )}
       {allowSystemConfig && error && <p className="admin-form-error" role="alert">{error}</p>}
 
-      <div style={{ display: 'grid', gap: '1.5rem' }}>
+      <div className="admin-form-stack">
         <ThemeSettingsCard role="admin" />
 
         {allowSystemConfig && (
-          <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gap: '1.5rem' }}>
+          <form onSubmit={handleSubmit} noValidate className="admin-form-stack">
           <section className="admin-card" aria-labelledby="platform-fee-heading">
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 18 }}>
               <div className="admin-settings-icon">
@@ -176,7 +176,7 @@ export function AdminSettingsContent({ allowSystemConfig = true } = {}) {
             <p style={{ ...hintStyle, marginBottom: 0, marginTop: 8 }}>Thông số này xác định số lần cảnh cáo tối đa trước khi tài khoản bị tạm khóa tự động; không áp dụng cho đăng ký hoặc đăng lớp mới.</p>
           </section>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div className="admin-actions-row admin-actions-row--end">
               <Button type="submit" variant="primary" icon={Save}>Lưu cấu hình hệ thống</Button>
             </div>
           </form>
@@ -314,7 +314,7 @@ function AdminPoliciesApiView() {
   const showAdminActions = !authUser || role === 'admin' || role === 'super_admin';
 
   return (
-    <div className="admin-page-container" style={{ maxWidth: 1020, margin: '0 auto' }}>
+    <div className="admin-page-container admin-page-container--narrow">
       <div className="admin-page-header">
         <div className="admin-page-head__title-group">
           <div className="admin-header-icon-box">
@@ -328,7 +328,7 @@ function AdminPoliciesApiView() {
             </p>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="admin-actions-row">
           <Link to="/policies" className="admin-link-more">
             <ExternalLink size={15} aria-hidden="true" /> Mở Trung tâm Pháp lý công khai
           </Link>
@@ -345,13 +345,13 @@ function AdminPoliciesApiView() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gap: 20 }}>
+      <div className="admin-form-stack">
         <section className="admin-card" aria-labelledby="public-legal-center-heading">
           <h2 id="public-legal-center-heading" style={{ margin: '0 0 12px', fontSize: '1.05rem' }}>
             Trung tâm Pháp lý công khai ({PUBLIC_LEGAL_CENTER_SECTIONS.length} danh mục)
           </h2>
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Danh mục tài liệu Trung tâm Pháp lý công khai">
-            <table className="admin-table" style={{ width: '100%', minWidth: 560 }}>
+            <table className="admin-table admin-table--api">
               <thead>
                 <tr>
                   <th>Danh mục tài liệu</th>
@@ -385,7 +385,7 @@ function AdminPoliciesApiView() {
             Bộ Biểu mẫu &amp; Cam kết chính thức ({ADMINISTRATIVE_DOCUMENTS.length} tệp .docx)
           </h2>
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Danh sách biểu mẫu chính thức">
-            <table className="admin-table" style={{ width: '100%', minWidth: 640 }}>
+            <table className="admin-table admin-table--api">
               <thead>
                 <tr>
                   <th>Tên biểu mẫu / cam kết</th>
@@ -426,7 +426,7 @@ function AdminPoliciesApiView() {
             <p className="admin-api-muted" style={{ margin: '0 0 16px' }}>
               Các thao tác tiếp nhận, xem xét và ra quyết định quản trị được thực hiện trực tiếp tại màn hình chuyên trách.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+            <div className="admin-link-grid">
               <article
                 className="admin-api-detail-card"
                 style={{ padding: 16, gap: 12, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
@@ -647,7 +647,7 @@ function AdminPoliciesDemoView() {
   };
 
   return (
-    <div className="admin-page-container" style={{ maxWidth: 1020, margin: '0 auto' }}>
+    <div className="admin-page-container admin-page-container--narrow">
       <div className="admin-page-header">
         <div className="admin-page-head__title-group">
           <div className="admin-header-icon-box">
@@ -661,7 +661,7 @@ function AdminPoliciesDemoView() {
             </p>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="admin-actions-row">
           <Link to="/policies" className="admin-link-more">
             <ExternalLink size={15} /> Mở Trung tâm Pháp lý công khai
           </Link>
@@ -680,9 +680,9 @@ function AdminPoliciesDemoView() {
         </p>
       )}
 
-      <div style={{ display: 'grid', gap: 20 }}>
+      <div className="admin-form-stack">
         <section className="admin-card" aria-labelledby="policy-versions-heading">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: 12 }}>
             <h2 id="policy-versions-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
               Quản lý Phiên bản Văn bản Pháp lý &amp; Cam kết ({policyRegistry.length})
             </h2>
@@ -706,8 +706,8 @@ function AdminPoliciesDemoView() {
           )}
 
           {canManageVersions && draftOpen && (
-            <form onSubmit={handleCreateDraftPolicy} className="admin-api-detail-card" style={{ marginBottom: 14, gap: 10 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+            <form onSubmit={handleCreateDraftPolicy} className="admin-api-detail-card admin-form-stack" style={{ marginBottom: 14 }}>
+              <div className="admin-form-grid">
                 <label style={{ display: 'grid', gap: 4, fontSize: '0.84rem', fontWeight: 600 }}>
                   Tên văn bản *
                   <input
@@ -751,7 +751,7 @@ function AdminPoliciesDemoView() {
                   />
                 </label>
               </div>
-              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <div className="admin-actions-row admin-actions-row--end">
                 <Button type="button" size="sm" variant="secondary" onClick={() => setDraftOpen(false)}>Hủy</Button>
                 <Button type="submit" size="sm" variant="primary">Lưu bản nháp</Button>
               </div>
@@ -759,7 +759,7 @@ function AdminPoliciesDemoView() {
           )}
 
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng phiên bản chính sách">
-            <table className="admin-table admin-table--api" style={{ width: '100%', minWidth: 740 }}>
+            <table className="admin-table admin-table--api">
               <thead>
                 <tr>
                   <th>Văn bản</th>
@@ -819,7 +819,7 @@ function AdminPoliciesDemoView() {
         </section>
 
         <section className="admin-card" aria-labelledby="tos-index-heading">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div className="admin-actions-row admin-actions-row--between" style={{ marginBottom: 12 }}>
             <h2 id="tos-index-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
               Mục lục Điều khoản sử dụng ({TERMS_OF_SERVICE_ARTICLES.length} Điều)
             </h2>
@@ -828,7 +828,7 @@ function AdminPoliciesDemoView() {
             </Link>
           </div>
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Mục lục điều khoản sử dụng">
-            <table className="admin-table" style={{ width: '100%', minWidth: 540 }}>
+            <table className="admin-table admin-table--api">
               <thead>
                 <tr>
                   <th>Điều khoản</th>
@@ -854,7 +854,7 @@ function AdminPoliciesDemoView() {
             Bộ Biểu mẫu &amp; Cam kết chính thức ({ADMINISTRATIVE_DOCUMENTS.length} tệp .docx)
           </h2>
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Danh sách biểu mẫu chính thức">
-            <table className="admin-table" style={{ width: '100%', minWidth: 640 }}>
+            <table className="admin-table admin-table--api">
               <thead>
                 <tr>
                   <th>Tên biểu mẫu / cam kết</th>
@@ -890,7 +890,7 @@ function AdminPoliciesDemoView() {
             <p className="admin-empty-text">Hiện không có hồ sơ hỗ trợ pháp lý đang mở.</p>
           ) : (
             <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng hàng đợi hỗ trợ pháp lý">
-              <table className="admin-table admin-table--api" style={{ width: '100%', minWidth: 740 }}>
+              <table className="admin-table admin-table--api">
                 <thead>
                   <tr>
                     <th>Mã hồ sơ</th>
@@ -967,7 +967,7 @@ export function AdminSettingsPageDemo() {
 
   return (
     <AdminShell title={tab === 'policies' ? 'Pháp lý & Chính sách' : 'Cài đặt'}>
-      <div className="admin-page-container" style={{ maxWidth: 1020, margin: '0 auto', paddingBottom: 0 }}>
+      <div className="admin-page-container admin-page-container--narrow" style={{ paddingBottom: 0 }}>
         <div className="admin-tabs" role="tablist" aria-label="Phân mục cài đặt quản trị" style={{ marginBottom: 16 }}>
           <button
             type="button"

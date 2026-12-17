@@ -985,9 +985,11 @@ export default function TutorDashboard() {
                     </span>
                   </div>
 
-                  {isApiMode() && <section aria-label="Thu nhập dự kiến">
-                    <span>Thu nhập dự kiến</span>{' '}
-                    <strong>{financialHundredths(incomeSummary?.expectedTeachingIncomeHundredths)}</strong>
+                  {isApiMode() && <section className="tutor-3col-expected-income" aria-label="Thu nhập dự kiến">
+                    <div className="tutor-3col-expected-income__row">
+                      <span>Thu nhập dự kiến</span>
+                      <strong>{financialHundredths(incomeSummary?.expectedTeachingIncomeHundredths)}</strong>
+                    </div>
                     <p>Sau phí và nghĩa vụ, trước quyết toán.</p>
                   </section>}
 

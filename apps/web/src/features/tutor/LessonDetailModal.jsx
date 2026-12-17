@@ -13,6 +13,7 @@ import { isApiMode } from '../../api/mode.js';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import LessonLearningRecord from './LessonLearningRecord.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import './timetable.css';
 
 export default function LessonDetailModal({
   lesson,

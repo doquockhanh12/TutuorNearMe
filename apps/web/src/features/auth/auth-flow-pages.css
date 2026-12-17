@@ -164,6 +164,28 @@
   text-align: right;
 }
 
+:root[data-theme="dark"] .afp-panel {
+  background: var(--nl-bg2, #101927);
+  border-color: var(--nl-rule, rgba(225, 231, 239, 0.16));
+}
+
+:root[data-theme="dark"] .afp-list__item {
+  background: var(--nl-surface, #111b29);
+  border-color: var(--nl-rule, rgba(225, 231, 239, 0.14));
+}
+
+:root[data-theme="dark"] .afp-panel__title,
+:root[data-theme="dark"] .afp-list__body strong,
+:root[data-theme="dark"] .afp-summary-row dd {
+  color: var(--nl-text, #f8fafc);
+}
+
+:root[data-theme="dark"] .afp-panel__desc,
+:root[data-theme="dark"] .afp-list__body span,
+:root[data-theme="dark"] .afp-summary-row dt {
+  color: var(--nl-muted, #b1bcc9);
+}
+
 :root[data-theme="dark"] .afp-panel--warn {
   background: rgba(251, 191, 36, 0.12);
   border-color: rgba(251, 191, 36, 0.32);

@@ -10,10 +10,10 @@ export function AnalyticsPreference() {
   if (!config) return null;
   return (
     <section className="lgc-banner is-info" aria-label="Cookie phân tích">
-      <label className="lgc-banner__message">
+      <label className="lgc-banner__message lgc-banner__checkbox">
         <input type="checkbox" checked={enabled} aria-describedby="analytics-description"
-          onChange={event => setFailed(!savePreference(event.target.checked))} />{' '}
-        Cho phép dùng cookie phân tích trên trình duyệt này
+          onChange={event => setFailed(!savePreference(event.target.checked))} />
+        <span>Cho phép dùng cookie phân tích trên trình duyệt này</span>
       </label>
       <p id="analytics-description" className="lgc-banner__detail">
         {stagingEventsEnabled()

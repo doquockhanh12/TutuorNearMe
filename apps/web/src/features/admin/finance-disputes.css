@@ -12,28 +12,55 @@
   padding: 1rem;
   overflow-wrap: anywhere;
   margin-block: 1rem;
-  border-radius: var(--radius-sm, 8px);
+  border-radius: var(--radius-md, 14px);
 }
 
-.admin-finance-api label {
+.admin-finance-api label:not(.admin-blind-confirm):not(.admin-check-row):not(.admin-blind-choice):not(.admin-choice-card) {
   display: grid;
-  gap: 0.5rem;
-  margin-block: 0.75rem;
+  gap: 0.45rem;
+  margin-block: 0.5rem;
   max-width: 100%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-ink, #18213b);
 }
 
+.admin-finance-api input:not([type="checkbox"]):not([type="radio"]),
 .admin-finance-api select,
 .admin-finance-api textarea {
   max-width: 100%;
   box-sizing: border-box;
   font: inherit;
-  padding: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
+  font-size: 0.875rem;
+  font-weight: 400;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-ink, #18213b);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-finance-api input:not([type="checkbox"]):not([type="radio"]),
+.admin-finance-api select {
+  min-height: 38px;
+}
+
+.admin-finance-api textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin-finance-api input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.admin-finance-api select:focus-visible,
+.admin-finance-api textarea:focus-visible {
+  border-color: var(--brand-primary, #d83d2e);
+  box-shadow: 0 0 0 3px var(--brand-primary-glow, rgba(216, 61, 46, 0.18));
+  outline: none;
 }
 
 .admin-finance-api article {
-  border-bottom: 1px solid var(--color-border, #dde5df);
+  border-bottom: 1px solid var(--border-default-color, #e8e4dc);
   padding-block: 0.75rem;
 }
 
@@ -61,11 +88,64 @@
   flex-wrap: wrap;
 }
 
+.finance-disputes-panel__header h2 {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--color-ink, #18213b);
+}
+
+.finance-disputes-panel__header p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #4b5874);
+  line-height: 1.45;
+}
+
+.finance-disputes-panel__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--ux-surface-2, #faf6f3);
+  border: 1px solid var(--border-default-color, #e8e4dc);
+}
+
+.finance-disputes-panel__filter label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.finance-disputes-panel__filter select {
+  width: auto;
+  min-width: 180px;
+}
+
+.finance-disputes__loading {
+  margin: 10px 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #64748b);
+}
+
+.finance-disputes-list {
+  display: grid;
+  gap: 10px;
+}
+
 .finance-dispute-card {
   border: 1px solid var(--border-default-color, #e8e4dc);
   border-radius: 14px;
   padding: 1rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0;
   background: var(--surface-page, #faf8f6);
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
@@ -100,6 +180,45 @@
   box-shadow: 0 8px 20px -6px rgba(216, 61, 46, 0.1);
 }
 
+.finance-disputes-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-top: 4px;
+  border-radius: 12px;
+  background: var(--ux-surface-2, #faf6f3);
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-text-secondary, #4b5874);
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-dispute-detail-modal {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  background: var(--ux-surface-2, #faf6f3);
+  display: grid;
+  gap: 14px;
+}
+
+.finance-dispute-resolve-form {
+  display: grid;
+  gap: 12px;
+}
+
+.finance-dispute-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .finance-dispute-tag {
   display: inline-flex;
   align-items: center;
@@ -109,11 +228,70 @@
   font-weight: 700;
 }
 
+/* Dark Mode Parity */
+:root[data-theme="dark"][data-theme="dark"] .admin-finance-api label:not(.admin-blind-confirm):not(.admin-check-row):not(.admin-blind-choice):not(.admin-choice-card) {
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .admin-finance-api input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="dark"][data-theme="dark"] .admin-finance-api select,
+:root[data-theme="dark"][data-theme="dark"] .admin-finance-api textarea {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .admin-finance-api article {
+  border-bottom-color: #263248;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes-panel {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes-panel__header h2 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes-panel__header p,
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes__loading,
+:root[data-theme="dark"][data-theme="dark"] .finance-dispute-card__meta,
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes-pagination {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes-panel__filter,
+:root[data-theme="dark"][data-theme="dark"] .finance-disputes-pagination,
+:root[data-theme="dark"][data-theme="dark"] .finance-dispute-detail-modal {
+  background: #111827;
+  border-color: #263248;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-dispute-card {
+  background: #1b253b;
+  border-color: #263248;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-dispute-card:hover {
+  background: #24314c;
+  border-color: #f26457;
+}
+
+:root[data-theme="dark"][data-theme="dark"] .finance-dispute-card__reason {
+  color: #f8fafc;
+}
+
 @media (max-width: 767px) {
   .finance-disputes-panel {
     padding: 1rem;
   }
   .finance-dispute-card {
     padding: 0.875rem;
+  }
+  .finance-dispute-detail-modal {
+    padding: 12px;
   }
 }

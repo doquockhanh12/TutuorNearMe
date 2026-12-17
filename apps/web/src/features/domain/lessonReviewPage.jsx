@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiPage } from '../../api/page.js';
+import './lesson-homework.css';
 
 const emptyReviews = [];
 
@@ -34,19 +35,21 @@ export function useLessonReviewPage(path, { manual = false, accountContext = '' 
 
 export function LessonReviewPageStatus({ list }) {
   if (!list.requested) return (
-    <button type="button" className="button button--secondary button--sm" onClick={list.load}>
-      Xem nhận xét đã duyệt
-    </button>
-  );
-  if (list.pending) return <p role="status">Đang tải nhận xét…</p>;
-  if (list.error) return (
-    <div>
-      <p role="alert">
-        Không tải được nhận xét.{list.error.requestId && ` Mã yêu cầu: ${list.error.requestId}`}
-      </p>
-      <button type="button" className="button button--secondary button--sm" onClick={list.retry}>
-        Thử lại
+    <div className="tnm-domain-feedback__actions">
+      <button type="button" className="button button--secondary button--sm" onClick={list.load}>
+        Xem nhận xét đã duyệt
       </button>
+    </div>
+  );
+  if (list.pending) return <p role="status" className="tnm-domain-feedback__status">Đang tải nhận xét…</p>;
+  if (list.error) return (
+    <div className="tnm-domain-feedback">
+      <p role="alert" className="tnm-domain-feedback__alert">
+        <span>Không tải được nhận xét.{list.error.requestId && ` Mã yêu cầu: ${list.error.requestId}`}</span>
+        <button type="button" className="button button--secondary button--sm" onClick={list.retry}>
+          Thử lại
+        </button>
+      </p>
     </div>
   );
   return null;

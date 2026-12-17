@@ -538,6 +538,30 @@ body:has(.tutor-stitch) { min-width: 0; }
   background: var(--surface-container-low);
 }
 
+.tutor-stitch-btn--danger {
+  background: var(--error-container, #ffdad6);
+  color: var(--on-error-container, #93000a);
+  border-color: rgba(186, 26, 26, 0.25);
+}
+
+.tutor-stitch-btn--danger:hover {
+  background: #fecaca;
+  color: #7f1d1d;
+  border-color: rgba(186, 26, 26, 0.42);
+}
+
+:root[data-theme="dark"] .tutor-stitch-btn--danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.36);
+}
+
+:root[data-theme="dark"] .tutor-stitch-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.32);
+  color: #ffffff;
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
 .tutor-stitch-badge {
   display: inline-flex;
   align-items: center;
@@ -566,6 +590,18 @@ body:has(.tutor-stitch) { min-width: 0; }
 .tutor-stitch-badge--danger {
   background: var(--error-container);
   color: var(--on-error-container);
+}
+
+.tutor-stitch-badge--info {
+  background: var(--status-info-bg, #e6f7ff);
+  color: var(--status-info, #07699a);
+  border: 1px solid rgba(28, 176, 246, 0.35);
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-stitch-badge--info {
+  background: rgba(28, 176, 246, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.36);
 }
 
 .tutor-stitch-badge--neutral {
@@ -2100,6 +2136,12 @@ a.tutor-3col-nav__link:nth-of-type(9) svg { color: #1cb0f6; }
   color: var(--brand-primary, #d83d2e);
 }
 
+:root[data-theme="dark"] .tutor-3col-badge--coral,
+:root[data-theme="dark"] .tutor-stitch .tutor-3col-badge--coral {
+  background: rgba(242, 100, 87, 0.22);
+  color: #ffb4a8;
+}
+
 .tutor-3col-badge--lime {
   background: var(--accent-lime-bg, #eefce3);
   color: var(--accent-lime-text, #2e7000);
@@ -2996,6 +3038,9 @@ a.tutor-3col-nav__link:nth-of-type(9) svg { color: #1cb0f6; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .tutor-3col-right > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 767px) {
@@ -3188,6 +3233,234 @@ a.tutor-3col-nav__link:nth-of-type(9) svg { color: #1cb0f6; }
   .tutor-3col-sidebar.tutor-global-sidebar {
     display: none;
   }
+}
+
+/* ==========================================================================
+   DEFENSE-IN-DEPTH CHECKBOX / RADIO / FILE GUARDS
+   ========================================================================== */
+.tutor-stitch.tutor-stitch input[type="checkbox"],
+.tutor-stitch.tutor-stitch input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  max-width: 18px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 18px;
+  accent-color: var(--brand-primary, #d83d2e);
+  cursor: pointer;
+  vertical-align: middle;
+  box-shadow: none;
+}
+
+.tutor-stitch.tutor-stitch input[type="checkbox"] {
+  border-radius: 5px;
+}
+
+.tutor-stitch.tutor-stitch input[type="radio"] {
+  border-radius: 50%;
+}
+
+.tutor-stitch.tutor-stitch .tutor-stitch-todo-item input[type="checkbox"] {
+  margin-top: 2px;
+}
+
+.tutor-stitch.tutor-stitch input[type="file"] {
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-md, 12px);
+  border: 1px dashed var(--outline-variant, #cbd5e1);
+  background: var(--surface-container-low, #fff0ed);
+  color: var(--on-surface, #18213b);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.tutor-stitch.tutor-stitch input[type="file"]::file-selector-button {
+  margin-right: 0.65rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--outline-variant, #cbd5e1);
+  background: var(--surface-bright, #ffffff);
+  color: var(--on-surface, #18213b);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.tutor-stitch.tutor-stitch input[type="file"]::file-selector-button:hover {
+  border-color: var(--primary, #d83d2e);
+  color: var(--primary, #d83d2e);
+}
+
+/* ==========================================================================
+   TUTOR REQUESTS TABS & ROWS + EXPECTED INCOME + RESTRICTION BANNER
+   ========================================================================== */
+.tutor-stitch .tutor-requests-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.tutor-stitch .tutor-requests-tab {
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--surface-container-high, #f2dcd6);
+  background: var(--surface-container-low, #fff0ed);
+  color: var(--on-surface-variant, #4b5874);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  white-space: nowrap;
+}
+
+.tutor-stitch .tutor-requests-tab:hover {
+  border-color: var(--primary, #d83d2e);
+  color: var(--on-surface, #18213b);
+}
+
+.tutor-stitch .tutor-requests-tab.is-active,
+.tutor-stitch .tutor-requests-tab[aria-pressed="true"] {
+  background: var(--brand-cta-bg, #c93628);
+  border-color: var(--brand-cta-bg, #c93628);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-requests-tab {
+  background: var(--surface-container, #1b253b);
+  border-color: var(--outline-variant, #334155);
+  color: var(--on-surface-variant, #cbd5e1);
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-requests-tab.is-active,
+:root[data-theme="dark"] .tutor-stitch .tutor-requests-tab[aria-pressed="true"] {
+  background: #c93628;
+  border-color: #f26457;
+  color: #ffffff;
+}
+
+.tutor-stitch .tutor-request-row__link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  border-radius: var(--radius-lg, 32px);
+}
+
+.tutor-stitch .tutor-request-row {
+  padding: 1.25rem;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.tutor-stitch .tutor-request-row__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.tutor-stitch .tutor-request-row__main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.tutor-stitch .tutor-request-row__body {
+  min-width: 0;
+}
+
+.tutor-stitch .tutor-request-row__title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.tutor-stitch .tutor-request-row__title-line strong {
+  font-size: 1.05rem;
+  color: var(--on-surface);
+}
+
+.tutor-stitch .tutor-request-row__learner {
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.tutor-stitch .tutor-request-row__meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--on-surface-variant);
+}
+
+.tutor-stitch .tutor-request-row__aside {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.tutor-stitch .tutor-3col-expected-income {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.85rem;
+  border-radius: 14px;
+  background: var(--surface-container-low, #fff0ed);
+  border: 1px solid var(--surface-container-high, #f2dcd6);
+}
+
+.tutor-stitch .tutor-3col-expected-income__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tutor-stitch .tutor-3col-expected-income span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--on-surface-variant, #4b5874);
+}
+
+.tutor-stitch .tutor-3col-expected-income strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--primary, #d83d2e);
+  font-variant-numeric: tabular-nums;
+}
+
+.tutor-stitch .tutor-3col-expected-income p {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--on-surface-variant, #4b5874);
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-3col-expected-income {
+  background: rgba(242, 100, 87, 0.12);
+  border-color: rgba(242, 100, 87, 0.28);
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-restriction-banner {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-restriction-banner p,
+:root[data-theme="dark"] .tutor-stitch .tutor-restriction-banner strong {
+  color: #fecaca;
 }
 
 

@@ -224,7 +224,7 @@ export default function SuperAdminDashboard({ tab = 'admins' }) {
                       placeholder="admin@example.com"
                     />
                   </label>
-                  <div style={{ gridColumn: '1 / -1' }}>
+                  <div className="sa-field-full">
                     <label htmlFor="sa-admin-password">Mật khẩu ban đầu *</label>
                     <PasswordStrengthInput
                       id="sa-admin-password"
@@ -238,7 +238,7 @@ export default function SuperAdminDashboard({ tab = 'admins' }) {
                       required
                     />
                   </div>
-                  <div style={{ gridColumn: '1 / -1' }}>
+                  <div className="sa-field-full">
                     <label htmlFor="sa-admin-confirm">Xác nhận mật khẩu *</label>
                     <div className="sa-password-field">
                       <input

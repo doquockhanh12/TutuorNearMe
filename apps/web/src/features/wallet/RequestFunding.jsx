@@ -6,6 +6,7 @@ import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
 import { Clock } from 'lucide-react';
+import './wallet-sandbox.css';
 
 const fundingDetails = {
   reserved: 'Học phí đã được tạm giữ cho toàn bộ yêu cầu; chờ gia sư xác nhận lịch học.',
@@ -43,70 +44,62 @@ export default function RequestFunding({ request }) {
   return (
     <section
       aria-label="Học phí yêu cầu học"
-      style={{
-        border: '1px solid var(--coral-200, #fed7d7)',
-        borderRadius: '18px',
-        padding: '20px',
-        background: 'var(--surface-white, #ffffff)',
-        boxShadow: 'var(--shadow-sm, 0 2px 8px rgba(24, 33, 59, 0.05))',
-        margin: '14px 0',
-      }}
+      className="wallet-funding-card"
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+      <div className="wallet-funding-card__head">
         <TNMIcon name="secure_payment" size={32} />
-        <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary, #18213b)' }}>
-          {fundingLabel(funding)}
-        </h3>
+        <h3>{fundingLabel(funding)}</h3>
       </div>
 
       {funding && (
-        <p style={{ margin: '6px 0', fontSize: '0.95rem', color: 'var(--text-secondary, #4b5874)' }}>
+        <p className="wallet-funding-card__amount">
           {funding.sessionCount} buổi · Tổng học phí:{' '}
-          <strong style={{ color: 'var(--text-primary, #18213b)' }}>{financialMoney(funding.amountMinor)}</strong>
+          <strong>{financialMoney(funding.amountMinor)}</strong>
         </p>
       )}
 
       {funding?.fundingStatus && fundingDetails[funding.fundingStatus] && (
-        <p style={{ margin: '4px 0 8px', fontSize: '0.86rem', color: 'var(--text-secondary, #4b5874)' }}>
+        <p className="wallet-funding-card__detail">
           {fundingDetails[funding.fundingStatus]}
         </p>
       )}
 
-      {awaitingTutor && <p>Đang chờ gia sư chấp thuận điều kiện. Bạn có thể giữ học phí sau khi gia sư đồng ý.</p>}
+      {awaitingTutor && <p className="wallet-funding-card__detail">Đang chờ gia sư chấp thuận điều kiện. Bạn có thể giữ học phí sau khi gia sư đồng ý.</p>}
       {pendingDirect && funding?.fundingStatus === 'reserved' && <SchedulingStatus requestId={request.id} />}
 
       {funding?.fundingDeadline && (
-        <p style={{ margin: '4px 0 12px', fontSize: '0.85rem', color: 'var(--text-muted, #5e6d8a)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+        <p className="wallet-funding-card__deadline">
           <Clock size={13} aria-hidden="true" />
           Hạn giữ học phí: {new Date(funding.fundingDeadline).toLocaleString('vi-VN')}
         </p>
       )}
 
       {canFund && (
-        <div style={{ padding: '14px', borderRadius: '14px', background: 'var(--surface-warm, #fff9f5)', border: '1px solid var(--coral-200, #fed7d7)', marginTop: '12px' }}>
-          <p style={{ margin: '0 0 10px', fontSize: '0.875rem', color: 'var(--text-secondary, #4b5874)', lineHeight: 1.5 }}>
+        <div className="wallet-funding-card__cta-box">
+          <p>
             Gia sư đã chấp thuận điều kiện. Hệ thống sẽ xếp lịch sau khi bạn xác nhận giữ học phí.
           </p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary, #18213b)', marginBottom: '12px', cursor: 'pointer' }}>
+          <label className="wallet-sandbox__check">
             <input
               type="checkbox"
               checked={consent}
               disabled={busy}
               onChange={event => setConsent(event.target.checked)}
-              style={{ width: '18px', height: '18px', accentColor: 'var(--coral-600, #d83d2e)' }}
             />
-            Tôi đồng ý giữ {financialMoney(funding.amountMinor)} cho {funding.sessionCount} buổi học.
+            <span>Tôi đồng ý giữ {financialMoney(funding.amountMinor)} cho {funding.sessionCount} buổi học.</span>
           </label>
-          <Button disabled={!consent || busy} onClick={confirm}>
-            {busy ? 'Đang xác nhận…' : 'Xác nhận giữ toàn bộ học phí'}
-          </Button>
+          <div className="wallet-sandbox__action-row">
+            <Button disabled={!consent || busy} onClick={confirm}>
+              {busy ? 'Đang xác nhận…' : 'Xác nhận giữ toàn bộ học phí'}
+            </Button>
+          </div>
         </div>
       )}
 
       {error && (
-        <p role="alert" style={{ color: 'var(--status-danger, #dc2626)', fontSize: '0.875rem', marginTop: '10px', fontWeight: 600 }}>
+        <p role="alert" className="wallet-funding-card__error">
           {error}{' '}
-          <Link to="/learner/wallet" style={{ color: 'var(--coral-600, #d83d2e)', fontWeight: 700, textDecoration: 'underline' }}>
+          <Link to="/learner/wallet" className="wallet-sandbox__link">
             Mở ví
           </Link>
         </p>

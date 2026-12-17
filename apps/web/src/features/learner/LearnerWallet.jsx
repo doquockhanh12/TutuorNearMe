@@ -439,7 +439,7 @@ export default function LearnerWallet() {
                         <td>
                           <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>
                             {isApiMode() ? (
-                              <button type="button" onClick={() => setTransactionId(tx.transaction_id)}>
+                              <button type="button" className="wallet-tx-btn" onClick={() => setTransactionId(tx.transaction_id)}>
                                 Xem {tx.transaction_id.slice(0, 8)}
                               </button>
                             ) : tx.id}

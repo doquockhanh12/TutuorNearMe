@@ -498,10 +498,9 @@ function DemoOnboardingPage() {
             {isActivationStep && !isMethodLink && (
               <>
                 <div
-                  className="auth-message auth-message--info"
+                  className="auth-message auth-message--info auth-activation-steps"
                   role="region"
                   aria-label="Thứ tự các bước kích hoạt tài khoản"
-                  style={{ marginBottom: 4, fontSize: '0.84rem', lineHeight: 1.5 }}
                 >
                   <strong>Thứ tự kích hoạt:</strong>{' '}
                   <span>1. Khai báo hồ sơ</span> → <span>2. Ký 2 văn bản pháp lý</span> →{' '}
@@ -543,14 +542,14 @@ function DemoOnboardingPage() {
 
                 {(isIdentityGateStep || ekycStatus !== 'verified') && (
                   <div className="auth-account-choices" data-testid="onboarding-ekyc-card">
-                    <legend style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <legend className="auth-account-choices__legend">
                       <ShieldCheck size={16} aria-hidden="true" />
                       <span>Xác minh danh tính (eKYC)</span>
                     </legend>
-                    <p style={{ margin: '6px 0 10px', fontSize: '0.88rem', lineHeight: 1.5 }}>
+                    <p className="auth-account-choices__copy">
                       Trạng thái: <strong>{ekycStatusLabel(ekycStatus)}</strong>
                     </p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                    <div className="auth-account-choices__actions">
                       <button
                         type="button"
                         className="auth-button auth-button--secondary auth-button--compact"
@@ -572,12 +571,12 @@ function DemoOnboardingPage() {
                       )}
                     </div>
                     {activeEkycNotice && (
-                      <p className="auth-message auth-message--info" role="status" style={{ marginTop: 10 }}>
+                      <p className="auth-message auth-message--info auth-provider-state--compact" role="status">
                         {activeEkycNotice}
                       </p>
                     )}
                     {!isIdentityGateStep && (
-                      <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--auth-muted)' }}>
+                      <p className="auth-account-choices__hint">
                         Bạn cũng có thể hoàn tất hoặc xem trạng thái eKYC tại{' '}
                         <Link to={activeRole === 'tutor' ? '/tutor/profile' : '/learner/profile'}>
                           Hồ sơ {activeRole === 'tutor' ? 'gia sư' : 'cá nhân'}
@@ -589,11 +588,11 @@ function DemoOnboardingPage() {
                 )}
 
                 <div className="auth-account-choices" data-testid="onboarding-consent-card">
-                  <legend style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <legend className="auth-account-choices__legend">
                     <FileCheck2 size={16} aria-hidden="true" />
                     <span>Điều khoản sử dụng &amp; Bản cam kết</span>
                   </legend>
-                  <p style={{ margin: '6px 0 10px', fontSize: '0.88rem', lineHeight: 1.5 }}>
+                  <p className="auth-account-choices__copy">
                     Đọc và xác nhận 2 văn bản pháp lý tương ứng với vai trò{' '}
                     <strong>{activeRole === 'tutor' ? 'Gia sư' : 'Người học / Phụ huynh'}</strong>.
                   </p>
@@ -613,7 +612,7 @@ function DemoOnboardingPage() {
                   </button>
 
                   {hasAcceptedConsents ? (
-                    <div className="auth-provider-state" role="status" style={{ marginTop: 10, marginBottom: 0 }}>
+                    <div className="auth-provider-state auth-provider-state--compact" role="status">
                       <BadgeCheck size={18} aria-hidden="true" />
                       <span>
                         Đã xác nhận Điều khoản ({consents.termsAcceptance.version}) và Bản cam kết (
@@ -621,7 +620,7 @@ function DemoOnboardingPage() {
                       </span>
                     </div>
                   ) : (
-                    <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--auth-muted)' }}>
+                    <p className="auth-account-choices__hint">
                       Cần hoàn tất xác nhận cả 2 văn bản để mở khóa nút Hoàn tất kích hoạt.
                     </p>
                   )}

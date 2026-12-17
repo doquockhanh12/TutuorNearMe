@@ -825,30 +825,30 @@ export default function LearnerMyClasses() {
               />
             )}
 
-            <div>
-              {isApiMode() && (
-                <>
-                  <p>
-                    {selectedProposalsCount} buổi · Tổng học phí:{' '}
-                    <strong>
-                      {financialMoney(
-                        wholeCourseAmount(selectedPost.feePerSessionMinor, selectedProposalsCount)
-                      )}
-                    </strong>
-                  </p>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={paymentConsent}
-                      disabled={paymentBusy}
-                      onChange={(event) => setPaymentConsent(event.target.checked)}
-                    />{' '}
+            {isApiMode() && (
+              <div className="learner-payment-consent">
+                <p className="learner-payment-consent__summary">
+                  {selectedProposalsCount} buổi · Tổng học phí:{' '}
+                  <strong>
+                    {financialMoney(
+                      wholeCourseAmount(selectedPost.feePerSessionMinor, selectedProposalsCount)
+                    )}
+                  </strong>
+                </p>
+                <label className="learner-payment-consent__check">
+                  <input
+                    type="checkbox"
+                    checked={paymentConsent}
+                    disabled={paymentBusy}
+                    onChange={(event) => setPaymentConsent(event.target.checked)}
+                  />
+                  <span>
                     Tôi đồng ý giữ toàn bộ học phí từ số dư khả dụng khi chọn gia sư. Máy chủ chỉ xác nhận lịch khi giữ tiền thành công.
-                  </label>
-                  <Link to="/learner/wallet">Mở ví</Link>
-                </>
-              )}
-            </div>
+                  </span>
+                </label>
+                <Link className="learner-payment-consent__wallet-link" to="/learner/wallet">Mở ví</Link>
+              </div>
+            )}
 
             <div className="learner-applications-grid">
               {candidates.map((candidate) => {

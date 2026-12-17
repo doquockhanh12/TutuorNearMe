@@ -62,71 +62,6 @@ const validTerminationPayload = (payload, expectedRequestId) => {
 
 const validRevision = value => Number.isSafeInteger(value) && value >= 1;
 
-const boxStyle = {
-  marginTop: 12,
-  padding: '12px 16px',
-  borderRadius: '12px',
-  border: '1px solid var(--border-default-color, #e8e4dc)',
-  background: 'var(--surface-warm, #faf8f6)',
-};
-
-const noticeStyle = {
-  marginTop: 12,
-  padding: '12px 16px',
-  borderRadius: '12px',
-  border: '1px solid var(--border-default-color, #e8e4dc)',
-  background: 'var(--surface-card, #ffffff)',
-};
-
-const errorStyle = {
-  marginTop: 12,
-  padding: '12px 16px',
-  borderRadius: '12px',
-  border: '1px solid var(--status-danger-border, #fecaca)',
-  background: 'var(--status-danger-bg, #fef2f2)',
-  color: 'var(--status-error-text, #93000a)',
-};
-
-const headerRowStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-};
-
-const actionRowStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: 12,
-  marginTop: 12,
-};
-
-const fieldStyle = {
-  display: 'grid',
-  gap: 8,
-  marginBlock: 12,
-};
-
-const textareaStyle = {
-  boxSizing: 'border-box',
-  width: '100%',
-  minWidth: 0,
-  padding: '12px',
-  borderRadius: '8px',
-  border: '1px solid var(--border-strong, #cbd5e1)',
-  background: 'var(--surface-card, #ffffff)',
-  color: 'inherit',
-  font: 'inherit',
-  resize: 'vertical',
-};
-
-const detailValueStyle = {
-  minWidth: 0,
-  fontVariantNumeric: 'tabular-nums',
-};
-
 export default function ClassTerminationPanel({ requestId, role, onChanged }) {
   const headingId = useId();
   const bodyId = useId();
@@ -474,14 +409,14 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
       data-termination-status={termination?.status || 'none'}
       data-termination-revision={termination?.revision ?? ''}
     >
-      <div style={headerRowStyle}>
-        <div style={{ minWidth: 0, flex: '1 1 320px' }}>
-          <h2 id={headingId} style={{ margin: 0 }}>Chấm dứt lớp trước hạn</h2>
-          <p style={{ margin: '4px 0 0' }}>
+      <div className="class-renewal-panel__header">
+        <div className="class-renewal-panel__header-copy">
+          <h2 id={headingId}>Chấm dứt lớp trước hạn</h2>
+          <p>
             Kiểm tra trạng thái hoặc gửi yêu cầu chấm dứt tự nguyện trước giờ bắt đầu chính thức của buổi học cuối.
           </p>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <div className="class-renewal-panel__header-actions">
           {expanded && data && <Badge tone={badge.tone}>{badge.label}</Badge>}
           <Button
             type="button"
@@ -498,23 +433,23 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
       </div>
 
       {expanded && (
-        <div id={bodyId} style={{ marginTop: 12 }}>
-          {loading && !data && <p role="status">Đang tải trạng thái chấm dứt lớp từ máy chủ…</p>}
+        <div id={bodyId} className="class-renewal-panel__body">
+          {loading && !data && <p role="status" className="class-renewal-panel__status">Đang tải trạng thái chấm dứt lớp từ máy chủ…</p>}
 
           {error && (
-            <div role="alert" style={errorStyle} data-error-status={error.status ?? ''}>
-              <p style={{ margin: 0 }}>{error.text}</p>
+            <div role="alert" className="class-renewal-panel__error" data-error-status={error.status ?? ''}>
+              <p>{error.text}</p>
             </div>
           )}
 
           {statusMessage && (
-            <p role="status" style={noticeStyle}>
+            <p role="status" className="class-renewal-panel__notice">
               {statusMessage}
             </p>
           )}
 
           {!data && !loading && (
-            <div style={actionRowStyle}>
+            <div className="class-renewal-panel__actions">
               <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void loadTermination()}>
                 Thử tải lại trạng thái
               </Button>
@@ -522,8 +457,8 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
           )}
 
           {data && !termination && (
-            <div style={boxStyle}>
-              <p style={{ marginTop: 0 }}>
+            <div className="class-renewal-panel__box">
+              <p>
                 <strong>Hiện chưa có yêu cầu chấm dứt lớp nào.</strong>
               </p>
               <p>
@@ -533,7 +468,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
               </p>
 
               <form onSubmit={handleRequestSubmit}>
-                <label htmlFor={reasonId} style={fieldStyle}>
+                <label htmlFor={reasonId} className="class-renewal-panel__field">
                   <span>Lý do yêu cầu chấm dứt lớp *</span>
                   <textarea
                     id={reasonId}
@@ -542,7 +477,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                     minLength={1}
                     maxLength={2000}
                     disabled={busy}
-                    style={textareaStyle}
+                    className="class-renewal-panel__textarea"
                     value={reason}
                     onChange={event => setReason(event.target.value)}
                     placeholder="Nêu rõ lý do cần chấm dứt lớp trước hạn để bên còn lại xem xét"
@@ -562,7 +497,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                   </span>
                 </label>
 
-                <div style={actionRowStyle}>
+                <div className="class-renewal-panel__actions">
                   <Button
                     type="submit"
                     size="sm"
@@ -585,7 +520,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
           )}
 
           {data && termination && (
-            <article className="class-renewal-panel__detail" style={{ marginTop: 12 }}>
+            <article className="class-renewal-panel__detail">
               <dl>
                 <dt>Trạng thái</dt>
                 <dd>{badge.label}</dd>
@@ -598,23 +533,23 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                 <dt>Bên yêu cầu</dt>
                 <dd>{roleLabel(termination.requestedRole)}</dd>
                 <dt>Lý do</dt>
-                <dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500 }}>
+                <dd className="class-renewal-panel__reason-value">
                   {termination.reason}
                 </dd>
                 <dt>Thời điểm gửi yêu cầu</dt>
-                <dd style={detailValueStyle}>
+                <dd className="class-renewal-panel__detail-value">
                   <time dateTime={termination.requestedAt}>{formatViDateTime(termination.requestedAt)}</time>
                 </dd>
                 {termination.source === 'voluntary' && (
                   <>
                     <dt>Hạn phản hồi (tối đa 24 giờ)</dt>
-                    <dd style={detailValueStyle}>
+                    <dd className="class-renewal-panel__detail-value">
                       <time dateTime={termination.responseDeadlineAt}>
                         {formatViDateTime(termination.responseDeadlineAt)}
                       </time>
                     </dd>
                     <dt>Mốc khóa hủy tự nguyện</dt>
-                    <dd style={detailValueStyle}>
+                    <dd className="class-renewal-panel__detail-value">
                       <time dateTime={termination.voluntaryCutoffAt}>
                         {formatViDateTime(termination.voluntaryCutoffAt)}
                       </time>
@@ -624,7 +559,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                 {(termination.respondedAt || typeof termination.agreed === 'boolean') && (
                   <>
                     <dt>Phản hồi bên còn lại</dt>
-                    <dd style={detailValueStyle}>
+                    <dd className="class-renewal-panel__detail-value">
                       {termination.agreed === true
                         ? 'Đã đồng ý chấm dứt'
                         : termination.agreed === false
@@ -637,7 +572,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                 {termination.terminationEffectiveAt && (
                   <>
                     <dt>Thời điểm có hiệu lực</dt>
-                    <dd style={detailValueStyle}>
+                    <dd className="class-renewal-panel__detail-value">
                       <time dateTime={termination.terminationEffectiveAt}>
                         {formatViDateTime(termination.terminationEffectiveAt)}
                       </time>
@@ -647,14 +582,14 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                 {Array.isArray(termination.evidenceRefs) && termination.evidenceRefs.length > 0 && (
                   <>
                     <dt>Chứng từ đính kèm</dt>
-                    <dd style={detailValueStyle}>{termination.evidenceRefs.length} tệp đã liên kết</dd>
+                    <dd className="class-renewal-panel__detail-value">{termination.evidenceRefs.length} tệp đã liên kết</dd>
                   </>
                 )}
               </dl>
 
               {termination.status === 'awaiting_response' && isRecipient && (
-                <div style={boxStyle}>
-                  <h3 style={{ marginTop: 0 }}>Phản hồi yêu cầu chấm dứt lớp</h3>
+                <div className="class-renewal-panel__box">
+                  <h3>Phản hồi yêu cầu chấm dứt lớp</h3>
                   {cutoffReached && (
                     <p>
                       Mốc khóa hủy tự nguyện có thể đã đến theo giờ thiết bị; máy chủ sẽ kiểm tra thời điểm chính thức
@@ -685,7 +620,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                       Tôi hiểu việc đồng ý chấm dứt lớp có hiệu lực ngay lập tức và không thể hoàn tác.
                     </span>
                   </label>
-                  <div style={actionRowStyle}>
+                  <div className="class-renewal-panel__actions">
                     <Button
                       type="button"
                       size="sm"
@@ -708,20 +643,20 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
               )}
 
               {termination.status === 'awaiting_response' && isInitiator && (
-                <div style={boxStyle}>
-                  <p style={{ margin: 0 }}>
+                <div className="class-renewal-panel__box">
+                  <p>
                     Bạn đã gửi yêu cầu chấm dứt lớp và đang chờ bên còn lại phản hồi trước{' '}
                     <strong>{formatViDateTime(termination.responseDeadlineAt)}</strong>. Trong khi yêu cầu chưa có hiệu
                     lực, các buổi học thực tế vẫn được ghi nhận và lịch học không tự động thay đổi.
                   </p>
                   {responseWindowElapsed && !cutoffReached && (
-                    <p style={{ margin: '8px 0 0' }}>
+                    <p className="class-renewal-panel__note-spaced">
                       Thời hạn phản hồi 24 giờ đã qua. Bấm <strong>Tải lại trạng thái</strong> để kiểm tra bước xác
                       nhận hủy đơn phương từ máy chủ.
                     </p>
                   )}
                   {cutoffReached && (
-                    <p style={{ margin: '8px 0 0' }}>
+                    <p className="class-renewal-panel__note-spaced">
                       Mốc khóa hủy tự nguyện đã đến. Bấm <strong>Tải lại trạng thái</strong> để cập nhật kết quả hết
                       hiệu lực từ máy chủ.
                     </p>
@@ -730,8 +665,8 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
               )}
 
               {termination.status === 'awaiting_confirmation' && isInitiator && (
-                <div style={boxStyle}>
-                  <h3 style={{ marginTop: 0 }}>Xác nhận chấm dứt lớp đơn phương</h3>
+                <div className="class-renewal-panel__box">
+                  <h3>Xác nhận chấm dứt lớp đơn phương</h3>
                   {cutoffReached && (
                     <p>
                       Mốc khóa hủy tự nguyện có thể đã đến theo giờ thiết bị; máy chủ sẽ kiểm tra thời điểm chính thức
@@ -758,7 +693,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                       sách hiện hành.
                     </span>
                   </label>
-                  <div style={actionRowStyle}>
+                  <div className="class-renewal-panel__actions">
                     <Button
                       type="button"
                       size="sm"
@@ -772,8 +707,8 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
               )}
 
               {termination.status === 'awaiting_confirmation' && isRecipient && (
-                <div style={boxStyle}>
-                  <p style={{ margin: 0 }}>
+                <div className="class-renewal-panel__box">
+                  <p>
                     Yêu cầu chưa được đồng thuận và lớp <strong>không tự động chấm dứt</strong>. Chỉ bên yêu cầu mới có
                     thể xác nhận hủy đơn phương trước mốc khóa{' '}
                     <strong>{formatViDateTime(termination.voluntaryCutoffAt)}</strong>. Khi yêu cầu chưa có hiệu lực, các
@@ -783,8 +718,8 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
               )}
 
               {termination.status === 'effective' && (
-                <div style={boxStyle}>
-                  <p style={{ margin: 0 }}>
+                <div className="class-renewal-panel__box">
+                  <p>
                     {termination.source === 'legal'
                       ? 'Lớp học đã chấm dứt theo quyết định pháp lý đã được xác minh trên hệ thống.'
                       : termination.agreed === true
@@ -795,8 +730,8 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
               )}
 
               {termination.status === 'expired' && (
-                <div style={boxStyle}>
-                  <p style={{ margin: 0 }}>
+                <div className="class-renewal-panel__box">
+                  <p>
                     Yêu cầu chấm dứt tự nguyện đã hết hiệu lực do đã đến giờ bắt đầu buổi học cuối của lịch cam kết. Yêu
                     cầu hết hiệu lực không phát sinh phạt hay vi phạm hủy ngang và không loại lớp khỏi xếp hạng. Buổi học
                     cuối, xác nhận hoàn thành và quyết toán tiếp tục bình thường.
@@ -804,7 +739,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
                 </div>
               )}
 
-              <div style={actionRowStyle}>
+              <div className="class-renewal-panel__actions">
                 <Button
                   type="button"
                   variant="secondary"
@@ -818,7 +753,7 @@ export default function ClassTerminationPanel({ requestId, role, onChanged }) {
             </article>
           )}
 
-          <p style={{ margin: '12px 0 0', fontSize: '0.88rem' }}>
+          <p className="class-renewal-panel__footer-note">
             Nếu cần xét lý do hoặc có bất đồng, bạn có thể gửi khiếu nại kèm chứng từ rõ ràng tại{' '}
             <Link to="/appeals">Hỗ trợ &amp; Kháng cáo</Link> hoặc xem điều khoản liên quan tại{' '}
             <Link to="/policies">Trung tâm Chính sách</Link>.

@@ -77,27 +77,30 @@ function ApiOccupationForm({ occupation, workplaces: initialWorkplaces, onSave }
           <label className="lgc-occ__field">{branches[kind].specialty}<input name="specialty" className="lgc-occ__input" required
             maxLength={teacher ? undefined : 200} defaultValue={occupation?.kind === kind ? occupation.major || occupation.expertise || occupation.assignedSubjects?.join(', ') : ''} /></label>
           {teacher && <>
-            {schoolType && <p>Loại hình trường công tác · {schoolType === 'PUBLIC' ? 'Công lập' : 'Tư thục'}</p>}
-            <details>
+            {schoolType && <p className="tutor-occ-school-type">Loại hình trường công tác · {schoolType === 'PUBLIC' ? 'Công lập' : 'Tư thục'}</p>}
+            <details className="tutor-occ-details">
               <summary>Trường phổ thông khác đang công tác</summary>
               <ApiSchoolSelect groups={TUTOR_GROUPS.school_teacher} value="" required={false} selectionLabel="Thêm trường đang công tác"
                 onChange={() => {}} onSelect={school => {
                   if (school && school.schoolId !== schoolId && !workplaces.some(row => row.schoolId === school.schoolId)) setWorkplaces([...workplaces, school]);
                 }} />
-              {workplaces.length > 0 && <ul>{workplaces.map(school => <li key={school.schoolId}>
-                {school.schoolName} <button type="button" onClick={() => {
+              {workplaces.length > 0 && <ul className="tutor-occ-workplaces">{workplaces.map(school => <li key={school.schoolId} className="tutor-occ-workplace-item">
+                <span>{school.schoolName}</span>
+                <button type="button" className="tutor-occ-workplace-remove" onClick={() => {
                   setWorkplaces(workplaces.filter(row => row.schoolId !== school.schoolId)); setSaved(false);
                 }} aria-label={`Bỏ ${school.schoolName}`}>Bỏ trường</button>
               </li>)}</ul>}
             </details>
-            <p>Giáo viên đang công tác cần báo cáo Hiệu trưởng trước khi dạy thêm ngoài nhà trường. <a
+            <p className="tutor-occ-notice">Giáo viên đang công tác cần báo cáo Hiệu trưởng trước khi dạy thêm ngoài nhà trường. <a
               href="/documents/mau-so-03-bao-cao-day-them.docx" download>Tải Mẫu số 03</a></p>
           </>}
         </>}
       </div>
-      {error && <p role="alert">{error}</p>}
-      {saved && <p role="status">Đã lưu hồ sơ nghề nghiệp.</p>}
-      <button type="submit" className="tutor-stitch-btn tutor-stitch-btn--primary">{busy ? 'Đang lưu…' : 'Lưu chức vụ & đơn vị'}</button>
+      {error && <p role="alert" className="tutor-occ-feedback tutor-occ-feedback--error">{error}</p>}
+      {saved && <p role="status" className="tutor-occ-feedback tutor-occ-feedback--success">Đã lưu hồ sơ nghề nghiệp.</p>}
+      <div>
+        <button type="submit" className="tutor-stitch-btn tutor-stitch-btn--primary">{busy ? 'Đang lưu…' : 'Lưu chức vụ & đơn vị'}</button>
+      </div>
     </fieldset>
   </form>;
 }

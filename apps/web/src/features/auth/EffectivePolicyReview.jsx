@@ -35,7 +35,7 @@ function PolicyDocumentStep({ document, last, onAdvance, onDecline }) {
           <p className="lgc-modal__article" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{document.content}</p>
         </div>
         <div className="lgc-modal__foot">
-          <label><input type="checkbox" disabled={!read} checked={checked} onChange={event => setChecked(event.target.checked)} /> Tôi đã đọc và chấp thuận.</label>
+          <label className={read ? 'lgc-modal__checkbox-row' : 'lgc-modal__checkbox-row is-locked'}><input type="checkbox" disabled={!read} checked={checked} onChange={event => setChecked(event.target.checked)} /> Tôi đã đọc và chấp thuận.</label>
           <div className="lgc-modal__actions">
             <a className="auth-button auth-button--secondary" download={`TutorNearMe-${document.kind}.txt`}
               href={`data:text/plain;charset=utf-8,${encodeURIComponent(document.content)}`}>Tải văn bản</a>

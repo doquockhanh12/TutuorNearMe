@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '../../api/client.js';
 import { financialError } from '../../api/payments.js';
 import Button from '../../components/Button.jsx';
+import './wallet-sandbox.css';
 
 export default function LessonRatingPanel({ lessonId, initialReview, closed = false }) {
   const [rating, setRating] = useState(initialReview?.rating ?? 5);
@@ -58,12 +59,12 @@ export default function LessonRatingPanel({ lessonId, initialReview, closed = fa
 
   const disabled = busy || closed || locallyClosed;
   return (
-    <section aria-label="Đánh giá buổi học">
+    <section className="wallet-rating-panel" aria-label="Đánh giá buổi học">
       <h4>Đánh giá buổi học</h4>
-      {saved && <p role="status">Đã lưu đánh giá buổi học.</p>}
-      {(closed || locallyClosed) && <p>Buổi học đã chốt, bạn không thể thay đổi đánh giá.</p>}
-      {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      {saved && <p role="status" className="wallet-sandbox__status">Đã lưu đánh giá buổi học.</p>}
+      {(closed || locallyClosed) && <p className="wallet-rating-panel__closed-note">Buổi học đã chốt, bạn không thể thay đổi đánh giá.</p>}
+      {error && <p role="alert" className="wallet-sandbox__alert">{error}</p>}
+      <form className="wallet-rating-panel__form" onSubmit={submit}>
         <label>
           Điểm đánh giá buổi học
           <select value={rating} disabled={disabled} onChange={event => setRating(Number(event.target.value))}>
@@ -74,7 +75,9 @@ export default function LessonRatingPanel({ lessonId, initialReview, closed = fa
           Nhận xét buổi học
           <textarea maxLength={2000} value={comment} disabled={disabled} onChange={event => setComment(event.target.value)} />
         </label>
-        <Button type="submit" disabled={disabled}>Gửi đánh giá buổi học</Button>
+        <div className="wallet-rating-panel__actions">
+          <Button type="submit" disabled={disabled}>Gửi đánh giá buổi học</Button>
+        </div>
       </form>
     </section>
   );
